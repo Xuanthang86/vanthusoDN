@@ -1162,14 +1162,7 @@
     if (!box) return;
     if (fbState.configured === false) {
       box.innerHTML = `<div class="it wa" style="margin:6px 0 10px">
-        <b>Lưu ý cấu hình máy chủ:</b> Hệ thống chưa gắn biến môi trường nhận Email Quản trị viên nên góp ý gửi lên mới được lưu tạm, chưa tự động gửi thư về hộp thư Admin.
-        <details style="margin-top:6px"><summary style="cursor:pointer;font-weight:600">Hướng dẫn Quản trị viên bật gửi Email (miễn phí, 2 phút)</summary>
-          <div class="mu" style="margin-top:4px;font-size:12px;line-height:1.45">
-            Vào <b>Cloudflare Dashboard → Workers &amp; Pages → vanthusodn → Settings → Variables and Secrets</b> và thêm 1 trong 2 cách (sau đó Redeploy):<br>
-            • <b>Cách 1 (Resend miễn phí 3.000 thư/tháng):</b> Thêm <code>ADMIN_EMAIL</code> (email Admin) + <code>RESEND_API_KEY</code> (lấy tại resend.com).<br>
-            • <b>Cách 2 (Gmail cá nhân miễn phí qua Google Apps Script):</b> Tạo Web App Apps Script gọi <code>MailApp.sendEmail(...)</code> rồi gắn URL vào biến <code>FEEDBACK_WEBHOOK_URL</code>.
-          </div>
-        </details>
+        <b>Lưu ý:</b> Góp ý bạn gửi vẫn được lưu trên hệ thống, nhưng kênh chuyển tiếp tự động về Email Quản trị viên website hiện chưa được kích hoạt (cấu hình này chỉ do Quản trị viên hệ thống thiết lập ở phía máy chủ).
       </div>`;
     } else {
       box.innerHTML = '';

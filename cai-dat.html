@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#071329">
 <title>Tải &amp; Cài đặt Văn thư số — Phiên bản Máy tính Offline</title>
-<meta name="description" content="Tải bộ chạy Offline trên máy tính Windows 10/11 hoặc cài đặt ứng dụng Văn thư số thành phố Đà Nẵng trực tiếp lên màn hình Desktop.">
+<meta name="description" content="Tải gói chạy Offline trên Windows (.ZIP) hoặc thêm lối tắt Web App Văn thư số thành phố Đà Nẵng lên màn hình chính.">
 <link rel="icon" type="image/png" href="/icons/icon-192.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <style>
@@ -24,7 +24,7 @@
 html,body{margin:0;padding:0;font-family:system-ui,"Segoe UI",Roboto,sans-serif;scroll-behavior:smooth;background:#f8fafc;color:#0f172a;-webkit-text-size-adjust:100%}
 a{color:inherit}
 
-/* ---- DARK HERO SECTION (HÌNH 3 & 4) ---- */
+/* ---- DARK HERO SECTION ---- */
 .vts-dark-zone{
   background:radial-gradient(circle at 50% 0%,#133163 0%,#081733 55%,#050e1f 100%);
   color:#f8fafc;
@@ -70,12 +70,17 @@ a{color:inherit}
   font-weight:600;
   text-decoration:none;
   color:#cbd5e1;
-  border:1px solid rgba(255,255,255,.1);
+  border:1px solid rgba(255,255,255,.14);
   background:rgba(255,255,255,.04);
   transition:all .15s;
 }
 .vts-nav-pill:hover{background:rgba(255,255,255,.12);color:#fff}
-.vts-nav-pill.hl{border-color:rgba(245,158,11,.45);color:#fde68a;background:rgba(245,158,11,.08)}
+.vts-nav-pill.active{
+  border-color:rgba(251,191,36,.6);
+  color:#fde68a;
+  background:rgba(245,158,11,.16);
+  box-shadow:0 0 0 1px rgba(251,191,36,.22);
+}
 .vts-nav-cta{
   padding:9px 16px;
   border-radius:10px;
@@ -123,7 +128,7 @@ a{color:inherit}
 .vts-hero-chip i{width:7px;height:7px;border-radius:50%;background:#10b981;display:inline-block}
 .vts-hero-box h1{
   margin:0 0 16px;
-  font-size:clamp(30px,5vw,50px);
+  font-size:clamp(30px,5vw,48px);
   line-height:1.15;
   font-weight:800;
   letter-spacing:-.02em;
@@ -131,13 +136,13 @@ a{color:inherit}
 .vts-grad-warm{background:linear-gradient(90deg,#fdba74,#f97316);-webkit-background-clip:text;color:transparent}
 .vts-grad-cool{background:linear-gradient(90deg,#7dd3fc,#38bdf8);-webkit-background-clip:text;color:transparent}
 .vts-hero-sub{
-  max-width:680px;
-  margin:0 auto 28px;
+  max-width:720px;
+  margin:0 auto 24px;
   color:#cbd5e1;
-  font-size:16px;
+  font-size:15.5px;
   line-height:1.6;
 }
-.vts-cta-row{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+.vts-cta-row{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
 .vts-btn-main{
   border:0;
   border-radius:14px;
@@ -162,13 +167,15 @@ a{color:inherit}
   background:rgba(255,255,255,.08);
   color:#fff;
   font-weight:700;
-  font-size:14.5px;
+  font-size:14px;
   cursor:pointer;
   display:inline-flex;
   align-items:center;
   gap:8px;
   text-decoration:none;
+  text-align:left;
 }
+.vts-btn-sec small{display:block;font-weight:500;font-size:11.5px;opacity:.85}
 .vts-btn-sec:hover{background:rgba(255,255,255,.15)}
 #dl-status{min-height:22px;font-size:13px;color:#7dd3fc;margin-bottom:16px;font-weight:600}
 .vts-trust-pills{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
@@ -183,7 +190,7 @@ a{color:inherit}
 }
 .vts-trust-pill b{color:#34d399}
 
-/* ---- FEATURE SHOWCASE PANEL (HÌNH 4) ---- */
+/* ---- FEATURE SHOWCASE PANEL ---- */
 .vts-showcase{
   max-width:1100px;
   margin:48px auto 0;
@@ -291,7 +298,7 @@ a{color:inherit}
   font-weight:600;
 }
 
-/* ---- LIGHT GUIDE SECTION (HÌNH 5 & 6) ---- */
+/* ---- LIGHT GUIDE SECTION ---- */
 .vts-guide-zone{max-width:1120px;margin:0 auto;padding:56px 18px 44px;text-align:center}
 .vts-guide-badge{
   display:inline-flex;
@@ -308,7 +315,21 @@ a{color:inherit}
   box-shadow:0 2px 8px rgba(15,23,42,.05);
 }
 .vts-guide-zone h2{margin:14px 0 8px;font-size:clamp(24px,3.5vw,34px);font-weight:800;color:#0f172a}
-.vts-guide-sub{max-width:660px;margin:0 auto 28px;color:#475569;font-size:15px}
+.vts-guide-sub{max-width:740px;margin:0 auto 24px;color:#475569;font-size:15px;line-height:1.55}
+
+.vts-honest-note{
+  max-width:1120px;
+  margin:0 auto 24px;
+  background:#eff6ff;
+  border:1px solid #bfdbfe;
+  border-left:4px solid #1d4ed8;
+  border-radius:14px;
+  padding:14px 18px;
+  text-align:left;
+  color:#1e293b;
+  font-size:13.5px;
+  line-height:1.55;
+}
 
 .vts-gtabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:20px;text-align:left}
 @media(max-width:860px){.vts-gtabs{grid-template-columns:minmax(0,1fr)}}
@@ -361,7 +382,7 @@ a{color:inherit}
 .vts-step-mock{
   margin-top:auto;
   border-radius:14px;
-  padding:16px;
+  padding:14px;
   background:#0f2344;
   color:#fff;
   font-size:12.5px;
@@ -398,11 +419,11 @@ a{color:inherit}
       </div>
     </a>
     <nav class="vts-nav-pills">
-      <a href="#tinh-nang" class="vts-nav-pill">✨ Tính năng phần mềm</a>
-      <a href="#huong-dan" class="vts-nav-pill">⊞ Hướng dẫn cài đặt</a>
-      <a href="#huong-dan" class="vts-nav-pill hl" id="nav-edge-help">🌐 Xử lý lỗi tải về</a>
+      <a href="#tinh-nang" class="vts-nav-pill active" data-nav-pill="features">✨ Tính năng phần mềm</a>
+      <a href="#huong-dan" class="vts-nav-pill" data-nav-pill="guide">⊞ Hướng dẫn cài đặt</a>
+      <a href="#huong-dan" class="vts-nav-pill" data-nav-pill="edge" id="nav-edge-help">🌐 Xử lý lỗi tải về</a>
       <a href="/" class="vts-nav-pill">← Mở bản Web</a>
-      <button type="button" class="vts-nav-cta" id="nav-dl-btn">⬇ Tải về máy</button>
+      <button type="button" class="vts-nav-cta" id="nav-dl-btn">⬇ Tải gói Offline</button>
     </nav>
   </header>
 
@@ -410,13 +431,13 @@ a{color:inherit}
     <div class="vts-hero-emblem">
       <img src="/icons/icon-512.png" alt="Biểu tượng Văn thư số">
     </div>
-    <div class="vts-hero-chip"><i></i> VĂN THƯ SỐ · BẢN CHẠY OFFLINE AN TOÀN CHO WINDOWS 10 / 11</div>
+    <div class="vts-hero-chip"><i></i> VĂN THƯ SỐ · CHẠY CỤC BỘ OFFLINE TRÊN WINDOWS 10 / 11</div>
     <h1>
       Chuẩn hóa thể thức, đặt tên file<br>
       <span class="vts-grad-warm">&amp; xử lý PDF ngay trên</span> <span class="vts-grad-cool">máy tính của bạn.</span>
     </h1>
     <p class="vts-hero-sub">
-      Phiên bản cài đặt &amp; chạy trực tiếp trên máy tính cá nhân giúp anh chị em soạn thảo, rà soát thể thức, quét OCR và ghép tách PDF <b>mà không cần đưa tài liệu nội bộ lên Internet</b>.
+      Tải về trọn bộ chạy Offline (<code>.ZIP</code> kèm kịch bản mở cục bộ <code>.bat</code>) hoặc thêm lối tắt Web App lên màn hình chính trình duyệt để soạn thảo, rà soát và xử lý tài liệu <b>ngay trên máy cá nhân, không đưa tệp nội bộ lên Internet</b>.
     </p>
 
     <div class="vts-cta-row">
@@ -424,11 +445,15 @@ a{color:inherit}
         <span style="font-size:22px">⬇</span>
         <span>
           <b>Tải bộ chạy Offline trên Windows (.ZIP)</b>
-          <small>Chứa đầy đủ app + thư viện PDF/Word cục bộ + file chạy 1 chạm trên Windows</small>
+          <small>Gồm mã ứng dụng + thư viện .docx/PDF + file mở cục bộ Mo_Van_Thu_So_Offline.bat</small>
         </span>
       </button>
       <button type="button" class="vts-btn-sec" id="install-pwa-btn">
-        ⚡ Cài 1-Click lên Desktop (Edge / Chrome)
+        <span style="font-size:18px">⚡</span>
+        <span>
+          <b>Thêm vào màn hình chính (Edge / Chrome)</b>
+          <small>Gắn lối tắt mở nhanh từ trình duyệt web (không phải cài đặt file .exe)</small>
+        </span>
       </button>
     </div>
     <div id="dl-status" aria-live="polite"></div>
@@ -440,7 +465,7 @@ a{color:inherit}
     </div>
   </div>
 
-  <!-- INTERACTIVE FEATURE SHOWCASE (HÌNH 4) -->
+  <!-- INTERACTIVE FEATURE SHOWCASE -->
   <div class="vts-showcase" id="tinh-nang">
     <div class="vts-ftabs">
       <button type="button" class="vts-ftab on" data-ftab="0">
@@ -487,32 +512,39 @@ a{color:inherit}
   </div>
 </section>
 
-<!-- INSTALL GUIDE & TROUBLESHOOTING (HÌNH 5 & 6) -->
+<!-- INSTALL GUIDE & HONEST EXPLANATION -->
 <section class="vts-guide-zone" id="huong-dan">
-  <div class="vts-guide-badge">● CẨM NANG CÀI ĐẶT NHANH &amp; XỬ LÝ LỖI TRÌNH DUYỆT</div>
-  <h2>Hướng dẫn cài đặt (Windows) &amp; Sử dụng Offline</h2>
-  <p class="vts-guide-sub">Chọn một trong các thẻ bên dưới tùy theo cách bạn cài đặt hoặc thông báo hiển thị trên Windows / Microsoft Edge:</p>
+  <div class="vts-guide-badge">● HƯỚNG DẪN THỰC TẾ SỬ DỤNG TRÊN MÁY TÍNH WINDOWS &amp; TRÌNH DUYỆT</div>
+  <h2>Hướng dẫn mở gói Offline &amp; Thêm vào màn hình chính</h2>
+  <p class="vts-guide-sub">Chọn đúng trường hợp bạn đang thao tác bên dưới:</p>
+
+  <div class="vts-honest-note">
+    <b>Thông tin minh bạch về gói tải xuống (.ZIP &amp; .bat — không có file .exe):</b><br>
+    • Ứng dụng được đóng gói dưới dạng bộ mã nguồn web cục bộ trong tệp <code>VanThuSo_DaNang_Offline_Windows.zip</code> (gồm <code>index.html</code>, <code>patch.js</code>, <code>features.js</code>, <code>tools.js</code>, thư mục <code>libs/</code>, <code>icons/</code>, hướng dẫn <code>HUONG_DAN_CHAY_OFFLINE.txt</code> và tệp mở nhanh <code>Mo_Van_Thu_So_Offline.bat</code>), <b>không phải tệp cài đặt <code>.exe</code></b>.<br>
+    • Tệp <code>Mo_Van_Thu_So_Offline.bat</code> là văn bản thuần (có thể nhấp chuột phải → <i>Edit</i> mở bằng Notepad để kiểm tra từng dòng). Khi chạy, tệp chỉ mở một máy chủ nội bộ cục bộ ngay trên máy bạn tại <code>http://127.0.0.1:8787/</code> rồi bật cửa sổ Edge/Chrome ở chế độ ứng dụng; không chỉnh sửa Registry, không cài tiến trình chạy ngầm và không gửi dữ liệu ra Internet.<br>
+    • Khi chạy bằng gói Offline tại <code>127.0.0.1:8787</code> hoặc mở từ lối tắt màn hình chính (Standalone), nút <i>"Tải &amp; Cài bản Máy tính"</i> trên thanh tiêu đề sẽ tự động ẩn đi.
+  </div>
 
   <div class="vts-gtabs">
     <button type="button" class="vts-gtab on" data-gtab="zip">
       <div class="vts-gtab-ico" style="background:#dbeafe;color:#1d4ed8">⊞</div>
       <div>
-        <b>1. Chạy bộ Offline trên Windows (.ZIP)</b>
-        <span>Giải nén và mở cửa sổ phần mềm riêng, chạy ngay cả khi ngắt mạng Internet</span>
+        <b>1. Chạy gói Offline từ tệp .ZIP tải về</b>
+        <span>Giải nén thư mục và chạy Mo_Van_Thu_So_Offline.bat khi mất mạng</span>
       </div>
     </button>
     <button type="button" class="vts-gtab" data-gtab="pwa">
       <div class="vts-gtab-ico" style="background:#e0f2fe;color:#0284c7">⚡</div>
       <div>
-        <b>2. Cài App trực tiếp từ Edge / Chrome</b>
-        <span>Tạo icon ngoài Desktop &amp; Start Menu, không cần tải file .exe hay giải nén</span>
+        <b>2. Thêm vào màn hình chính (Edge / Chrome)</b>
+        <span>Gắn lối tắt Web App từ trình duyệt, không cần giải nén hay chạy .bat</span>
       </div>
     </button>
     <button type="button" class="vts-gtab" data-gtab="edge">
       <div class="vts-gtab-ico" style="background:#dcfce7;color:#15803d">🛡</div>
       <div>
-        <b>3. Xử lý cảnh báo trên Edge / SmartScreen</b>
-        <span>Khi thấy "isn't commonly downloaded" hoặc "Windows protected your PC"</span>
+        <b>3. Xử lý khi trình duyệt / Windows hỏi xác nhận</b>
+        <span>Cách giữ tệp .zip trên Edge hoặc cho phép chạy tệp .bat lần đầu</span>
       </div>
     </button>
   </div>
@@ -532,14 +564,33 @@ a{color:inherit}
   const $ = s => document.querySelector(s);
   const $$ = s => [...document.querySelectorAll(s)];
 
-  /* ---- 1. Feature Showcase Tabs (Hình 4) ---- */
+  /* ---- Top Nav Active Highlight (only clicked pill lights up cleanly) ---- */
+  function setActiveNavPill(key) {
+    $$('[data-nav-pill]').forEach(p => {
+      p.classList.toggle('active', p.dataset.navPill === key);
+    });
+  }
+  $$('[data-nav-pill]').forEach(p => {
+    p.addEventListener('click', () => {
+      setActiveNavPill(p.dataset.navPill);
+      if (p.dataset.navPill === 'edge') {
+        $$('[data-gtab]').forEach(b => b.classList.toggle('on', b.dataset.gtab === 'edge'));
+        renderGuide('edge');
+      } else if (p.dataset.navPill === 'guide') {
+        $$('[data-gtab]').forEach(b => b.classList.toggle('on', b.dataset.gtab === 'zip'));
+        renderGuide('zip');
+      }
+    });
+  });
+
+  /* ---- 1. Feature Showcase Tabs ---- */
   const FEATURE_PANELS = [
     {
       title: '⚡ TÍNH NĂNG 01 · QUÉT & CHUẨN HÓA TỰ ĐỘNG',
-      badge: '✨ Chạm xem chuyển đổi 1 chạm',
+      badge: '✨ Kiểm định song song NĐ 30 & HD 05',
       rows: [
         { k: '01 · Phông & Cỡ chữ', bad: 'Calibri / Arial 11pt', good: '✓ Times New Roman 13–14pt', law: 'Phụ lục I · NĐ30' },
-        { k: '02 · Lề trang A4', bad: 'Lề mặc định 25,4mm', good: '✓ Trên 20 · Dưới 20 · Trái 30 · Phải 15–20mm', law: 'Điều 9 · NĐ30' },
+        { k: '02 · Lề trang A4', bad: 'Lề mặc định 25,4mm', good: '✓ Trên 20 · Dưới 20 · Trái 30 · Phải 20mm', law: 'Điều 9 · NĐ30' },
         { k: '03 · Đoạn văn & Dòng', bad: 'Không lùi dòng, sát đoạn', good: '✓ Lùi đầu dòng 1,27cm · Cách đoạn 6pt', law: 'Mục II.7 · NĐ30' },
         { k: '04 · Quốc hiệu & Chữ ký', bad: 'Lệch bảng, gạch chân quá dài', good: '✓ Căn chuẩn đường kẻ chân & Nơi nhận 11pt', law: 'NĐ30 & HD05' }
       ]
@@ -592,94 +643,94 @@ a{color:inherit}
   });
   renderFeaturePanel(0);
 
-  /* ---- 2. Guide Tabs (Hình 5 & Hình 6) ---- */
+  /* ---- 2. Honest Real-World Guide Tabs ---- */
   const GUIDE_DATA = {
     zip: {
-      title: 'Hướng dẫn mở Bộ chạy Offline trên Windows 10 / 11 (.ZIP)',
-      sub: 'Thực hiện 3 bước dưới đây sau khi tải tệp VanThuSo_DaNang_Offline_Windows.zip — dùng trọn vẹn không cần Internet',
-      pill: 'Không cần cài đặt phức tạp',
+      title: 'Cách sử dụng gói Offline từ tệp VanThuSo_DaNang_Offline_Windows.zip',
+      sub: 'Khớp đúng 100% danh sách tệp có thật trong gói .ZIP (không phải file .exe) — chạy cục bộ hoàn toàn khi mất mạng',
+      pill: 'Kiểm tra được từng dòng bằng Notepad',
       steps: [
         {
-          tag: 'BƯỚC 1 · ZIP',
-          title: 'Giải nén tệp vừa tải về',
-          desc: 'Mở thư mục <b>Downloads</b>, nhấp chuột phải vào tệp <b>VanThuSo_DaNang_Offline_Windows.zip</b> → chọn <b>Extract All...</b> (Giải nén) ra một thư mục riêng (ví dụ ổ D hoặc Desktop).',
+          tag: 'BƯỚC 1 · GIẢI NÉN',
+          title: 'Giải nén toàn bộ tệp .ZIP ra thư mục',
+          desc: 'Vào <b>Downloads</b>, chuột phải tệp <b>VanThuSo_DaNang_Offline_Windows.zip</b> → chọn <b>Extract All...</b>. Thư mục giải nén sẽ gồm: <code>icons</code>, <code>libs</code>, <code>index.html</code>, <code>patch.js</code>, <code>features.js</code>, <code>tools.js</code>, <code>HUONG_DAN_CHAY_OFFLINE.txt</code> và <code>Mo_Van_Thu_So_Offline.bat</code>.',
           mock: `<div class="vts-mock-win">
-            <div style="font-weight:700;margin-bottom:6px;display:flex;justify-content:space-between"><span>Downloads</span><span>📁</span></div>
-            <div style="padding:8px;border-radius:7px;background:#f1f5f9;border:1px solid #cbd5e1">
-              <b>VanThuSo_DaNang_Offline_Windows.zip</b><br>
-              <span style="color:#2563eb;text-decoration:underline;font-weight:600">Chuột phải → Extract All (Giải nén) 👉</span>
+            <div style="font-weight:700;margin-bottom:6px">Thư mục sau khi giải nén:</div>
+            <div style="font-size:11.5px;line-height:1.5;color:#334155">
+              📁 icons &nbsp;|&nbsp; 📁 libs<br>
+              📄 index.html, patch.js, features.js, tools.js<br>
+              ⚙ <b>Mo_Van_Thu_So_Offline.bat</b>
             </div>
           </div>`
         },
         {
-          tag: 'BƯỚC 2 · BAT',
-          title: 'Chạy Mo_Van_Thu_So_Offline.bat',
-          desc: 'Mở thư mục vừa giải nén và nhấp đúp tệp <b>Mo_Van_Thu_So_Offline.bat</b>. Nếu hiện bảng xanh Windows, bấm <b>More info</b> → <b>Run anyway</b> để chạy.',
+          tag: 'BƯỚC 2 · CHẠY .BAT',
+          title: 'Nhấp đúp Mo_Van_Thu_So_Offline.bat',
+          desc: 'Có thể nhấp chuột phải → <i>Edit</i> xem nội dung tệp nếu muốn kiểm tra độ an toàn. Khi nhấp đúp mở tệp, nếu Windows hiện bảng xanh xác nhận file tải từ Internet, bấm <b>More info</b> → <b>Run anyway</b>.',
           mock: `<div class="vts-mock-ss">
-            <div style="font-weight:700;margin-bottom:6px">Windows protected your PC</div>
-            <div style="display:inline-block;background:#eab308;color:#0f172a;padding:4px 10px;border-radius:6px;font-weight:700;margin-bottom:6px">1. Bấm "More info"</div><br>
-            <div style="display:inline-block;background:#fff;color:#0f172a;border:2px solid #ef4444;padding:4px 10px;border-radius:6px;font-weight:700">2. Bấm "Run anyway"</div>
+            <div style="font-weight:700;margin-bottom:4px">Chỉ mở máy chủ nội bộ PowerShell</div>
+            <div style="font-size:11.5px;opacity:.92;margin-bottom:6px">Nếu Windows hỏi xác nhận mở tệp tải từ mạng:</div>
+            <span style="display:inline-block;background:#eab308;color:#0f172a;padding:3px 9px;border-radius:6px;font-weight:700">More info → Run anyway</span>
           </div>`
         },
         {
-          tag: 'BƯỚC 3 · DESKTOP',
-          title: 'Dùng cửa sổ riêng & ghim Taskbar',
-          desc: 'Ứng dụng tự mở cửa sổ phần mềm độc lập trên nền máy chủ nội bộ <code>127.0.0.1</code> (không đưa dữ liệu ra Internet). Có thể chuột phải icon dưới Taskbar chọn <b>Pin to taskbar</b>.',
+          tag: 'BƯỚC 3 · SỬ DỤNG',
+          title: 'Làm việc trên cửa sổ cục bộ 127.0.0.1:8787',
+          desc: 'Trình duyệt Edge/Chrome tự bật cửa sổ riêng ở địa chỉ <code>http://127.0.0.1:8787/</code> (chỉ chạy trên máy bạn). Giữ cửa sổ dòng lệnh đen thu nhỏ dưới Taskbar trong lúc dùng; khi xong chỉ cần đóng lại.',
           mock: `<div class="vts-mock-win" style="text-align:center">
-            <div style="font-weight:800;color:#1e3a8a;margin-bottom:4px">Văn thư số Đà Nẵng (Offline)</div>
-            <div style="font-size:11.5px;color:#475569;margin-bottom:8px">Đang chạy an toàn tại 127.0.0.1:8787</div>
-            <span style="display:inline-block;background:#10b981;color:#fff;padding:5px 12px;border-radius:7px;font-weight:700">✓ Sẵn sàng soạn thảo &amp; xử lý PDF</span>
+            <div style="font-weight:800;color:#1e3a8a;margin-bottom:4px">Đang chạy tại 127.0.0.1:8787</div>
+            <div style="font-size:11.5px;color:#475569;margin-bottom:6px">Nút "Tải & Cài bản Máy tính" được tự động ẩn</div>
+            <span style="display:inline-block;background:#10b981;color:#fff;padding:4px 10px;border-radius:7px;font-weight:700">✓ Hoạt động không cần Internet</span>
           </div>`
         }
       ]
     },
     pwa: {
-      title: 'Hướng dẫn cài đặt 1-Click thành App Desktop (Edge / Chrome)',
-      sub: 'Cách nhanh nhất để tạo biểu tượng ngoài màn hình chính & tự cập nhật khi có phiên bản mới',
-      pill: 'Không bao giờ bị cảnh báo SmartScreen',
+      title: 'Thêm lối tắt Văn thư số vào màn hình chính từ Edge hoặc Chrome',
+      sub: 'Lưu ý: đây là tính năng gắn lối tắt ứng dụng web (PWA) của trình duyệt để mở như một cửa sổ riêng, KHÔNG phải cài file .exe',
+      pill: 'Không tải tệp .zip/.bat, không cảnh báo Windows',
       steps: [
         {
           tag: 'BƯỚC 1 · TRÌNH DUYỆT',
-          title: 'Bấm "Cài 1-Click" hoặc biểu tượng (⊕)',
-          desc: 'Bấm nút <b>⚡ Cài 1-Click lên Desktop</b> ở đầu trang này, hoặc nhìn bên phải thanh địa chỉ Microsoft Edge / Google Chrome sẽ thấy biểu tượng <b>App available (⊕)</b>.',
+          title: 'Bấm "Thêm vào màn hình chính" hoặc biểu tượng (⊕)',
+          desc: 'Bấm nút <b>⚡ Thêm vào màn hình chính</b> phía trên, hoặc nhìn góc phải thanh địa chỉ Microsoft Edge / Chrome bấm biểu tượng <b>(⊕)</b>. Trên Edge cũng có thể vào <b>Menu (⋯) → Apps → Install this site as an app</b>.',
           mock: `<div class="vts-mock-win">
             <div style="font-size:11.5px;color:#64748b;margin-bottom:4px">Thanh địa chỉ Edge / Chrome:</div>
             <div style="padding:7px 10px;border-radius:8px;background:#f1f5f9;display:flex;justify-content:space-between;align-items:center">
               <span>vanthuso.xuanthang.io.vn</span>
-              <span style="background:#2563eb;color:#fff;padding:2px 8px;border-radius:6px;font-weight:700">⊕ Cài đặt</span>
+              <span style="background:#2563eb;color:#fff;padding:2px 8px;border-radius:6px;font-weight:700">⊕</span>
             </div>
           </div>`
         },
         {
           tag: 'BƯỚC 2 · XÁC NHẬN',
-          title: 'Chọn Install (Cài đặt)',
-          desc: 'Hộp thoại nhỏ xuất hiện hỏi <i>"Install Văn thư số?"</i> — nhấn nút <b>Install</b>. Trong Edge có thể vào <b>Menu (⋯) → Apps → Install this site as an app</b>.',
+          title: 'Chọn nút Install / Thêm',
+          desc: 'Trình duyệt sẽ hỏi xác nhận gắn lối tắt website vào màn hình Desktop và Start Menu — bấm đồng ý. Trình duyệt đồng thời lưu sẵn bộ nhớ đệm để dùng được khi mất mạng tạm thời.',
           mock: `<div class="vts-mock-win" style="text-align:center">
-            <div style="font-weight:700;margin-bottom:8px">Install "Văn thư số Đà Nẵng"?</div>
-            <span style="display:inline-block;background:#2563eb;color:#fff;padding:6px 14px;border-radius:7px;font-weight:700">Install</span>
-            <span style="display:inline-block;background:#e2e8f0;color:#334155;padding:6px 12px;border-radius:7px;margin-left:6px">Cancel</span>
+            <div style="font-weight:700;margin-bottom:6px">Install "Văn thư số thành phố Đà Nẵng"?</div>
+            <span style="display:inline-block;background:#2563eb;color:#fff;padding:5px 12px;border-radius:7px;font-weight:700">Install</span>
           </div>`
         },
         {
-          tag: 'BƯỚC 3 · SỬ DỤNG',
-          title: 'Mở từ Desktop như Word / Excel',
-          desc: 'Biểu tượng <b>Văn thư số</b> xuất hiện ngoài Desktop và Start Menu, chạy cửa sổ riêng không có thanh trình duyệt và tự lưu bộ nhớ đệm dùng Offline.',
+          tag: 'BƯỚC 3 · CỬA SỔ RIÊNG',
+          title: 'Mở nhanh từ biểu tượng ngoài màn hình',
+          desc: 'Mỗi lần mở từ lối tắt, trang chạy trong cửa sổ gọn không vướng tab trình duyệt và tự động cập nhật khi có phiên bản mới trên web.',
           mock: `<div class="vts-mock-win" style="text-align:center">
-            <div style="font-weight:800;color:#15803d;margin-bottom:4px">✓ Đã cài xong lên Desktop</div>
-            <div style="font-size:11.5px;color:#475569">Mở ngay từ màn hình chính kể cả khi mất mạng</div>
+            <div style="font-weight:800;color:#15803d;margin-bottom:4px">✓ Đã gắn lên màn hình chính</div>
+            <div style="font-size:11.5px;color:#475569">Tự động ẩn nút Tải &amp; Cài bản Máy tính khi mở ở chế độ này</div>
           </div>`
         }
       ]
     },
     edge: {
-      title: 'Xử lý cảnh báo khi tải về trên Microsoft Edge hoặc Windows 11',
-      sub: 'Vì gói Offline chứa tệp chạy cục bộ (.bat) do đơn vị tự đóng gói, trình duyệt có thể hỏi xác nhận an toàn 1 lần đầu tiên',
-      pill: 'Chỉ cần làm 1 lần khi tải về',
+      title: 'Xử lý khi Microsoft Edge hoặc Windows cảnh báo về tệp .ZIP / .BAT',
+      sub: 'Trình duyệt và Windows thường gắn cờ cảnh báo chung đối với mọi tệp nén chứa file script (.bat) mới tải từ mạng Internet',
+      pill: 'Minh bạch — tự kiểm tra được mã lệnh',
       steps: [
         {
           tag: 'BƯỚC 1 · EDGE',
-          title: 'Bấm "Keep" nếu Edge hỏi giữ tệp',
-          desc: 'Ở góc phải thanh tải xuống Microsoft Edge, di chuột vào tệp vừa tải → bấm dấu ba chấm <b>(⋯)</b> → chọn <b>Keep (Giữ lại)</b>.',
+          title: 'Chọn Keep → Keep anyway trên thanh Downloads',
+          desc: 'Nếu Microsoft Edge báo tệp <code>.zip</code> ít được tải xuống: di chuột lên dòng thông báo ở góc phải trình duyệt → bấm dấu ba chấm <b>(⋯)</b> → chọn <b>Keep</b> → <b>Keep anyway</b>.',
           mock: `<div class="vts-mock-win">
             <div style="font-weight:700;margin-bottom:6px">Downloads · Microsoft Edge</div>
             <div style="padding:8px;border-radius:7px;background:#fef3c7;border:1px solid #f59e0b">
@@ -690,23 +741,23 @@ a{color:inherit}
         },
         {
           tag: 'BƯỚC 2 · UNBLOCK',
-          title: 'Bỏ khóa tệp ZIP trước khi giải nén',
-          desc: 'Chuột phải vào tệp <code>.zip</code> vừa tải → chọn <b>Properties</b> → tích vào ô <b>Unblock</b> (nếu có) ở góc dưới bên phải → bấm <b>OK</b> rồi mới giải nén.',
+          title: 'Bỏ dấu khóa tải từ mạng (nếu cần)',
+          desc: 'Chuột phải vào tệp <code>.zip</code> (hoặc <code>Mo_Van_Thu_So_Offline.bat</code> sau khi giải nén) → chọn <b>Properties</b> → tích ô <b>Unblock</b> (nếu thấy ở dưới cùng) → <b>OK</b>.',
           mock: `<div class="vts-mock-win">
             <div style="font-weight:700;margin-bottom:6px">Properties → General</div>
             <div style="padding:7px;background:#f1f5f9;border-radius:6px">
-              Security: This file came from another computer...<br>
+              Security: File came from another computer<br>
               <b>[✓] Unblock</b> → <b>Apply / OK</b>
             </div>
           </div>`
         },
         {
-          tag: 'BƯỚC 3 · AN TOÀN',
-          title: 'Hoặc dùng Bản Cài đặt PWA không cảnh báo',
-          desc: 'Nếu máy tính bị khóa quyền chạy file script (.bat) bởi quản trị IT hoặc Smart App Control, hãy bấm nút <b>⚡ Cài 1-Click lên Desktop</b> ở phía trên để dùng bản trình duyệt độc lập.',
+          tag: 'BƯỚC 3 · PHƯƠNG ÁN DỰ PHÒNG',
+          title: 'Nếu máy cơ quan khóa file .bat',
+          desc: 'Một số máy tính đơn vị do bộ phận IT khóa không cho chạy tệp <code>.bat</code> hoặc PowerShell: hãy chuyển sang dùng <b>Cách 2 (Thêm vào màn hình chính từ Edge/Chrome)</b> ở thẻ bên cạnh — không cần chạy script.',
           mock: `<div class="vts-mock-win" style="text-align:center">
-            <div style="font-weight:700;color:#1e3a8a;margin-bottom:6px">Phương án thay thế an toàn</div>
-            <span style="display:inline-block;background:#f97316;color:#fff;padding:5px 12px;border-radius:7px;font-weight:700">⚡ Cài App trực tiếp qua Edge</span>
+            <div style="font-weight:700;color:#1e3a8a;margin-bottom:6px">Không bị khóa quyền Script</div>
+            <span style="display:inline-block;background:#0284c7;color:#fff;padding:5px 12px;border-radius:7px;font-weight:700">⚡ Dùng lối tắt Edge / Chrome</span>
           </div>`
         }
       ]
@@ -740,13 +791,9 @@ a{color:inherit}
       renderGuide(btn.dataset.gtab);
     };
   });
-  $('#nav-edge-help').addEventListener('click', () => {
-    $$('[data-gtab]').forEach(b => b.classList.toggle('on', b.dataset.gtab === 'edge'));
-    renderGuide('edge');
-  });
   renderGuide('zip');
 
-  /* ---- 3. PWA 1-Click Install ---- */
+  /* ---- 3. Add to Home Screen / Web App Shortcut ---- */
   let deferredPrompt = null;
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
@@ -761,12 +808,13 @@ a{color:inherit}
         const res = await deferredPrompt.userChoice;
         deferredPrompt = null;
         if (res && res.outcome === 'accepted') {
-          st.textContent = '✓ Đã cài đặt Văn thư số thành công lên Desktop!';
+          st.textContent = '✓ Đã thêm lối tắt Văn thư số vào màn hình chính!';
           return;
         }
       } catch (_) {}
     }
-    st.textContent = 'Hãy nhấn biểu tượng Cài đặt (⊕) ở góc phải thanh địa chỉ Edge/Chrome hoặc chọn "Apps → Install this site as an app".';
+    st.textContent = 'Hãy nhấn biểu tượng (⊕) ở góc phải thanh địa chỉ Edge/Chrome hoặc vào Menu (⋯) → Apps → Install this site as an app.';
+    setActiveNavPill('guide');
     $$('[data-gtab]').forEach(b => b.classList.toggle('on', b.dataset.gtab === 'pwa'));
     renderGuide('pwa');
     $('#huong-dan').scrollIntoView({ behavior: 'smooth' });
@@ -903,7 +951,7 @@ a{color:inherit}
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(u), 15000);
-      st.textContent = '✓ Đã tải xong VanThuSo_DaNang_Offline_Windows.zip — hãy giải nén và chạy Mo_Van_Thu_So_Offline.bat!';
+      st.textContent = '✓ Đã tải xong VanThuSo_DaNang_Offline_Windows.zip — giải nén và mở Mo_Van_Thu_So_Offline.bat!';
     } catch (err) {
       st.textContent = 'Lỗi đóng gói: ' + (err && err.message ? err.message : err);
     } finally {

@@ -46,9 +46,10 @@
   .vts-hero h2{margin:0 0 6px;font-size:26px;font-weight:800;letter-spacing:-.01em}
   .vts-hero p{margin:0;opacity:.86;font-size:14px;max-width:600px}
   .vts-hero-art{flex:none;width:110px;height:110px;border-radius:20px;background:rgba(255,255,255,.72);border:1px solid rgba(180,83,9,.2);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(180,83,9,.12)}
-  @media(max-width:720px){.vts-hero{padding:18px;flex-direction:column;align-items:flex-start}.vts-hero h2{font-size:21px}.vts-hero-art{display:none}}
+  @media(max-width:720px){.vts-hero{padding:18px;flex-direction:column;align-items:flex-start}.vts-hero h2{font-size:21px}.vts-hero-art{display:none}.vts-hero-art-photo{width:100%!important}}
   .vts-tool-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-  @media(max-width:900px){.vts-tool-row{grid-template-columns:minmax(0,1fr)}}
+  .vts-tool-row.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+  @media(max-width:900px){.vts-tool-row,.vts-tool-row.two{grid-template-columns:minmax(0,1fr)}}
   .vts-tcard{background:var(--cd);border:1px solid var(--bd);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;transition:transform .16s,box-shadow .16s,border-color .16s;cursor:pointer}
   .vts-tcard:hover{transform:translateY(-2px);border-color:#f97316;box-shadow:0 10px 24px rgba(15,23,42,.08)}
   .vts-tcard-vis{background:linear-gradient(155deg,#0f2344 0%,#1a3661 100%);color:#fff;padding:14px 16px;min-height:116px;display:flex;flex-direction:column;justify-content:space-between;position:relative}
@@ -1462,15 +1463,24 @@
     (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
     window.navigator.standalone === true;
 
+  const isOfflineDesktopRunner = () =>
+    (location.hostname === '127.0.0.1' && location.port === '8787') ||
+    location.protocol === 'file:';
+
   function updateNetworkAndInstallUI() {
     const netBadge = q('#vts-net-badge');
     if (netBadge) {
       netBadge.style.display = navigator.onLine === false ? '' : 'none';
     }
+    const alreadyDesktopApp = isStandalone() || isOfflineDesktopRunner();
+    const guideBtn = q('#vts-app-guide');
+    if (guideBtn) {
+      guideBtn.style.display = alreadyDesktopApp ? 'none' : 'inline-flex';
+    }
     const instBtn = q('#vts-install-btn');
     if (instBtn) {
       const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent || '');
-      if (isStandalone()) {
+      if (alreadyDesktopApp) {
         instBtn.style.display = 'none';
       } else if (deferredInstallPrompt || isIos) {
         instBtn.style.display = '';
@@ -1482,40 +1492,33 @@
     const ov = q('#vts-modal');
     if (!ov) return;
     const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent || '');
-    const standalone = isStandalone();
+    const standalone = isStandalone() || isOfflineDesktopRunner();
 
     ov.innerHTML = `<div class="vts-dlg wide" role="dialog" aria-modal="true">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
-        <h3 style="margin:0">Cài đặt Văn thư số lên máy tính / điện thoại &amp; Sử dụng Offline</h3>
+        <h3 style="margin:0">Thêm vào màn hình chính từ trình duyệt &amp; Chạy Offline</h3>
         <button type="button" class="btn" id="pwa-close">Đóng</button>
       </div>
 
       <div class="it ok" style="margin:0 0 10px">
-        <b>1. Cài đặt trực tiếp để dùng như Word / Excel (không cần file .exe, không cảnh báo bảo mật)</b><br>
+        <b>1. Thêm lối tắt vào màn hình chính từ trình duyệt web (không phải file .exe)</b><br>
         ${standalone
-          ? '<span style="color:var(--ok)">✓ Bạn đang chạy ở chế độ ứng dụng độc lập trên thiết bị.</span>'
+          ? '<span style="color:var(--ok)">✓ Bạn đang mở Văn thư số ở chế độ ứng dụng riêng trên thiết bị.</span>'
           : isIos
             ? 'Trên iPhone/iPad (Safari): nhấn nút <b>Chia sẻ (Share ⬆)</b> → chọn <b>Thêm vào MH chính (Add to Home Screen)</b>.'
-            : 'Trên máy tính (Microsoft Edge / Google Chrome) hoặc Android: bấm nút <b>Cài đặt lên máy</b> ngay bên dưới, hoặc bấm biểu tượng <b>Cài đặt (⊕)</b> ở góc phải thanh địa chỉ trình duyệt (Edge: <i>Menu ⋯ → Apps → Install this site as an app</i>).'
+            : 'Trên máy tính (Microsoft Edge / Google Chrome) hoặc Android: thao tác này giúp tạo lối tắt mở nhanh như một cửa sổ riêng từ trình duyệt (Edge: <i>Menu ⋯ → Apps → Install this site as an app</i>).'
         }
-        ${!standalone && deferredInstallPrompt ? '<div style="margin-top:8px"><button type="button" class="btn p" id="pwa-trigger-prompt">⬇ Cài đặt ngay lên thiết bị</button></div>' : ''}
+        ${!standalone && deferredInstallPrompt ? '<div style="margin-top:8px"><button type="button" class="btn p" id="pwa-trigger-prompt">⬇ Thêm vào màn hình chính</button></div>' : ''}
       </div>
 
       <div class="it ok" style="margin:0 0 10px">
-        <b>2. Dùng khi mất mạng (Offline) &amp; Trợ lý AI biên tập văn bản</b><br>
-        • <b>Các chức năng chạy 100% Offline:</b> Soạn thảo, Xem trước, Rà soát NĐ 30/2020 &amp; HD 05-HD/VPTW, Lưu lịch sử cục bộ, Xuất file Word (<code>.docx</code>), Đổi tên hàng loạt &amp; Xử lý PDF cục bộ.<br>
-        • <b>Biên tập nội dung bằng AI:</b> Các công cụ AI trực tuyến (AI Tự động, Gemini, ChatGPT, Claude...) chạy trên máy chủ đám mây nên <b>cần có Internet</b>. Nếu muốn biên tập AI <b>hoàn toàn Offline trên máy tính</b>, cài phần mềm <b>Ollama</b> miễn phí (<code>ollama pull qwen2.5:7b</code>) rồi chọn mục <b>AI Cục bộ Offline (Ollama)</b> trong khung Trợ lý AI.<br>
+        <b>2. Sử dụng Offline trên máy tính</b><br>
+        • <b>Các chức năng xử lý cục bộ trên máy:</b> Soạn thảo, Xem trước, Rà soát NĐ 30/2020/NĐ-CP &amp; HD 05-HD/VPTW, Lưu lịch sử, Xuất file Word (<code>.docx</code>), Đổi tên hàng loạt &amp; Công cụ PDF.<br>
+        • Nếu muốn tải trọn bộ về thư mục trên Windows để mở bằng tệp <code>.bat</code> khi không có Internet, hãy mở mục <a href="/cai-dat.html"><b>Tải &amp; Cài bản Máy tính</b></a>.<br>
         <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-          <button type="button" class="btn" id="pwa-prefetch-offline">⬇ Tải sẵn thư viện xử lý (.docx, PDF, OCR) để dùng Offline</button>
+          <button type="button" class="btn" id="pwa-prefetch-offline">⬇ Lưu sẵn thư viện (.docx, PDF) vào bộ nhớ trình duyệt</button>
           <span id="pwa-prefetch-msg" class="mu" style="font-size:12px"></span>
         </div>
-      </div>
-
-      <div class="it wa" style="margin:0">
-        <b>3. Về cảnh báo Windows khi mở file cài đặt riêng (<code>DDIF_Office_v2.0_Setup.exe — Publisher: Unknown</code>)</b><br>
-        Hộp thoại <i>"Do you want to allow this app from an unknown publisher to make changes to your device?"</i> là cơ chế bảo vệ UAC bắt buộc của hệ điều hành Windows đối với tệp <code>.exe</code> <b>chưa được ký số (Unsigned)</b>. Website không thể tự tắt cảnh báo này của Windows.<br>
-        • <b>Giải pháp khuyên dùng:</b> Cài bản <b>Văn thư số</b> ở mục 1 phía trên (tạo icon Desktop/Start Menu chạy riêng như phần mềm văn phòng, <b>không bao giờ bị cảnh báo Unknown Publisher</b> và tự cập nhật khi đẩy code mới lên GitHub).<br>
-        • <b>Nếu bắt buộc phát hành file <code>.exe</code> riêng:</b> Nhà phát triển phải ký số Authenticode cho file <code>DDIF_Office_v2.0_Setup.exe</code> bằng chứng thư số Code Signing hợp lệ (<b>Azure Trusted Signing</b> hoặc chứng thư <b>OV/EV Code Signing</b> qua lệnh <code>signtool sign /fd SHA256</code>) trước khi phân phối.
       </div>
     </div>`;
 
@@ -1603,289 +1606,97 @@
   updateNetworkAndInstallUI();
 
   /* ========================================================================
-   * PHẦN 5: MÀN HÌNH CHÀO MỪNG (HÌNH 1) & TRANG CHỦ TÁC VỤ NHANH (HÌNH 2)
+   * PHẦN 5: TRANG CHỦ GIỚI THIỆU TỔNG QUAN WEBSITE
    * ======================================================================== */
-  const WELCOME_SKIP_KEY = 'vts-welcome-skip';
-  let homeInputTab = 'file'; // file | paste
-
-  function openWelcomeModal() {
-    const ov = q('#vts-modal');
-    if (!ov) return;
-    let skipped = false;
-    try { skipped = localStorage.getItem(WELCOME_SKIP_KEY) === '1'; } catch (_) {}
-
-    ov.innerHTML = `<div class="vts-wlc-dlg" role="dialog" aria-modal="true" aria-label="Chào mừng đến với Văn thư số thành phố Đà Nẵng">
-      <div class="vts-wlc-top">
-        <div class="vts-wlc-photo">
-          <img src="/icons/welcome-hero.jpg" alt="Văn thư số thành phố Đà Nẵng">
-        </div>
-        <div class="vts-wlc-body">
-          <button type="button" class="vts-wlc-close" id="vts-wlc-x" title="Đóng">✕</button>
-          <div style="display:flex;align-items:center;gap:10px;padding-right:34px">
-            <img src="/icons/icon-192.png" alt="Logo" style="width:42px;height:42px;border-radius:10px;box-shadow:0 4px 12px rgba(30,58,138,.2)">
-            <div>
-              <div style="font-size:18px;font-weight:800;color:var(--pr);line-height:1.15">VĂN THƯ SỐ</div>
-              <div class="mu" style="font-size:11.5px;font-weight:700;letter-spacing:.03em">TRỢ LÝ SOẠN THẢO &amp; CHUẨN HÓA VĂN BẢN ĐÀ NẴNG</div>
-            </div>
-          </div>
-
-          <div class="vts-wlc-feat">
-            <div class="vts-wlc-ico" style="background:rgba(37,99,235,.12);color:#2563eb">📄</div>
-            <div>
-              <b style="font-size:13.5px">Kiểm tra thể thức &amp; chính tả</b>
-              <div class="mu" style="font-size:12px">Đúng NĐ 30/2020/NĐ-CP &amp; HD 05-HD/VPTW, hạn chế tối đa lỗi lặt vặt.</div>
-            </div>
-          </div>
-
-          <div class="vts-wlc-feat">
-            <div class="vts-wlc-ico" style="background:rgba(14,165,233,.12);color:#0284c7">🏷</div>
-            <div>
-              <b style="font-size:13.5px">Nhận diện &amp; chuẩn hóa tên tệp</b>
-              <div class="mu" style="font-size:12px">Tự động tách ngày, số hiệu, trích yếu thành tên lưu trữ khoa học.</div>
-            </div>
-          </div>
-
-          <div class="vts-wlc-feat">
-            <div class="vts-wlc-ico" style="background:rgba(249,115,22,.12);color:#ea580c">📑</div>
-            <div>
-              <b style="font-size:13.5px">Xử lý PDF &amp; OCR cục bộ</b>
-              <div class="mu" style="font-size:12px">Tách, gộp, nén dung lượng, xoay trang, lọc trang trắng &amp; quét OCR bản scan.</div>
-            </div>
-          </div>
-
-          <div class="vts-wlc-feat">
-            <div class="vts-wlc-ico" style="background:rgba(16,185,129,.12);color:#059669">📚</div>
-            <div>
-              <b style="font-size:13.5px">Tra cứu quy chuẩn &amp; chạy Offline</b>
-              <div class="mu" style="font-size:12px">Nghị định, hướng dẫn, mẫu văn bản hành chính &amp; bản cài riêng trên máy tính.</div>
-            </div>
-          </div>
-
-          <button type="button" class="vts-cta-orange" id="vts-wlc-start" style="justify-content:center;width:100%;padding:12px 16px;font-size:14.5px;margin-top:2px">Bắt đầu chuẩn hóa văn bản →</button>
-          <label style="display:flex;align-items:center;justify-content:center;gap:7px;margin:2px 0 0;cursor:pointer;font-size:12.5px;color:var(--mu)">
-            <input type="checkbox" id="vts-wlc-skip" style="width:auto"${skipped ? ' checked' : ''}> Tôi đã quen với Văn thư số
-          </label>
-        </div>
-      </div>
-      <div class="vts-wlc-foot">
-        <div><b style="color:var(--ok)">🛡 Xử lý trên thiết bị</b><div class="mu">Không tải tài liệu lên máy chủ</div></div>
-        <div><b style="color:var(--pr)">🔒 Giữ nguyên tệp gốc</b><div class="mu">Các thao tác được kiểm soát</div></div>
-        <div><b style="color:var(--pr)">🗂 Dữ liệu có cấu trúc</b><div class="mu">Dễ tìm kiếm · phối hợp · lưu trữ</div></div>
-      </div>
-    </div>`;
-
-    ov.classList.add('on');
-    ov.setAttribute('aria-hidden', 'false');
-
-    const close = () => {
-      const cb = q('#vts-wlc-skip');
-      try {
-        if (cb && cb.checked) localStorage.setItem(WELCOME_SKIP_KEY, '1');
-        else localStorage.removeItem(WELCOME_SKIP_KEY);
-      } catch (_) {}
-      ov.classList.remove('on');
-      ov.setAttribute('aria-hidden', 'true');
-      ov.innerHTML = '';
-    };
-    q('#vts-wlc-x').onclick = close;
-    q('#vts-wlc-start').onclick = close;
-    ov.onclick = e => { if (e.target === ov) close(); };
-  }
-
   function renderHomeTab() {
     const el = q('#home');
     if (!el) return;
-    const typeList = (typeof T !== 'undefined' && T[mode]) ? T[mode] : [];
-    const curType = (typeof S !== 'undefined' && S.type) ? S.type : 'KH';
 
     el.innerHTML = `<div class="vts-home-wrap">
       <div class="vts-hero">
-        <div>
-          <div class="vts-hero-eyebrow">TỰ ĐỘNG NHẬN DIỆN · VĂN BẢN HÀNH CHÍNH NĐ 30/2020 / VĂN BẢN CỦA ĐẢNG HD 05-HD/VPTW</div>
+        <div style="flex:1;min-width:0">
+          <div class="vts-hero-eyebrow">TỰ ĐỘNG NHẬN DIỆN · VĂN BẢN HÀNH CHÍNH NĐ 30/2020/NĐ-CP VÀ VĂN BẢN CỦA ĐẢNG HD 05-HD/VPTW</div>
           <div class="vts-hero-meta">
-            <span class="vts-hero-pill"><span class="vts-hero-dot"></span> VĂN THƯ SỐ ĐÀ NẴNG</span>
-            <span style="font-size:12.5px;font-weight:600;opacity:.82">Soạn thảo chuẩn · Rà soát thể thức · Xử lý hồ sơ cục bộ</span>
+            <span class="vts-hero-pill"><span class="vts-hero-dot"></span> VĂN THƯ SỐ THÀNH PHỐ ĐÀ NẴNG</span>
+            <span style="font-size:12.5px;font-weight:600;opacity:.85">Hệ thống hỗ trợ soạn thảo, chuẩn hóa thể thức &amp; xử lý hồ sơ điện tử</span>
           </div>
-          <h2>Thể thức &amp; Soạn thảo văn bản</h2>
-          <p>Soạn thảo, rà soát, hiệu chỉnh và hoàn thiện văn bản trước khi trình ký theo đúng quy chuẩn hiện hành của Chính quyền &amp; Khối Đảng.</p>
+          <h2>Tổng quan về hệ thống Văn thư số</h2>
+          <p>Website hỗ trợ cán bộ, công chức, viên chức soạn thảo văn bản đúng thể thức quy định, kiểm tra chính tả – định dạng, đặt tên tệp lưu trữ thống nhất và xử lý tài liệu PDF ngay trên trình duyệt mà không cần cài đặt phức tạp.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px">
+            <span class="tag">🛡 Xử lý cục bộ trên trình duyệt</span>
+            <span class="tag">📄 Xuất tệp Word (.docx) chuẩn trình ký</span>
+            <span class="tag">🔒 Không lưu mật khẩu/tệp nội bộ lên máy chủ</span>
+          </div>
         </div>
-        <div class="vts-hero-art" aria-hidden="true">
-          <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
-            <rect x="12" y="8" width="40" height="48" rx="8" fill="#ffffff" stroke="#f59e0b" stroke-width="2"/>
-            <path d="M21 22h22M21 31h22M21 40h14" stroke="#f97316" stroke-width="3.2" stroke-linecap="round"/>
-            <circle cx="46" cy="46" r="10" fill="#15803d"/>
-            <path d="M41.5 46l3 3 6-6" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </div>
-      </div>
-
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-        <b style="font-size:15px">Công cụ làm việc</b>
-        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-          <span class="mu" style="font-size:12.5px">Chọn tác vụ, bắt đầu ngay tại đây</span>
-          <a href="/cai-dat.html" class="btn" style="text-decoration:none;font-size:12.5px;padding:6px 11px">💻 Tải bản chạy Offline trên Windows</a>
+        <div style="flex:none;width:210px;border-radius:14px;overflow:hidden;border:1px solid rgba(180,83,9,.22);box-shadow:0 8px 24px rgba(15,23,42,.12)" class="vts-hero-art-photo">
+          <img src="/icons/welcome-hero.jpg" alt="Văn thư số thành phố Đà Nẵng" style="width:100%;height:160px;object-fit:cover;display:block">
         </div>
       </div>
 
-      <div class="vts-tool-row">
-        <div class="vts-tcard" id="hm-card-soan">
-          <div class="vts-tcard-vis">
-            <span class="vts-tcard-tag">SOẠN THẢO &amp; KIỂM TRA THỂ THỨC</span>
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px">
-              <div style="font-size:12px;opacity:.88;line-height:1.4">Tự căn lề A4, Quốc hiệu, gạch chân, bảng Nơi nhận – Người ký &amp; xuất ngay <b>.docx</b>.</div>
-              <div style="width:46px;height:54px;border-radius:8px;background:#fff;color:#0f2344;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;flex:none;box-shadow:0 4px 12px rgba(0,0,0,.25)">W</div>
-            </div>
+      <div>
+        <b style="font-size:15.5px">Giới thiệu tổng quan các phân hệ chức năng trên website</b>
+        <p class="mu" style="margin:4px 0 0;font-size:13px">Bạn có thể chọn trực tiếp từng mục trên thanh điều hướng phía trên hoặc bấm vào thẻ tương ứng bên dưới để làm việc:</p>
+      </div>
+
+      <div class="vts-tool-row two">
+        <div class="vts-tcard" data-go-tab="soan">
+          <div class="vts-tcard-vis" style="min-height:92px">
+            <span class="vts-tcard-tag">PHÂN HỆ 1 · SOẠN THẢO &amp; XUẤT .DOCX</span>
+            <div style="font-size:13px;opacity:.92;margin-top:6px">Áp dụng song song Khối Chính quyền (NĐ 30/2020/NĐ-CP) &amp; Khối Đảng (HD 05-HD/VPTW).</div>
           </div>
           <div class="vts-tcard-body">
-            <div class="vts-tcard-hd"><span>Soạn &amp; Rà soát văn bản</span><span>↗</span></div>
-            <div class="vts-tcard-sub">Soạn thảo theo mẫu, xem trước trang A4, rà soát NĐ 30 &amp; HD 05-HD/VPTW.</div>
-            <div class="vts-tcard-foot">NĐ30 · HD05 · Xuất .docx chuẩn trình ký</div>
+            <div class="vts-tcard-hd"><span>1. Soạn thảo &amp; Xem trước trang A4</span><span>↗</span></div>
+            <div class="vts-tcard-sub">Chọn mẫu văn bản, điền thông tin cơ quan – người ký – nơi nhận, tự căn Quốc hiệu, gạch chân, lùi đầu dòng và xuất thẳng ra tệp Word (<code>.docx</code>) hoặc in PDF.</div>
           </div>
         </div>
 
-        <div class="vts-tcard" id="hm-card-batch">
-          <div class="vts-tcard-vis">
-            <span class="vts-tcard-tag">ĐẶT TÊN FILE THÔNG MINH</span>
-            <div class="vts-mini-fn">PDF · Công văn_signed_final(1).pdf</div>
-            <div class="vts-mini-fn ok">✓ 2026.11.27. 12-CV-TTDMST. CV ve...pdf</div>
+        <div class="vts-tcard" data-go-tab="opt">
+          <div class="vts-tcard-vis" style="min-height:92px">
+            <span class="vts-tcard-tag">PHÂN HỆ 2 &amp; 6 · RÀ SOÁT &amp; TỐI ƯU FILE</span>
+            <div style="font-size:13px;opacity:.92;margin-top:6px">Đối chiếu lỗi thể thức, chính tả văn thư, giãn đoạn – lề trang và hỗ trợ sửa hàng loạt.</div>
           </div>
           <div class="vts-tcard-body">
-            <div class="vts-tcard-hd"><span>Chuẩn hóa tên VB</span><span>↗</span></div>
-            <div class="vts-tcard-sub">Tự trích ngày, số hiệu, loại văn bản &amp; trích yếu rồi xuất lại hàng loạt dạng .ZIP.</div>
-            <div class="vts-tcard-foot">Tên văn bản thống nhất, dễ tra cứu</div>
+            <div class="vts-tcard-hd"><span>2. Rà soát thể thức &amp; Tối ưu tệp tải lên</span><span>↗</span></div>
+            <div class="vts-tcard-sub">Kiểm tra văn bản dán vào hoặc phân tích cấu trúc tệp <code>.docx</code>, <code>.pdf</code>, ảnh scan (OCR cục bộ), gợi ý hoàn thiện câu từ và lưu hồ sơ định dạng cá nhân.</div>
           </div>
         </div>
 
-        <div class="vts-tcard" id="hm-card-pdf">
-          <div class="vts-tcard-vis">
-            <span class="vts-tcard-tag">PDF SMART — XỬ LÝ CỤC BỘ</span>
-            <div style="display:flex;gap:8px;justify-content:center;align-items:center;margin-top:8px">
-              <span style="background:rgba(255,255,255,.16);padding:8px 10px;border-radius:7px;font-size:11px;font-weight:700">PDF 01</span>
-              <span style="background:rgba(255,255,255,.22);padding:10px 12px;border-radius:7px;font-size:11px;font-weight:700">PDF 02</span>
-              <span style="background:rgba(255,255,255,.16);padding:8px 10px;border-radius:7px;font-size:11px;font-weight:700">PDF 03</span>
-            </div>
+        <div class="vts-tcard" data-go-tab="batch">
+          <div class="vts-tcard-vis" style="min-height:92px">
+            <span class="vts-tcard-tag">PHÂN HỆ 8 &amp; 9 · HỒ SƠ HÀNG LOẠT &amp; PDF</span>
+            <div style="font-size:13px;opacity:.92;margin-top:6px">Chuẩn hóa tên tệp lưu trữ thống nhất theo ngày – số hiệu – trích yếu &amp; xử lý PDF.</div>
           </div>
           <div class="vts-tcard-body">
-            <div class="vts-tcard-hd"><span>Công cụ PDF</span><span>↗</span></div>
-            <div class="vts-tcard-sub">Từ nhiều tài liệu đến một bộ hồ sơ hoàn chỉnh ngay trên máy tính.</div>
-            <div class="vts-pdf-pills">
-              <button type="button" data-hm-pdf="merge">⊕ Ghép</button>
-              <button type="button" data-hm-pdf="split">✂ Tách</button>
-              <button type="button" data-hm-pdf="compress">↘ Nén</button>
-            </div>
+            <div class="vts-tcard-hd"><span>3. Đổi tên hàng loạt &amp; Bộ công cụ PDF</span><span>↗</span></div>
+            <div class="vts-tcard-sub">Tự trích xuất ngày, số ký hiệu, trích yếu từ nhiều tệp để đặt tên đồng bộ và tải về dạng <code>.ZIP</code>; hỗ trợ nén, ghép, tách trang, xoay chiều &amp; lọc trang trắng PDF.</div>
+          </div>
+        </div>
+
+        <div class="vts-tcard" data-go-tab="cf">
+          <div class="vts-tcard-vis" style="min-height:92px">
+            <span class="vts-tcard-tag">PHÂN HỆ 3, 4 &amp; 5 · TRA CỨU, LỊCH SỬ &amp; CẤU HÌNH</span>
+            <div style="font-size:13px;opacity:.92;margin-top:6px">Lưu trữ cục bộ trên máy cá nhân, đồng bộ cấu hình JSON và sao lưu mã hóa AES-256.</div>
+          </div>
+          <div class="vts-tcard-body">
+            <div class="vts-tcard-hd"><span>4. Tra cứu quy chuẩn, Lịch sử &amp; Cấu hình đơn vị</span><span>↗</span></div>
+            <div class="vts-tcard-sub">Tra cứu nhanh quy định thể thức, quản lý các bản lưu theo thư mục, thiết lập tên cơ quan – danh bạ lãnh đạo và xuất/nhập cấu hình giữa các máy trong đơn vị.</div>
           </div>
         </div>
       </div>
 
-      <div class="vts-home-drop-card">
-        <div style="font-size:11.5px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.03em">THỂ THỨC VĂN BẢN</div>
-        <div style="font-size:17px;font-weight:800;margin-top:2px">Tải tài liệu cần rà soát &amp; tối ưu</div>
-        <div class="mu" style="font-size:12.5px">Kéo thả hoặc chọn tệp <code>.docx</code>, <code>.pdf</code>, ảnh scan để kiểm tra thể thức và nạp ngay vào trình soạn thảo.</div>
-
-        <div class="vts-home-drop-grid">
-          <div class="vts-mode-col">
-            <button type="button" class="vts-mode-btn${homeInputTab === 'file' ? ' on' : ''}" id="hm-tab-file">↑ Tải tệp</button>
-            <button type="button" class="vts-mode-btn${homeInputTab === 'paste' ? ' on' : ''}" id="hm-tab-paste">≡ Dán nội dung</button>
-          </div>
-
-          ${homeInputTab === 'file' ? `
-            <div class="vts-dropzone-main" id="hm-drop">
-              <input type="file" id="hm-file" accept=".docx,.pdf,.png,.jpg,.jpeg,.webp" style="display:none">
-              <div style="display:flex;align-items:center;gap:12px">
-                <div style="width:42px;height:42px;border-radius:10px;border:1px solid var(--bd);background:var(--cd);display:flex;align-items:center;justify-content:center;font-size:18px;flex:none">↑</div>
-                <div>
-                  <b style="font-size:14px">Kéo thả tài liệu vào đây</b>
-                  <div class="mu" style="font-size:12px">DOCX được ưu tiên để đọc chính xác cấu trúc &amp; định dạng · PDF / Ảnh scan ≤ 25 MB</div>
-                </div>
-              </div>
-              <button type="button" class="vts-cta-orange" id="hm-pick-btn">Chọn tài liệu</button>
-            </div>
-          ` : `
-            <div style="display:flex;flex-direction:column;gap:8px">
-              <textarea id="hm-paste-txt" placeholder="Dán đoạn căn cứ và nội dung văn bản cần kiểm tra thể thức tại đây..." style="min-height:110px"></textarea>
-              <div style="display:flex;justify-content:flex-end">
-                <button type="button" class="vts-cta-orange" id="hm-paste-run">Rà soát thể thức ngay →</button>
-              </div>
-            </div>
-          `}
-
-          <div class="vts-home-cfg">
-            <label>Tiêu chuẩn kiểm tra</label>
-            <select id="hm-std-mode">
-              <option value="nn"${mode === 'nn' ? ' selected' : ''}>Khối Chính quyền (NĐ 30/2020)</option>
-              <option value="dang"${mode === 'dang' ? ' selected' : ''}>Khối Đảng (HD 05-HD/VPTW)</option>
-            </select>
-            <label>Loại văn bản mặc định</label>
-            <select id="hm-doc-type">
-              ${typeList.map(t => `<option value="${at(t[0])}"${t[0] === curType ? ' selected' : ''}>${esc(t[1])} (${esc(t[0])})</option>`).join('')}
-            </select>
-          </div>
-        </div>
+      <div class="it ok" style="margin:0;line-height:1.6">
+        <b>Lưu ý an toàn &amp; bảo mật thông tin:</b> Mọi thao tác soạn thảo, xuất <code>.docx</code>, đổi tên tệp và xử lý PDF đều chạy trực tiếp trên trình duyệt của bạn. Website không lưu trữ văn bản mật trên máy chủ ngoài; người dùng có thể bật <b>Chế độ riêng tư</b> ở thanh công cụ phía trên để tự động xóa mọi bản nháp sau khi đóng phiên làm việc.
       </div>
     </div>`;
 
-    const cardSoan = q('#hm-card-soan');
-    if (cardSoan) cardSoan.onclick = () => nav('soan');
-    const cardBatch = q('#hm-card-batch');
-    if (cardBatch) cardBatch.onclick = () => { nav('batch'); renderBatchTab(); };
-    const cardPdf = q('#hm-card-pdf');
-    if (cardPdf) cardPdf.onclick = e => {
-      const subBtn = e.target.closest('[data-hm-pdf]');
-      if (subBtn) {
-        e.stopPropagation();
-        pdfToolState.sub = subBtn.dataset.hmPdf;
-      }
-      nav('pdf-tools');
-      renderPdfTab();
-    };
-
-    const tabF = q('#hm-tab-file'), tabP = q('#hm-tab-paste');
-    if (tabF) tabF.onclick = () => { homeInputTab = 'file'; renderHomeTab(); };
-    if (tabP) tabP.onclick = () => { homeInputTab = 'paste'; renderHomeTab(); };
-
-    const hmMode = q('#hm-std-mode');
-    if (hmMode) hmMode.onchange = () => {
-      if (typeof setMode === 'function') setMode(hmMode.value);
-      renderHomeTab();
-    };
-    const hmType = q('#hm-doc-type');
-    if (hmType) hmType.onchange = () => {
-      if (typeof S !== 'undefined') {
-        S.type = hmType.value;
-        if (typeof sync === 'function') sync();
-        if (typeof vis === 'function') vis();
-        if (typeof render === 'function') render();
-      }
-    };
-
-    const drop = q('#hm-drop'), finp = q('#hm-file'), pickBtn = q('#hm-pick-btn');
-    const routeFileToOpt = file => {
-      if (!file) return;
-      nav('opt');
-      if (window.VtsFeatures && typeof window.VtsFeatures.analyzeFile === 'function') {
-        window.VtsFeatures.analyzeFile(file);
-      } else {
-        msg('Đang mở mục Tối ưu file...');
-      }
-    };
-    if (drop && finp) {
-      drop.onclick = () => finp.click();
-      if (pickBtn) pickBtn.onclick = e => { e.stopPropagation(); finp.click(); };
-      drop.ondragover = e => { e.preventDefault(); drop.classList.add('ov'); };
-      drop.ondragleave = () => drop.classList.remove('ov');
-      drop.ondrop = e => { e.preventDefault(); drop.classList.remove('ov'); if (e.dataTransfer.files[0]) routeFileToOpt(e.dataTransfer.files[0]); };
-      finp.onchange = () => { if (finp.files[0]) routeFileToOpt(finp.files[0]); };
-    }
-
-    const pasteBtn = q('#hm-paste-run');
-    if (pasteBtn) pasteBtn.onclick = () => {
-      const txt = (q('#hm-paste-txt')?.value || '').trim();
-      if (!txt) { msg('Hãy dán nội dung văn bản trước khi bấm rà soát.'); return; }
-      const rs = q('#rs');
-      if (rs) rs.value = txt;
-      nav('ra');
-      if (typeof runCheck === 'function') runCheck(txt);
-    };
+    qa('#home [data-go-tab]').forEach(card => {
+      card.onclick = () => {
+        const t = card.dataset.goTab;
+        nav(t);
+        if (t === 'batch') renderBatchTab();
+        if (t === 'pdf-tools') renderPdfTab();
+      };
+    });
   }
 
   /* ========================================================================
@@ -1899,23 +1710,13 @@
     });
   });
 
-  const wlcBtn = q('#vts-show-welcome');
-  if (wlcBtn) wlcBtn.onclick = openWelcomeModal;
-
   renderHomeTab();
   renderBatchTab();
   renderPdfTab();
 
-  try {
-    if (localStorage.getItem(WELCOME_SKIP_KEY) !== '1') {
-      setTimeout(openWelcomeModal, 180);
-    }
-  } catch (_) {}
-
   window.VtsTools = {
     openOcrModal,
     openAppInstallModal,
-    openWelcomeModal,
     renderHomeTab,
     renderBatchTab,
     renderPdfTab
