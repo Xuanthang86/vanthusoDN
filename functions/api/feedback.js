@@ -13,7 +13,12 @@ const json = (data, status = 200) =>
     }
   });
 
-const isValidEmail = s => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(s || '').trim());
+const isValidEmail = s => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(s || '').trim());
+const isValidPhone = s => /^(?:\+?84|0)(?:2\d{8,9}|[35789]\d{8})$/.test(String(s || '').replace(/[\s.\-()]/g, ''));
+const isValidContact = s => {
+  const v = String(s || '').trim();
+  return !v || isValidEmail(v) || isValidPhone(v);
+};
 
 export async function onRequestGet({ env }) {
   const adminEmail = String((env && env.ADMIN_EMAIL) || '').trim();
@@ -41,6 +46,10 @@ export async function onRequestPost({ request, env }) {
     const contact = typeof b.contact === 'string' ? b.contact.trim().slice(0, 120) : '';
     const page = typeof b.page === 'string' ? b.page.trim().slice(0, 80) : '';
     const message = typeof b.message === 'string' ? b.message.trim().slice(0, 2000) : '';
+
+    if (!isValidContact(contact)) {
+      return json({ error: 'Email hoặc số điện thoại liên hệ không hợp lệ. Vui lòng nhập đúng định dạng email hoặc SĐT Việt Nam (hoặc để trống).' }, 400);
+    }
 
     if (message.length < 10) {
       return json({ error: 'Nội dung góp ý cần có ít nhất 10 ký tự.' }, 400);

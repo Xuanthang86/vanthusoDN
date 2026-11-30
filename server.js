@@ -11,7 +11,7 @@ app.use((_req, res, next) => {
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
   res.setHeader(
     'Content-Security-Policy',
-    "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://js.puter.com; worker-src 'self' blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://text.pollinations.ai https://api.puter.com https://*.puter.com wss://*.puter.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://tessdata.projectnaptha.com; frame-src 'self' https://*.puter.com https://puter.com; object-src 'none'; base-uri 'self'; form-action 'self'"
+    "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://js.puter.com; worker-src 'self' blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' http://localhost:11434 http://127.0.0.1:11434 http://localhost:1234 http://127.0.0.1:1234 https://text.pollinations.ai https://api.puter.com https://*.puter.com wss://*.puter.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://tessdata.projectnaptha.com; frame-src 'self' https://*.puter.com https://puter.com; object-src 'none'; base-uri 'self'; form-action 'self'"
   );
   next();
 });
@@ -19,7 +19,10 @@ app.use(express.json({ limit: '128kb' }));
 app.use(express.static(__dirname, {
   etag: false,
   lastModified: false,
-  setHeaders: (res) => {
+  setHeaders: (res, filePath) => {
+    if (filePath.endsWith('.webmanifest')) {
+      res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
+    }
     res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
     res.setHeader('Pragma', 'no-cache');
     res.setHeader('Expires', '0');
@@ -77,7 +80,12 @@ app.post('/api/reviews', (req, res) => {
   return res.status(201).json(item);
 });
 
-const isValidEmail = s => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(s || '').trim());
+const isValidEmail = s => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(s || '').trim());
+const isValidPhone = s => /^(?:\+?84|0)(?:2\d{8,9}|[35789]\d{8})$/.test(String(s || '').replace(/[\s.\-()]/g, ''));
+const isValidContact = s => {
+  const v = String(s || '').trim();
+  return !v || isValidEmail(v) || isValidPhone(v);
+};
 
 app.get('/api/feedback', (_req, res) => {
   const adminEmail = String(process.env.ADMIN_EMAIL || '').trim();
@@ -109,6 +117,10 @@ app.post('/api/feedback', async (req, res) => {
   const contact = typeof b.contact === 'string' ? b.contact.trim().slice(0, 120) : '';
   const page = typeof b.page === 'string' ? b.page.trim().slice(0, 80) : '';
   const message = typeof b.message === 'string' ? b.message.trim().slice(0, 2000) : '';
+
+  if (!isValidContact(contact)) {
+    return res.status(400).json({ error: 'Email hoặc số điện thoại liên hệ không hợp lệ. Vui lòng nhập đúng định dạng email hoặc SĐT Việt Nam (hoặc để trống).' });
+  }
 
   if (message.length < 10) {
     return res.status(400).json({ error: 'Nội dung góp ý cần có ít nhất 10 ký tự.' });

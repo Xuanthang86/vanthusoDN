@@ -975,8 +975,9 @@
         Object.assign(S, lastAnalysis.draft);
         mode = lastAnalysis.detectedMode;
         const blob = await makeDocx();
+        const soArg = typeof curSoKyHieu === 'function' ? curSoKyHieu() : '';
         const fn = typeof docFn === 'function'
-          ? docFn(lastAnalysis.detectedType, lastAnalysis.draft.date || S.date, lastAnalysis.draft.ty || lastAnalysis.fileName)
+          ? docFn(lastAnalysis.detectedType, lastAnalysis.draft.date || S.date, lastAnalysis.draft.ty || lastAnalysis.fileName, soArg)
           : `${lastAnalysis.detectedType}.docx`;
         const u = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -1149,17 +1150,45 @@
 
   let fbState = { name: '', org: '', contact: '', page: 'Soạn thảo / Rà soát / Công cụ', msg: '', sending: false, status: null, configured: null };
 
+  const isValidFbEmail = s => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(s || '').trim());
+  const isValidFbPhone = s => /^(?:\+?84|0)(?:2\d{8,9}|[35789]\d{8})$/.test(String(s || '').replace(/[\s.\-()]/g, ''));
+  const isValidFbContact = s => {
+    const v = String(s || '').trim();
+    return !v || isValidFbEmail(v) || isValidFbPhone(v);
+  };
+
+  function updateFeedbackCfgBanner() {
+    const box = q('#dg-fb-cfg');
+    if (!box) return;
+    if (fbState.configured === false) {
+      box.innerHTML = `<div class="it wa" style="margin:6px 0 10px">
+        <b>Lưu ý cấu hình máy chủ:</b> Hệ thống chưa gắn biến môi trường nhận Email Quản trị viên nên góp ý gửi lên mới được lưu tạm, chưa tự động gửi thư về hộp thư Admin.
+        <details style="margin-top:6px"><summary style="cursor:pointer;font-weight:600">Hướng dẫn Quản trị viên bật gửi Email (miễn phí, 2 phút)</summary>
+          <div class="mu" style="margin-top:4px;font-size:12px;line-height:1.45">
+            Vào <b>Cloudflare Dashboard → Workers &amp; Pages → vanthusodn → Settings → Variables and Secrets</b> và thêm 1 trong 2 cách (sau đó Redeploy):<br>
+            • <b>Cách 1 (Resend miễn phí 3.000 thư/tháng):</b> Thêm <code>ADMIN_EMAIL</code> (email Admin) + <code>RESEND_API_KEY</code> (lấy tại resend.com).<br>
+            • <b>Cách 2 (Gmail cá nhân miễn phí qua Google Apps Script):</b> Tạo Web App Apps Script gọi <code>MailApp.sendEmail(...)</code> rồi gắn URL vào biến <code>FEEDBACK_WEBHOOK_URL</code>.
+          </div>
+        </details>
+      </div>`;
+    } else {
+      box.innerHTML = '';
+    }
+  }
+
   async function checkFeedbackConfig() {
-    if (fbState.configured !== null) return;
     try {
-      const r = await fetch('/api/feedback', { headers: { Accept: 'application/json' } });
+      const r = await fetch('/api/feedback', { headers: { Accept: 'application/json' }, cache: 'no-store' });
       if (r.ok) {
         const d = await r.json();
         fbState.configured = !!d?.configured;
+      } else {
+        fbState.configured = false;
       }
     } catch (_) {
       fbState.configured = false;
     }
+    updateFeedbackCfgBanner();
   }
 
   function renderDgTab() {
@@ -1197,12 +1226,13 @@
         <hr style="border:0;border-top:1px solid var(--bd);margin:16px 0">
         <b>Gửi góp ý / báo lỗi trực tiếp về Email Quản trị viên</b>
         <p class="mu" style="margin:4px 0 8px">Nội dung được gửi bảo mật qua máy chủ tới hộp thư quản trị để hoàn thiện phần mềm (không hiển thị công khai và không lộ địa chỉ email quản trị).</p>
+        <div id="dg-fb-cfg"></div>
         <div class="row">
           <div><label>Họ tên / Người gửi (tùy chọn)</label><input id="fb-name" maxlength="80" value="${at(fbState.name)}" placeholder="VD: Nguyễn Văn A"></div>
           <div><label>Đơn vị / Phòng (tùy chọn)</label><input id="fb-org" maxlength="100" value="${at(fbState.org)}" placeholder="VD: Văn phòng / TTTK"></div>
         </div>
         <div class="row">
-          <div><label>Email hoặc SĐT liên hệ lại (tùy chọn)</label><input id="fb-contact" maxlength="120" value="${at(fbState.contact)}" placeholder="Để nhận phản hồi nếu cần"></div>
+          <div><label>Email hoặc SĐT liên hệ lại (tùy chọn)</label><input id="fb-contact" maxlength="120" value="${at(fbState.contact)}" placeholder="VD: ten@donvi.vn hoặc 0905xxxxxx"></div>
           <div><label>Khu vực / Chức năng góp ý</label>
             <select id="fb-page">
               <option${fbState.page === 'Soạn thảo / Rà soát / Công cụ' ? ' selected' : ''}>Soạn thảo / Rà soát / Công cụ</option>
@@ -1219,7 +1249,7 @@
         <div class="bar" style="margin-top:10px">
           <button type="button" class="btn p" id="fb-submit"${fbState.sending ? ' disabled' : ''}>${fbState.sending ? 'Đang gửi góp ý...' : 'Gửi góp ý về Admin'}</button>
         </div>
-        ${fbState.status ? `<div id="fb-status" class="it ${fbState.status.ok ? 'ok' : 'wa'}" style="margin-top:8px">${esc(fbState.status.text)}</div>` : '<div id="fb-status"></div>'}
+        ${fbState.status ? `<div id="fb-status" class="it ${esc(fbState.status.type || (fbState.status.ok ? 'ok' : 'wa'))}" style="margin-top:8px">${esc(fbState.status.text)}</div>` : '<div id="fb-status"></div>'}
       </div>
 
       <div class="card">
@@ -1250,6 +1280,7 @@
       </div>
     </div>`;
 
+    updateFeedbackCfgBanner();
     bindDgEvents();
     checkFeedbackConfig();
   }
@@ -1320,10 +1351,18 @@
 
     const fbSub = q('#fb-submit');
     if (fbSub) fbSub.onclick = async () => {
+      const contact = (fbState.contact || '').trim();
+      if (!isValidFbContact(contact)) {
+        fbState.status = { type: 'er', text: 'Email hoặc số điện thoại liên hệ không hợp lệ (ví dụ: ten@donvi.vn hoặc 0905123456). Vui lòng nhập đúng định dạng hoặc để trống.' };
+        renderDgTab();
+        q('#fb-contact')?.focus();
+        return;
+      }
       const text = (fbState.msg || '').trim();
       if (text.length < 10) {
-        fbState.status = { ok: false, text: 'Vui lòng nhập nội dung góp ý tối thiểu 10 ký tự.' };
+        fbState.status = { type: 'er', text: 'Vui lòng nhập nội dung góp ý tối thiểu 10 ký tự.' };
         renderDgTab();
+        q('#fb-msg')?.focus();
         return;
       }
       fbState.sending = true;
@@ -1336,7 +1375,7 @@
           body: JSON.stringify({
             name: fbState.name,
             org: fbState.org,
-            contact: fbState.contact,
+            contact,
             page: fbState.page,
             message: text,
             website: q('#fb-web')?.value || ''
@@ -1347,13 +1386,18 @@
           throw new Error(data.error || 'Không gửi được góp ý lúc này.');
         }
         fbState.msg = '';
+        const sentToMail = data.deliveredBy === 'email' || data.deliveredBy === 'webhook';
         fbState.status = {
-          ok: true,
-          text: data.message || data.note || 'Đã tiếp nhận và chuyển góp ý của bạn tới quản trị viên. Xin cảm ơn!'
+          type: sentToMail ? 'ok' : 'wa',
+          text: data.message || data.note || (sentToMail
+            ? 'Đã tiếp nhận và chuyển góp ý của bạn tới Email Quản trị viên. Xin cảm ơn!'
+            : 'Đã ghi nhận tạm góp ý trên máy chủ (chưa cấu hình email Admin để chuyển tự động).')
         };
-        msg('Đã gửi góp ý tới quản trị viên.');
+        msg(sentToMail
+          ? 'Đã gửi góp ý tới Email Quản trị viên!'
+          : 'Đã ghi nhận tạm góp ý (chưa gửi được về Email vì máy chủ chưa cấu hình).');
       } catch (err) {
-        fbState.status = { ok: false, text: err.message || 'Lỗi kết nối khi gửi góp ý.' };
+        fbState.status = { type: 'er', text: err.message || 'Lỗi kết nối khi gửi góp ý.' };
       } finally {
         fbState.sending = false;
         renderDgTab();
@@ -1365,8 +1409,10 @@
    * PHẦN 4: TRỢ LÝ AI BIÊN TẬP & HOÀN THIỆN NỘI DUNG VĂN BẢN (ĐA CÔNG CỤ AI)
    * ======================================================================== */
   const AI_CONNS_KEY = 'vts-ai-conns-v1';
+  const AI_OLLAMA_MODEL_KEY = 'vts-ollama-model';
   const AI_PROVIDERS = [
     { id: 'auto', label: 'AI Tự động (ưu tiên sẵn có)', builtIn: true },
+    { id: 'ollama', label: 'AI Cục bộ Offline (Ollama)', local: true },
     { id: 'openai', label: 'ChatGPT (OpenAI)', match: /^(?:openai\/)?gpt-4o|^openai\/gpt-4\.1|^gpt-4\.1/i, fallbacks: ['gpt-4o-mini', 'openai/gpt-4o'] },
     { id: 'gemini', label: 'Google Gemini', match: /gemini-2\.5-flash|gemini-2\.0-flash|gemini/i, fallbacks: ['google/gemini-2.5-flash', 'gemini-2.0-flash'] },
     { id: 'claude', label: 'Claude (Anthropic)', match: /claude.*sonnet|claude.*haiku|claude/i, fallbacks: ['claude-sonnet-4', 'anthropic/claude-3-7-sonnet'] },
@@ -1379,6 +1425,7 @@
   let availableProviders = { free_auto: true };
   let aiConns = ls.g(AI_CONNS_KEY, {});
   let selectedAiProvider = ls.g('vts-ai-prov', 'auto');
+  let ollamaModel = ls.g(AI_OLLAMA_MODEL_KEY, 'qwen2.5:7b');
   let cachedPuterModels = null;
 
   const hasPuter = () => typeof window.puter !== 'undefined' && window.puter && window.puter.auth && window.puter.ai;
@@ -1386,7 +1433,7 @@
     try { return hasPuter() && Boolean(window.puter.auth.isSignedIn()); } catch (_) { return false; }
   };
   const isToolConnected = id => {
-    if (id === 'auto' || id === 'free_auto') return true;
+    if (id === 'auto' || id === 'free_auto' || id === 'ollama') return true;
     if (availableProviders[id]) return true;
     return Boolean(aiConns[id]) && isPuterSignedIn();
   };
@@ -1398,9 +1445,11 @@
       .map(p => {
         const tag = p.id === 'auto'
           ? ' ✓'
-          : (availableProviders[p.id]
-            ? ' ✓ (Máy chủ)'
-            : (isToolConnected(p.id) ? ' ✓ (Đã kết nối)' : ' (Chưa kết nối)'));
+          : p.local
+            ? ' (Không cần Internet)'
+            : (availableProviders[p.id]
+              ? ' ✓ (Máy chủ)'
+              : (isToolConnected(p.id) ? ' ✓ (Đã kết nối)' : ' (Chưa kết nối)'));
         return `<option value="${p.id}">${esc(p.label + tag)}</option>`;
       }).join('');
     sel.value = AI_PROVIDERS.some(x => x.id === selectedAiProvider && (!x.serverOnly || availableProviders[x.id]))
@@ -1419,7 +1468,49 @@
     if (!panels.length) return;
     const id = selectedAiProvider || 'auto';
     if (id === 'auto' || id === 'free_auto') {
-      panels.forEach(el => { el.innerHTML = ''; });
+      panels.forEach(el => {
+        el.innerHTML = `<div class="mu" style="font-size:11.5px;margin-top:4px">AI trực tuyến cần kết nối Internet. Khi cài App dùng Offline không mạng, hãy chọn <b>AI Cục bộ Offline (Ollama)</b>.</div>`;
+      });
+      return;
+    }
+    if (id === 'ollama') {
+      const html = `<div class="ai-conn-bar" style="flex-direction:column;align-items:stretch;gap:6px">
+        <div><b>AI Cục bộ Offline (Ollama)</b> — chạy trực tiếp trên máy tính của bạn (<code>http://localhost:11434</code>), <b>không gửi dữ liệu ra ngoài và dùng được khi mất mạng</b>.</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+          <input class="ollama-model-in" value="${at(ollamaModel)}" placeholder="Tên model (VD: qwen2.5:7b, llama3.2)" style="flex:1;min-width:160px;padding:5px 8px;font-size:12.5px">
+          <button type="button" class="btn ollama-test-btn" style="padding:5px 10px;font-size:12px">Kiểm tra Ollama</button>
+        </div>
+        <div class="mu" style="font-size:11.5px">Nếu chưa cài trên máy: tải Ollama miễn phí tại <i>ollama.com</i>, chạy <code>ollama pull qwen2.5:7b</code> và đặt biến <code>OLLAMA_ORIGINS=*</code> nếu cần.</div>
+      </div>`;
+      panels.forEach(el => { el.innerHTML = html; });
+      qa('.ollama-model-in').forEach(inp => {
+        inp.oninput = () => {
+          ollamaModel = inp.value.trim() || 'qwen2.5:7b';
+          ls.s(AI_OLLAMA_MODEL_KEY, ollamaModel);
+          qa('.ollama-model-in').forEach(o => { if (o !== inp) o.value = inp.value; });
+        };
+      });
+      qa('.ollama-test-btn').forEach(btn => {
+        btn.onclick = async () => {
+          btn.disabled = true;
+          try {
+            const r = await fetch('http://localhost:11434/api/tags');
+            if (!r.ok) throw new Error('Ollama trả mã ' + r.status);
+            const d = await r.json();
+            const names = Array.isArray(d?.models) ? d.models.map(m => m.name).filter(Boolean) : [];
+            if (names.length && !names.includes(ollamaModel)) {
+              ollamaModel = names[0];
+              ls.s(AI_OLLAMA_MODEL_KEY, ollamaModel);
+              qa('.ollama-model-in').forEach(o => { o.value = ollamaModel; });
+            }
+            msg(names.length ? `Đã kết nối Ollama Offline (${names.length} model: ${names.slice(0, 3).join(', ')}).` : 'Ollama đã bật nhưng chưa tải model nào (chạy: ollama pull qwen2.5:7b).');
+          } catch (_) {
+            msg('Không kết nối được Ollama tại http://localhost:11434. Hãy bật Ollama trên máy tính của bạn.');
+          } finally {
+            btn.disabled = false;
+          }
+        };
+      });
       return;
     }
     const tool = AI_PROVIDERS.find(x => x.id === id);
@@ -1654,8 +1745,41 @@
     return parseAiRawOutput(txt, 'AI Tự động');
   }
 
+  async function callOllamaLocal(payload) {
+    const { systemInstruction, contents } = buildClientPrompts(payload);
+    const model = ollamaModel || 'qwen2.5:7b';
+    let resp;
+    try {
+      resp = await fetch('http://localhost:11434/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model,
+          stream: false,
+          format: 'json',
+          messages: [
+            { role: 'system', content: systemInstruction },
+            { role: 'user', content: contents }
+          ]
+        })
+      });
+    } catch (_) {
+      throw new Error('Không kết nối được Ollama cục bộ tại http://localhost:11434. Hãy mở ứng dụng Ollama trên máy tính (chạy ngoại tuyến) hoặc chuyển sang AI Tự động khi có Internet.');
+    }
+    if (!resp.ok) {
+      const t = await resp.text().catch(() => '');
+      throw new Error(`Ollama trả lỗi (${resp.status}): ${t.slice(0, 120) || 'Kiểm tra tên model đang cài.'}`);
+    }
+    const data = await resp.json();
+    const raw = data?.message?.content || data?.response || '';
+    return parseAiRawOutput(raw, `Ollama Offline (${model})`);
+  }
+
   async function callAiPolish(payload) {
     const provider = payload.provider || 'auto';
+    if (provider === 'ollama') {
+      return callOllamaLocal(payload);
+    }
     const isBrowserPuterTool = ['openai', 'gemini', 'claude', 'deepseek', 'grok'].includes(provider);
 
     if (isBrowserPuterTool && !availableProviders[provider]) {
@@ -1849,6 +1973,11 @@
   if (soanProfGo) soanProfGo.onclick = () => {
     nav('opt');
     renderOptTab();
+  };
+
+  window.VtsFeatures = {
+    analyzeFile: handleFile,
+    openTab: renderOptTab
   };
 
   refreshEditorProfileSelect();

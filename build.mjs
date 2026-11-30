@@ -32,4 +32,12 @@ if (versionPayload !== prevVersion) {
   fs.writeFileSync('version.json', versionPayload, 'utf8');
 }
 
+if (fs.existsSync('sw.js')) {
+  const prevSw = fs.readFileSync('sw.js', 'utf8');
+  const nextSw = prevSw.replace(/const CACHE_VER = '[^']*';/, `const CACHE_VER = '${appVersion}';`);
+  if (nextSw !== prevSw) {
+    fs.writeFileSync('sw.js', nextSw, 'utf8');
+  }
+}
+
 console.log(`Build stamped: v=${appVersion} (patch=${patchHash}, features=${featuresHash}, tools=${toolsHash})`);

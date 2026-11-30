@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071329">
+<title>Tải &amp; Cài đặt Văn thư số — Phiên bản Máy tính Offline</title>
+<meta name="description" content="Tải bộ chạy Offline trên máy tính Windows 10/11 hoặc cài đặt ứng dụng Văn thư số thành phố Đà Nẵng trực tiếp lên màn hình Desktop.">
+<link rel="icon" type="image/png" href="/icons/icon-192.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<style>
+:root{
+  --navy:#061226;
+  --navy2:#0b1c38;
+  --navy3:#11284c;
+  --slate:#1e293b;
+  --orange:#f97316;
+  --orange2:#ea580c;
+  --cyan:#38bdf8;
+  --green:#10b981;
+  --line:rgba(255,255,255,.12);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;font-family:system-ui,"Segoe UI",Roboto,sans-serif;scroll-behavior:smooth;background:#f8fafc;color:#0f172a;-webkit-text-size-adjust:100%}
+a{color:inherit}
+
+/* ---- DARK HERO SECTION (HÌNH 3 & 4) ---- */
+.vts-dark-zone{
+  background:radial-gradient(circle at 50% 0%,#133163 0%,#081733 55%,#050e1f 100%);
+  color:#f8fafc;
+  padding:20px 18px 64px;
+  position:relative;
+  overflow:hidden;
+}
+.vts-dark-zone::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);
+  background-size:44px 44px;
+  pointer-events:none;
+}
+.vts-top-nav{
+  position:sticky;
+  top:14px;
+  z-index:50;
+  max-width:1120px;
+  margin:0 auto 44px;
+  background:rgba(13,25,49,.86);
+  backdrop-filter:blur(12px);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:10px 14px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+  box-shadow:0 12px 32px rgba(0,0,0,.35);
+}
+.vts-brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.vts-brand img{width:34px;height:34px;border-radius:9px}
+.vts-brand-txt b{display:block;font-size:15px;color:#fff}
+.vts-brand-txt span{display:block;font-size:11.5px;color:#94a3b8}
+.vts-nav-pills{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.vts-nav-pill{
+  padding:8px 13px;
+  border-radius:10px;
+  font-size:13px;
+  font-weight:600;
+  text-decoration:none;
+  color:#cbd5e1;
+  border:1px solid rgba(255,255,255,.1);
+  background:rgba(255,255,255,.04);
+  transition:all .15s;
+}
+.vts-nav-pill:hover{background:rgba(255,255,255,.12);color:#fff}
+.vts-nav-pill.hl{border-color:rgba(245,158,11,.45);color:#fde68a;background:rgba(245,158,11,.08)}
+.vts-nav-cta{
+  padding:9px 16px;
+  border-radius:10px;
+  font-size:13px;
+  font-weight:700;
+  background:linear-gradient(135deg,#fb923c,#ea580c);
+  color:#fff;
+  text-decoration:none;
+  border:0;
+  cursor:pointer;
+  box-shadow:0 6px 18px rgba(234,88,12,.35);
+}
+
+.vts-hero-box{
+  position:relative;
+  max-width:920px;
+  margin:0 auto;
+  text-align:center;
+}
+.vts-hero-emblem{
+  width:96px;
+  height:96px;
+  margin:0 auto 18px;
+  border-radius:26px;
+  padding:10px;
+  background:radial-gradient(circle,rgba(56,189,248,.22),rgba(255,255,255,.04));
+  border:1px solid rgba(255,255,255,.18);
+  box-shadow:0 16px 40px rgba(0,0,0,.4);
+}
+.vts-hero-emblem img{width:100%;height:100%;border-radius:18px;display:block}
+.vts-hero-chip{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:6px 14px;
+  border-radius:999px;
+  font-size:11.5px;
+  font-weight:700;
+  letter-spacing:.04em;
+  color:#fde68a;
+  border:1px solid rgba(251,191,36,.35);
+  background:rgba(251,191,36,.08);
+  margin-bottom:18px;
+}
+.vts-hero-chip i{width:7px;height:7px;border-radius:50%;background:#10b981;display:inline-block}
+.vts-hero-box h1{
+  margin:0 0 16px;
+  font-size:clamp(30px,5vw,50px);
+  line-height:1.15;
+  font-weight:800;
+  letter-spacing:-.02em;
+}
+.vts-grad-warm{background:linear-gradient(90deg,#fdba74,#f97316);-webkit-background-clip:text;color:transparent}
+.vts-grad-cool{background:linear-gradient(90deg,#7dd3fc,#38bdf8);-webkit-background-clip:text;color:transparent}
+.vts-hero-sub{
+  max-width:680px;
+  margin:0 auto 28px;
+  color:#cbd5e1;
+  font-size:16px;
+  line-height:1.6;
+}
+.vts-cta-row{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+.vts-btn-main{
+  border:0;
+  border-radius:14px;
+  padding:15px 24px;
+  background:linear-gradient(135deg,#fb923c,#ea580c);
+  color:#fff;
+  font-weight:800;
+  font-size:15px;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  box-shadow:0 12px 28px rgba(234,88,12,.4);
+  text-align:left;
+}
+.vts-btn-main:disabled{opacity:.65;cursor:wait}
+.vts-btn-main small{display:block;font-weight:500;font-size:11.5px;opacity:.92}
+.vts-btn-sec{
+  border:1px solid rgba(255,255,255,.25);
+  border-radius:14px;
+  padding:15px 22px;
+  background:rgba(255,255,255,.08);
+  color:#fff;
+  font-weight:700;
+  font-size:14.5px;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  text-decoration:none;
+}
+.vts-btn-sec:hover{background:rgba(255,255,255,.15)}
+#dl-status{min-height:22px;font-size:13px;color:#7dd3fc;margin-bottom:16px;font-weight:600}
+.vts-trust-pills{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.vts-trust-pill{
+  padding:7px 14px;
+  border-radius:999px;
+  font-size:12.5px;
+  font-weight:600;
+  color:#e2e8f0;
+  background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.12);
+}
+.vts-trust-pill b{color:#34d399}
+
+/* ---- FEATURE SHOWCASE PANEL (HÌNH 4) ---- */
+.vts-showcase{
+  max-width:1100px;
+  margin:48px auto 0;
+  background:rgba(12,24,48,.88);
+  border:1px solid rgba(255,255,255,.14);
+  border-radius:24px;
+  padding:22px;
+  box-shadow:0 24px 64px rgba(0,0,0,.45);
+  position:relative;
+}
+.vts-ftabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:20px}
+@media(max-width:820px){.vts-ftabs{grid-template-columns:minmax(0,1fr)}}
+.vts-ftab{
+  background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.12);
+  border-radius:14px;
+  padding:14px 16px;
+  color:#cbd5e1;
+  text-align:left;
+  cursor:pointer;
+  display:flex;
+  align-items:flex-start;
+  gap:12px;
+  transition:all .15s;
+}
+.vts-ftab.on{border-color:#f59e0b;background:rgba(245,158,11,.1);color:#fff}
+.vts-ftab-num{
+  width:34px;
+  height:34px;
+  border-radius:10px;
+  background:rgba(255,255,255,.1);
+  color:#e2e8f0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:800;
+  flex:none;
+}
+.vts-ftab.on .vts-ftab-num{background:#f97316;color:#fff}
+.vts-ftab b{display:block;font-size:14.5px;margin-bottom:3px}
+.vts-ftab span{display:block;font-size:12px;opacity:.8}
+
+.vts-fgrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.95fr);gap:18px;align-items:stretch}
+@media(max-width:880px){.vts-fgrid{grid-template-columns:minmax(0,1fr)}}
+.vts-fpanel{
+  background:rgba(6,16,35,.65);
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:18px;
+  padding:18px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.vts-fbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.vts-badge-live{background:rgba(16,185,129,.16);color:#6ee7b7;border:1px solid rgba(16,185,129,.35);padding:5px 11px;border-radius:999px;font-size:11.5px;font-weight:700}
+.vts-badge-warn{background:rgba(245,158,11,.16);color:#fcd34d;border:1px solid rgba(245,158,11,.35);padding:5px 11px;border-radius:999px;font-size:11.5px;font-weight:700}
+.vts-frow{
+  display:grid;
+  grid-template-columns:150px minmax(0,1fr) auto;
+  gap:10px;
+  align-items:center;
+  padding:11px 12px;
+  border-radius:12px;
+  background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.08);
+}
+@media(max-width:640px){.vts-frow{grid-template-columns:minmax(0,1fr);gap:6px}}
+.vts-chip-err{display:inline-block;padding:3px 9px;border-radius:6px;background:rgba(239,68,68,.18);color:#fca5a5;text-decoration:line-through;font-size:12px}
+.vts-chip-ok{display:inline-block;padding:4px 9px;border-radius:6px;background:rgba(16,185,129,.18);color:#6ee7b7;font-size:12px;font-weight:600;margin-top:4px}
+.vts-law-tag{padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.08);color:#cbd5e1;font-size:11.5px;white-space:nowrap}
+
+.vts-score-card{
+  border-radius:18px;
+  padding:28px 22px;
+  background:linear-gradient(160deg,#083333 0%,#06262a 100%);
+  border:1px solid rgba(16,185,129,.35);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  gap:14px;
+}
+.vts-ring{
+  width:116px;
+  height:116px;
+  border-radius:50%;
+  border:5px solid #10b981;
+  box-shadow:0 0 28px rgba(16,185,129,.28);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+}
+.vts-ring b{font-size:32px;line-height:1;color:#fff}
+.vts-ring span{font-size:11px;font-weight:700;color:#6ee7b7;margin-top:3px}
+.vts-score-pills{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.vts-score-pills span{
+  padding:6px 12px;
+  border-radius:9px;
+  background:rgba(16,185,129,.16);
+  border:1px solid rgba(16,185,129,.3);
+  color:#a7f3d0;
+  font-size:12px;
+  font-weight:600;
+}
+
+/* ---- LIGHT GUIDE SECTION (HÌNH 5 & 6) ---- */
+.vts-guide-zone{max-width:1120px;margin:0 auto;padding:56px 18px 44px;text-align:center}
+.vts-guide-badge{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:6px 14px;
+  border-radius:999px;
+  background:#fff;
+  border:1px solid #e2e8f0;
+  color:#475569;
+  font-size:11.5px;
+  font-weight:700;
+  letter-spacing:.03em;
+  box-shadow:0 2px 8px rgba(15,23,42,.05);
+}
+.vts-guide-zone h2{margin:14px 0 8px;font-size:clamp(24px,3.5vw,34px);font-weight:800;color:#0f172a}
+.vts-guide-sub{max-width:660px;margin:0 auto 28px;color:#475569;font-size:15px}
+
+.vts-gtabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:20px;text-align:left}
+@media(max-width:860px){.vts-gtabs{grid-template-columns:minmax(0,1fr)}}
+.vts-gtab{
+  background:#fff;
+  border:2px solid #e2e8f0;
+  border-radius:16px;
+  padding:15px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  cursor:pointer;
+  transition:all .15s;
+}
+.vts-gtab.on{border-color:#2563eb;box-shadow:0 8px 24px rgba(37,99,235,.12)}
+.vts-gtab-ico{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
+.vts-gtab b{display:block;font-size:14px;color:#0f172a;margin-bottom:2px}
+.vts-gtab span{display:block;font-size:12px;color:#64748b;line-height:1.35}
+
+.vts-gbanner{
+  background:linear-gradient(90deg,#1d4ed8,#1e3a8a);
+  color:#fff;
+  border-radius:16px;
+  padding:16px 20px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+  text-align:left;
+  margin-bottom:18px;
+}
+.vts-gbanner-pill{background:rgba(255,255,255,.16);padding:6px 14px;border-radius:999px;font-size:12.5px;font-weight:700}
+
+.vts-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;text-align:left}
+@media(max-width:900px){.vts-steps{grid-template-columns:minmax(0,1fr)}}
+.vts-step{
+  background:#fff;
+  border:1px solid #e2e8f0;
+  border-radius:18px;
+  padding:20px;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  box-shadow:0 6px 22px rgba(15,23,42,.05);
+}
+.vts-step-num{display:inline-block;padding:4px 11px;border-radius:999px;background:#0284c7;color:#fff;font-size:11.5px;font-weight:800;margin-right:8px}
+.vts-step-title{font-size:16px;font-weight:800;color:#0f172a}
+.vts-step-desc{font-size:13.5px;color:#475569;line-height:1.5;margin:0}
+.vts-step-mock{
+  margin-top:auto;
+  border-radius:14px;
+  padding:16px;
+  background:#0f2344;
+  color:#fff;
+  font-size:12.5px;
+}
+.vts-mock-win{background:#fff;color:#0f172a;border-radius:10px;padding:12px;border:1px solid #cbd5e1}
+.vts-mock-ss{background:#0b4f8a;border:1px solid #38bdf8;border-radius:10px;padding:12px;color:#fff}
+
+.vts-foot-banner{
+  max-width:1120px;
+  margin:0 auto 28px;
+  background:#0b172a;
+  color:#cbd5e1;
+  border-radius:16px;
+  padding:16px 22px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+  font-size:13px;
+}
+</style>
+<script async src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+</head>
+<body>
+
+<section class="vts-dark-zone">
+  <header class="vts-top-nav">
+    <a href="/" class="vts-brand">
+      <img src="/icons/icon-192.png" alt="Logo Văn thư số">
+      <div class="vts-brand-txt">
+        <b>Văn thư số Đà Nẵng</b>
+        <span>Trợ lý Văn bản &amp; Hồ sơ Điện tử Offline</span>
+      </div>
+    </a>
+    <nav class="vts-nav-pills">
+      <a href="#tinh-nang" class="vts-nav-pill">✨ Tính năng phần mềm</a>
+      <a href="#huong-dan" class="vts-nav-pill">⊞ Hướng dẫn cài đặt</a>
+      <a href="#huong-dan" class="vts-nav-pill hl" id="nav-edge-help">🌐 Xử lý lỗi tải về</a>
+      <a href="/" class="vts-nav-pill">← Mở bản Web</a>
+      <button type="button" class="vts-nav-cta" id="nav-dl-btn">⬇ Tải về máy</button>
+    </nav>
+  </header>
+
+  <div class="vts-hero-box">
+    <div class="vts-hero-emblem">
+      <img src="/icons/icon-512.png" alt="Biểu tượng Văn thư số">
+    </div>
+    <div class="vts-hero-chip"><i></i> VĂN THƯ SỐ · BẢN CHẠY OFFLINE AN TOÀN CHO WINDOWS 10 / 11</div>
+    <h1>
+      Chuẩn hóa thể thức, đặt tên file<br>
+      <span class="vts-grad-warm">&amp; xử lý PDF ngay trên</span> <span class="vts-grad-cool">máy tính của bạn.</span>
+    </h1>
+    <p class="vts-hero-sub">
+      Phiên bản cài đặt &amp; chạy trực tiếp trên máy tính cá nhân giúp anh chị em soạn thảo, rà soát thể thức, quét OCR và ghép tách PDF <b>mà không cần đưa tài liệu nội bộ lên Internet</b>.
+    </p>
+
+    <div class="vts-cta-row">
+      <button type="button" class="vts-btn-main" id="dl-offline-zip">
+        <span style="font-size:22px">⬇</span>
+        <span>
+          <b>Tải bộ chạy Offline trên Windows (.ZIP)</b>
+          <small>Chứa đầy đủ app + thư viện PDF/Word cục bộ + file chạy 1 chạm trên Windows</small>
+        </span>
+      </button>
+      <button type="button" class="vts-btn-sec" id="install-pwa-btn">
+        ⚡ Cài 1-Click lên Desktop (Edge / Chrome)
+      </button>
+    </div>
+    <div id="dl-status" aria-live="polite"></div>
+
+    <div class="vts-trust-pills">
+      <span class="vts-trust-pill"><b>✓</b> Chuẩn văn bản hành chính: NĐ 30/2020/NĐ-CP</span>
+      <span class="vts-trust-pill"><b>✓</b> Chuẩn văn bản Đảng: HD 05-HD/VPTW</span>
+      <span class="vts-trust-pill"><b>✓</b> Bảo mật tài liệu không tải lên máy chủ ngoài</span>
+    </div>
+  </div>
+
+  <!-- INTERACTIVE FEATURE SHOWCASE (HÌNH 4) -->
+  <div class="vts-showcase" id="tinh-nang">
+    <div class="vts-ftabs">
+      <button type="button" class="vts-ftab on" data-ftab="0">
+        <span class="vts-ftab-num">01</span>
+        <div>
+          <b>Kiểm tra Thể thức Văn bản</b>
+          <span>Rà soát NĐ 30 &amp; HD 05 + Sửa thông minh 1 chạm</span>
+        </div>
+      </button>
+      <button type="button" class="vts-ftab" data-ftab="1">
+        <span class="vts-ftab-num">02</span>
+        <div>
+          <b>Chuẩn hóa Tên Văn bản</b>
+          <span>Bóc tách OCR &amp; Đổi tên file hàng loạt dạng .ZIP</span>
+        </div>
+      </button>
+      <button type="button" class="vts-ftab" data-ftab="2">
+        <span class="vts-ftab-num">03</span>
+        <div>
+          <b>Bộ Công cụ PDF Cục bộ</b>
+          <span>Nén, Ghép, Tách trang, Xoay &amp; Lọc trang trắng</span>
+        </div>
+      </button>
+    </div>
+
+    <div class="vts-fgrid">
+      <div class="vts-fpanel" id="fpanel-rows"></div>
+      <div class="vts-score-card">
+        <div class="vts-ring">
+          <b>100</b>
+          <span>ĐIỂM CHUẨN</span>
+        </div>
+        <h3 style="margin:0;font-size:20px;color:#fff">Tuyệt vời! Văn bản đủ điều kiện ban hành</h3>
+        <p style="margin:0;color:#cbd5e1;font-size:13.5px;line-height:1.55">
+          Tự động kiểm định song song cả <b>Văn bản Hành chính (NĐ 30/2020/NĐ-CP)</b> và <b>Văn bản Đảng (HD 05-HD/VPTW)</b>, sửa hàng loạt lỗi định dạng, giữ nguyên bảng biểu và xuất ngay tệp <code>.docx</code> trình ký trên máy tính.
+        </p>
+        <div class="vts-score-pills">
+          <span>✓ Sửa thông minh 1 chạm</span>
+          <span>✓ Có nút Hoàn tác an toàn</span>
+          <span>✓ Xuất Word trình ký ngay</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INSTALL GUIDE & TROUBLESHOOTING (HÌNH 5 & 6) -->
+<section class="vts-guide-zone" id="huong-dan">
+  <div class="vts-guide-badge">● CẨM NANG CÀI ĐẶT NHANH &amp; XỬ LÝ LỖI TRÌNH DUYỆT</div>
+  <h2>Hướng dẫn cài đặt (Windows) &amp; Sử dụng Offline</h2>
+  <p class="vts-guide-sub">Chọn một trong các thẻ bên dưới tùy theo cách bạn cài đặt hoặc thông báo hiển thị trên Windows / Microsoft Edge:</p>
+
+  <div class="vts-gtabs">
+    <button type="button" class="vts-gtab on" data-gtab="zip">
+      <div class="vts-gtab-ico" style="background:#dbeafe;color:#1d4ed8">⊞</div>
+      <div>
+        <b>1. Chạy bộ Offline trên Windows (.ZIP)</b>
+        <span>Giải nén và mở cửa sổ phần mềm riêng, chạy ngay cả khi ngắt mạng Internet</span>
+      </div>
+    </button>
+    <button type="button" class="vts-gtab" data-gtab="pwa">
+      <div class="vts-gtab-ico" style="background:#e0f2fe;color:#0284c7">⚡</div>
+      <div>
+        <b>2. Cài App trực tiếp từ Edge / Chrome</b>
+        <span>Tạo icon ngoài Desktop &amp; Start Menu, không cần tải file .exe hay giải nén</span>
+      </div>
+    </button>
+    <button type="button" class="vts-gtab" data-gtab="edge">
+      <div class="vts-gtab-ico" style="background:#dcfce7;color:#15803d">🛡</div>
+      <div>
+        <b>3. Xử lý cảnh báo trên Edge / SmartScreen</b>
+        <span>Khi thấy "isn't commonly downloaded" hoặc "Windows protected your PC"</span>
+      </div>
+    </button>
+  </div>
+
+  <div id="gcontent"></div>
+</section>
+
+<footer style="padding:0 18px">
+  <div class="vts-foot-banner">
+    <span><b>Văn thư số thành phố Đà Nẵng</b> — Phần mềm Soạn thảo, Chuẩn hóa Thể thức, Đặt tên Hồ sơ &amp; Công cụ PDF cục bộ</span>
+    <span>Hoạt động an toàn trên Windows 10/11, macOS &amp; Thiết bị di động</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  const $ = s => document.querySelector(s);
+  const $$ = s => [...document.querySelectorAll(s)];
+
+  /* ---- 1. Feature Showcase Tabs (Hình 4) ---- */
+  const FEATURE_PANELS = [
+    {
+      title: '⚡ TÍNH NĂNG 01 · QUÉT & CHUẨN HÓA TỰ ĐỘNG',
+      badge: '✨ Chạm xem chuyển đổi 1 chạm',
+      rows: [
+        { k: '01 · Phông & Cỡ chữ', bad: 'Calibri / Arial 11pt', good: '✓ Times New Roman 13–14pt', law: 'Phụ lục I · NĐ30' },
+        { k: '02 · Lề trang A4', bad: 'Lề mặc định 25,4mm', good: '✓ Trên 20 · Dưới 20 · Trái 30 · Phải 15–20mm', law: 'Điều 9 · NĐ30' },
+        { k: '03 · Đoạn văn & Dòng', bad: 'Không lùi dòng, sát đoạn', good: '✓ Lùi đầu dòng 1,27cm · Cách đoạn 6pt', law: 'Mục II.7 · NĐ30' },
+        { k: '04 · Quốc hiệu & Chữ ký', bad: 'Lệch bảng, gạch chân quá dài', good: '✓ Căn chuẩn đường kẻ chân & Nơi nhận 11pt', law: 'NĐ30 & HD05' }
+      ]
+    },
+    {
+      title: '🏷 TÍNH NĂNG 02 · NHẬN DIỆN & ĐỔI TÊN HÀNG LOẠT',
+      badge: '✓ Tự trích xuất từ Word / PDF / Ảnh scan',
+      rows: [
+        { k: '01 · Đọc ngày & số hiệu', bad: 'CongVan_signed_final(2).pdf', good: '✓ Trích: 2026.11.27 · Số 12/CV-TTĐMST', law: 'Tự động cục bộ' },
+        { k: '02 · Văn bản chưa cấp số', bad: 'Ke hoach chuyen doi so.docx', good: '✓ 2026.11.27. KH Ke hoach chuyen doi so.docx', law: 'Chuẩn không dấu' },
+        { k: '03 · Văn bản đã có số', bad: 'Bao cao quy IV_2026.pdf', good: '✓ 2026.11.27. 15-BC-TTDMST. BC Bao cao...pdf', law: 'Thống nhất lưu trữ' },
+        { k: '04 · Đóng gói hàng loạt', bad: 'Sửa tên từng tệp thủ công', good: '✓ Xuất 1 chạm toàn bộ thành gói .ZIP sạch', law: 'Không gửi file lên mạng' }
+      ]
+    },
+    {
+      title: '📑 TÍNH NĂNG 03 · XỬ LÝ PDF & OCR TRÊN MÁY TÍNH',
+      badge: '🛡 Xử lý hoàn toàn Offline trên RAM máy bạn',
+      rows: [
+        { k: '01 · Ghép nhiều PDF', bad: 'Tài liệu rời rạc từng trang', good: '✓ Sắp xếp thứ tự & ghép thành 1 hồ sơ trình ký', law: 'pdf-lib cục bộ' },
+        { k: '02 · Tách trang theo dải', bad: 'File lớn cần gửi riêng phần', good: '✓ Tách nhanh trang 1-3, 5, 8-10 hoặc từng trang', law: 'Giữ nguyên chất lượng' },
+        { k: '03 · Xoay & Lọc trang trắng', bad: 'Scan 2 mặt bị ngược & dư trang trống', good: '✓ Tự phát hiện trang trắng & xoay 90°/180°', law: 'PDF.js cục bộ' },
+        { k: '04 · Nén & Quét OCR', bad: 'Bản scan nặng không copy được chữ', good: '✓ Nén 100–150 DPI & nhận diện chữ Tiếng Việt', law: 'Tesseract Offline' }
+      ]
+    }
+  ];
+
+  function renderFeaturePanel(idx) {
+    const p = FEATURE_PANELS[idx] || FEATURE_PANELS[0];
+    const box = $('#fpanel-rows');
+    if (!box) return;
+    box.innerHTML = `<div class="vts-fbar">
+      <span class="vts-badge-live">${p.title}</span>
+      <span class="vts-badge-warn">${p.badge}</span>
+    </div>` + p.rows.map(r => `<div class="vts-frow">
+      <div style="font-weight:700;font-size:13.5px;color:#f1f5f9">${r.k}</div>
+      <div>
+        <div class="vts-chip-err">${r.bad}</div><br>
+        <div class="vts-chip-ok">${r.good}</div>
+      </div>
+      <div class="vts-law-tag">${r.law}</div>
+    </div>`).join('');
+  }
+
+  $$('[data-ftab]').forEach(btn => {
+    btn.onclick = () => {
+      $$('[data-ftab]').forEach(b => b.classList.remove('on'));
+      btn.classList.add('on');
+      renderFeaturePanel(Number(btn.dataset.ftab) || 0);
+    };
+  });
+  renderFeaturePanel(0);
+
+  /* ---- 2. Guide Tabs (Hình 5 & Hình 6) ---- */
+  const GUIDE_DATA = {
+    zip: {
+      title: 'Hướng dẫn mở Bộ chạy Offline trên Windows 10 / 11 (.ZIP)',
+      sub: 'Thực hiện 3 bước dưới đây sau khi tải tệp VanThuSo_DaNang_Offline_Windows.zip — dùng trọn vẹn không cần Internet',
+      pill: 'Không cần cài đặt phức tạp',
+      steps: [
+        {
+          tag: 'BƯỚC 1 · ZIP',
+          title: 'Giải nén tệp vừa tải về',
+          desc: 'Mở thư mục <b>Downloads</b>, nhấp chuột phải vào tệp <b>VanThuSo_DaNang_Offline_Windows.zip</b> → chọn <b>Extract All...</b> (Giải nén) ra một thư mục riêng (ví dụ ổ D hoặc Desktop).',
+          mock: `<div class="vts-mock-win">
+            <div style="font-weight:700;margin-bottom:6px;display:flex;justify-content:space-between"><span>Downloads</span><span>📁</span></div>
+            <div style="padding:8px;border-radius:7px;background:#f1f5f9;border:1px solid #cbd5e1">
+              <b>VanThuSo_DaNang_Offline_Windows.zip</b><br>
+              <span style="color:#2563eb;text-decoration:underline;font-weight:600">Chuột phải → Extract All (Giải nén) 👉</span>
+            </div>
+          </div>`
+        },
+        {
+          tag: 'BƯỚC 2 · BAT',
+          title: 'Chạy Mo_Van_Thu_So_Offline.bat',
+          desc: 'Mở thư mục vừa giải nén và nhấp đúp tệp <b>Mo_Van_Thu_So_Offline.bat</b>. Nếu hiện bảng xanh Windows, bấm <b>More info</b> → <b>Run anyway</b> để chạy.',
+          mock: `<div class="vts-mock-ss">
+            <div style="font-weight:700;margin-bottom:6px">Windows protected your PC</div>
+            <div style="display:inline-block;background:#eab308;color:#0f172a;padding:4px 10px;border-radius:6px;font-weight:700;margin-bottom:6px">1. Bấm "More info"</div><br>
+            <div style="display:inline-block;background:#fff;color:#0f172a;border:2px solid #ef4444;padding:4px 10px;border-radius:6px;font-weight:700">2. Bấm "Run anyway"</div>
+          </div>`
+        },
+        {
+          tag: 'BƯỚC 3 · DESKTOP',
+          title: 'Dùng cửa sổ riêng & ghim Taskbar',
+          desc: 'Ứng dụng tự mở cửa sổ phần mềm độc lập trên nền máy chủ nội bộ <code>127.0.0.1</code> (không đưa dữ liệu ra Internet). Có thể chuột phải icon dưới Taskbar chọn <b>Pin to taskbar</b>.',
+          mock: `<div class="vts-mock-win" style="text-align:center">
+            <div style="font-weight:800;color:#1e3a8a;margin-bottom:4px">Văn thư số Đà Nẵng (Offline)</div>
+            <div style="font-size:11.5px;color:#475569;margin-bottom:8px">Đang chạy an toàn tại 127.0.0.1:8787</div>
+            <span style="display:inline-block;background:#10b981;color:#fff;padding:5px 12px;border-radius:7px;font-weight:700">✓ Sẵn sàng soạn thảo &amp; xử lý PDF</span>
+          </div>`
+        }
+      ]
+    },
+    pwa: {
+      title: 'Hướng dẫn cài đặt 1-Click thành App Desktop (Edge / Chrome)',
+      sub: 'Cách nhanh nhất để tạo biểu tượng ngoài màn hình chính & tự cập nhật khi có phiên bản mới',
+      pill: 'Không bao giờ bị cảnh báo SmartScreen',
+      steps: [
+        {
+          tag: 'BƯỚC 1 · TRÌNH DUYỆT',
+          title: 'Bấm "Cài 1-Click" hoặc biểu tượng (⊕)',
+          desc: 'Bấm nút <b>⚡ Cài 1-Click lên Desktop</b> ở đầu trang này, hoặc nhìn bên phải thanh địa chỉ Microsoft Edge / Google Chrome sẽ thấy biểu tượng <b>App available (⊕)</b>.',
+          mock: `<div class="vts-mock-win">
+            <div style="font-size:11.5px;color:#64748b;margin-bottom:4px">Thanh địa chỉ Edge / Chrome:</div>
+            <div style="padding:7px 10px;border-radius:8px;background:#f1f5f9;display:flex;justify-content:space-between;align-items:center">
+              <span>vanthuso.xuanthang.io.vn</span>
+              <span style="background:#2563eb;color:#fff;padding:2px 8px;border-radius:6px;font-weight:700">⊕ Cài đặt</span>
+            </div>
+          </div>`
+        },
+        {
+          tag: 'BƯỚC 2 · XÁC NHẬN',
+          title: 'Chọn Install (Cài đặt)',
+          desc: 'Hộp thoại nhỏ xuất hiện hỏi <i>"Install Văn thư số?"</i> — nhấn nút <b>Install</b>. Trong Edge có thể vào <b>Menu (⋯) → Apps → Install this site as an app</b>.',
+          mock: `<div class="vts-mock-win" style="text-align:center">
+            <div style="font-weight:700;margin-bottom:8px">Install "Văn thư số Đà Nẵng"?</div>
+            <span style="display:inline-block;background:#2563eb;color:#fff;padding:6px 14px;border-radius:7px;font-weight:700">Install</span>
+            <span style="display:inline-block;background:#e2e8f0;color:#334155;padding:6px 12px;border-radius:7px;margin-left:6px">Cancel</span>
+          </div>`
+        },
+        {
+          tag: 'BƯỚC 3 · SỬ DỤNG',
+          title: 'Mở từ Desktop như Word / Excel',
+          desc: 'Biểu tượng <b>Văn thư số</b> xuất hiện ngoài Desktop và Start Menu, chạy cửa sổ riêng không có thanh trình duyệt và tự lưu bộ nhớ đệm dùng Offline.',
+          mock: `<div class="vts-mock-win" style="text-align:center">
+            <div style="font-weight:800;color:#15803d;margin-bottom:4px">✓ Đã cài xong lên Desktop</div>
+            <div style="font-size:11.5px;color:#475569">Mở ngay từ màn hình chính kể cả khi mất mạng</div>
+          </div>`
+        }
+      ]
+    },
+    edge: {
+      title: 'Xử lý cảnh báo khi tải về trên Microsoft Edge hoặc Windows 11',
+      sub: 'Vì gói Offline chứa tệp chạy cục bộ (.bat) do đơn vị tự đóng gói, trình duyệt có thể hỏi xác nhận an toàn 1 lần đầu tiên',
+      pill: 'Chỉ cần làm 1 lần khi tải về',
+      steps: [
+        {
+          tag: 'BƯỚC 1 · EDGE',
+          title: 'Bấm "Keep" nếu Edge hỏi giữ tệp',
+          desc: 'Ở góc phải thanh tải xuống Microsoft Edge, di chuột vào tệp vừa tải → bấm dấu ba chấm <b>(⋯)</b> → chọn <b>Keep (Giữ lại)</b>.',
+          mock: `<div class="vts-mock-win">
+            <div style="font-weight:700;margin-bottom:6px">Downloads · Microsoft Edge</div>
+            <div style="padding:8px;border-radius:7px;background:#fef3c7;border:1px solid #f59e0b">
+              <i>"...isn't commonly downloaded"</i><br>
+              <span style="font-weight:700;color:#1d4ed8">Bấm (⋯) → Keep → Keep anyway</span>
+            </div>
+          </div>`
+        },
+        {
+          tag: 'BƯỚC 2 · UNBLOCK',
+          title: 'Bỏ khóa tệp ZIP trước khi giải nén',
+          desc: 'Chuột phải vào tệp <code>.zip</code> vừa tải → chọn <b>Properties</b> → tích vào ô <b>Unblock</b> (nếu có) ở góc dưới bên phải → bấm <b>OK</b> rồi mới giải nén.',
+          mock: `<div class="vts-mock-win">
+            <div style="font-weight:700;margin-bottom:6px">Properties → General</div>
+            <div style="padding:7px;background:#f1f5f9;border-radius:6px">
+              Security: This file came from another computer...<br>
+              <b>[✓] Unblock</b> → <b>Apply / OK</b>
+            </div>
+          </div>`
+        },
+        {
+          tag: 'BƯỚC 3 · AN TOÀN',
+          title: 'Hoặc dùng Bản Cài đặt PWA không cảnh báo',
+          desc: 'Nếu máy tính bị khóa quyền chạy file script (.bat) bởi quản trị IT hoặc Smart App Control, hãy bấm nút <b>⚡ Cài 1-Click lên Desktop</b> ở phía trên để dùng bản trình duyệt độc lập.',
+          mock: `<div class="vts-mock-win" style="text-align:center">
+            <div style="font-weight:700;color:#1e3a8a;margin-bottom:6px">Phương án thay thế an toàn</div>
+            <span style="display:inline-block;background:#f97316;color:#fff;padding:5px 12px;border-radius:7px;font-weight:700">⚡ Cài App trực tiếp qua Edge</span>
+          </div>`
+        }
+      ]
+    }
+  };
+
+  function renderGuide(key) {
+    const g = GUIDE_DATA[key] || GUIDE_DATA.zip;
+    const el = $('#gcontent');
+    if (!el) return;
+    el.innerHTML = `<div class="vts-gbanner">
+      <div>
+        <b style="font-size:16px;display:block;margin-bottom:2px">${g.title}</b>
+        <span style="font-size:13px;opacity:.9">${g.sub}</span>
+      </div>
+      <span class="vts-gbanner-pill">${g.pill}</span>
+    </div>
+    <div class="vts-steps">
+      ${g.steps.map(s => `<div class="vts-step">
+        <div><span class="vts-step-num">${s.tag}</span><span class="vts-step-title">${s.title}</span></div>
+        <p class="vts-step-desc">${s.desc}</p>
+        <div class="vts-step-mock">${s.mock}</div>
+      </div>`).join('')}
+    </div>`;
+  }
+
+  $$('[data-gtab]').forEach(btn => {
+    btn.onclick = () => {
+      $$('[data-gtab]').forEach(b => b.classList.remove('on'));
+      btn.classList.add('on');
+      renderGuide(btn.dataset.gtab);
+    };
+  });
+  $('#nav-edge-help').addEventListener('click', () => {
+    $$('[data-gtab]').forEach(b => b.classList.toggle('on', b.dataset.gtab === 'edge'));
+    renderGuide('edge');
+  });
+  renderGuide('zip');
+
+  /* ---- 3. PWA 1-Click Install ---- */
+  let deferredPrompt = null;
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredPrompt = e;
+  });
+
+  $('#install-pwa-btn').onclick = async () => {
+    const st = $('#dl-status');
+    if (deferredPrompt) {
+      try {
+        deferredPrompt.prompt();
+        const res = await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        if (res && res.outcome === 'accepted') {
+          st.textContent = '✓ Đã cài đặt Văn thư số thành công lên Desktop!';
+          return;
+        }
+      } catch (_) {}
+    }
+    st.textContent = 'Hãy nhấn biểu tượng Cài đặt (⊕) ở góc phải thanh địa chỉ Edge/Chrome hoặc chọn "Apps → Install this site as an app".';
+    $$('[data-gtab]').forEach(b => b.classList.toggle('on', b.dataset.gtab === 'pwa'));
+    renderGuide('pwa');
+    $('#huong-dan').scrollIntoView({ behavior: 'smooth' });
+  };
+
+  /* ---- 4. Dynamic Self-Contained Offline Windows Package Builder (.ZIP) ---- */
+  const WIN_BAT = [
+    '@echo off',
+    'chcp 65001 >nul',
+    'title Van thu so thanh pho Da Nang (Offline)',
+    'set "ROOT=%~dp0"',
+    'set "PORT=8787"',
+    'echo.',
+    'echo ================================================================',
+    'echo   VAN THU SO THANH PHO DA NANG - CHE DO CHAY CUC BO (OFFLINE)',
+    'echo   Khong gui du lieu ra Internet - Xu ly 100%% tren may tinh',
+    'echo ================================================================',
+    'echo.',
+    'where powershell >nul 2>nul',
+    'if %errorlevel%==0 (',
+    '  start "" msedge --app=http://127.0.0.1:%PORT%/ 2>nul || start "" chrome --app=http://127.0.0.1:%PORT%/ 2>nul || start "" http://127.0.0.1:%PORT%/',
+    '  powershell -NoProfile -ExecutionPolicy Bypass -Command ^',
+    '    "$root = (Resolve-Path \'%ROOT%\').Path; $l = New-Object System.Net.HttpListener; $l.Prefixes.Add(\'http://127.0.0.1:%PORT%/\'); $l.Start(); Write-Host \'Dang chay tai http://127.0.0.1:%PORT%/ - Giu cua so nay mo khi su dung (Ctrl+C hoac dong de thoat).\'; $mime = @{\'.html\'=\'text/html; charset=utf-8\';\'.js\'=\'application/javascript; charset=utf-8\';\'.json\'=\'application/json; charset=utf-8\';\'.webmanifest\'=\'application/manifest+json; charset=utf-8\';\'.png\'=\'image/png\';\'.jpg\'=\'image/jpeg\';\'.svg\'=\'image/svg+xml\';\'.css\'=\'text/css; charset=utf-8\'}; while($l.IsListening){ $ctx=$l.GetContext(); $p=$ctx.Request.Url.AbsolutePath.TrimStart(\'/\'); if([string]::IsNullOrEmpty($p)){ $p=\'index.html\' }; $fp=Join-Path $root $p; if(-not (Test-Path $fp -PathType Leaf)){ $ctx.Response.StatusCode=404; $ctx.Response.Close(); continue }; $ext=[System.IO.Path]::GetExtension($fp).ToLower(); $ct=$mime[$ext]; if(-not $ct){ $ct=\'application/octet-stream\' }; $bytes=[System.IO.File]::ReadAllBytes($fp); $ctx.Response.ContentType=$ct; $ctx.Response.ContentLength64=$bytes.Length; $ctx.Response.OutputStream.Write($bytes,0,$bytes.Length); $ctx.Response.Close() }"',
+    '  exit /b',
+    ')',
+    'where python >nul 2>nul && (start "" http://127.0.0.1:%PORT%/ & python -m http.server %PORT% --bind 127.0.0.1 --directory "%ROOT%" & exit /b)',
+    'echo Khong tim thay PowerShell hoac Python de mo may chu noi bo.',
+    'pause'
+  ].join('\r\n');
+
+  const README_TXT = [
+    'HUONG DAN SU DUNG VAN THU SO THANH PHO DA NANG (BAN OFFLINE TREN MAY TINH)',
+    '=========================================================================',
+    '',
+    '1. Giai nen toan bo thu muc nay ra o dia (VD: D:\\VanThuSo_Offline\\).',
+    '2. Nhap dup vao tep: Mo_Van_Thu_So_Offline.bat',
+    '   - Neu Windows hien hop thoai xanh "Windows protected your PC":',
+    '     Bam chu "More info" -> Bam nut "Run anyway".',
+    '3. Cua so phan mem se tu mo o dia chi noi bo http://127.0.0.1:8787/',
+    '   (chi chay tren may cua ban, tuyet doi khong dua du lieu len Internet).',
+    '4. Giu cua so dong lenh mau den thu nho duoi thanh Taskbar trong suot qua trinh su dung.',
+    '5. Khi dung xong, chi can dong cua so phan mem va cua so dong lenh.',
+    '',
+    'Cac tinh nang hoat dong 100% khong can mang Internet:',
+    '- Soan thao & xem truoc van ban ND 30/2020/ND-CP & HD 05-HD/VPTW',
+    '- Xuat tep Word (.docx) va in/luu PDF',
+    '- Ra soat the thuc, Toi uu file Word, Doi ten hang loat (.ZIP)',
+    '- Tach, gop, nen, xoay chieu & loc trang trang PDF',
+    '- Luu lich su va cau hinh don vi cuc bo tren may tinh',
+    ''
+  ].join('\r\n');
+
+  function rewriteOfflineUrls(txt) {
+    return String(txt)
+      .replace(/https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/jszip\/3\.10\.1\/jszip\.min\.js/g, './libs/jszip.min.js')
+      .replace(/https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/pdf\.js\/3\.11\.174\/pdf\.min\.js/g, './libs/pdf.min.js')
+      .replace(/https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/pdf\.js\/3\.11\.174\/pdf\.worker\.min\.js/g, './libs/pdf.worker.min.js')
+      .replace(/https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/pdf-lib\/1\.17\.1\/pdf-lib\.min\.js/g, './libs/pdf-lib.min.js');
+  }
+
+  async function buildOfflineZip() {
+    const btn = $('#dl-offline-zip');
+    const st = $('#dl-status');
+    btn.disabled = true;
+    st.textContent = 'Đang kiểm tra thư viện đóng gói JSZip...';
+    try {
+      if (typeof JSZip === 'undefined') {
+        await new Promise((res, rej) => {
+          const s = document.createElement('script');
+          s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+          s.onload = res;
+          s.onerror = () => rej(new Error('Không tải được JSZip từ mạng.'));
+          document.head.appendChild(s);
+        });
+      }
+
+      const zip = new JSZip();
+      const folder = zip.folder('VanThuSo_DaNang_Offline');
+
+      const textAssets = [
+        ['index.html', true],
+        ['patch.js', true],
+        ['features.js', true],
+        ['tools.js', true],
+        ['manifest.webmanifest', false],
+        ['sw.js', false],
+        ['version.json', false]
+      ];
+      const binaryAssets = [
+        'icons/icon-192.png',
+        'icons/icon-512.png',
+        'icons/icon-maskable-512.png',
+        'icons/apple-touch-icon.png',
+        'icons/welcome-hero.jpg'
+      ];
+      const cdnLibs = [
+        ['libs/jszip.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'],
+        ['libs/pdf.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js'],
+        ['libs/pdf.worker.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'],
+        ['libs/pdf-lib.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js']
+      ];
+
+      st.textContent = 'Đang đóng gói mã nguồn Văn thư số...';
+      for (const [path, rewrite] of textAssets) {
+        const r = await fetch('/' + path, { cache: 'no-store' });
+        if (!r.ok) throw new Error('Không tải được tệp ' + path);
+        const content = await r.text();
+        folder.file(path, rewrite ? rewriteOfflineUrls(content) : content);
+      }
+
+      for (const path of binaryAssets) {
+        const r = await fetch('/' + path);
+        if (r.ok) folder.file(path, await r.arrayBuffer());
+      }
+
+      st.textContent = 'Đang tích hợp thư viện Word (.docx) & PDF dùng Offline...';
+      await Promise.all(cdnLibs.map(async ([localPath, url]) => {
+        try {
+          const r = await fetch(url);
+          if (r.ok) folder.file(localPath, await r.text());
+        } catch (_) {}
+      }));
+
+      folder.file('Mo_Van_Thu_So_Offline.bat', WIN_BAT);
+      folder.file('HUONG_DAN_CHAY_OFFLINE.txt', README_TXT);
+
+      st.textContent = 'Đang nén thành gói tải xuống (.ZIP)...';
+      const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 6 } });
+      const u = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = u;
+      a.download = 'VanThuSo_DaNang_Offline_Windows.zip';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(u), 15000);
+      st.textContent = '✓ Đã tải xong VanThuSo_DaNang_Offline_Windows.zip — hãy giải nén và chạy Mo_Van_Thu_So_Offline.bat!';
+    } catch (err) {
+      st.textContent = 'Lỗi đóng gói: ' + (err && err.message ? err.message : err);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  $('#dl-offline-zip').onclick = buildOfflineZip;
+  $('#nav-dl-btn').onclick = buildOfflineZip;
+})();
+</script>
+</body>
+</html>

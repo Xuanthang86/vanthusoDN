@@ -27,14 +27,12 @@ document.title='Văn thư số thành phố Đà Nẵng';
 q('header h1').textContent='Văn thư số thành phố Đà Nẵng';
 q('#m-nn').textContent='Khối Chính quyền – NĐ 30/2020';
 KB.forEach(k=>{k[0]=k[0].replace(/Nhà nước/g,'Chính quyền');k[1]=k[1].replace(/([Kk])hối Nhà nước/g,'$1hối Chính quyền')});
-KB.push(['Cảnh báo tệp cài đặt (SmartScreen / Code Signing)','Nếu tải gói cài đặt máy tính (như DDIF_Office_v2.0_Setup.exe) mà Windows hiện “Unknown publisher” hoặc SmartScreen cảnh báo: đây là hiện tượng phổ biến khi tệp cài đặt chưa được ký số bằng chứng thư số Code Signing hợp lệ. Quản trị viên nên thực hiện Code Signing chính thức cho bản phát hành và công bố mã kiểm tra SHA-256 trên trang tải chính thức; người dùng KHÔNG tắt chính sách bảo mật/chống virus của cơ quan mà chỉ cài khi đã đối chiếu đúng nguồn phát hành và mã SHA-256.']);
 
 /* ---------- Thông báo giữa màn hình ---------- */
 msg=function(t){const e=$('#toast');e.textContent=t;e.style.display='block';e.onclick=()=>e.style.display='none';clearTimeout(window._tt2);window._tt2=setTimeout(()=>e.style.display='none',4500)};
 
 /* ---------- Danh bạ lãnh đạo theo từng khối ---------- */
 C.leadersD=C.leadersD||'BÍ THƯ | | T/M ĐẢNG UỶ\nPHÓ BÍ THƯ | | ';
-C.unitRules=Object.assign({unitName:'Quy chế văn thư Trung tâm Đổi mới sáng tạo Đà Nẵng',requireSoZeroPad:true,requireSlashDot:true,checkUnitAbbr:true,forbiddenTerms:'',requiredNotice:''},C.unitRules||{});
 leaders=function(){return((mode=='dang'?C.leadersD:C.leaders)||'').split('\n').map(x=>x.split('|').map(s=>s.trim())).filter(a=>a[0])};
 
 /* ---------- Bọc các hàm dựng văn bản ---------- */
@@ -69,18 +67,7 @@ const _dx=docXml;docXml=function(){let x=_dx();
  return x};
 
 const _ck=check;check=function(t){
- const list=_ck(t).filter(r=>!(kind()=='bb'&&/Thiếu Nơi nhận/.test(r[1]))&&!(isQBase()&&/kèm theo Quyết định/.test(r[1]))&&!(isQ()&&(/Thiếu chức vụ hoặc họ tên/.test(r[1])||/Thiếu Nơi nhận/.test(r[1])||/chữ viết tắt phòng soạn thảo/.test(r[1])))).map(r=>[r[0],r[1].replace(/([Kk])hối Nhà nước/g,'$1hối Chính quyền')]);
- const ur=C.unitRules||{};
- if(ur.forbiddenTerms&&String(ur.forbiddenTerms).trim()){
-  const terms=String(ur.forbiddenTerms).split(/[,;\n]/).map(s=>s.trim()).filter(Boolean);
-  const full=[S.ty,S.cc,S.nd,t].join('\n').toLowerCase();
-  terms.forEach(term=>{if(full.includes(term.toLowerCase()))list.splice(Math.max(0,list.length-1),0,['wa',`Quy chế đơn vị: phát hiện từ/cụm từ cần kiểm tra lại “${term}”.`])});
- }
- if(ur.unitName&&String(ur.unitName).trim()){
-  const extra=ur.requiredNotice&&String(ur.requiredNotice).trim()?' '+String(ur.requiredNotice).trim():'';
-  list.push(['ok',`Đã áp dụng quy chế đơn vị: ${String(ur.unitName).trim()}.${extra}`]);
- }
- return list;
+ return _ck(t).filter(r=>!(kind()=='bb'&&/Thiếu Nơi nhận/.test(r[1]))&&!(isQBase()&&/kèm theo Quyết định/.test(r[1]))&&!(isQ()&&(/Thiếu chức vụ hoặc họ tên/.test(r[1])||/Thiếu Nơi nhận/.test(r[1])||/chữ viết tắt phòng soạn thảo/.test(r[1])))).map(r=>[r[0],r[1].replace(/([Kk])hối Nhà nước/g,'$1hối Chính quyền')]);
 };
 
 const _v=vis;vis=function(){_v();
@@ -761,37 +748,6 @@ const kbSeg=seg(q('#kb'),()=>kbF,v=>kbF=v,()=>kb());
 const hsSeg=seg(q('#hs'),()=>hsF,v=>hsF=v,()=>hist());
 function syncModeFilters(m){const f=m==='dang'?'dang':'cq';kbF=f;hsF=f;if(kbSeg._mark)kbSeg._mark();if(hsSeg._mark)hsSeg._mark();kb();hist()}
 
-/* ---------- 1. Quy chế văn thư riêng của đơn vị (tab 5) ---------- */
-(function initUnitRulesUI(){
- const cfCard=q('#cf .card');if(!cfCard)return;
- const box=document.createElement('div');
- box.style.cssText='margin-top:16px;padding:12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg)';
- box.innerHTML=`<b>Quy chế văn thư &amp; kiểm tra đặc thù của đơn vị</b>
-  <p class="mu" style="margin:4px 0 8px">Đồng bộ theo quy chế văn thư của đơn vị (ngoài khung chung NĐ 30/2020 và HD 05-HD/VPTW).</p>
-  <div class="row">
-   <div><label>Tên quy chế / quy định áp dụng</label><input id="ur-name" maxlength="160" placeholder="VD: Quy chế văn thư Trung tâm Đổi mới sáng tạo"></div>
-   <div><label>Ghi chú nhắc rà soát khi kiểm tra</label><input id="ur-notice" maxlength="180" placeholder="VD: Kiểm tra phân cấp ký thay trước khi trình"></div>
-  </div>
-  <label>Từ / cụm từ nhạy cảm hoặc cần cảnh báo khi xuất hiện (phân cách bằng dấu phẩy)</label>
-  <input id="ur-forbid" maxlength="300" placeholder="VD: Mật, Tuyệt mật, Tối mật, Lưu hành nội bộ">`;
- const svBar=q('#svcf')?.parentElement;
- if(svBar)cfCard.insertBefore(box,svBar);else cfCard.appendChild(box);
- const syncUr=()=>{
-  C.unitRules=C.unitRules||{};
-  if(q('#ur-name'))q('#ur-name').value=C.unitRules.unitName||'';
-  if(q('#ur-notice'))q('#ur-notice').value=C.unitRules.requiredNotice||'';
-  if(q('#ur-forbid'))q('#ur-forbid').value=C.unitRules.forbiddenTerms||'';
- };
- syncUr();
- box.addEventListener('input',()=>{
-  C.unitRules=C.unitRules||{};
-  C.unitRules.unitName=q('#ur-name')?.value||'';
-  C.unitRules.requiredNotice=q('#ur-notice')?.value||'';
-  C.unitRules.forbiddenTerms=q('#ur-forbid')?.value||'';
- });
- window._vtsSyncUnitRulesUI=syncUr;
-})();
-
 /* ---------- 2. Chế độ riêng tư & Xóa nhanh dữ liệu cục bộ ---------- */
 (function initPrivacyControls(){
  const chk=q('#vts-private-mode'),st=q('#vts-priv-status'),wipeBtn=q('#vts-quick-wipe');
@@ -1039,7 +995,6 @@ window.VtsBatchFix={run:runBatchFix,undo:undoBatchFix,hasUndo:()=>_batchUndoStac
      C={...CD,...data.config};
      ls.s('vts-cf2',C);
      $$('[data-c]').forEach(e=>{if(e.dataset.c)e.value=C[e.dataset.c]||''});
-     if(window._vtsSyncUnitRulesUI)window._vtsSyncUnitRulesUI();
     }
     if(data.org&&Array.isArray(data.org.cq)&&Array.isArray(data.org.dang)){
      if(replaceMode){OT.cq=data.org.cq;OT.dang=data.org.dang}

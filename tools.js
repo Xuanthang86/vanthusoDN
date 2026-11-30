@@ -35,6 +35,58 @@
   .pdf-list-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);margin-top:6px;flex-wrap:wrap}
   .prog-bar{height:8px;background:var(--bg);border:1px solid var(--bd);border-radius:99px;overflow:hidden;margin:6px 0}
   .prog-fill{height:100%;background:var(--pr);width:0%;transition:width .2s}
+  .vts-home-wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+  .vts-hero{position:relative;overflow:hidden;border-radius:16px;padding:24px 28px;border:1px solid #f0d7b4;background:linear-gradient(125deg,#fff8ef 0%,#fdecd5 58%,#f8dfb9 100%);color:#1e293b;display:flex;align-items:center;justify-content:space-between;gap:20px}
+  :root[data-theme="dark"] .vts-hero{border-color:#42331f;background:linear-gradient(125deg,#1c2333 0%,#261f18 100%);color:#f1f5f9}
+  @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .vts-hero{border-color:#42331f;background:linear-gradient(125deg,#1c2333 0%,#261f18 100%);color:#f1f5f9}}
+  .vts-hero-eyebrow{font-size:11.5px;font-weight:700;letter-spacing:.04em;color:#b45309;margin-bottom:8px;text-transform:uppercase}
+  .vts-hero-meta{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:10px}
+  .vts-hero-pill{display:inline-flex;align-items:center;gap:6px;background:#0f2447;color:#fff;font-size:11.5px;font-weight:700;padding:4px 11px;border-radius:999px}
+  .vts-hero-dot{width:7px;height:7px;border-radius:50%;background:#f97316}
+  .vts-hero h2{margin:0 0 6px;font-size:26px;font-weight:800;letter-spacing:-.01em}
+  .vts-hero p{margin:0;opacity:.86;font-size:14px;max-width:600px}
+  .vts-hero-art{flex:none;width:110px;height:110px;border-radius:20px;background:rgba(255,255,255,.72);border:1px solid rgba(180,83,9,.2);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(180,83,9,.12)}
+  @media(max-width:720px){.vts-hero{padding:18px;flex-direction:column;align-items:flex-start}.vts-hero h2{font-size:21px}.vts-hero-art{display:none}}
+  .vts-tool-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  @media(max-width:900px){.vts-tool-row{grid-template-columns:minmax(0,1fr)}}
+  .vts-tcard{background:var(--cd);border:1px solid var(--bd);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;transition:transform .16s,box-shadow .16s,border-color .16s;cursor:pointer}
+  .vts-tcard:hover{transform:translateY(-2px);border-color:#f97316;box-shadow:0 10px 24px rgba(15,23,42,.08)}
+  .vts-tcard-vis{background:linear-gradient(155deg,#0f2344 0%,#1a3661 100%);color:#fff;padding:14px 16px;min-height:116px;display:flex;flex-direction:column;justify-content:space-between;position:relative}
+  .vts-tcard-tag{font-size:10.5px;font-weight:700;letter-spacing:.05em;color:#93c5fd;text-transform:uppercase}
+  .vts-tcard-body{padding:14px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+  .vts-tcard-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700;font-size:15.5px}
+  .vts-tcard-sub{font-size:12.5px;color:var(--mu);line-height:1.45}
+  .vts-tcard-foot{font-size:12px;font-weight:600;color:#c2410c;margin-top:auto;padding-top:4px}
+  .vts-pdf-pills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}
+  .vts-pdf-pills button{border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:8px;padding:7px 6px;font-size:12px;font-weight:600;cursor:pointer}
+  .vts-pdf-pills button:hover{border-color:#f97316;color:#c2410c;background:rgba(249,115,22,.08)}
+  .vts-mini-fn{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:7px 9px;font-size:11px;font-family:ui-monospace,Consolas,monospace;color:#e2e8f0;margin-top:6px}
+  .vts-mini-fn.ok{background:rgba(245,158,11,.16);border-color:rgba(251,191,36,.45);color:#fef3c7}
+  .vts-home-drop-card{background:var(--cd);border:1px solid var(--bd);border-radius:16px;padding:18px}
+  .vts-home-drop-grid{display:grid;grid-template-columns:140px minmax(0,1fr) 260px;gap:14px;margin-top:12px;align-items:stretch}
+  @media(max-width:940px){.vts-home-drop-grid{grid-template-columns:minmax(0,1fr)}}
+  .vts-mode-col{display:flex;flex-direction:column;gap:8px}
+  @media(max-width:940px){.vts-mode-col{flex-direction:row}.vts-mode-col button{flex:1}}
+  .vts-mode-btn{border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:10px;padding:11px 12px;font-weight:600;font-size:13px;cursor:pointer;text-align:left;display:flex;align-items:center;gap:8px}
+  .vts-mode-btn.on{background:#fff3e6;border-color:#fdba74;color:#c2410c}
+  :root[data-theme="dark"] .vts-mode-btn.on{background:rgba(249,115,22,.15);border-color:#f97316;color:#fdba74}
+  .vts-dropzone-main{border:2px dashed var(--bd);border-radius:12px;padding:18px;display:flex;align-items:center;justify-content:space-between;gap:14px;background:var(--bg);flex-wrap:wrap;cursor:pointer}
+  .vts-dropzone-main.ov{border-color:#f97316;background:rgba(249,115,22,.06)}
+  .vts-cta-orange{background:#f97316;border:0;color:#fff;padding:10px 18px;border-radius:10px;font-weight:700;cursor:pointer;font-size:13.5px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+  .vts-cta-orange:hover{background:#ea580c}
+  .vts-home-cfg{border:1px solid var(--bd);border-radius:12px;padding:12px;background:var(--bg);display:flex;flex-direction:column;gap:8px}
+  .vts-home-cfg label{margin:0;font-size:11px;text-transform:uppercase;letter-spacing:.03em}
+  .vts-wlc-dlg{background:var(--cd);color:var(--tx);border-radius:20px;width:min(940px,96vw);max-height:92vh;overflow-y:auto;box-shadow:0 24px 60px rgba(0,0,0,.42);position:relative}
+  .vts-wlc-top{display:grid;grid-template-columns:44% 56%}
+  @media(max-width:780px){.vts-wlc-top{grid-template-columns:minmax(0,1fr)}.vts-wlc-photo{max-height:210px}}
+  .vts-wlc-photo{position:relative;overflow:hidden;min-height:360px;background:#0f2344}
+  .vts-wlc-photo img{width:100%;height:100%;object-fit:cover;display:block}
+  .vts-wlc-body{padding:24px 26px 18px;display:flex;flex-direction:column;gap:10px;position:relative}
+  .vts-wlc-close{position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:50%;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .vts-wlc-feat{display:flex;align-items:flex-start;gap:11px;padding:9px 12px;border:1px solid var(--bd);border-radius:11px;background:var(--bg)}
+  .vts-wlc-ico{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex:none;font-size:16px;font-weight:700}
+  .vts-wlc-foot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:12px 22px;border-top:1px solid var(--bd);background:var(--bg);border-radius:0 0 20px 20px;font-size:12px}
+  @media(max-width:680px){.vts-wlc-foot{grid-template-columns:minmax(0,1fr)}}
   `;
   document.head.appendChild(st);
 
@@ -96,6 +148,16 @@
 
   function sanitizeFilenamePart(s) {
     return String(s || '').replace(/[\\/:*?"<>|]/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+
+  function sanitizeSoPart(s) {
+    return String(s || '')
+      .replace(/[\\/]+/g, '-')
+      .replace(/[*?"<>|]+/g, '')
+      .replace(/\s+/g, '')
+      .replace(/-{2,}/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .trim();
   }
 
   /* ========================================================================
@@ -550,7 +612,6 @@
    * ======================================================================== */
   const batchState = {
     items: [],
-    pattern: '{YYYY}.{MM}.{DD}. {LOAI} {TRICH_YEU}',
     noAccent: true,
     maxLen: 120
   };
@@ -604,8 +665,21 @@
     }
 
     let so = '';
-    const mSo = raw.match(/Số\s*:?\s*(\d{1,4})\s*[/-]/i);
-    if (mSo) so = mSo[1].length === 1 ? '0' + mSo[1] : mSo[1];
+    const mSo = raw.match(/Số\s*:?\s*([^\n]{1,40})/i);
+    if (mSo) {
+      const cand = mSo[1].replace(/\u00a0/g, ' ').trim();
+      const fullM = cand.match(/^(\d{1,4}(?:[\/-][A-ZÀ-Ỹa-zà-ỹ0-9.\-–]+)+)/);
+      if (fullM) {
+        so = fullM[1].replace(/–/g, '-').trim();
+      } else {
+        const numOnly = cand.match(/^(\d{1,4})\b/);
+        if (numOnly) so = numOnly[1].length === 1 ? '0' + numOnly[1] : numOnly[1];
+      }
+    }
+    if (!so) {
+      const mFnSo = fnBase.match(/^\d{4}[._-]\d{1,2}[._-]\d{1,2}\.\s*([^\s.]+(?:-[^\s.]+)+)\./);
+      if (mFnSo && /\d/.test(mFnSo[1])) so = mFnSo[1];
+    }
 
     let ty = '';
     const mVv = raw.match(/V\/v\s+([^\n]+)/i);
@@ -621,7 +695,11 @@
       }
     }
     if (!ty) {
-      ty = fnBase.replace(/^\d{4}[._-]\d{1,2}[._-]\d{1,2}[._\s-]*/, '').replace(/^(NQ|QĐ|QD|QC|TB|KH|BC|TTr|PT|BB|GM|ĐA|DA|CV)[\s_-]+/i, '').trim() || fnBase;
+      ty = fnBase
+        .replace(/^\d{4}[._-]\d{1,2}[._-]\d{1,2}[._\s-]*/, '')
+        .replace(/^[^\s.]*(?:-[^\s.]+)+\.\s*/, '')
+        .replace(/^(NQ|QĐ|QD|QC|QyĐ|QyD|TB|KH|BC|TTr|PT|BB|GM|ĐA|DA|CV)[\s_-]+/i, '')
+        .trim() || fnBase;
     }
 
     return { date, loai, so, ty };
@@ -696,23 +774,21 @@
     const [yyyy = '', mm = '', dd = ''] = String(item.date || iso()).split('-');
     let loaiStr = sanitizeFilenamePart(item.loai || 'VB');
     let tyStr = sanitizeFilenamePart((item.ty || '').replace(/^V\/v\s*:?\s*/i, ''));
-    let soStr = sanitizeFilenamePart(item.so || '');
+    let soStr = sanitizeSoPart(item.so || '');
     if (batchState.noAccent) {
       loaiStr = stripVN(loaiStr);
       tyStr = stripVN(tyStr);
       soStr = stripVN(soStr);
     }
-    tyStr = tyStr.slice(0, Math.max(20, Number(batchState.maxLen) || 120)).trim();
+    tyStr = tyStr.slice(0, 140).trim();
 
-    let out = batchState.pattern
-      .replace(/\{YYYY\}/g, yyyy)
-      .replace(/\{MM\}/g, mm)
-      .replace(/\{DD\}/g, dd)
-      .replace(/\{LOAI\}/g, loaiStr)
-      .replace(/\{SO\}/g, soStr)
-      .replace(/\{TRICH_YEU\}/g, tyStr);
+    const datePrefix = `${yyyy}.${mm}.${dd}.`;
+    const bodyPart = `${loaiStr}${tyStr ? ' ' + tyStr : ''}`.trim();
+    let out = soStr
+      ? `${datePrefix} ${soStr}. ${bodyPart}`
+      : `${datePrefix} ${bodyPart}`;
 
-    out = out.replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+-\s+-/g, '-').replace(/^\s*[-_.]+\s*|\s*[-_.]+\s*$/g, '').replace(/\s{2,}/g, ' ').trim();
+    out = out.replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s{2,}/g, ' ').replace(/^\s*[-_.]+\s*|\s*[-_.]+\s*$/g, '').trim();
     if (!out) out = 'van-ban';
     return out + item.ext;
   }
@@ -746,43 +822,20 @@
         <div class="mu" style="margin-top:4px;font-size:12px">Tệp gốc được giữ nguyên 100% nội dung và xử lý hoàn toàn trên máy của bạn.</div>
       </div>
 
-      <div class="row" style="margin-top:12px">
-        <div>
-          <label>Mẫu đặt tên đầu ra</label>
-          <input id="bt-pattern" value="${at(batchState.pattern)}">
-          <div class="bt-pat-chips">
-            <button type="button" class="bt-chip" data-bt-tok="{YYYY}">{YYYY}</button>
-            <button type="button" class="bt-chip" data-bt-tok="{MM}">{MM}</button>
-            <button type="button" class="bt-chip" data-bt-tok="{DD}">{DD}</button>
-            <button type="button" class="bt-chip" data-bt-tok="{LOAI}">{LOAI}</button>
-            <button type="button" class="bt-chip" data-bt-tok="{SO}">{SO}</button>
-            <button type="button" class="bt-chip" data-bt-tok="{TRICH_YEU}">{TRICH_YEU}</button>
-          </div>
-          <div class="bar" style="margin:4px 0 0">
-            <button type="button" class="btn" id="bt-pre-std" style="padding:4px 8px;font-size:12px">Chuẩn đơn vị (YYYY.MM.DD. LOAI TRICH_YEU)</button>
-            <button type="button" class="btn" id="bt-pre-so" style="padding:4px 8px;font-size:12px">Kèm Số hiệu</button>
-          </div>
-        </div>
-        <div>
-          <label>Tùy chọn chuẩn hóa tên file</label>
-          <label style="display:flex;align-items:center;gap:6px;margin:8px 0;cursor:pointer;font-weight:400">
-            <input type="checkbox" id="bt-noacc" style="width:auto"${batchState.noAccent ? ' checked' : ''}> Bỏ dấu tiếng Việt (khuyến nghị tránh lỗi font/URL)
-          </label>
-          <div style="display:flex;align-items:center;gap:8px">
-            <span class="mu" style="font-size:12.5px">Độ dài tối đa phần trích yếu:</span>
-            <input type="number" id="bt-maxlen" min="30" max="200" value="${batchState.maxLen}" style="width:90px">
-          </div>
-        </div>
+      <div style="margin-top:12px">
+        <label style="display:flex;align-items:center;gap:6px;margin:0;cursor:pointer;font-weight:400">
+          <input type="checkbox" id="bt-noacc" style="width:auto"${batchState.noAccent ? ' checked' : ''}> Bỏ dấu tiếng Việt (khuyến nghị tránh lỗi font/URL)
+        </label>
       </div>
 
       <div class="bar" style="margin-top:12px">
-        <button type="button" class="btn p" id="bt-dl-zip"${!batchState.items.length ? ' disabled' : ''}>Tải toàn bộ dạng .ZIP (${batchState.items.length} file)</button>
-        <button type="button" class="btn" id="bt-regen"${!batchState.items.length ? ' disabled' : ''}>Áp dụng lại mẫu cho toàn bộ bảng</button>
+        <button type="button" class="btn p" id="bt-dl-zip"${!batchState.items.length ? ' disabled' : ''}>Tải toàn bộ file .ZIP (${batchState.items.length} file)</button>
+        <button type="button" class="btn" id="bt-regen"${!batchState.items.length ? ' disabled' : ''}>Áp dụng lại quy tắc chuẩn cho toàn bộ bảng</button>
         <button type="button" class="btn d" id="bt-clear"${!batchState.items.length ? ' disabled' : ''}>Xóa danh sách</button>
       </div>
 
       ${batchState.items.length ? `<div class="bt-tbl-wrap"><table class="bt-tbl">
-        <thead><tr><th>#</th><th>Tên cũ</th><th>Ngày</th><th>Loại</th><th>Số</th><th>Trích yếu nhận diện</th><th>Tên file mới (chỉnh sửa trực tiếp)</th><th>Thao tác</th></tr></thead>
+        <thead><tr><th>#</th><th>Tên cũ</th><th>Ngày</th><th>Loại</th><th>Số &amp; ký hiệu</th><th>Trích yếu nhận diện</th><th>Tên file mới (chỉnh sửa trực tiếp)</th><th>Thao tác</th></tr></thead>
         <tbody>
           ${batchState.items.map((it, idx) => {
             const newFn = finalNames[idx];
@@ -792,7 +845,7 @@
               <td><b>${esc(it.oldName)}</b><div class="mu" style="font-size:11px">${esc(it.note)} · ${fmtBytes(it.file.size)}</div></td>
               <td><input type="date" class="bt-in-date" value="${at(it.date)}" style="width:128px"></td>
               <td><input class="bt-in-loai" value="${at(it.loai)}" style="width:66px"></td>
-              <td><input class="bt-in-so" value="${at(it.so)}" placeholder="…" style="width:60px"></td>
+              <td><input class="bt-in-so" value="${at(it.so)}" placeholder="VD: 12/KH-TTĐMST" style="width:122px"></td>
               <td><input class="bt-in-ty" value="${at(it.ty)}" style="min-width:190px"></td>
               <td><div style="display:flex;align-items:center;gap:4px"><input class="bt-in-out" value="${at(stem)}" style="min-width:220px"><span class="mu" style="font-size:12px">${esc(it.ext)}</span></div></td>
               <td style="white-space:nowrap">
@@ -830,35 +883,11 @@
       inp.onchange = () => addFiles(inp.files);
     }
 
-    const patIn = q('#bt-pattern');
-    if (patIn) patIn.oninput = () => {
-      batchState.pattern = patIn.value;
-      qa('.bt-tbl tbody tr').forEach((tr, idx) => {
-        const it = batchState.items[idx];
-        if (!it || it.customName !== null) return;
-        const outIn = tr.querySelector('.bt-in-out');
-        const full = resolveUniqueBatchNames()[idx];
-        if (outIn) outIn.value = full.slice(0, full.length - it.ext.length);
-      });
-    };
-
-    qa('[data-bt-tok]').forEach(b => {
-      b.onclick = () => {
-        batchState.pattern = (batchState.pattern + ' ' + b.dataset.btTok).replace(/\s+/g, ' ').trim();
-        renderBatchTab();
-      };
-    });
-    const pStd = q('#bt-pre-std');
-    if (pStd) pStd.onclick = () => { batchState.pattern = '{YYYY}.{MM}.{DD}. {LOAI} {TRICH_YEU}'; batchState.items.forEach(x => { x.customName = null; }); renderBatchTab(); };
-    const pSo = q('#bt-pre-so');
-    if (pSo) pSo.onclick = () => { batchState.pattern = '{YYYY}.{MM}.{DD}. {SO}-{LOAI} {TRICH_YEU}'; batchState.items.forEach(x => { x.customName = null; }); renderBatchTab(); };
     const noAccEl = q('#bt-noacc');
     if (noAccEl) noAccEl.onchange = () => { batchState.noAccent = noAccEl.checked; renderBatchTab(); };
-    const maxLenEl = q('#bt-maxlen');
-    if (maxLenEl) maxLenEl.onchange = () => { batchState.maxLen = Math.max(30, Math.min(200, Number(maxLenEl.value) || 120)); renderBatchTab(); };
 
     const regen = q('#bt-regen');
-    if (regen) regen.onclick = () => { batchState.items.forEach(x => { x.customName = null; }); renderBatchTab(); msg('Đã tạo lại tên mới theo mẫu cho toàn bộ bảng.'); };
+    if (regen) regen.onclick = () => { batchState.items.forEach(x => { x.customName = null; }); renderBatchTab(); msg('Đã tạo lại tên mới theo quy tắc chuẩn cho toàn bộ bảng.'); };
     const clr = q('#bt-clear');
     if (clr) clr.onclick = () => { batchState.items = []; renderBatchTab(); };
 
@@ -1426,20 +1455,468 @@
   }
 
   /* ========================================================================
-   * PHẦN 4: KẾT NỐI ĐIỀU HƯỚNG & EXPORT PUBLIC API
+   * PHẦN 4: CÀI ĐẶT ỨNG DỤNG LÊN THIẾT BỊ (PWA), OFFLINE & HƯỚNG DẪN .EXE
+   * ======================================================================== */
+  let deferredInstallPrompt = null;
+  const isStandalone = () =>
+    (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+    window.navigator.standalone === true;
+
+  function updateNetworkAndInstallUI() {
+    const netBadge = q('#vts-net-badge');
+    if (netBadge) {
+      netBadge.style.display = navigator.onLine === false ? '' : 'none';
+    }
+    const instBtn = q('#vts-install-btn');
+    if (instBtn) {
+      const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent || '');
+      if (isStandalone()) {
+        instBtn.style.display = 'none';
+      } else if (deferredInstallPrompt || isIos) {
+        instBtn.style.display = '';
+      }
+    }
+  }
+
+  function openAppInstallModal() {
+    const ov = q('#vts-modal');
+    if (!ov) return;
+    const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent || '');
+    const standalone = isStandalone();
+
+    ov.innerHTML = `<div class="vts-dlg wide" role="dialog" aria-modal="true">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+        <h3 style="margin:0">Cài đặt Văn thư số lên máy tính / điện thoại &amp; Sử dụng Offline</h3>
+        <button type="button" class="btn" id="pwa-close">Đóng</button>
+      </div>
+
+      <div class="it ok" style="margin:0 0 10px">
+        <b>1. Cài đặt trực tiếp để dùng như Word / Excel (không cần file .exe, không cảnh báo bảo mật)</b><br>
+        ${standalone
+          ? '<span style="color:var(--ok)">✓ Bạn đang chạy ở chế độ ứng dụng độc lập trên thiết bị.</span>'
+          : isIos
+            ? 'Trên iPhone/iPad (Safari): nhấn nút <b>Chia sẻ (Share ⬆)</b> → chọn <b>Thêm vào MH chính (Add to Home Screen)</b>.'
+            : 'Trên máy tính (Microsoft Edge / Google Chrome) hoặc Android: bấm nút <b>Cài đặt lên máy</b> ngay bên dưới, hoặc bấm biểu tượng <b>Cài đặt (⊕)</b> ở góc phải thanh địa chỉ trình duyệt (Edge: <i>Menu ⋯ → Apps → Install this site as an app</i>).'
+        }
+        ${!standalone && deferredInstallPrompt ? '<div style="margin-top:8px"><button type="button" class="btn p" id="pwa-trigger-prompt">⬇ Cài đặt ngay lên thiết bị</button></div>' : ''}
+      </div>
+
+      <div class="it ok" style="margin:0 0 10px">
+        <b>2. Dùng khi mất mạng (Offline) &amp; Trợ lý AI biên tập văn bản</b><br>
+        • <b>Các chức năng chạy 100% Offline:</b> Soạn thảo, Xem trước, Rà soát NĐ 30/2020 &amp; HD 05-HD/VPTW, Lưu lịch sử cục bộ, Xuất file Word (<code>.docx</code>), Đổi tên hàng loạt &amp; Xử lý PDF cục bộ.<br>
+        • <b>Biên tập nội dung bằng AI:</b> Các công cụ AI trực tuyến (AI Tự động, Gemini, ChatGPT, Claude...) chạy trên máy chủ đám mây nên <b>cần có Internet</b>. Nếu muốn biên tập AI <b>hoàn toàn Offline trên máy tính</b>, cài phần mềm <b>Ollama</b> miễn phí (<code>ollama pull qwen2.5:7b</code>) rồi chọn mục <b>AI Cục bộ Offline (Ollama)</b> trong khung Trợ lý AI.<br>
+        <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <button type="button" class="btn" id="pwa-prefetch-offline">⬇ Tải sẵn thư viện xử lý (.docx, PDF, OCR) để dùng Offline</button>
+          <span id="pwa-prefetch-msg" class="mu" style="font-size:12px"></span>
+        </div>
+      </div>
+
+      <div class="it wa" style="margin:0">
+        <b>3. Về cảnh báo Windows khi mở file cài đặt riêng (<code>DDIF_Office_v2.0_Setup.exe — Publisher: Unknown</code>)</b><br>
+        Hộp thoại <i>"Do you want to allow this app from an unknown publisher to make changes to your device?"</i> là cơ chế bảo vệ UAC bắt buộc của hệ điều hành Windows đối với tệp <code>.exe</code> <b>chưa được ký số (Unsigned)</b>. Website không thể tự tắt cảnh báo này của Windows.<br>
+        • <b>Giải pháp khuyên dùng:</b> Cài bản <b>Văn thư số</b> ở mục 1 phía trên (tạo icon Desktop/Start Menu chạy riêng như phần mềm văn phòng, <b>không bao giờ bị cảnh báo Unknown Publisher</b> và tự cập nhật khi đẩy code mới lên GitHub).<br>
+        • <b>Nếu bắt buộc phát hành file <code>.exe</code> riêng:</b> Nhà phát triển phải ký số Authenticode cho file <code>DDIF_Office_v2.0_Setup.exe</code> bằng chứng thư số Code Signing hợp lệ (<b>Azure Trusted Signing</b> hoặc chứng thư <b>OV/EV Code Signing</b> qua lệnh <code>signtool sign /fd SHA256</code>) trước khi phân phối.
+      </div>
+    </div>`;
+
+    ov.classList.add('on');
+    ov.setAttribute('aria-hidden', 'false');
+    const close = () => {
+      ov.classList.remove('on');
+      ov.setAttribute('aria-hidden', 'true');
+      ov.innerHTML = '';
+    };
+    q('#pwa-close').onclick = close;
+    ov.onclick = e => { if (e.target === ov) close(); };
+
+    const trig = q('#pwa-trigger-prompt');
+    if (trig && deferredInstallPrompt) {
+      trig.onclick = async () => {
+        try {
+          deferredInstallPrompt.prompt();
+          await deferredInstallPrompt.userChoice;
+          deferredInstallPrompt = null;
+          updateNetworkAndInstallUI();
+          close();
+        } catch (_) {}
+      };
+    }
+
+    const pref = q('#pwa-prefetch-offline');
+    if (pref) {
+      pref.onclick = async () => {
+        const out = q('#pwa-prefetch-msg');
+        pref.disabled = true;
+        if (out) out.textContent = 'Đang lưu sẵn thư viện vào bộ nhớ đệm Offline...';
+        try {
+          await Promise.all([
+            ensureJSZip(),
+            ensurePdfLib(),
+            ensurePdfJs(),
+            fetch('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js')
+          ]);
+          if (out) out.textContent = '✓ Đã sẵn sàng dùng Offline cho xuất .docx và PDF!';
+          msg('Đã lưu sẵn thư viện xuất Word (.docx) và PDF để dùng khi ngoại tuyến.');
+        } catch (_) {
+          if (out) out.textContent = 'Một số thư viện chưa tải được – hãy kiểm tra mạng.';
+        } finally {
+          pref.disabled = false;
+        }
+      };
+    }
+  }
+
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    updateNetworkAndInstallUI();
+  });
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    updateNetworkAndInstallUI();
+    msg('Đã cài đặt Văn thư số thành công lên thiết bị của bạn!');
+  });
+  window.addEventListener('online', updateNetworkAndInstallUI);
+  window.addEventListener('offline', updateNetworkAndInstallUI);
+
+  const hdrInstBtn = q('#vts-install-btn');
+  if (hdrInstBtn) {
+    hdrInstBtn.onclick = async () => {
+      if (deferredInstallPrompt) {
+        try {
+          deferredInstallPrompt.prompt();
+          const res = await deferredInstallPrompt.userChoice;
+          if (res && res.outcome === 'accepted') {
+            deferredInstallPrompt = null;
+            updateNetworkAndInstallUI();
+            return;
+          }
+        } catch (_) {}
+      }
+      openAppInstallModal();
+    };
+  }
+  const hdrGuideBtn = q('#vts-app-guide');
+  if (hdrGuideBtn && hdrGuideBtn.tagName === 'BUTTON') {
+    hdrGuideBtn.onclick = openAppInstallModal;
+  }
+  updateNetworkAndInstallUI();
+
+  /* ========================================================================
+   * PHẦN 5: MÀN HÌNH CHÀO MỪNG (HÌNH 1) & TRANG CHỦ TÁC VỤ NHANH (HÌNH 2)
+   * ======================================================================== */
+  const WELCOME_SKIP_KEY = 'vts-welcome-skip';
+  let homeInputTab = 'file'; // file | paste
+
+  function openWelcomeModal() {
+    const ov = q('#vts-modal');
+    if (!ov) return;
+    let skipped = false;
+    try { skipped = localStorage.getItem(WELCOME_SKIP_KEY) === '1'; } catch (_) {}
+
+    ov.innerHTML = `<div class="vts-wlc-dlg" role="dialog" aria-modal="true" aria-label="Chào mừng đến với Văn thư số thành phố Đà Nẵng">
+      <div class="vts-wlc-top">
+        <div class="vts-wlc-photo">
+          <img src="/icons/welcome-hero.jpg" alt="Văn thư số thành phố Đà Nẵng">
+        </div>
+        <div class="vts-wlc-body">
+          <button type="button" class="vts-wlc-close" id="vts-wlc-x" title="Đóng">✕</button>
+          <div style="display:flex;align-items:center;gap:10px;padding-right:34px">
+            <img src="/icons/icon-192.png" alt="Logo" style="width:42px;height:42px;border-radius:10px;box-shadow:0 4px 12px rgba(30,58,138,.2)">
+            <div>
+              <div style="font-size:18px;font-weight:800;color:var(--pr);line-height:1.15">VĂN THƯ SỐ</div>
+              <div class="mu" style="font-size:11.5px;font-weight:700;letter-spacing:.03em">TRỢ LÝ SOẠN THẢO &amp; CHUẨN HÓA VĂN BẢN ĐÀ NẴNG</div>
+            </div>
+          </div>
+
+          <div class="vts-wlc-feat">
+            <div class="vts-wlc-ico" style="background:rgba(37,99,235,.12);color:#2563eb">📄</div>
+            <div>
+              <b style="font-size:13.5px">Kiểm tra thể thức &amp; chính tả</b>
+              <div class="mu" style="font-size:12px">Đúng NĐ 30/2020/NĐ-CP &amp; HD 05-HD/VPTW, hạn chế tối đa lỗi lặt vặt.</div>
+            </div>
+          </div>
+
+          <div class="vts-wlc-feat">
+            <div class="vts-wlc-ico" style="background:rgba(14,165,233,.12);color:#0284c7">🏷</div>
+            <div>
+              <b style="font-size:13.5px">Nhận diện &amp; chuẩn hóa tên tệp</b>
+              <div class="mu" style="font-size:12px">Tự động tách ngày, số hiệu, trích yếu thành tên lưu trữ khoa học.</div>
+            </div>
+          </div>
+
+          <div class="vts-wlc-feat">
+            <div class="vts-wlc-ico" style="background:rgba(249,115,22,.12);color:#ea580c">📑</div>
+            <div>
+              <b style="font-size:13.5px">Xử lý PDF &amp; OCR cục bộ</b>
+              <div class="mu" style="font-size:12px">Tách, gộp, nén dung lượng, xoay trang, lọc trang trắng &amp; quét OCR bản scan.</div>
+            </div>
+          </div>
+
+          <div class="vts-wlc-feat">
+            <div class="vts-wlc-ico" style="background:rgba(16,185,129,.12);color:#059669">📚</div>
+            <div>
+              <b style="font-size:13.5px">Tra cứu quy chuẩn &amp; chạy Offline</b>
+              <div class="mu" style="font-size:12px">Nghị định, hướng dẫn, mẫu văn bản hành chính &amp; bản cài riêng trên máy tính.</div>
+            </div>
+          </div>
+
+          <button type="button" class="vts-cta-orange" id="vts-wlc-start" style="justify-content:center;width:100%;padding:12px 16px;font-size:14.5px;margin-top:2px">Bắt đầu chuẩn hóa văn bản →</button>
+          <label style="display:flex;align-items:center;justify-content:center;gap:7px;margin:2px 0 0;cursor:pointer;font-size:12.5px;color:var(--mu)">
+            <input type="checkbox" id="vts-wlc-skip" style="width:auto"${skipped ? ' checked' : ''}> Tôi đã quen với Văn thư số
+          </label>
+        </div>
+      </div>
+      <div class="vts-wlc-foot">
+        <div><b style="color:var(--ok)">🛡 Xử lý trên thiết bị</b><div class="mu">Không tải tài liệu lên máy chủ</div></div>
+        <div><b style="color:var(--pr)">🔒 Giữ nguyên tệp gốc</b><div class="mu">Các thao tác được kiểm soát</div></div>
+        <div><b style="color:var(--pr)">🗂 Dữ liệu có cấu trúc</b><div class="mu">Dễ tìm kiếm · phối hợp · lưu trữ</div></div>
+      </div>
+    </div>`;
+
+    ov.classList.add('on');
+    ov.setAttribute('aria-hidden', 'false');
+
+    const close = () => {
+      const cb = q('#vts-wlc-skip');
+      try {
+        if (cb && cb.checked) localStorage.setItem(WELCOME_SKIP_KEY, '1');
+        else localStorage.removeItem(WELCOME_SKIP_KEY);
+      } catch (_) {}
+      ov.classList.remove('on');
+      ov.setAttribute('aria-hidden', 'true');
+      ov.innerHTML = '';
+    };
+    q('#vts-wlc-x').onclick = close;
+    q('#vts-wlc-start').onclick = close;
+    ov.onclick = e => { if (e.target === ov) close(); };
+  }
+
+  function renderHomeTab() {
+    const el = q('#home');
+    if (!el) return;
+    const typeList = (typeof T !== 'undefined' && T[mode]) ? T[mode] : [];
+    const curType = (typeof S !== 'undefined' && S.type) ? S.type : 'KH';
+
+    el.innerHTML = `<div class="vts-home-wrap">
+      <div class="vts-hero">
+        <div>
+          <div class="vts-hero-eyebrow">TỰ ĐỘNG NHẬN DIỆN · VĂN BẢN HÀNH CHÍNH NĐ 30/2020 / VĂN BẢN CỦA ĐẢNG HD 05-HD/VPTW</div>
+          <div class="vts-hero-meta">
+            <span class="vts-hero-pill"><span class="vts-hero-dot"></span> VĂN THƯ SỐ ĐÀ NẴNG</span>
+            <span style="font-size:12.5px;font-weight:600;opacity:.82">Soạn thảo chuẩn · Rà soát thể thức · Xử lý hồ sơ cục bộ</span>
+          </div>
+          <h2>Thể thức &amp; Soạn thảo văn bản</h2>
+          <p>Soạn thảo, rà soát, hiệu chỉnh và hoàn thiện văn bản trước khi trình ký theo đúng quy chuẩn hiện hành của Chính quyền &amp; Khối Đảng.</p>
+        </div>
+        <div class="vts-hero-art" aria-hidden="true">
+          <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+            <rect x="12" y="8" width="40" height="48" rx="8" fill="#ffffff" stroke="#f59e0b" stroke-width="2"/>
+            <path d="M21 22h22M21 31h22M21 40h14" stroke="#f97316" stroke-width="3.2" stroke-linecap="round"/>
+            <circle cx="46" cy="46" r="10" fill="#15803d"/>
+            <path d="M41.5 46l3 3 6-6" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <b style="font-size:15px">Công cụ làm việc</b>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <span class="mu" style="font-size:12.5px">Chọn tác vụ, bắt đầu ngay tại đây</span>
+          <a href="/cai-dat.html" class="btn" style="text-decoration:none;font-size:12.5px;padding:6px 11px">💻 Tải bản chạy Offline trên Windows</a>
+        </div>
+      </div>
+
+      <div class="vts-tool-row">
+        <div class="vts-tcard" id="hm-card-soan">
+          <div class="vts-tcard-vis">
+            <span class="vts-tcard-tag">SOẠN THẢO &amp; KIỂM TRA THỂ THỨC</span>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px">
+              <div style="font-size:12px;opacity:.88;line-height:1.4">Tự căn lề A4, Quốc hiệu, gạch chân, bảng Nơi nhận – Người ký &amp; xuất ngay <b>.docx</b>.</div>
+              <div style="width:46px;height:54px;border-radius:8px;background:#fff;color:#0f2344;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;flex:none;box-shadow:0 4px 12px rgba(0,0,0,.25)">W</div>
+            </div>
+          </div>
+          <div class="vts-tcard-body">
+            <div class="vts-tcard-hd"><span>Soạn &amp; Rà soát văn bản</span><span>↗</span></div>
+            <div class="vts-tcard-sub">Soạn thảo theo mẫu, xem trước trang A4, rà soát NĐ 30 &amp; HD 05-HD/VPTW.</div>
+            <div class="vts-tcard-foot">NĐ30 · HD05 · Xuất .docx chuẩn trình ký</div>
+          </div>
+        </div>
+
+        <div class="vts-tcard" id="hm-card-batch">
+          <div class="vts-tcard-vis">
+            <span class="vts-tcard-tag">ĐẶT TÊN FILE THÔNG MINH</span>
+            <div class="vts-mini-fn">PDF · Công văn_signed_final(1).pdf</div>
+            <div class="vts-mini-fn ok">✓ 2026.11.27. 12-CV-TTDMST. CV ve...pdf</div>
+          </div>
+          <div class="vts-tcard-body">
+            <div class="vts-tcard-hd"><span>Chuẩn hóa tên VB</span><span>↗</span></div>
+            <div class="vts-tcard-sub">Tự trích ngày, số hiệu, loại văn bản &amp; trích yếu rồi xuất lại hàng loạt dạng .ZIP.</div>
+            <div class="vts-tcard-foot">Tên văn bản thống nhất, dễ tra cứu</div>
+          </div>
+        </div>
+
+        <div class="vts-tcard" id="hm-card-pdf">
+          <div class="vts-tcard-vis">
+            <span class="vts-tcard-tag">PDF SMART — XỬ LÝ CỤC BỘ</span>
+            <div style="display:flex;gap:8px;justify-content:center;align-items:center;margin-top:8px">
+              <span style="background:rgba(255,255,255,.16);padding:8px 10px;border-radius:7px;font-size:11px;font-weight:700">PDF 01</span>
+              <span style="background:rgba(255,255,255,.22);padding:10px 12px;border-radius:7px;font-size:11px;font-weight:700">PDF 02</span>
+              <span style="background:rgba(255,255,255,.16);padding:8px 10px;border-radius:7px;font-size:11px;font-weight:700">PDF 03</span>
+            </div>
+          </div>
+          <div class="vts-tcard-body">
+            <div class="vts-tcard-hd"><span>Công cụ PDF</span><span>↗</span></div>
+            <div class="vts-tcard-sub">Từ nhiều tài liệu đến một bộ hồ sơ hoàn chỉnh ngay trên máy tính.</div>
+            <div class="vts-pdf-pills">
+              <button type="button" data-hm-pdf="merge">⊕ Ghép</button>
+              <button type="button" data-hm-pdf="split">✂ Tách</button>
+              <button type="button" data-hm-pdf="compress">↘ Nén</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="vts-home-drop-card">
+        <div style="font-size:11.5px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.03em">THỂ THỨC VĂN BẢN</div>
+        <div style="font-size:17px;font-weight:800;margin-top:2px">Tải tài liệu cần rà soát &amp; tối ưu</div>
+        <div class="mu" style="font-size:12.5px">Kéo thả hoặc chọn tệp <code>.docx</code>, <code>.pdf</code>, ảnh scan để kiểm tra thể thức và nạp ngay vào trình soạn thảo.</div>
+
+        <div class="vts-home-drop-grid">
+          <div class="vts-mode-col">
+            <button type="button" class="vts-mode-btn${homeInputTab === 'file' ? ' on' : ''}" id="hm-tab-file">↑ Tải tệp</button>
+            <button type="button" class="vts-mode-btn${homeInputTab === 'paste' ? ' on' : ''}" id="hm-tab-paste">≡ Dán nội dung</button>
+          </div>
+
+          ${homeInputTab === 'file' ? `
+            <div class="vts-dropzone-main" id="hm-drop">
+              <input type="file" id="hm-file" accept=".docx,.pdf,.png,.jpg,.jpeg,.webp" style="display:none">
+              <div style="display:flex;align-items:center;gap:12px">
+                <div style="width:42px;height:42px;border-radius:10px;border:1px solid var(--bd);background:var(--cd);display:flex;align-items:center;justify-content:center;font-size:18px;flex:none">↑</div>
+                <div>
+                  <b style="font-size:14px">Kéo thả tài liệu vào đây</b>
+                  <div class="mu" style="font-size:12px">DOCX được ưu tiên để đọc chính xác cấu trúc &amp; định dạng · PDF / Ảnh scan ≤ 25 MB</div>
+                </div>
+              </div>
+              <button type="button" class="vts-cta-orange" id="hm-pick-btn">Chọn tài liệu</button>
+            </div>
+          ` : `
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <textarea id="hm-paste-txt" placeholder="Dán đoạn căn cứ và nội dung văn bản cần kiểm tra thể thức tại đây..." style="min-height:110px"></textarea>
+              <div style="display:flex;justify-content:flex-end">
+                <button type="button" class="vts-cta-orange" id="hm-paste-run">Rà soát thể thức ngay →</button>
+              </div>
+            </div>
+          `}
+
+          <div class="vts-home-cfg">
+            <label>Tiêu chuẩn kiểm tra</label>
+            <select id="hm-std-mode">
+              <option value="nn"${mode === 'nn' ? ' selected' : ''}>Khối Chính quyền (NĐ 30/2020)</option>
+              <option value="dang"${mode === 'dang' ? ' selected' : ''}>Khối Đảng (HD 05-HD/VPTW)</option>
+            </select>
+            <label>Loại văn bản mặc định</label>
+            <select id="hm-doc-type">
+              ${typeList.map(t => `<option value="${at(t[0])}"${t[0] === curType ? ' selected' : ''}>${esc(t[1])} (${esc(t[0])})</option>`).join('')}
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>`;
+
+    const cardSoan = q('#hm-card-soan');
+    if (cardSoan) cardSoan.onclick = () => nav('soan');
+    const cardBatch = q('#hm-card-batch');
+    if (cardBatch) cardBatch.onclick = () => { nav('batch'); renderBatchTab(); };
+    const cardPdf = q('#hm-card-pdf');
+    if (cardPdf) cardPdf.onclick = e => {
+      const subBtn = e.target.closest('[data-hm-pdf]');
+      if (subBtn) {
+        e.stopPropagation();
+        pdfToolState.sub = subBtn.dataset.hmPdf;
+      }
+      nav('pdf-tools');
+      renderPdfTab();
+    };
+
+    const tabF = q('#hm-tab-file'), tabP = q('#hm-tab-paste');
+    if (tabF) tabF.onclick = () => { homeInputTab = 'file'; renderHomeTab(); };
+    if (tabP) tabP.onclick = () => { homeInputTab = 'paste'; renderHomeTab(); };
+
+    const hmMode = q('#hm-std-mode');
+    if (hmMode) hmMode.onchange = () => {
+      if (typeof setMode === 'function') setMode(hmMode.value);
+      renderHomeTab();
+    };
+    const hmType = q('#hm-doc-type');
+    if (hmType) hmType.onchange = () => {
+      if (typeof S !== 'undefined') {
+        S.type = hmType.value;
+        if (typeof sync === 'function') sync();
+        if (typeof vis === 'function') vis();
+        if (typeof render === 'function') render();
+      }
+    };
+
+    const drop = q('#hm-drop'), finp = q('#hm-file'), pickBtn = q('#hm-pick-btn');
+    const routeFileToOpt = file => {
+      if (!file) return;
+      nav('opt');
+      if (window.VtsFeatures && typeof window.VtsFeatures.analyzeFile === 'function') {
+        window.VtsFeatures.analyzeFile(file);
+      } else {
+        msg('Đang mở mục Tối ưu file...');
+      }
+    };
+    if (drop && finp) {
+      drop.onclick = () => finp.click();
+      if (pickBtn) pickBtn.onclick = e => { e.stopPropagation(); finp.click(); };
+      drop.ondragover = e => { e.preventDefault(); drop.classList.add('ov'); };
+      drop.ondragleave = () => drop.classList.remove('ov');
+      drop.ondrop = e => { e.preventDefault(); drop.classList.remove('ov'); if (e.dataTransfer.files[0]) routeFileToOpt(e.dataTransfer.files[0]); };
+      finp.onchange = () => { if (finp.files[0]) routeFileToOpt(finp.files[0]); };
+    }
+
+    const pasteBtn = q('#hm-paste-run');
+    if (pasteBtn) pasteBtn.onclick = () => {
+      const txt = (q('#hm-paste-txt')?.value || '').trim();
+      if (!txt) { msg('Hãy dán nội dung văn bản trước khi bấm rà soát.'); return; }
+      const rs = q('#rs');
+      if (rs) rs.value = txt;
+      nav('ra');
+      if (typeof runCheck === 'function') runCheck(txt);
+    };
+  }
+
+  /* ========================================================================
+   * PHẦN 6: KẾT NỐI ĐIỀU HƯỚNG & EXPORT PUBLIC API
    * ======================================================================== */
   qa('#nav button').forEach(b => {
     b.addEventListener('click', () => {
+      if (b.dataset.t === 'home') renderHomeTab();
       if (b.dataset.t === 'batch') renderBatchTab();
       if (b.dataset.t === 'pdf-tools') renderPdfTab();
     });
   });
 
+  const wlcBtn = q('#vts-show-welcome');
+  if (wlcBtn) wlcBtn.onclick = openWelcomeModal;
+
+  renderHomeTab();
   renderBatchTab();
   renderPdfTab();
 
+  try {
+    if (localStorage.getItem(WELCOME_SKIP_KEY) !== '1') {
+      setTimeout(openWelcomeModal, 180);
+    }
+  } catch (_) {}
+
   window.VtsTools = {
     openOcrModal,
+    openAppInstallModal,
+    openWelcomeModal,
+    renderHomeTab,
     renderBatchTab,
     renderPdfTab
   };

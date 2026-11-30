@@ -1,0 +1,33 @@
+{
+  "id": "/",
+  "name": "Văn thư số thành phố Đà Nẵng",
+  "short_name": "Văn thư số",
+  "description": "Soạn thảo, rà soát thể thức văn bản hành chính chuẩn NĐ 30/2020/NĐ-CP & HD 05-HD/VPTW, xuất Word (.docx), đổi tên hàng loạt và công cụ PDF cục bộ.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f3f5f9",
+  "theme_color": "#1e3a8a",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
