@@ -46,6 +46,17 @@
   .ai-out{background:var(--cd);border:1px solid var(--bd);border-radius:8px;padding:10px;margin-top:10px;font-size:13px}
   .ai-pre{white-space:pre-wrap;font:13px/1.45 "Times New Roman",Times,serif;max-height:220px;overflow-y:auto;background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:8px;margin:6px 0}
   .ai-err{border-left:4px solid var(--er);background:var(--cd);padding:8px 10px;border-radius:6px;margin-top:8px;font-size:13px;color:var(--er)}
+  .ai-mode-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--cd);border:1px solid var(--bd);border-radius:9px;padding:3px;margin:8px 0}
+  .ai-mode-seg button{border:0;background:transparent;color:var(--mu);padding:7px 8px;border-radius:7px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;transition:.15s}
+  .ai-mode-seg button.on{background:var(--pr);color:#fff}
+  .ai-src-box{border:1px dashed var(--bd);border-radius:9px;padding:9px 10px;background:var(--cd);margin:6px 0}
+  .ai-src-list{display:flex;flex-direction:column;gap:5px;max-height:175px;overflow-y:auto;margin-top:6px}
+  .ai-src-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);font-size:12.5px}
+  .ai-src-item label{margin:0;display:flex;align-items:center;gap:6px;cursor:pointer;color:var(--tx);font-weight:600;min-width:0;flex:1}
+  .ai-src-item input[type=checkbox]{width:auto;margin:0;flex:none}
+  .ai-src-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ai-priv-note{padding:7px 9px;border:1px solid var(--bd);border-radius:8px;background:rgba(21,128,61,.07);font-size:12px;line-height:1.45;color:var(--tx);margin:6px 0}
+  @media(max-width:560px){.ai-mode-seg{grid-template-columns:1fr}}
   `;
   document.head.appendChild(css);
 
@@ -1148,42 +1159,6 @@
     }
   }
 
-  let fbState = { name: '', org: '', contact: '', page: 'Soạn thảo / Rà soát / Công cụ', msg: '', sending: false, status: null, configured: null };
-
-  const isValidFbEmail = s => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(s || '').trim());
-  const isValidFbPhone = s => /^(?:\+?84|0)(?:2\d{8,9}|[35789]\d{8})$/.test(String(s || '').replace(/[\s.\-()]/g, ''));
-  const isValidFbContact = s => {
-    const v = String(s || '').trim();
-    return !v || isValidFbEmail(v) || isValidFbPhone(v);
-  };
-
-  function updateFeedbackCfgBanner() {
-    const box = q('#dg-fb-cfg');
-    if (!box) return;
-    if (fbState.configured === false) {
-      box.innerHTML = `<div class="it wa" style="margin:6px 0 10px">
-        <b>Lưu ý:</b> Góp ý bạn gửi vẫn được lưu trên hệ thống, nhưng kênh chuyển tiếp tự động về Email Quản trị viên website hiện chưa được kích hoạt (cấu hình này chỉ do Quản trị viên hệ thống thiết lập ở phía máy chủ).
-      </div>`;
-    } else {
-      box.innerHTML = '';
-    }
-  }
-
-  async function checkFeedbackConfig() {
-    try {
-      const r = await fetch('/api/feedback', { headers: { Accept: 'application/json' }, cache: 'no-store' });
-      if (r.ok) {
-        const d = await r.json();
-        fbState.configured = !!d?.configured;
-      } else {
-        fbState.configured = false;
-      }
-    } catch (_) {
-      fbState.configured = false;
-    }
-    updateFeedbackCfgBanner();
-  }
-
   function renderDgTab() {
     const el = q('#dg');
     if (!el) return;
@@ -1215,34 +1190,6 @@
           <button type="button" class="btn p" id="dg-submit">Gửi đánh giá</button>
           <button type="button" class="btn" id="dg-reset">Làm lại</button>
         </div>
-
-        <hr style="border:0;border-top:1px solid var(--bd);margin:16px 0">
-        <b>Gửi góp ý / báo lỗi trực tiếp về Email Quản trị viên</b>
-        <p class="mu" style="margin:4px 0 8px">Nội dung được gửi bảo mật qua máy chủ tới hộp thư quản trị để hoàn thiện phần mềm (không hiển thị công khai và không lộ địa chỉ email quản trị).</p>
-        <div id="dg-fb-cfg"></div>
-        <div class="row">
-          <div><label>Họ tên / Người gửi (tùy chọn)</label><input id="fb-name" maxlength="80" value="${at(fbState.name)}" placeholder="VD: Nguyễn Văn A"></div>
-          <div><label>Đơn vị / Phòng (tùy chọn)</label><input id="fb-org" maxlength="100" value="${at(fbState.org)}" placeholder="VD: Văn phòng / TTTK"></div>
-        </div>
-        <div class="row">
-          <div><label>Email hoặc SĐT liên hệ lại (tùy chọn)</label><input id="fb-contact" maxlength="120" value="${at(fbState.contact)}" placeholder="VD: ten@donvi.vn hoặc 0905xxxxxx"></div>
-          <div><label>Khu vực / Chức năng góp ý</label>
-            <select id="fb-page">
-              <option${fbState.page === 'Soạn thảo / Rà soát / Công cụ' ? ' selected' : ''}>Soạn thảo / Rà soát / Công cụ</option>
-              <option${fbState.page === 'Xuất Word (.docx) & Thể thức' ? ' selected' : ''}>Xuất Word (.docx) & Thể thức</option>
-              <option${fbState.page === 'Đổi tên hàng loạt & PDF' ? ' selected' : ''}>Đổi tên hàng loạt & PDF</option>
-              <option${fbState.page === 'OCR bản scan & Tối ưu file' ? ' selected' : ''}>OCR bản scan & Tối ưu file</option>
-              <option${fbState.page === 'Sao lưu / Bảo mật & Cấu hình' ? ' selected' : ''}>Sao lưu / Bảo mật & Cấu hình</option>
-            </select>
-          </div>
-        </div>
-        <input id="fb-web" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0" aria-hidden="true">
-        <label style="margin-top:6px">Nội dung góp ý chi tiết *</label>
-        <textarea id="fb-msg" rows="4" maxlength="2000" placeholder="Mô tả góp ý cải tiến, lỗi thể thức gặp phải hoặc nhu cầu bổ sung tính năng...">${esc(fbState.msg)}</textarea>
-        <div class="bar" style="margin-top:10px">
-          <button type="button" class="btn p" id="fb-submit"${fbState.sending ? ' disabled' : ''}>${fbState.sending ? 'Đang gửi góp ý...' : 'Gửi góp ý về Admin'}</button>
-        </div>
-        ${fbState.status ? `<div id="fb-status" class="it ${esc(fbState.status.type || (fbState.status.ok ? 'ok' : 'wa'))}" style="margin-top:8px">${esc(fbState.status.text)}</div>` : '<div id="fb-status"></div>'}
       </div>
 
       <div class="card">
@@ -1273,9 +1220,7 @@
       </div>
     </div>`;
 
-    updateFeedbackCfgBanner();
     bindDgEvents();
-    checkFeedbackConfig();
   }
 
   function bindDgEvents() {
@@ -1334,67 +1279,6 @@
       rvState = { stars: 5, hover: 0, tags: new Set(), note: '' };
       renderDgTab();
       msg('Cảm ơn bạn đã gửi đánh giá trải nghiệm!');
-    };
-
-    const fbName = q('#fb-name'); if (fbName) fbName.oninput = () => { fbState.name = fbName.value; };
-    const fbOrg = q('#fb-org'); if (fbOrg) fbOrg.oninput = () => { fbState.org = fbOrg.value; };
-    const fbContact = q('#fb-contact'); if (fbContact) fbContact.oninput = () => { fbState.contact = fbContact.value; };
-    const fbPage = q('#fb-page'); if (fbPage) fbPage.onchange = () => { fbState.page = fbPage.value; };
-    const fbMsg = q('#fb-msg'); if (fbMsg) fbMsg.oninput = () => { fbState.msg = fbMsg.value; };
-
-    const fbSub = q('#fb-submit');
-    if (fbSub) fbSub.onclick = async () => {
-      const contact = (fbState.contact || '').trim();
-      if (!isValidFbContact(contact)) {
-        fbState.status = { type: 'er', text: 'Email hoặc số điện thoại liên hệ không hợp lệ (ví dụ: ten@donvi.vn hoặc 0905123456). Vui lòng nhập đúng định dạng hoặc để trống.' };
-        renderDgTab();
-        q('#fb-contact')?.focus();
-        return;
-      }
-      const text = (fbState.msg || '').trim();
-      if (text.length < 10) {
-        fbState.status = { type: 'er', text: 'Vui lòng nhập nội dung góp ý tối thiểu 10 ký tự.' };
-        renderDgTab();
-        q('#fb-msg')?.focus();
-        return;
-      }
-      fbState.sending = true;
-      fbState.status = null;
-      renderDgTab();
-      try {
-        const res = await fetch('/api/feedback', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({
-            name: fbState.name,
-            org: fbState.org,
-            contact,
-            page: fbState.page,
-            message: text,
-            website: q('#fb-web')?.value || ''
-          })
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) {
-          throw new Error(data.error || 'Không gửi được góp ý lúc này.');
-        }
-        fbState.msg = '';
-        const sentToMail = data.deliveredBy === 'email' || data.deliveredBy === 'webhook';
-        fbState.status = {
-          type: sentToMail ? 'ok' : 'wa',
-          text: data.message || data.note || (sentToMail
-            ? 'Đã tiếp nhận và chuyển góp ý của bạn tới Email Quản trị viên. Xin cảm ơn!'
-            : 'Đã ghi nhận tạm góp ý trên máy chủ (chưa cấu hình email Admin để chuyển tự động).')
-        };
-        msg(sentToMail
-          ? 'Đã gửi góp ý tới Email Quản trị viên!'
-          : 'Đã ghi nhận tạm góp ý (chưa gửi được về Email vì máy chủ chưa cấu hình).');
-      } catch (err) {
-        fbState.status = { type: 'er', text: err.message || 'Lỗi kết nối khi gửi góp ý.' };
-      } finally {
-        fbState.sending = false;
-        renderDgTab();
-      }
     };
   }
 
@@ -1590,8 +1474,38 @@
     } catch (_) {}
   }
 
-  function buildClientPrompts({ mode = 'nn', docType = 'KH', docTypeName = 'Kế hoạch', orgName = '', editStyle = 'polish', rawInfo = '', currentDraft = {} }) {
+  function buildClientPrompts({ mode = 'nn', docType = 'KH', docTypeName = 'Kế hoạch', orgName = '', editStyle = 'polish', rawInfo = '', currentDraft = {}, strictSources = false, sources = [], userPrompt = '' }) {
     const isState = mode !== 'dang';
+
+    if (strictSources && Array.isArray(sources) && sources.length > 0) {
+      const sourceBlocks = sources
+        .map((s, idx) => `--- [Nguồn ${idx + 1}: ${String(s.title || `Tài liệu ${idx + 1}`).trim()}] ---\n${String(s.content || '').trim()}`)
+        .join('\n\n');
+
+      const systemInstruction = [
+        'Bạn là chuyên gia văn thư - lưu trữ và tổng hợp báo cáo hành chính Việt Nam theo mô hình tài liệu khép kín (giống NotebookLM), am hiểu Nghị định 30/2020/NĐ-CP (Khối Chính quyền) và Hướng dẫn 05-HD/VPTW (Khối Đảng).',
+        `Chế độ hiện tại: ${isState ? "Khối Chính quyền (NĐ 30/2020/NĐ-CP) - BẮT BUỘC viết 'Ủy'/'ủy'." : "Khối Đảng (HD 05-HD/VPTW) - BẮT BUỘC viết 'Uỷ'/'uỷ', trích yếu viết thường chữ cái đầu."}`,
+        `Loại văn bản mục tiêu: ${docTypeName} (mã ${docType}).`,
+        orgName ? `Cơ quan ban hành: ${orgName}.` : '',
+        'NGUYÊN TẮC BẢO MẬT & BÁM SÁT NGUỒN TUYỆT ĐỐI:',
+        '1. CHỈ ĐƯỢC PHÉP đọc, tổng hợp, trích xuất dữ liệu từ danh sách CÁC NGUỒN TÀI LIỆU do người dùng cung cấp bên dưới.',
+        '2. TUYỆT ĐỐI KHÔNG tự bịa đặt, suy diễn số liệu, ngày tháng, tên người, tên đơn vị, văn bản quy phạm hoặc sự kiện không có trong các nguồn đã cấp.',
+        "3. Nếu yêu cầu của người dùng hỏi về chi tiết không có trong nguồn, phải ghi rõ '(Chưa có dữ liệu trong nguồn tài liệu đã cung cấp)' hoặc dùng '…' thay vì tự điền.",
+        "4. Trong phần 'nd': trình bày đúng bố cục thể thức của loại văn bản đang chọn; không đưa Quốc hiệu, Số ký hiệu, Nơi nhận, Chữ ký vào 'nd'; kết thúc 'nd' bằng './.'. Gắn tham chiếu [Nguồn 1], [Nguồn 2] ở các ý trích xuất để người soạn dễ đối chiếu.",
+        "5. Trong phần 'cc': chỉ liệt kê các căn cứ thực sự xuất hiện trong nguồn tài liệu (mỗi dòng kết thúc ';' hoặc '.' nếu là 'Theo đề nghị...').",
+        '6. Trả về duy nhất JSON hợp lệ gồm 4 khóa: ty (string), cc (string[]), nd (string), summary (string - nêu rõ đã trích từ những [Nguồn X] nào và lưu ý nếu có mục thiếu dữ liệu trong nguồn).'
+      ].filter(Boolean).join('\n');
+
+      const contents = [
+        '=== KHO NGUỒN TÀI LIỆU ĐƯỢC PHÉP SỬ DỤNG ===',
+        sourceBlocks,
+        '=== YÊU CẦU SOẠN THẢO / BÁO CÁO CỦA NGƯỜI DÙNG ===',
+        String(userPrompt || rawInfo || `Hãy tổng hợp và soạn thảo ${docTypeName} chỉ dựa trên các nguồn tài liệu trên.`).trim()
+      ].join('\n\n');
+
+      return { systemInstruction, contents };
+    }
+
     const styleDesc =
       editStyle === 'draft'
         ? 'Chuyển hóa các ghi chú thô / thông tin gốc thành văn bản hành chính hoàn chỉnh, chia mục hợp lý theo loại văn bản.'
@@ -1808,6 +1722,43 @@
     }
   }
 
+  async function extractAiSourceFile(file) {
+    const ext = (file.name.split('.').pop() || '').toLowerCase();
+    if (ext === 'docx') {
+      if (typeof JSZip === 'undefined' && window._vtsLoadExt) {
+        await window._vtsLoadExt('JSZip', 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js');
+      }
+      if (typeof JSZip === 'undefined') throw new Error('Chưa tải được thư viện đọc .docx.');
+      const zip = await JSZip.loadAsync(file);
+      const docXml = await zip.file('word/document.xml')?.async('string');
+      if (!docXml) throw new Error('Tệp .docx không có nội dung văn bản.');
+      const xd = new DOMParser().parseFromString(docXml, 'application/xml');
+      const lines = [...xd.getElementsByTagName('w:p')]
+        .map(p => [...p.getElementsByTagName('w:t')].map(t => t.textContent).join('').replace(/\s+/g, ' ').trim())
+        .filter(Boolean);
+      return lines.join('\n').slice(0, 40000);
+    }
+    if (ext === 'pdf' || file.type === 'application/pdf') {
+      if (typeof pdfjsLib === 'undefined' && window._vtsLoadExt) {
+        await window._vtsLoadExt('pdfjsLib', 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+      }
+      if (typeof pdfjsLib === 'undefined') throw new Error('Chưa tải được thư viện đọc PDF.');
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+      const chunks = [];
+      for (let pno = 1; pno <= Math.min(pdf.numPages, 40); pno++) {
+        const page = await pdf.getPage(pno);
+        const tc = await page.getTextContent();
+        const txt = tc.items.map(it => it.str || '').join(' ').replace(/\s+/g, ' ').trim();
+        if (txt) chunks.push(`[Trang ${pno}] ${txt}`);
+      }
+      if (!chunks.length) throw new Error('Tệp PDF này là bản scan ảnh chưa có lớp chữ (hãy OCR trước rồi dán văn bản vào nguồn).');
+      return chunks.join('\n').slice(0, 40000);
+    }
+    const rawTxt = await file.text();
+    return String(rawTxt || '').trim().slice(0, 40000);
+  }
+
   (function mountAiBoxInEditor() {
     const card = q('#soan .grid .card');
     if (!card) return;
@@ -1815,20 +1766,27 @@
     const box = document.createElement('details');
     box.className = 'ai-box';
     box.id = 'ai-box';
+
+    /* Lưu nguồn chỉ trong RAM phiên làm việc (kiểu NotebookLM, không ghi vào localStorage hay lịch sử) */
+    const aiSources = [];
+    let aiWorkMode = 'polish'; // 'polish' | 'notebook'
+    let showPasteSource = false;
+
     box.innerHTML = `
       <summary>
-        <span>✨ Trợ lý AI biên tập &amp; hoàn thiện nội dung văn bản</span>
+        <span>✨ Trợ lý AI soạn thảo &amp; tổng hợp từ nguồn tài liệu</span>
       </summary>
       <div style="margin-top:8px">
-        <p class="mu" style="margin:0 0 6px;font-size:12px">Dán thông tin gốc, gạch đầu dòng thô hoặc ý chính cần trình bày. AI sẽ biên tập lại câu từ suôn mượt, cô đọng, bỏ ý trùng lặp và đúng thể thức NĐ 30/2020 hoặc HD 05-HD/VPTW.</p>
-        <label style="margin-top:4px">Thông tin gốc / ghi chú thô (tùy chọn nếu đã có nội dung bên dưới)</label>
-        <textarea id="ai-raw" style="min-height:86px" placeholder="VD: Họp giao ban tuần tới sáng thứ Hai lúc 8h tại phòng họp số 2, đánh giá tiến độ chuyển đổi số quý II, các phòng báo cáo kết quả, hoàn thành trước 15/5..."></textarea>
-        <div class="row" style="margin-top:6px">
-          <div>
-            <label style="margin-top:4px">Công cụ AI sử dụng</label>
-            <select id="ai-provider"></select>
-          </div>
-          <div>
+        <div class="ai-mode-seg" id="ai-mode-seg">
+          <button type="button" class="on" data-aimode="polish">✨ Biên tập câu từ</button>
+          <button type="button" data-aimode="notebook">📚 Soạn theo nguồn (kiểu NotebookLM)</button>
+        </div>
+
+        <div id="ai-pane-polish">
+          <p class="mu" style="margin:0 0 6px;font-size:12px">Dán thông tin gốc, gạch đầu dòng thô hoặc ý chính cần trình bày. AI sẽ biên tập lại câu từ suôn mượt, cô đọng, bỏ ý trùng lặp và đúng thể thức NĐ 30/2020/NĐ-CP hoặc HD 05-HD/VPTW.</p>
+          <label style="margin-top:4px">Thông tin gốc / ghi chú thô (tùy chọn nếu đã có nội dung bên dưới)</label>
+          <textarea id="ai-raw" style="min-height:86px" placeholder="VD: Họp giao ban tuần tới sáng thứ Hai lúc 8h tại phòng họp số 2, đánh giá tiến độ chuyển đổi số quý II, các phòng báo cáo kết quả, hoàn thành trước 15/5..."></textarea>
+          <div style="margin-top:6px">
             <label style="margin-top:4px">Chế độ biên tập</label>
             <select id="ai-style">
               <option value="polish">Biên tập suôn mượt, bỏ lặp nội dung</option>
@@ -1836,6 +1794,51 @@
               <option value="concise">Rút gọn cô đọng, súc tích hơn nữa</option>
             </select>
           </div>
+        </div>
+
+        <div id="ai-pane-notebook" style="display:none">
+          <div class="ai-priv-note">
+            <b>🔒 Bảo mật theo mô hình khép kín (NotebookLM):</b>
+            Tệp <code>.docx</code>, <code>.pdf</code>, <code>.txt</code> được tách chữ <b>trực tiếp trên trình duyệt</b>, chỉ giữ tạm trong RAM phiên làm việc (không lưu vào lịch sử/máy chủ, không dùng huấn luyện mô hình). AI <b>chỉ được phép đọc các nguồn bên dưới</b> và trích dẫn <code>[Nguồn X]</code> — không tự bịa số liệu ngoài nguồn. Để xử lý hoàn toàn nội bộ không qua Internet, chọn <b>AI Cục bộ Offline (Ollama)</b> bên dưới.
+          </div>
+          <div class="ai-src-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
+              <b style="font-size:12.5px">Nguồn tài liệu cung cấp (<span id="ai-src-stat">0 nguồn · 0 ký tự</span>)</b>
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                <input type="file" id="ai-src-files" multiple accept=".docx,.pdf,.txt,.md,.csv" style="display:none">
+                <button type="button" class="btn" id="ai-src-upload" style="padding:4px 9px;font-size:12px">+ Tải file (.docx/.pdf/.txt)</button>
+                <button type="button" class="btn" id="ai-src-paste-btn" style="padding:4px 9px;font-size:12px">+ Dán văn bản nguồn</button>
+              </div>
+            </div>
+            <div id="ai-src-paste-box" style="display:none;margin-top:8px;padding-top:8px;border-top:1px dashed var(--bd)">
+              <input id="ai-src-paste-title" placeholder="Tên nguồn (VD: Báo cáo số 12/BC-TTTK hoặc Ghi chú họp...)" style="margin-bottom:6px;font-size:12.5px;padding:6px 8px">
+              <textarea id="ai-src-paste-body" style="min-height:80px;font-size:12.5px" placeholder="Dán toàn bộ nội dung tài liệu tham khảo vào đây..."></textarea>
+              <div class="bar" style="margin:6px 0 0">
+                <button type="button" class="btn p" id="ai-src-paste-add" style="padding:5px 10px;font-size:12px">Thêm vào kho nguồn</button>
+                <button type="button" class="btn" id="ai-src-paste-cancel" style="padding:5px 10px;font-size:12px">Đóng</button>
+              </div>
+            </div>
+            <div id="ai-src-list" class="ai-src-list">
+              <div class="mu" style="font-size:12px;padding:4px 0">Chưa có nguồn tài liệu nào. Hãy tải tệp hoặc dán văn bản liên quan để AI chỉ đọc và soạn từ các nguồn này.</div>
+            </div>
+          </div>
+
+          <label style="margin-top:6px">Yêu cầu soạn thảo / tổng hợp báo cáo từ các nguồn trên</label>
+          <textarea id="ai-nb-prompt" style="min-height:76px" placeholder="VD: Tổng hợp số liệu và tiến độ thực hiện từ các nguồn trên thành Báo cáo kết quả công tác quý, nêu rõ kiến nghị đề xuất có trong nguồn..."></textarea>
+          <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:5px" id="ai-nb-chips">
+            <button type="button" class="chip" style="padding:3px 9px;font-size:11.5px" data-nbq="Tổng hợp đầy đủ kết quả, số liệu, mốc thời gian và kiến nghị có trong các nguồn thành văn bản hoàn chỉnh.">Tổng hợp báo cáo</button>
+            <button type="button" class="chip" style="padding:3px 9px;font-size:11.5px" data-nbq="Chỉ trích xuất các nội dung đề nghị phối hợp, đầu mối và thời hạn từ nguồn để soạn Công văn.">Soạn Công văn từ nguồn</button>
+            <button type="button" class="chip" style="padding:3px 9px;font-size:11.5px" data-nbq="Tóm tắt các điểm trọng tâm, thuận lợi, khó khăn và đề xuất để trình lãnh đạo xem xét.">Tóm tắt trình lãnh đạo</button>
+          </div>
+          <label style="display:flex;align-items:center;gap:6px;margin:8px 0 2px;cursor:pointer;color:var(--tx);font-weight:600;font-size:12.5px">
+            <input type="checkbox" id="ai-strict-chk" checked style="width:auto;margin:0">
+            Khóa nguồn nghiêm ngặt (chỉ sử dụng dữ liệu từ các nguồn đã chọn, không tự suy diễn ngoài nguồn)
+          </label>
+        </div>
+
+        <div style="margin-top:6px">
+          <label style="margin-top:4px">Công cụ AI sử dụng</label>
+          <select id="ai-provider"></select>
         </div>
         <div id="ai-conn-panel"></div>
         <div style="margin-top:8px">
@@ -1847,6 +1850,111 @@
     `;
     if (ndLabel && ndLabel.parentNode) ndLabel.parentNode.insertBefore(box, ndLabel);
     else card.appendChild(box);
+
+    const renderSourcesList = () => {
+      const listEl = q('#ai-src-list');
+      const statEl = q('#ai-src-stat');
+      const activeSources = aiSources.filter(s => s.enabled);
+      const totalChars = activeSources.reduce((sum, s) => sum + s.content.length, 0);
+      if (statEl) statEl.textContent = `${activeSources.length}/${aiSources.length} nguồn bật · ${totalChars.toLocaleString('vi-VN')}/160.000 ký tự`;
+      if (!listEl) return;
+      if (!aiSources.length) {
+        listEl.innerHTML = '<div class="mu" style="font-size:12px;padding:4px 0">Chưa có nguồn tài liệu nào. Hãy tải tệp hoặc dán văn bản liên quan để AI chỉ đọc và soạn từ các nguồn này.</div>';
+        return;
+      }
+      listEl.innerHTML = aiSources.map((s, idx) => `
+        <div class="ai-src-item">
+          <label title="${at(s.title)}">
+            <input type="checkbox" data-aisrc-tog="${idx}"${s.enabled ? ' checked' : ''}>
+            <span><b>[Nguồn ${idx + 1}]</b></span>
+            <span class="ai-src-title">${esc(s.title)}</span>
+            <span class="mu" style="font-size:11px;flex:none">(${s.content.length.toLocaleString('vi-VN')} kt)</span>
+          </label>
+          <button type="button" class="btn" data-aisrc-del="${idx}" style="padding:2px 7px;font-size:12px" title="Xóa nguồn">×</button>
+        </div>`).join('');
+      qa('[data-aisrc-tog]').forEach(ch => {
+        ch.onchange = () => {
+          const idx = +ch.dataset.aisrcTog;
+          if (aiSources[idx]) aiSources[idx].enabled = ch.checked;
+          renderSourcesList();
+        };
+      });
+      qa('[data-aisrc-del]').forEach(b => {
+        b.onclick = () => {
+          aiSources.splice(+b.dataset.aisrcDel, 1);
+          renderSourcesList();
+        };
+      });
+    };
+
+    qa('#ai-mode-seg button').forEach(b => {
+      b.onclick = () => {
+        aiWorkMode = b.dataset.aimode;
+        qa('#ai-mode-seg button').forEach(x => x.classList.toggle('on', x === b));
+        if (q('#ai-pane-polish')) q('#ai-pane-polish').style.display = aiWorkMode === 'polish' ? '' : 'none';
+        if (q('#ai-pane-notebook')) q('#ai-pane-notebook').style.display = aiWorkMode === 'notebook' ? '' : 'none';
+        if (q('#ai-run')) q('#ai-run').textContent = aiWorkMode === 'notebook' ? '📚 Tổng hợp & Soạn thảo từ nguồn đã chọn' : '✨ Biên tập với AI';
+      };
+    });
+
+    const srcFileIn = q('#ai-src-files');
+    if (q('#ai-src-upload') && srcFileIn) {
+      q('#ai-src-upload').onclick = () => srcFileIn.click();
+      srcFileIn.onchange = async () => {
+        const files = [...(srcFileIn.files || [])];
+        srcFileIn.value = '';
+        if (!files.length) return;
+        let added = 0;
+        for (const f of files) {
+          if (aiSources.length >= 12) { msg('Tối đa 12 nguồn tài liệu mỗi phiên.'); break; }
+          try {
+            const content = await extractAiSourceFile(f);
+            if (!content) continue;
+            aiSources.push({ title: f.name, content, enabled: true });
+            added++;
+          } catch (e) {
+            msg(`Không đọc được “${f.name}”: ${e.message || e}`);
+          }
+        }
+        renderSourcesList();
+        if (added) msg(`Đã nạp ${added} nguồn tài liệu vào RAM phiên làm việc.`);
+      };
+    }
+
+    if (q('#ai-src-paste-btn')) {
+      q('#ai-src-paste-btn').onclick = () => {
+        showPasteSource = !showPasteSource;
+        if (q('#ai-src-paste-box')) q('#ai-src-paste-box').style.display = showPasteSource ? 'block' : 'none';
+      };
+    }
+    if (q('#ai-src-paste-cancel')) {
+      q('#ai-src-paste-cancel').onclick = () => {
+        showPasteSource = false;
+        if (q('#ai-src-paste-box')) q('#ai-src-paste-box').style.display = 'none';
+      };
+    }
+    if (q('#ai-src-paste-add')) {
+      q('#ai-src-paste-add').onclick = () => {
+        if (aiSources.length >= 12) { msg('Tối đa 12 nguồn tài liệu mỗi phiên.'); return; }
+        const title = (q('#ai-src-paste-title')?.value || '').trim() || `Nguồn dán #${aiSources.length + 1}`;
+        const content = (q('#ai-src-paste-body')?.value || '').trim().slice(0, 40000);
+        if (!content) { msg('Hãy dán nội dung tài liệu nguồn trước khi thêm.'); return; }
+        aiSources.push({ title, content, enabled: true });
+        if (q('#ai-src-paste-title')) q('#ai-src-paste-title').value = '';
+        if (q('#ai-src-paste-body')) q('#ai-src-paste-body').value = '';
+        showPasteSource = false;
+        if (q('#ai-src-paste-box')) q('#ai-src-paste-box').style.display = 'none';
+        renderSourcesList();
+        msg(`Đã thêm nguồn “${title}”.`);
+      };
+    }
+
+    qa('#ai-nb-chips button').forEach(b => {
+      b.onclick = () => {
+        const nb = q('#ai-nb-prompt');
+        if (nb) { nb.value = b.dataset.nbq || ''; nb.focus(); }
+      };
+    });
 
     populateProviderSelect(q('#ai-provider'));
     renderAiConnections();
@@ -1864,21 +1972,43 @@
 
     if (runBtn) runBtn.onclick = async () => {
       errEl.innerHTML = '';
-      const rawInfo = (q('#ai-raw')?.value || '').trim();
-      const editStyle = q('#ai-style')?.value || 'polish';
       const provider = q('#ai-provider')?.value || selectedAiProvider || 'auto';
-      if (!rawInfo && !(S.nd || '').trim() && !(S.ty || '').trim()) {
-        errEl.innerHTML = '<div class="ai-err">Hãy nhập thông tin gốc vào ô trên hoặc điền nháp ở ô Nội dung văn bản rồi bấm lại.</div>';
-        return;
-      }
+      const isNotebook = aiWorkMode === 'notebook';
+      let payload;
 
-      const orig = runBtn.textContent;
-      runBtn.disabled = true;
-      runBtn.textContent = 'Đang biên tập...';
-      outEl.style.display = 'none';
-
-      try {
-        const res = await callAiPolish({
+      if (isNotebook) {
+        const activeSrcs = aiSources.filter(s => s.enabled).map(s => ({ title: s.title, content: s.content }));
+        const userPrompt = (q('#ai-nb-prompt')?.value || '').trim();
+        const strictSources = q('#ai-strict-chk')?.checked !== false;
+        if (!activeSrcs.length) {
+          errEl.innerHTML = '<div class="ai-err">Vui lòng tải lên hoặc dán ít nhất 1 nguồn tài liệu để AI đọc và tổng hợp.</div>';
+          return;
+        }
+        if (!userPrompt) {
+          errEl.innerHTML = '<div class="ai-err">Vui lòng nhập yêu cầu soạn thảo / báo cáo từ các nguồn đã cung cấp.</div>';
+          return;
+        }
+        payload = {
+          mode,
+          docType: S.type,
+          docTypeName: name(S.type),
+          orgName: mode === 'dang' ? C.dO : C.nO,
+          editStyle: 'draft',
+          provider,
+          strictSources,
+          sources: activeSrcs,
+          userPrompt,
+          rawInfo: userPrompt,
+          currentDraft: strictSources ? {} : { ty: S.ty || '', cc: S.cc || '', nd: S.nd || '' }
+        };
+      } else {
+        const rawInfo = (q('#ai-raw')?.value || '').trim();
+        const editStyle = q('#ai-style')?.value || 'polish';
+        if (!rawInfo && !(S.nd || '').trim() && !(S.ty || '').trim()) {
+          errEl.innerHTML = '<div class="ai-err">Hãy nhập thông tin gốc vào ô trên hoặc điền nháp ở ô Nội dung văn bản rồi bấm lại.</div>';
+          return;
+        }
+        payload = {
           mode,
           docType: S.type,
           docTypeName: name(S.type),
@@ -1891,7 +2021,16 @@
             cc: S.cc || '',
             nd: S.nd || ''
           }
-        });
+        };
+      }
+
+      const orig = runBtn.textContent;
+      runBtn.disabled = true;
+      runBtn.textContent = isNotebook ? 'Đang đọc nguồn & soạn thảo...' : 'Đang biên tập...';
+      outEl.style.display = 'none';
+
+      try {
+        const res = await callAiPolish(payload);
         populateProviderSelect(q('#ai-provider'));
         populateProviderSelect(q('#opt-ai-provider'));
         renderAiConnections();
@@ -1901,13 +2040,13 @@
         outEl.style.display = 'block';
         outEl.innerHTML = `
           <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:6px;flex-wrap:wrap">
-            <b>Đề xuất đã biên tập</b>
+            <b>${isNotebook ? 'Nội dung tổng hợp từ nguồn tài liệu' : 'Đề xuất đã biên tập'}</b>
             <span class="tag">${esc(res.provider || 'AI Tự động')}</span>
           </div>
           ${res.summary ? `<div class="it ok" style="margin:4px 0 8px">${esc(res.summary)}</div>` : ''}
           ${res.ty ? `<div><span class="mu">Trích yếu:</span> <b>${esc(res.ty)}</b></div>` : ''}
           ${res.cc && res.cc.length ? `<div style="margin-top:4px"><span class="mu">Căn cứ (${res.cc.length} dòng):</span><div class="ai-pre" style="max-height:90px">${esc(res.cc.join('\n'))}</div></div>` : ''}
-          <div><span class="mu">Nội dung đã biên tập:</span><div class="ai-pre">${esc(res.nd || '')}</div></div>
+          <div><span class="mu">Nội dung đề xuất:</span><div class="ai-pre">${esc(res.nd || '')}</div></div>
           <div class="bar" style="margin:8px 0 0">
             <button type="button" class="btn p" id="ai-apply-all">Áp dụng toàn bộ (Trích yếu, Căn cứ, Nội dung)</button>
             <button type="button" class="btn" id="ai-apply-nd">Chỉ thay Nội dung</button>
@@ -1921,7 +2060,7 @@
           if (lastAiResult.nd) S.nd = lastAiResult.nd;
           sync();
           render();
-          msg('Đã áp dụng bản biên tập AI vào văn bản đang soạn.');
+          msg('Đã áp dụng nội dung AI vào văn bản đang soạn.');
         };
         q('#ai-apply-nd').onclick = () => {
           if (!lastAiResult) return;

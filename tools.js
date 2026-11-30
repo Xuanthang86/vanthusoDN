@@ -88,6 +88,59 @@
   .vts-wlc-ico{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex:none;font-size:16px;font-weight:700}
   .vts-wlc-foot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:12px 22px;border-top:1px solid var(--bd);background:var(--bg);border-radius:0 0 20px 20px;font-size:12px}
   @media(max-width:680px){.vts-wlc-foot{grid-template-columns:minmax(0,1fr)}}
+  /* PDF Workspace v2.0 (Hinh 1-10) */
+  .pdf-hero{position:relative;overflow:hidden;border-radius:16px;padding:20px 24px;border:1px solid #f0d7b4;background:linear-gradient(125deg,#fff8ef 0%,#fdecd5 58%,#f8dfb9 100%);color:#1e293b;display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:14px}
+  :root[data-theme="dark"] .pdf-hero{border-color:#42331f;background:linear-gradient(125deg,#1c2333 0%,#261f18 100%);color:#f1f5f9}
+  .pdf-hero-badge{background:rgba(255,255,255,.85);border:1px solid rgba(180,83,9,.2);border-radius:12px;padding:12px 16px;min-width:210px;box-shadow:0 6px 18px rgba(15,23,42,.08)}
+  :root[data-theme="dark"] .pdf-hero-badge{background:rgba(15,23,42,.72);border-color:rgba(251,191,36,.25)}
+  @media(max-width:760px){.pdf-hero{flex-direction:column;align-items:flex-start;padding:16px}.pdf-hero-badge{width:100%}}
+  .pdf-ribbon{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+  .pdf-rgrp{background:var(--cd);border:1px solid var(--bd);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:6px}
+  .pdf-rgrp-lbl{font-size:10.5px;font-weight:800;letter-spacing:.05em;color:var(--mu);text-transform:uppercase}
+  .pdf-rgrp-btns{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .pdf-rbtn{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:9px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+  .pdf-rbtn:hover:not(:disabled){border-color:#f97316;color:#c2410c;background:rgba(249,115,22,.07)}
+  .pdf-rbtn:disabled{opacity:.48;cursor:not-allowed}
+  .pdf-rbtn.cta{background:#ea580c;border-color:#ea580c;color:#fff}
+  .pdf-rbtn.cta:hover:not(:disabled){background:#c2410c;color:#fff}
+  .pdf-ws-grid{display:grid;grid-template-columns:220px minmax(0,1fr) 265px;gap:12px;align-items:start}
+  @media(max-width:1040px){.pdf-ws-grid{grid-template-columns:minmax(0,1fr) 250px}.pdf-ws-sources{grid-column:1 / -1}}
+  @media(max-width:760px){.pdf-ws-grid{grid-template-columns:minmax(0,1fr)}}
+  .pdf-ws-panel{background:var(--cd);border:1px solid var(--bd);border-radius:12px;padding:12px;min-width:0}
+  .pdf-src-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 9px;border:1px solid var(--bd);border-radius:9px;background:var(--bg);margin-top:6px;font-size:12px}
+  .pdf-board-hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+  .pdf-board-sub{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--bd)}
+  .pdf-page-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:10px}
+  .pdf-page-grid.list{grid-template-columns:minmax(0,1fr)}
+  .pdf-pcard{position:relative;border:1px solid var(--bd);border-radius:12px;background:var(--bg);padding:8px;display:flex;flex-direction:column;gap:6px;transition:border-color .15s,box-shadow .15s}
+  .pdf-pcard.sel{border-color:#ea580c;box-shadow:0 0 0 2px rgba(234,88,12,.18)}
+  .pdf-pcard.blank{border-color:#f59e0b}
+  .pdf-pcard-top{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px}
+  .pdf-pcard-imgwrap{height:210px;display:flex;align-items:center;justify-content:center;background:#fff;border:1px solid var(--bd);border-radius:8px;overflow:hidden;padding:4px}
+  .pdf-pcard-imgwrap img{max-width:100%;max-height:100%;object-fit:contain;transition:transform .15s}
+  .pdf-pcard-acts{display:flex;align-items:center;justify-content:center;gap:4px}
+  .pdf-pcard-acts button{padding:4px 8px;border:1px solid var(--bd);background:var(--cd);color:var(--tx);border-radius:7px;cursor:pointer;font-size:12.5px}
+  .pdf-pcard-acts button:hover{border-color:var(--pr);color:var(--pr)}
+  .pdf-kpi-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
+  .pdf-kpi{border:1px solid var(--bd);border-radius:9px;padding:8px 10px;background:var(--bg)}
+  .pdf-kpi-lbl{font-size:11px;color:var(--mu);font-weight:600}
+  .pdf-kpi-val{font-size:17px;font-weight:800;margin-top:2px;color:var(--tx)}
+  .pdf-stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
+  .pdf-stat-cell{border:1px solid var(--bd);border-radius:8px;padding:7px 8px;background:var(--bg);font-size:11.5px}
+  .pdf-wm-split{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(290px,1fr);gap:14px;align-items:start}
+  @media(max-width:840px){.pdf-wm-split{grid-template-columns:minmax(0,1fr)}}
+  .pdf-wm-purp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}
+  @media(max-width:600px){.pdf-wm-purp{grid-template-columns:minmax(0,1fr)}}
+  .pdf-wm-card{border:1px solid var(--bd);border-radius:11px;padding:10px;background:var(--bg);cursor:pointer;text-align:left;font:inherit;color:var(--tx)}
+  .pdf-wm-card.on{border-color:#ea580c;background:rgba(249,115,22,.08);box-shadow:0 0 0 1px #ea580c}
+  .pdf-wm-pv-box{border:1px solid var(--bd);border-radius:12px;background:#eef2f7;padding:12px;display:flex;flex-direction:column;align-items:center;gap:10px}
+  :root[data-theme="dark"] .pdf-wm-pv-box{background:#0b101b}
+  .pdf-wm-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .pdf-wm-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);font-size:12px;font-weight:600;cursor:pointer}
+  .pdf-wm-chip input{width:auto;margin:0}
+  .pdf-seg3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:5px;margin:10px 0}
+  .pdf-seg3 button{border:0;background:transparent;color:var(--mu);padding:8px 6px;border-radius:8px;cursor:pointer;font:inherit;font-size:12.5px;text-align:center}
+  .pdf-seg3 button.on{background:var(--cd);color:var(--tx);box-shadow:0 2px 6px rgba(0,0,0,.08);font-weight:700}
   `;
   document.head.appendChild(st);
 
@@ -123,6 +176,15 @@
     }
     if (typeof Tesseract === 'undefined') throw new Error('Không tải được bộ OCR cục bộ (Tesseract.js).');
     return Tesseract;
+  }
+
+  async function ensurePdfEncrypt() {
+    await ensurePdfLib();
+    if (typeof PDFEncrypt === 'undefined' && window._vtsLoadExt) {
+      await window._vtsLoadExt('PDFEncrypt', 'https://cdn.jsdelivr.net/npm/@pdfsmaller/pdf-encrypt@1.2.0/dist/pdf-encrypt.umd.js');
+    }
+    if (typeof PDFEncrypt === 'undefined') throw new Error('Không tải được thư viện mã hóa AES-256 PDF.');
+    return PDFEncrypt;
   }
 
   function fmtBytes(bytes) {
@@ -959,494 +1021,606 @@
   }
 
   /* ========================================================================
-   * PHẦN 3: BỘ CÔNG CỤ PDF CỤC BỘ (#pdf-tools) – MỤC 6
+   * PHẦN 3: BỘ CÔNG CỤ XỬ LÝ PDF V2.0 (#pdf-tools) – HÌNH 1 ĐẾN HÌNH 10
    * ======================================================================== */
   const pdfToolState = {
-    sub: 'compress', // compress | merge | split | clean
-    compressFile: null,
-    compressLevel: 'medium',
-    compressBusy: false,
+    sources: [], // { id, name, size, bytes: Uint8Array, pageCount }
+    pages: [],   // { id, sourceId, sourcePageIndex, sourceName, thumbDataUrl, width, height, rotate, blank, hasText, inkRatio, ocrText, selected }
+    undoStack: [],
+    viewMode: 'grid',
+    busyMsg: '',
+    lastSelectedIdx: -1,
     compressResult: null,
-    mergeFiles: [],
-    mergeBookmarks: true,
-    splitFile: null,
-    splitPagesCount: 0,
-    splitMode: 'ranges',
-    splitRanges: '1-2',
-    cleanFile: null,
-    cleanPages: [], // { pageNum, width, height, aspectLandscape, rotate, blank, keep, inkRatio, thumbDataUrl }
-    cleanBusy: false
+    secConfig: null, // in-RAM only; NEVER stored in localStorage
+    ocrDone: false,
+    cleanDone: false,
+    wmConfig: {
+      enabled: false,
+      purpose: 'ddif', // ddif | title | status
+      headerText: 'QUỸ ĐẦU TƯ PHÁT TRIỂN THÀNH PHỐ ĐÀ NẴNG',
+      docTitle: 'TÀI LIỆU PHỤC VỤ HỌP',
+      recipient: '',
+      statusText: 'DỰ THẢO',
+      showLogo: true,
+      showHeader: true,
+      showFooter: true,
+      showPageNum: true,
+      showCenterLogo: false,
+      footerText: 'DDIF - Tài liệu phát hành',
+      applyScope: 'all', // all | first | after1
+      statusStyle: 'corner', // corner | diagonal
+      colorMode: 'navy', // navy | gray | amber
+      exportSuffix: 'Tai lieu',
+      marginTop: 18,
+      marginBottom: 18,
+      logoScale: 7,
+      opacity: 16,
+      logoMode: 'ddif', // ddif | custom
+      customLogoUrl: ''
+    }
   };
+
+  const RESTRICTED_STAMPS = /\b(TỐI\s*MẬT|TUYỆT\s*MẬT|MẬT|HỎA\s*TỐC|THƯỢNG\s*KHẨN|KHẨN)\b/i;
+
+  function pushPdfUndo() {
+    pdfToolState.undoStack.push(pdfToolState.pages.map(p => ({ ...p })));
+    if (pdfToolState.undoStack.length > 12) pdfToolState.undoStack.shift();
+  }
+
+  function makeDefaultDdifLogoDataUrl() {
+    const cv = document.createElement('canvas');
+    cv.width = 160; cv.height = 160;
+    const ctx = cv.getContext('2d');
+    ctx.beginPath(); ctx.arc(80, 80, 74, 0, Math.PI * 2);
+    ctx.fillStyle = '#0f2f5f'; ctx.fill();
+    ctx.lineWidth = 5; ctx.strokeStyle = '#d97706'; ctx.stroke();
+    ctx.beginPath(); ctx.arc(80, 80, 58, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffffff'; ctx.fill();
+    ctx.fillStyle = '#0f2f5f'; ctx.font = 'bold 42px Arial, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('DDIF', 80, 82);
+    return cv.toDataURL('image/png');
+  }
+
+  let _cachedDdifLogo = '';
+  function getDdifLogoUrl() {
+    if (pdfToolState.wmConfig.logoMode === 'custom' && pdfToolState.wmConfig.customLogoUrl) {
+      return pdfToolState.wmConfig.customLogoUrl;
+    }
+    if (!_cachedDdifLogo) _cachedDdifLogo = makeDefaultDdifLogoDataUrl();
+    return _cachedDdifLogo;
+  }
+
+  async function parsePdfToWorkspacePages(file) {
+    const pdfjs = await ensurePdfJs();
+    const rawBuf = await file.arrayBuffer();
+    const u8 = new Uint8Array(rawBuf);
+    const pdf = await pdfjs.getDocument({ data: u8.slice() }).promise;
+    const srcId = 'src_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+    const newPages = [];
+
+    for (let i = 1; i <= pdf.numPages; i++) {
+      pdfToolState.busyMsg = `Đang đọc ${file.name}: trang ${i}/${pdf.numPages}...`;
+      const page = await pdf.getPage(i);
+      const origVp = page.getViewport({ scale: 1 });
+      const thumbVp = page.getViewport({ scale: 0.45 });
+      const cv = document.createElement('canvas');
+      cv.width = Math.max(1, Math.round(thumbVp.width));
+      cv.height = Math.max(1, Math.round(thumbVp.height));
+      const ctx = cv.getContext('2d', { willReadFrequently: true });
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, cv.width, cv.height);
+      await page.render({ canvasContext: ctx, viewport: thumbVp }).promise;
+
+      const img = ctx.getImageData(0, 0, cv.width, cv.height).data;
+      const x0 = Math.floor(cv.width * 0.04), x1 = Math.ceil(cv.width * 0.96);
+      const y0 = Math.floor(cv.height * 0.04), y1 = Math.ceil(cv.height * 0.96);
+      let ink = 0, total = 0;
+      for (let y = y0; y < y1; y++) {
+        for (let x = x0; x < x1; x++) {
+          const idx = (y * cv.width + x) * 4;
+          const lum = 0.299 * img[idx] + 0.587 * img[idx + 1] + 0.114 * img[idx + 2];
+          if (lum < 235) ink++;
+          total++;
+        }
+      }
+      const inkRatio = total ? ink / total : 1;
+      const tc = await page.getTextContent();
+      const textItems = tc.items.map(it => it.str || '').join(' ').trim();
+      const hasText = textItems.length > 0;
+      const blank = !hasText && inkRatio < 0.0045;
+
+      newPages.push({
+        id: srcId + '_p' + i,
+        sourceId: srcId,
+        sourcePageIndex: i - 1,
+        sourceName: file.name,
+        thumbDataUrl: cv.toDataURL('image/jpeg', 0.78),
+        width: origVp.width,
+        height: origVp.height,
+        rotate: 0,
+        blank,
+        hasText,
+        inkRatio,
+        ocrText: textItems,
+        selected: false
+      });
+    }
+
+    return {
+      source: { id: srcId, name: file.name, size: file.size, bytes: u8, pageCount: pdf.numPages },
+      pages: newPages
+    };
+  }
+
+  async function addFilesToWorkspace(files, insertAtIdx) {
+    const list = [...(files || [])].filter(f => /\.pdf$/i.test(f.name || '') || f.type === 'application/pdf');
+    if (!list.length) { msg('Hãy chọn ít nhất 1 tệp .pdf.'); return; }
+    try {
+      pushPdfUndo();
+      let cursor = typeof insertAtIdx === 'number' ? Math.max(0, Math.min(insertAtIdx, pdfToolState.pages.length)) : pdfToolState.pages.length;
+      let addedPages = 0;
+      for (const f of list) {
+        const parsed = await parsePdfToWorkspacePages(f);
+        pdfToolState.sources.push(parsed.source);
+        pdfToolState.pages.splice(cursor, 0, ...parsed.pages);
+        cursor += parsed.pages.length;
+        addedPages += parsed.pages.length;
+      }
+      pdfToolState.compressResult = null;
+      msg(`Đã nạp ${list.length} tệp (${addedPages} trang) vào bàn xử lý PDF.`);
+    } catch (e) {
+      msg('Không đọc được tệp PDF: ' + (e.message || e));
+    } finally {
+      pdfToolState.busyMsg = '';
+      renderPdfTab();
+    }
+  }
+
+  async function buildWorkspacePdfBytes(pageList, applySecurityAndWatermark) {
+    const lib = await ensurePdfLib();
+    const pagesToBuild = pageList || pdfToolState.pages;
+    if (!pagesToBuild.length) throw new Error('Chưa có trang nào trong bàn xử lý.');
+
+    const srcDocs = new Map();
+    for (const s of pdfToolState.sources) {
+      srcDocs.set(s.id, await lib.PDFDocument.load(s.bytes, { ignoreEncryption: true }));
+    }
+
+    const outDoc = await lib.PDFDocument.create();
+    const total = pagesToBuild.length;
+
+    for (let i = 0; i < total; i++) {
+      const pMeta = pagesToBuild[i];
+      const srcDoc = srcDocs.get(pMeta.sourceId);
+      if (!srcDoc) continue;
+      const [copied] = await outDoc.copyPages(srcDoc, [pMeta.sourcePageIndex]);
+      if (pMeta.rotate) {
+        const cur = copied.getRotation().angle || 0;
+        copied.setRotation(lib.degrees((cur + pMeta.rotate) % 360));
+      }
+      outDoc.addPage(copied);
+      if (applySecurityAndWatermark && pdfToolState.wmConfig.enabled) {
+        await applyWmOverlayToPdfPage(outDoc, copied, i + 1, total, pdfToolState.wmConfig);
+      }
+    }
+
+    let bytes = await outDoc.save({ useObjectStreams: true, addDefaultPage: false });
+
+    if (applySecurityAndWatermark && pdfToolState.secConfig && pdfToolState.secConfig.password) {
+      const enc = await ensurePdfEncrypt();
+      const sc = pdfToolState.secConfig;
+      const algo = (window.crypto && window.crypto.subtle) ? 'AES-256' : 'RC4';
+      bytes = await enc.encryptPDF(bytes, sc.password, {
+        algorithm: algo,
+        ownerPassword: sc.password + '_owner',
+        allowPrinting: sc.printMode !== 'none',
+        allowHighQualityPrint: sc.printMode === 'full',
+        allowModifying: sc.editMode === 'full',
+        allowAnnotating: sc.editMode === 'annot' || sc.editMode === 'full',
+        allowFillingForms: sc.editMode === 'forms' || sc.editMode === 'annot' || sc.editMode === 'full',
+        allowAssembly: sc.editMode === 'assembly' || sc.editMode === 'full',
+        allowCopying: !!sc.allowCopy,
+        allowExtraction: !!sc.allowCopy
+      });
+    }
+    return bytes;
+  }
+
+  function renderWmOverlayOnCanvas(ctx, w, h, pageNum, totalPages, cfg, logoImg) {
+    if (cfg.applyScope === 'first' && pageNum !== 1) return;
+    if (cfg.applyScope === 'after1' && pageNum === 1) return;
+
+    const palette = cfg.colorMode === 'gray'
+      ? { primary: '#334155', accent: '#475569', muted: '#64748b' }
+      : cfg.colorMode === 'amber'
+        ? { primary: '#9a3412', accent: '#c2410c', muted: '#78716c' }
+        : { primary: '#0f2f5f', accent: '#1e3a8a', muted: '#475569' };
+
+    const topY = Math.max(10, Math.round((cfg.marginTop / 792) * h));
+    const botY = Math.max(10, Math.round((cfg.marginBottom / 792) * h));
+    const padX = Math.round(w * 0.055);
+    const fontBase = Math.max(9, Math.round(w * 0.015));
+
+    // Center faint watermark logo / text
+    if (cfg.showCenterLogo && logoImg) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0.04, Math.min(0.45, (cfg.opacity || 16) / 100));
+      const sz = w * 0.34;
+      ctx.drawImage(logoImg, (w - sz) / 2, (h - sz) / 2, sz, sz);
+      ctx.restore();
+    }
+
+    // Logo in header top-left
+    let hdrTextX = padX;
+    if (cfg.showLogo && logoImg) {
+      const lSz = Math.max(18, Math.round(w * ((cfg.logoScale || 7) / 100)));
+      ctx.drawImage(logoImg, padX, topY, lSz, lSz);
+      hdrTextX = padX + lSz + Math.round(w * 0.015);
+    }
+
+    // Header text
+    if (cfg.showHeader && (cfg.headerText || '').trim()) {
+      ctx.save();
+      ctx.fillStyle = palette.primary;
+      ctx.font = `700 ${fontBase}px "Segoe UI", Arial, sans-serif`;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      const lSz = Math.max(18, Math.round(w * ((cfg.logoScale || 7) / 100)));
+      ctx.fillText(cfg.headerText.trim(), hdrTextX, topY + lSz / 2, w * 0.56);
+      ctx.restore();
+    }
+
+    // Document title top-right (when purpose=title)
+    if (cfg.purpose === 'title' && (cfg.docTitle || '').trim()) {
+      ctx.save();
+      ctx.fillStyle = palette.accent;
+      ctx.font = `700 ${Math.max(8, Math.round(fontBase * 0.92))}px "Segoe UI", Arial, sans-serif`;
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'top';
+      ctx.fillText(cfg.docTitle.trim(), w - padX, topY + 2, w * 0.4);
+      if ((cfg.recipient || '').trim()) {
+        ctx.fillStyle = palette.muted;
+        ctx.font = `600 ${Math.max(8, Math.round(fontBase * 0.82))}px "Segoe UI", Arial, sans-serif`;
+        ctx.fillText(cfg.recipient.trim(), w - padX, topY + fontBase * 1.4, w * 0.4);
+      }
+      ctx.restore();
+    }
+
+    // Status stamp (when purpose=status)
+    if (cfg.purpose === 'status' && (cfg.statusText || '').trim() && !RESTRICTED_STAMPS.test(cfg.statusText)) {
+      const stTxt = cfg.statusText.trim().toUpperCase();
+      ctx.save();
+      if (cfg.statusStyle === 'diagonal') {
+        ctx.translate(w / 2, h / 2);
+        ctx.rotate(-Math.PI / 6);
+        ctx.globalAlpha = Math.max(0.08, Math.min(0.55, (cfg.opacity || 16) / 100));
+        ctx.fillStyle = palette.primary;
+        ctx.font = `800 ${Math.round(w * 0.085)}px "Segoe UI", Arial, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(stTxt, 0, 0);
+      } else {
+        ctx.globalAlpha = 0.9;
+        ctx.strokeStyle = palette.primary;
+        ctx.fillStyle = palette.primary;
+        ctx.lineWidth = Math.max(1.5, w * 0.0025);
+        ctx.font = `800 ${Math.max(9, Math.round(fontBase * 0.95))}px "Segoe UI", Arial, sans-serif`;
+        const tw = ctx.measureText(stTxt).width + 18;
+        const th = fontBase * 1.9;
+        ctx.strokeRect(w - padX - tw, topY, tw, th);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(stTxt, w - padX - tw / 2, topY + th / 2);
+      }
+      ctx.restore();
+    }
+
+    // Footer & Page X/Y (auto pre-configured)
+    const fy = h - botY;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(100,116,139,0.28)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(padX, fy - fontBase * 1.25);
+    ctx.lineTo(w - padX, fy - fontBase * 1.25);
+    ctx.stroke();
+
+    ctx.fillStyle = palette.muted;
+    ctx.font = `600 ${Math.max(8, Math.round(fontBase * 0.88))}px "Segoe UI", Arial, sans-serif`;
+    ctx.textBaseline = 'bottom';
+    if (cfg.showFooter && (cfg.footerText || '').trim()) {
+      ctx.textAlign = 'left';
+      ctx.fillText(cfg.footerText.trim(), padX, fy, w * 0.65);
+    }
+    if (cfg.showPageNum) {
+      ctx.textAlign = 'right';
+      ctx.fillStyle = palette.primary;
+      ctx.fillText(`Trang ${pageNum}/${totalPages}`, w - padX, fy);
+    }
+    ctx.restore();
+  }
+
+  function loadImgEl(src) {
+    return new Promise(res => {
+      if (!src) { res(null); return; }
+      const im = new Image();
+      im.onload = () => res(im);
+      im.onerror = () => res(null);
+      im.src = src;
+    });
+  }
+
+  async function applyWmOverlayToPdfPage(pdfDoc, page, pageNum, totalPages, cfg) {
+    const { width, height } = page.getSize();
+    const scale = 2; // crisp 144 DPI transparent overlay so Vietnamese fonts always render cleanly
+    const cv = document.createElement('canvas');
+    cv.width = Math.max(200, Math.round(width * scale));
+    cv.height = Math.max(200, Math.round(height * scale));
+    const ctx = cv.getContext('2d');
+    const logoImg = (cfg.showLogo || cfg.showCenterLogo) ? await loadImgEl(getDdifLogoUrl()) : null;
+    renderWmOverlayOnCanvas(ctx, cv.width, cv.height, pageNum, totalPages, cfg, logoImg);
+    const pngBytes = await (await fetch(cv.toDataURL('image/png'))).arrayBuffer();
+    const emb = await pdfDoc.embedPng(pngBytes);
+    page.drawImage(emb, { x: 0, y: 0, width, height });
+  }
 
   function renderPdfTab() {
     const el = q('#pdf-tools');
     if (!el) return;
-    const sub = pdfToolState.sub;
 
-    el.innerHTML = `<div class="card">
-      <b>Bộ công cụ xử lý PDF văn thư (Chạy 100% cục bộ trên trình duyệt)</b>
-      <p class="mu" style="margin:4px 0 10px">Nén giảm dung lượng, ghép nối, tách trang, tự xoay chiều & loại bỏ trang trắng cho tài liệu scan 2 mặt — toàn bộ tệp được xử lý ngay trên máy, không tải lên máy chủ.</p>
-      ${SEC_BANNER}
-      <div class="tools-tabs">
-        <button type="button" class="btn${sub === 'compress' ? ' on' : ''}" data-psub="compress">1. Nén dung lượng PDF</button>
-        <button type="button" class="btn${sub === 'merge' ? ' on' : ''}" data-psub="merge">2. Ghép nhiều PDF</button>
-        <button type="button" class="btn${sub === 'split' ? ' on' : ''}" data-psub="split">3. Tách trang PDF</button>
-        <button type="button" class="btn${sub === 'clean' ? ' on' : ''}" data-psub="clean">4. Xoay chiều & Lọc trang trắng</button>
+    const pages = pdfToolState.pages;
+    const sources = pdfToolState.sources;
+    const totalOrigBytes = sources.reduce((a, b) => a + (b.size || 0), 0);
+    const selCount = pages.filter(p => p.selected).length;
+    const blankCount = pages.filter(p => p.blank).length;
+    const hasFiles = pages.length > 0;
+
+    el.innerHTML = `<div class="vts-home-wrap" style="max-width:1360px">
+      <div class="pdf-hero">
+        <div style="flex:1;min-width:0">
+          <h2 style="margin:0 0 6px;font-size:25px;font-weight:800">Công cụ xử lý PDF</h2>
+          <p class="mu" style="margin:0 0 12px;font-size:13.5px">Ghép, tách, chèn trang, chuyển ảnh sang PDF, nén thông minh, đặt mật khẩu AES-256 &amp; gắn nhận diện trực tiếp trên thiết bị.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:6px">
+            <span class="tag">✓ Tệp nguồn luôn được giữ nguyên</span>
+            <span class="tag">✓ Kết quả được tạo thành tệp mới</span>
+            <span class="tag">✓ Tài liệu không được tải lên máy chủ</span>
+          </div>
+        </div>
+        <div class="pdf-hero-badge">
+          <div style="font-weight:800;font-size:13.5px">Xử lý trên thiết bị</div>
+          <div class="mu" style="font-size:12px;margin-top:3px">Tài liệu không được tải lên máy chủ</div>
+          ${pdfToolState.busyMsg ? `<div style="margin-top:6px;font-size:12px;color:#ea580c;font-weight:700">${esc(pdfToolState.busyMsg)}</div>` : ''}
+        </div>
       </div>
-      <div id="pdf-sub-body"></div>
+
+      <div class="pdf-ribbon">
+        <input type="file" id="pdf-add-inp" multiple accept=".pdf" style="display:none">
+        <div class="pdf-rgrp">
+          <span class="pdf-rgrp-lbl">Đầu vào</span>
+          <div class="pdf-rgrp-btns">
+            <button type="button" class="pdf-rbtn" id="pdf-btn-add">📄 Thêm File</button>
+            <button type="button" class="pdf-rbtn" id="pdf-btn-ins"${!hasFiles ? ' disabled' : ''}>📑 Chèn File</button>
+            <button type="button" class="pdf-rbtn" id="pdf-btn-img2pdf">🖼 Ảnh → PDF</button>
+          </div>
+        </div>
+        <div class="pdf-rgrp" style="flex:1">
+          <span class="pdf-rgrp-lbl">Tối ưu tài liệu</span>
+          <div class="pdf-rgrp-btns">
+            <button type="button" class="pdf-rbtn" id="pdf-btn-clean"${!hasFiles ? ' disabled' : ''}>🔄 Xoay &amp; xóa thông minh</button>
+            <button type="button" class="pdf-rbtn" id="pdf-btn-comp"${!hasFiles ? ' disabled' : ''}>🗜 Nén PDF</button>
+            <button type="button" class="pdf-rbtn" id="pdf-btn-ocr"${!hasFiles ? ' disabled' : ''}>🔤 Nhận dạng chữ</button>
+            <button type="button" class="pdf-rbtn" id="pdf-btn-pass"${!hasFiles ? ' disabled' : ''}>🔒 Đặt mật khẩu</button>
+            <button type="button" class="pdf-rbtn" id="pdf-btn-wm"${!hasFiles ? ' disabled' : ''}>🛡 Gắn nhận diện</button>
+          </div>
+        </div>
+        <div class="pdf-rgrp">
+          <span class="pdf-rgrp-lbl">Đầu ra</span>
+          <div class="pdf-rgrp-btns">
+            <button type="button" class="pdf-rbtn" id="pdf-btn-ext"${!hasFiles ? ' disabled' : ''}>📤 Trích xuất</button>
+            <button type="button" class="pdf-rbtn" id="pdf-btn-split"${!hasFiles ? ' disabled' : ''}>✂ Tách PDF</button>
+            <button type="button" class="pdf-rbtn cta" id="pdf-btn-export"${!hasFiles ? ' disabled' : ''}>⬇ Xuất PDF</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="pdf-ws-grid">
+        <div class="pdf-ws-panel pdf-ws-sources">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+            <b>Tệp nguồn <span class="tag">${sources.length} tệp</span></b>
+            ${sources.length ? '<button type="button" class="btn" id="pdf-clr-all" title="Làm mới danh sách" style="padding:3px 8px;font-size:12px">↻</button>' : ''}
+          </div>
+          ${sources.length ? sources.map((s, idx) => `
+            <div class="pdf-src-item">
+              <div style="min-width:0;flex:1">
+                <b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${idx + 1}. ${esc(s.name)}</b>
+                <span class="mu">${s.pageCount} trang · ${fmtBytes(s.size)}</span>
+              </div>
+              <button type="button" class="btn pdf-src-del" data-sid="${s.id}" title="Gỡ tệp" style="padding:2px 7px">×</button>
+            </div>`).join('') : '<p class="mu" style="font-size:12.5px;margin:10px 0">Chưa có tệp PDF. Bấm <b>Thêm File</b> hoặc kéo thả tệp vào bàn xử lý bên phải.</p>'}
+        </div>
+
+        <div class="pdf-ws-panel" id="pdf-board-drop">
+          <div class="pdf-board-hd">
+            <div style="display:flex;align-items:center;gap:8px">
+              <b style="font-size:15px">Bàn xử lý PDF</b>
+              <span class="mu" style="font-size:12.5px">${pages.length} trang</span>
+            </div>
+            <div class="bar" style="margin:0;gap:5px">
+              ${pdfToolState.undoStack.length ? '<button type="button" class="btn undo" id="pdf-undo" style="padding:5px 9px;font-size:12px">↶ Hoàn tác</button>' : ''}
+              <button type="button" class="btn${pdfToolState.viewMode === 'grid' ? ' on' : ''}" id="pdf-v-grid" style="padding:5px 9px;font-size:12px">⊞ Lưới</button>
+              <button type="button" class="btn${pdfToolState.viewMode === 'list' ? ' on' : ''}" id="pdf-v-list" style="padding:5px 9px;font-size:12px">☰ Danh sách</button>
+              <button type="button" class="btn" id="pdf-sel-all" style="padding:5px 9px;font-size:12px"${!hasFiles ? ' disabled' : ''}>Chọn tất cả</button>
+              <button type="button" class="btn" id="pdf-sel-none" style="padding:5px 9px;font-size:12px"${!selCount ? ' disabled' : ''}>Bỏ chọn</button>
+            </div>
+          </div>
+
+          ${hasFiles ? `
+            <div class="pdf-board-sub">
+              <div style="display:flex;align-items:center;gap:6px">
+                <span class="mu" style="font-size:12px">Tới trang</span>
+                <input id="pdf-goto-inp" type="number" min="1" max="${pages.length}" value="1" style="width:68px;padding:5px 8px">
+                <button type="button" class="btn" id="pdf-goto-btn" style="padding:5px 10px;font-size:12px">Đi tới</button>
+              </div>
+              <span class="mu" style="font-size:11.5px">Giữ Shift khi chọn để lấy một dải trang.</span>
+            </div>
+            <div class="pdf-page-grid${pdfToolState.viewMode === 'list' ? ' list' : ''}">
+              ${pages.map((p, idx) => `
+                <div class="pdf-pcard${p.selected ? ' sel' : ''}${p.blank ? ' blank' : ''}" data-pidx="${idx}">
+                  <div class="pdf-pcard-top">
+                    <label style="display:inline-flex;align-items:center;gap:5px;margin:0;cursor:pointer;font-weight:700">
+                      <input type="checkbox" class="pdf-pchk" data-pidx="${idx}" style="width:auto;margin:0"${p.selected ? ' checked' : ''}>
+                      <span>Trang ${idx + 1}</span>
+                    </label>
+                    ${p.blank ? '<span class="tag" style="background:#fef3c7;color:#92400e">Trống</span>' : `<span class="mu" style="font-size:11px">${esc(p.sourceName.slice(0, 14))}</span>`}
+                  </div>
+                  <div class="pdf-pcard-imgwrap" style="${pdfToolState.viewMode === 'list' ? 'height:120px' : ''}">
+                    <img src="${p.thumbDataUrl}" alt="Trang ${idx + 1}" style="transform:rotate(${p.rotate}deg)">
+                  </div>
+                  <div class="pdf-pcard-acts">
+                    <button type="button" class="pdf-pact-zoom" data-pidx="${idx}" title="Xem phóng to">🔍</button>
+                    <button type="button" class="pdf-pact-rotl" data-pidx="${idx}" title="Xoay trái -90°">↺</button>
+                    <button type="button" class="pdf-pact-rotr" data-pidx="${idx}" title="Xoay phải +90°">↻</button>
+                    <button type="button" class="pdf-pact-del" data-pidx="${idx}" title="Xóa trang">🗑</button>
+                  </div>
+                </div>`).join('')}
+            </div>` : `
+            <div class="drop" id="pdf-empty-drop" style="padding:44px 16px">
+              <b>Kéo thả tệp PDF vào đây hoặc bấm “Thêm File”</b>
+              <div class="mu" style="font-size:12.5px;margin-top:6px">Hoặc chọn <b>🖼 Ảnh → PDF</b> để chuyển nhiều ảnh chụp văn bản thành tệp PDF chuẩn.</div>
+            </div>`}
+        </div>
+
+        <div class="pdf-ws-panel">
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <b style="font-size:12.5px;letter-spacing:.04em;text-transform:uppercase">Tổng quan PDF</b>
+            <span style="font-size:12px;color:#15803d;font-weight:700">● Sẵn sàng</span>
+          </div>
+          <div class="pdf-kpi-grid">
+            <div class="pdf-kpi"><div class="pdf-kpi-lbl">Số trang</div><div class="pdf-kpi-val">${pages.length}</div></div>
+            <div class="pdf-kpi"><div class="pdf-kpi-lbl">Tệp nguồn</div><div class="pdf-kpi-val">${sources.length}</div></div>
+            <div class="pdf-kpi"><div class="pdf-kpi-lbl">Dung lượng gốc</div><div class="pdf-kpi-val">${fmtBytes(totalOrigBytes)}</div></div>
+            <div class="pdf-kpi"><div class="pdf-kpi-lbl">Đang chọn</div><div class="pdf-kpi-val">${selCount}</div></div>
+          </div>
+          <div class="pdf-stat-grid">
+            <div class="pdf-stat-cell"><span class="mu">Đọc chữ</span><br><b>${pdfToolState.ocrDone ? 'Đã nhận dạng' : 'Chưa kiểm tra'}</b></div>
+            <div class="pdf-stat-cell"><span class="mu">Nén PDF</span><br><b>${pdfToolState.compressResult ? (pdfToolState.compressResult.pct > 0 ? 'Giảm ' + pdfToolState.compressResult.pct + '%' : 'Tối ưu sẵn') : 'Chưa áp dụng'}</b></div>
+            <div class="pdf-stat-cell"><span class="mu">Mật khẩu</span><br><b>${pdfToolState.secConfig?.password ? 'AES-256 (Bật)' : 'Không có'}</b></div>
+            <div class="pdf-stat-cell"><span class="mu">Trang rỗng</span><br><b>${hasFiles ? (blankCount ? blankCount + ' trang nghi trống' : '0 trang') : 'Chưa kiểm tra'}</b></div>
+            <div class="pdf-stat-cell"><span class="mu">Dấu mở</span><br><b>${pdfToolState.wmConfig.enabled ? 'Đã cấu hình' : 'Chưa gắn'}</b></div>
+            <div class="pdf-stat-cell"><span class="mu">Làm sạch / xoay</span><br><b>${pdfToolState.cleanDone ? 'Đã xử lý' : 'Chưa phân tích'}</b></div>
+          </div>
+        </div>
+      </div>
     </div>`;
 
-    qa('[data-psub]').forEach(b => {
-      b.onclick = () => { pdfToolState.sub = b.dataset.psub; renderPdfTab(); };
-    });
+    const addInp = q('#pdf-add-inp');
+    q('#pdf-btn-add').onclick = () => addInp.click();
+    addInp.onchange = () => { if (addInp.files.length) addFilesToWorkspace(addInp.files); addInp.value = ''; };
 
-    const body = q('#pdf-sub-body');
-    if (sub === 'compress') renderPdfCompress(body);
-    else if (sub === 'merge') renderPdfMerge(body);
-    else if (sub === 'split') renderPdfSplit(body);
-    else renderPdfClean(body);
-  }
+    const boardDrop = q('#pdf-board-drop');
+    if (boardDrop) {
+      boardDrop.ondragover = e => { e.preventDefault(); boardDrop.style.outline = '2px dashed #ea580c'; };
+      boardDrop.ondragleave = () => { boardDrop.style.outline = ''; };
+      boardDrop.ondrop = e => { e.preventDefault(); boardDrop.style.outline = ''; if (e.dataTransfer.files?.length) addFilesToWorkspace(e.dataTransfer.files); };
+    }
+    if (q('#pdf-empty-drop')) q('#pdf-empty-drop').onclick = () => addInp.click();
 
-  function renderPdfCompress(body) {
-    const f = pdfToolState.compressFile;
-    const res = pdfToolState.compressResult;
-    body.innerHTML = `
-      <div class="drop" id="pc-drop">
-        <input type="file" id="pc-file" accept=".pdf" style="display:none">
-        <b>${f ? esc(f.name) + ' (' + fmtBytes(f.size) + ')' : 'Chọn tệp PDF cần nén dung lượng'}</b>
-        <div class="mu" style="font-size:12px;margin-top:4px">Kéo thả hoặc bấm để chọn tệp .pdf</div>
-      </div>
-      <div class="row" style="margin-top:10px">
-        <div>
-          <label>Mức độ nén</label>
-          <select id="pc-lvl">
-            <option value="light"${pdfToolState.compressLevel === 'light' ? ' selected' : ''}>Nhẹ (Giữ chữ vector gốc, tối ưu luồng dữ liệu)</option>
-            <option value="medium"${pdfToolState.compressLevel === 'medium' ? ' selected' : ''}>Trung bình (150 DPI – Khuyên dùng cho bản scan gửi mạng)</option>
-            <option value="strong"${pdfToolState.compressLevel === 'strong' ? ' selected' : ''}>Mạnh (100 DPI – Giảm dung lượng tối đa)</option>
-          </select>
-        </div>
-        <div style="display:flex;align-items:flex-end">
-          <button type="button" class="btn p" id="pc-run"${!f || pdfToolState.compressBusy ? ' disabled' : ''}>${pdfToolState.compressBusy ? 'Đang nén PDF...' : 'Thực hiện nén PDF'}</button>
-        </div>
-      </div>
-      <div id="pc-prog" class="mu" style="margin-top:8px;font-size:12.5px"></div>
-      ${res ? `<div class="it ok" style="margin-top:10px">
-        <b>Nén hoàn tất:</b> Dung lượng gốc <b>${fmtBytes(res.origSize)}</b> → Sau nén <b>${fmtBytes(res.newSize)}</b>
-        (${res.pct > 0 ? 'Giảm ' + res.pct + '%' : 'Tệp gốc đã tối ưu sẵn'}).
-        <div class="bar" style="margin-top:8px"><button type="button" class="btn p" id="pc-dl">Tải xuống PDF đã nén</button></div>
-      </div>` : ''}
-    `;
-
-    const drop = q('#pc-drop'), inp = q('#pc-file');
-    const setF = file => { if (!file) return; pdfToolState.compressFile = file; pdfToolState.compressResult = null; renderPdfTab(); };
-    drop.onclick = () => inp.click();
-    drop.ondragover = e => { e.preventDefault(); drop.classList.add('ov'); };
-    drop.ondragleave = () => drop.classList.remove('ov');
-    drop.ondrop = e => { e.preventDefault(); drop.classList.remove('ov'); if (e.dataTransfer.files[0]) setF(e.dataTransfer.files[0]); };
-    inp.onchange = () => { if (inp.files[0]) setF(inp.files[0]); };
-    q('#pc-lvl').onchange = e => { pdfToolState.compressLevel = e.target.value; };
-
-    if (res && q('#pc-dl')) {
-      q('#pc-dl').onclick = () => downloadBlob(res.blob, res.fileName);
+    if (q('#pdf-clr-all')) {
+      q('#pdf-clr-all').onclick = async () => {
+        if (!(await uiConfirm('Xóa toàn bộ tệp và trang khỏi bàn xử lý PDF hiện tại?', 'Làm mới bàn xử lý'))) return;
+        pdfToolState.sources = []; pdfToolState.pages = []; pdfToolState.undoStack = [];
+        pdfToolState.compressResult = null; pdfToolState.secConfig = null;
+        pdfToolState.wmConfig.enabled = false; pdfToolState.ocrDone = false; pdfToolState.cleanDone = false;
+        renderPdfTab();
+      };
     }
 
-    q('#pc-run').onclick = async () => {
-      if (!f || pdfToolState.compressBusy) return;
-      pdfToolState.compressBusy = true;
+    qa('.pdf-src-del').forEach(b => b.onclick = () => {
+      pushPdfUndo();
+      const sid = b.dataset.sid;
+      pdfToolState.sources = pdfToolState.sources.filter(s => s.id !== sid);
+      pdfToolState.pages = pdfToolState.pages.filter(p => p.sourceId !== sid);
       renderPdfTab();
-      const prog = q('#pc-prog');
-      try {
-        const lib = await ensurePdfLib();
-        const buf = await f.arrayBuffer();
-        let outBytes;
-        if (pdfToolState.compressLevel === 'light') {
-          if (prog) prog.textContent = 'Đang tái cấu trúc & tối ưu luồng PDF...';
-          const src = await lib.PDFDocument.load(buf, { ignoreEncryption: true });
-          outBytes = await src.save({ useObjectStreams: true, addDefaultPage: false });
-        } else {
-          const pdfjs = await ensurePdfJs();
-          const pdf = await pdfjs.getDocument({ data: new Uint8Array(buf) }).promise;
-          const dpiScale = pdfToolState.compressLevel === 'strong' ? 100 / 72 : 150 / 72;
-          const quality = pdfToolState.compressLevel === 'strong' ? 0.58 : 0.78;
-          const outDoc = await lib.PDFDocument.create();
-          for (let i = 1; i <= pdf.numPages; i++) {
-            if (prog) prog.textContent = `Đang tối ưu trang ${i}/${pdf.numPages}...`;
-            const page = await pdf.getPage(i);
-            const origVp = page.getViewport({ scale: 1 });
-            const renderVp = page.getViewport({ scale: dpiScale });
-            const cv = document.createElement('canvas');
-            cv.width = Math.max(1, Math.round(renderVp.width));
-            cv.height = Math.max(1, Math.round(renderVp.height));
-            const ctx = cv.getContext('2d');
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(0, 0, cv.width, cv.height);
-            await page.render({ canvasContext: ctx, viewport: renderVp }).promise;
-            const jpgBlob = await new Promise(r => cv.toBlob(r, 'image/jpeg', quality));
-            const jpgBytes = await jpgBlob.arrayBuffer();
-            const img = await outDoc.embedJpg(jpgBytes);
-            const np = outDoc.addPage([origVp.width, origVp.height]);
-            np.drawImage(img, { x: 0, y: 0, width: origVp.width, height: origVp.height });
-          }
-          outBytes = await outDoc.save({ useObjectStreams: true });
-        }
-        const blob = new Blob([outBytes], { type: 'application/pdf' });
-        const pct = f.size > 0 ? Math.round(((f.size - blob.size) / f.size) * 100) : 0;
-        pdfToolState.compressResult = {
-          blob,
-          origSize: f.size,
-          newSize: blob.size,
-          pct,
-          fileName: f.name.replace(/\.pdf$/i, '') + '-da-nen.pdf'
-        };
-        msg('Đã nén xong PDF.');
-      } catch (e) {
-        msg('Không nén được PDF: ' + (e.message || e));
-      } finally {
-        pdfToolState.compressBusy = false;
-        renderPdfTab();
-      }
-    };
-  }
-
-  function renderPdfMerge(body) {
-    const list = pdfToolState.mergeFiles;
-    body.innerHTML = `
-      <div class="drop" id="pm-drop">
-        <input type="file" id="pm-files" multiple accept=".pdf" style="display:none">
-        <b>Chọn hoặc kéo thả nhiều tệp PDF cần ghép nối</b>
-        <div class="mu" style="font-size:12px;margin-top:4px">Sắp xếp lại thứ tự bằng nút ↑ / ↓ trước khi ghép</div>
-      </div>
-      <div style="margin-top:10px">
-        ${list.length ? list.map((f, i) => `
-          <div class="pdf-list-item">
-            <div><b>${i + 1}. ${esc(f.name)}</b> <span class="mu" style="font-size:12px">(${fmtBytes(f.size)})</span></div>
-            <div class="bar" style="margin:0">
-              <button type="button" class="btn pm-up" data-i="${i}" style="padding:3px 8px"${i === 0 ? ' disabled' : ''}>↑</button>
-              <button type="button" class="btn pm-dn" data-i="${i}" style="padding:3px 8px"${i === list.length - 1 ? ' disabled' : ''}>↓</button>
-              <button type="button" class="btn d pm-del" data-i="${i}" style="padding:3px 8px">×</button>
-            </div>
-          </div>`).join('') : '<p class="mu">Chưa chọn tệp PDF nào để ghép.</p>'}
-      </div>
-      <div class="bar" style="margin-top:12px">
-        <button type="button" class="btn p" id="pm-run"${list.length < 2 ? ' disabled' : ''}>Ghép ${list.length} file PDF & Tải xuống</button>
-        <button type="button" class="btn d" id="pm-clr"${!list.length ? ' disabled' : ''}>Xóa danh sách</button>
-      </div>
-    `;
-    const drop = q('#pm-drop'), inp = q('#pm-files');
-    const add = files => {
-      [...(files || [])].forEach(f => {
-        if ((f.name || '').toLowerCase().endsWith('.pdf') || f.type === 'application/pdf') pdfToolState.mergeFiles.push(f);
-      });
-      renderPdfTab();
-    };
-    drop.onclick = () => inp.click();
-    drop.ondragover = e => { e.preventDefault(); drop.classList.add('ov'); };
-    drop.ondragleave = () => drop.classList.remove('ov');
-    drop.ondrop = e => { e.preventDefault(); drop.classList.remove('ov'); add(e.dataTransfer.files); };
-    inp.onchange = () => add(inp.files);
-
-    qa('.pm-up').forEach(b => b.onclick = () => {
-      const i = +b.dataset.i;
-      if (i > 0) { [list[i - 1], list[i]] = [list[i], list[i - 1]]; renderPdfTab(); }
-    });
-    qa('.pm-dn').forEach(b => b.onclick = () => {
-      const i = +b.dataset.i;
-      if (i < list.length - 1) { [list[i], list[i + 1]] = [list[i + 1], list[i]]; renderPdfTab(); }
-    });
-    qa('.pm-del').forEach(b => b.onclick = () => { list.splice(+b.dataset.i, 1); renderPdfTab(); });
-    q('#pm-clr').onclick = () => { pdfToolState.mergeFiles = []; renderPdfTab(); };
-
-    q('#pm-run').onclick = async () => {
-      if (list.length < 2) return;
-      const btn = q('#pm-run');
-      btn.disabled = true;
-      btn.textContent = 'Đang ghép PDF...';
-      try {
-        const lib = await ensurePdfLib();
-        const merged = await lib.PDFDocument.create();
-        for (const f of list) {
-          const buf = await f.arrayBuffer();
-          const src = await lib.PDFDocument.load(buf, { ignoreEncryption: true });
-          const copied = await merged.copyPages(src, src.getPageIndices());
-          copied.forEach(p => merged.addPage(p));
-        }
-        const bytes = await merged.save({ useObjectStreams: true });
-        downloadBlob(new Blob([bytes], { type: 'application/pdf' }), `${iso().replace(/-/g, '.')}. ghep-${list.length}-tep.pdf`);
-        msg(`Đã ghép thành công ${list.length} tệp PDF.`);
-      } catch (e) {
-        msg('Lỗi ghép PDF: ' + (e.message || e));
-      } finally {
-        renderPdfTab();
-      }
-    };
-  }
-
-  function renderPdfSplit(body) {
-    const f = pdfToolState.splitFile;
-    body.innerHTML = `
-      <div class="drop" id="ps-drop">
-        <input type="file" id="ps-file" accept=".pdf" style="display:none">
-        <b>${f ? `${esc(f.name)} (${pdfToolState.splitPagesCount} trang · ${fmtBytes(f.size)})` : 'Chọn tệp PDF cần tách trang'}</b>
-        <div class="mu" style="font-size:12px;margin-top:4px">Kéo thả hoặc bấm để chọn tệp .pdf</div>
-      </div>
-      <div class="row" style="margin-top:10px">
-        <div>
-          <label>Kiểu tách trang</label>
-          <select id="ps-mode">
-            <option value="ranges"${pdfToolState.splitMode === 'ranges' ? ' selected' : ''}>Tách theo nhóm khoảng trang (nhiều tệp trong 1 gói ZIP)</option>
-            <option value="extract"${pdfToolState.splitMode === 'extract' ? ' selected' : ''}>Trích xuất các trang đã nhập thành 1 tệp PDF</option>
-            <option value="each"${pdfToolState.splitMode === 'each' ? ' selected' : ''}>Tách mỗi trang thành 1 file PDF riêng (.ZIP)</option>
-          </select>
-        </div>
-        <div id="ps-range-w" style="display:${pdfToolState.splitMode === 'each' ? 'none' : ''}">
-          <label>Khoảng trang (VD: 1-3, 4-5, 8)</label>
-          <input id="ps-ranges" value="${at(pdfToolState.splitRanges)}" placeholder="VD: 1-3, 4-6">
-        </div>
-      </div>
-      <div class="bar" style="margin-top:12px">
-        <button type="button" class="btn p" id="ps-run"${!f ? ' disabled' : ''}>Thực hiện tách PDF</button>
-      </div>
-    `;
-
-    const drop = q('#ps-drop'), inp = q('#ps-file');
-    const setF = async file => {
-      if (!file) return;
-      try {
-        const lib = await ensurePdfLib();
-        const buf = await file.arrayBuffer();
-        const doc = await lib.PDFDocument.load(buf, { ignoreEncryption: true });
-        pdfToolState.splitFile = file;
-        pdfToolState.splitPagesCount = doc.getPageCount();
-        pdfToolState.splitRanges = `1-${Math.min(2, pdfToolState.splitPagesCount)}`;
-        renderPdfTab();
-      } catch (e) {
-        msg('Không đọc được file PDF: ' + (e.message || e));
-      }
-    };
-    drop.onclick = () => inp.click();
-    drop.ondragover = e => { e.preventDefault(); drop.classList.add('ov'); };
-    drop.ondragleave = () => drop.classList.remove('ov');
-    drop.ondrop = e => { e.preventDefault(); drop.classList.remove('ov'); if (e.dataTransfer.files[0]) setF(e.dataTransfer.files[0]); };
-    inp.onchange = () => { if (inp.files[0]) setF(inp.files[0]); };
-
-    q('#ps-mode').onchange = e => { pdfToolState.splitMode = e.target.value; renderPdfTab(); };
-    if (q('#ps-ranges')) q('#ps-ranges').oninput = e => { pdfToolState.splitRanges = e.target.value; };
-
-    q('#ps-run').onclick = async () => {
-      if (!f) return;
-      const btn = q('#ps-run');
-      btn.disabled = true;
-      btn.textContent = 'Đang tách trang...';
-      try {
-        const lib = await ensurePdfLib();
-        const src = await lib.PDFDocument.load(await f.arrayBuffer(), { ignoreEncryption: true });
-        const max = src.getPageCount();
-        const stem = f.name.replace(/\.pdf$/i, '');
-
-        if (pdfToolState.splitMode === 'extract') {
-          const pages = parsePageSelection(pdfToolState.splitRanges, max);
-          const out = await lib.PDFDocument.create();
-          const copied = await out.copyPages(src, pages.map(p => p - 1));
-          copied.forEach(p => out.addPage(p));
-          const bytes = await out.save({ useObjectStreams: true });
-          downloadBlob(new Blob([bytes], { type: 'application/pdf' }), `${stem}-trich-trang.pdf`);
-          msg(`Đã trích xuất ${pages.length} trang ra file PDF mới.`);
-        } else {
-          const Zip = await ensureJSZip();
-          const zip = new Zip();
-          if (pdfToolState.splitMode === 'each') {
-            for (let i = 0; i < max; i++) {
-              const out = await lib.PDFDocument.create();
-              const [cp] = await out.copyPages(src, [i]);
-              out.addPage(cp);
-              zip.file(`${stem}-trang-${String(i + 1).padStart(2, '0')}.pdf`, await out.save());
-            }
-          } else {
-            const groups = String(pdfToolState.splitRanges || `1-${max}`).split(/[,;]+/).map(s => s.trim()).filter(Boolean);
-            for (let gi = 0; gi < groups.length; gi++) {
-              const pList = parsePageSelection(groups[gi], max);
-              const out = await lib.PDFDocument.create();
-              const copied = await out.copyPages(src, pList.map(p => p - 1));
-              copied.forEach(p => out.addPage(p));
-              zip.file(`${stem}-phan-${gi + 1}-tr${groups[gi].replace(/[^\d-]/g, '')}.pdf`, await out.save());
-            }
-          }
-          const zBlob = await zip.generateAsync({ type: 'blob' });
-          downloadBlob(zBlob, `${stem}-tach-trang.zip`);
-          msg('Đã tách PDF và đóng gói thành tệp .ZIP.');
-        }
-      } catch (e) {
-        msg('Lỗi tách PDF: ' + (e.message || e));
-      } finally {
-        renderPdfTab();
-      }
-    };
-  }
-
-  function renderPdfClean(body) {
-    const f = pdfToolState.cleanFile;
-    const pages = pdfToolState.cleanPages;
-    const blankCount = pages.filter(p => p.blank).length;
-    const keptCount = pages.filter(p => p.keep).length;
-
-    body.innerHTML = `
-      <div class="drop" id="pl-drop">
-        <input type="file" id="pl-file" accept=".pdf" style="display:none">
-        <b>${f ? `${esc(f.name)} (${pages.length} trang · ${fmtBytes(f.size)})` : 'Chọn tệp PDF scan để tự xoay chiều & lọc trang trắng'}</b>
-        <div class="mu" style="font-size:12px;margin-top:4px">Hệ thống tự phân tích mật độ mực từng trang để gợi ý loại bỏ trang trắng (khi scan 2 mặt) và đồng bộ hướng dọc/ngang.</div>
-      </div>
-      ${pdfToolState.cleanBusy ? '<p class="mu" style="margin-top:10px">Đang dựng ảnh xem trước và phân tích trang trắng...</p>' : ''}
-      ${pages.length ? `
-        <div class="bar" style="margin-top:12px">
-          <button type="button" class="btn" id="pl-auto-rot">Tự xoay đồng bộ hướng chính</button>
-          <button type="button" class="btn" id="pl-rot-all">Xoay tất cả +90°</button>
-          <button type="button" class="btn" id="pl-drop-blank">Tự bỏ trang trắng (${blankCount} trang nghi trắng)</button>
-          <button type="button" class="btn" id="pl-keep-all">Giữ lại tất cả</button>
-          <button type="button" class="btn p" id="pl-export"${keptCount === 0 ? ' disabled' : ''}>Xuất PDF sạch (${keptCount}/${pages.length} trang)</button>
-        </div>
-        <div class="pdf-thumb-grid">
-          ${pages.map((p, idx) => `
-            <div class="pdf-thumb${p.blank ? ' blank' : ''}${!p.keep ? ' off' : ''}" data-pl-idx="${idx}">
-              <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px">
-                <b>Trang ${p.pageNum}</b>
-                ${p.blank ? '<span class="tag" style="background:#fef3c7;color:#92400e">Nghi trang trắng</span>' : `<span class="mu">${(p.inkRatio * 100).toFixed(1)}% mực</span>`}
-              </div>
-              <img src="${p.thumbDataUrl}" alt="Trang ${p.pageNum}" style="max-width:100%;max-height:165px;object-fit:contain;transform:rotate(${p.rotate}deg);transition:transform .15s;border:1px solid var(--bd);background:#fff">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:4px">
-                <label style="display:flex;align-items:center;gap:4px;margin:0;font-size:12px;font-weight:500;cursor:pointer">
-                  <input type="checkbox" class="pl-chk" style="width:auto"${p.keep ? ' checked' : ''}> Giữ trang
-                </label>
-                <button type="button" class="btn pl-rot" style="padding:2px 7px;font-size:12px">+90°</button>
-              </div>
-            </div>`).join('')}
-        </div>
-      ` : ''}
-    `;
-
-    const drop = q('#pl-drop'), inp = q('#pl-file');
-    const analyzeCleanPdf = async file => {
-      if (!file) return;
-      pdfToolState.cleanFile = file;
-      pdfToolState.cleanPages = [];
-      pdfToolState.cleanBusy = true;
-      renderPdfTab();
-      try {
-        const pdfjs = await ensurePdfJs();
-        const pdf = await pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
-        const arr = [];
-        for (let i = 1; i <= pdf.numPages; i++) {
-          const page = await pdf.getPage(i);
-          const vp = page.getViewport({ scale: 0.45 });
-          const cv = document.createElement('canvas');
-          cv.width = Math.max(1, Math.round(vp.width));
-          cv.height = Math.max(1, Math.round(vp.height));
-          const ctx = cv.getContext('2d', { willReadFrequently: true });
-          ctx.fillStyle = '#ffffff';
-          ctx.fillRect(0, 0, cv.width, cv.height);
-          await page.render({ canvasContext: ctx, viewport: vp }).promise;
-
-          // Tính tỷ lệ điểm ảnh có mực (bỏ qua 3% viền mép giấy)
-          const img = ctx.getImageData(0, 0, cv.width, cv.height).data;
-          const x0 = Math.floor(cv.width * 0.04), x1 = Math.ceil(cv.width * 0.96);
-          const y0 = Math.floor(cv.height * 0.04), y1 = Math.ceil(cv.height * 0.96);
-          let ink = 0, total = 0;
-          for (let y = y0; y < y1; y++) {
-            for (let x = x0; x < x1; x++) {
-              const idx = (y * cv.width + x) * 4;
-              const lum = 0.299 * img[idx] + 0.587 * img[idx + 1] + 0.114 * img[idx + 2];
-              if (lum < 235) ink++;
-              total++;
-            }
-          }
-          const inkRatio = total ? ink / total : 1;
-          const tc = await page.getTextContent();
-          const hasText = tc.items.some(it => (it.str || '').trim().length > 0);
-          const blank = !hasText && inkRatio < 0.0045;
-
-          arr.push({
-            pageNum: i,
-            width: vp.width,
-            height: vp.height,
-            aspectLandscape: vp.width > vp.height,
-            rotate: 0,
-            blank,
-            keep: !blank,
-            inkRatio,
-            thumbDataUrl: cv.toDataURL('image/jpeg', 0.72)
-          });
-        }
-        pdfToolState.cleanPages = arr;
-      } catch (e) {
-        msg('Lỗi phân tích PDF: ' + (e.message || e));
-      } finally {
-        pdfToolState.cleanBusy = false;
-        renderPdfTab();
-      }
-    };
-    drop.onclick = () => inp.click();
-    drop.ondragover = e => { e.preventDefault(); drop.classList.add('ov'); };
-    drop.ondragleave = () => drop.classList.remove('ov');
-    drop.ondrop = e => { e.preventDefault(); drop.classList.remove('ov'); if (e.dataTransfer.files[0]) analyzeCleanPdf(e.dataTransfer.files[0]); };
-    inp.onchange = () => { if (inp.files[0]) analyzeCleanPdf(inp.files[0]); };
-
-    if (!pages.length) return;
-
-    q('#pl-auto-rot').onclick = () => {
-      const landCount = pages.filter(p => p.aspectLandscape).length;
-      const majorityLandscape = landCount > pages.length / 2;
-      let changed = 0;
-      pages.forEach(p => {
-        if (p.aspectLandscape !== majorityLandscape) {
-          p.rotate = (p.rotate + 90) % 360;
-          p.aspectLandscape = !p.aspectLandscape;
-          changed++;
-        }
-      });
-      renderPdfTab();
-      msg(changed ? `Đã tự xoay ${changed} trang để đồng bộ hướng.` : 'Các trang đã cùng hướng sẵn.');
-    };
-    q('#pl-rot-all').onclick = () => {
-      pages.forEach(p => { p.rotate = (p.rotate + 90) % 360; });
-      renderPdfTab();
-    };
-    q('#pl-drop-blank').onclick = () => {
-      pages.forEach(p => { if (p.blank) p.keep = false; });
-      renderPdfTab();
-    };
-    q('#pl-keep-all').onclick = () => {
-      pages.forEach(p => { p.keep = true; });
-      renderPdfTab();
-    };
-
-    qa('.pdf-thumb').forEach(card => {
-      const idx = +card.dataset.plIdx;
-      const p = pages[idx];
-      card.querySelector('.pl-chk').onchange = e => { p.keep = e.target.checked; renderPdfTab(); };
-      card.querySelector('.pl-rot').onclick = () => { p.rotate = (p.rotate + 90) % 360; renderPdfTab(); };
     });
 
-    q('#pl-export').onclick = async () => {
-      const kept = pages.filter(p => p.keep);
-      if (!kept.length) { msg('Hãy chọn giữ ít nhất 1 trang.'); return; }
-      const btn = q('#pl-export');
-      btn.disabled = true;
-      btn.textContent = 'Đang xuất PDF sạch...';
+    if (q('#pdf-undo')) q('#pdf-undo').onclick = () => {
+      const snap = pdfToolState.undoStack.pop();
+      if (snap) { pdfToolState.pages = snap; renderPdfTab(); }
+    };
+    q('#pdf-v-grid').onclick = () => { pdfToolState.viewMode = 'grid'; renderPdfTab(); };
+    q('#pdf-v-list').onclick = () => { pdfToolState.viewMode = 'list'; renderPdfTab(); };
+    q('#pdf-sel-all').onclick = () => { pdfToolState.pages.forEach(p => { p.selected = true; }); renderPdfTab(); };
+    q('#pdf-sel-none').onclick = () => { pdfToolState.pages.forEach(p => { p.selected = false; }); renderPdfTab(); };
+    if (q('#pdf-goto-btn')) {
+      q('#pdf-goto-btn').onclick = () => {
+        const idx = Math.max(0, Math.min(pages.length - 1, (parseInt(q('#pdf-goto-inp').value, 10) || 1) - 1));
+        const card = q(`.pdf-pcard[data-pidx="${idx}"]`);
+        if (card) { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); card.classList.add('sel'); }
+      };
+    }
+
+    qa('.pdf-pchk').forEach(chk => chk.onclick = e => {
+      const idx = +chk.dataset.pidx;
+      if (e.shiftKey && pdfToolState.lastSelectedIdx >= 0) {
+        const [a, b] = [Math.min(idx, pdfToolState.lastSelectedIdx), Math.max(idx, pdfToolState.lastSelectedIdx)];
+        for (let i = a; i <= b; i++) pdfToolState.pages[i].selected = chk.checked;
+      } else {
+        pdfToolState.pages[idx].selected = chk.checked;
+      }
+      pdfToolState.lastSelectedIdx = idx;
+      renderPdfTab();
+    });
+
+    qa('.pdf-pact-rotl').forEach(b => b.onclick = () => {
+      pushPdfUndo();
+      const p = pdfToolState.pages[+b.dataset.pidx];
+      p.rotate = (p.rotate + 270) % 360;
+      renderPdfTab();
+    });
+    qa('.pdf-pact-rotr').forEach(b => b.onclick = () => {
+      pushPdfUndo();
+      const p = pdfToolState.pages[+b.dataset.pidx];
+      p.rotate = (p.rotate + 90) % 360;
+      renderPdfTab();
+    });
+    qa('.pdf-pact-del').forEach(b => b.onclick = () => {
+      pushPdfUndo();
+      pdfToolState.pages.splice(+b.dataset.pidx, 1);
+      renderPdfTab();
+    });
+    qa('.pdf-pact-zoom').forEach(b => b.onclick = () => {
+      const idx = +b.dataset.pidx;
+      const p = pdfToolState.pages[idx];
+      const ov = q('#vts-modal'); if (!ov) return;
+      ov.innerHTML = `<div class="vts-dlg" style="width:min(560px,95vw);text-align:center">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>Trang ${idx + 1} – ${esc(p.sourceName)}</b><button type="button" class="btn" id="pv-p-x">Đóng</button></div>
+        <img src="${p.thumbDataUrl}" style="max-width:100%;max-height:70vh;border:1px solid var(--bd);border-radius:8px;transform:rotate(${p.rotate}deg)">
+      </div>`;
+      ov.classList.add('on'); ov.setAttribute('aria-hidden', 'false');
+      const close = () => { ov.classList.remove('on'); ov.setAttribute('aria-hidden', 'true'); ov.innerHTML = ''; };
+      q('#pv-p-x').onclick = close; ov.onclick = e => { if (e.target === ov) close(); };
+    });
+
+    // Ribbon action modals
+    q('#pdf-btn-ins').onclick = openInsertFileModal;
+    q('#pdf-btn-img2pdf').onclick = openImageToPdfModal;
+    q('#pdf-btn-clean').onclick = openSmartCleanModal;
+    q('#pdf-btn-comp').onclick = openSmartCompressModal;
+    q('#pdf-btn-ocr').onclick = openWorkspaceOcrModal;
+    q('#pdf-btn-pass').onclick = openPasswordModal;
+    q('#pdf-btn-wm').onclick = openWatermarkModal;
+    q('#pdf-btn-ext').onclick = () => openExtractSplitModal('extract');
+    q('#pdf-btn-split').onclick = () => openExtractSplitModal('ranges');
+    q('#pdf-btn-export').onclick = async () => {
+      const btn = q('#pdf-btn-export');
+      btn.disabled = true; btn.textContent = 'Đang xuất...';
       try {
-        const lib = await ensurePdfLib();
-        const src = await lib.PDFDocument.load(await f.arrayBuffer(), { ignoreEncryption: true });
-        const out = await lib.PDFDocument.create();
-        const copied = await out.copyPages(src, kept.map(p => p.pageNum - 1));
-        copied.forEach((pg, idx) => {
-          const rotAdd = kept[idx].rotate || 0;
-          if (rotAdd) {
-            const cur = pg.getRotation().angle || 0;
-            pg.setRotation(lib.degrees((cur + rotAdd) % 360));
-          }
-          out.addPage(pg);
-        });
-        const bytes = await out.save({ useObjectStreams: true });
-        downloadBlob(new Blob([bytes], { type: 'application/pdf' }), f.name.replace(/\.pdf$/i, '') + '-da-lam-sach.pdf');
-        msg(`Đã xuất PDF sạch (${kept.length} trang).`);
+        const bytes = await buildWorkspacePdfBytes(pdfToolState.pages, true);
+        const suf = pdfToolState.wmConfig.enabled && pdfToolState.wmConfig.exportSuffix ? '-' + sanitizeFilenamePart(pdfToolState.wmConfig.exportSuffix) : '';
+        const stem = (sources[0]?.name || 'van-ban').replace(/\.pdf$/i, '');
+        downloadBlob(new Blob([bytes], { type: 'application/pdf' }), `${stem}${suf || '-da-xu-ly'}.pdf`);
+        msg('Đã tạo & tải xuống tệp PDF mới.');
       } catch (e) {
         msg('Lỗi xuất PDF: ' + (e.message || e));
       } finally {
@@ -1455,8 +1629,931 @@
     };
   }
 
+  /* ----- Hình 2: Chèn File theo vị trí ----- */
+  function openInsertFileModal() {
+    const ov = q('#vts-modal'); if (!ov) return;
+    const max = pdfToolState.pages.length;
+    const firstSel = pdfToolState.pages.findIndex(p => p.selected);
+    let posType = 'after'; // before | after | start | end
+    let pageNum = firstSel >= 0 ? firstSel + 1 : 1;
+
+    const previewText = () => {
+      if (posType === 'start') return 'Chèn tệp vào đầu tài liệu (trước trang 1).';
+      if (posType === 'end') return `Chèn tệp vào cuối tài liệu (sau trang ${max}).`;
+      const n = Math.max(1, Math.min(max, pageNum));
+      if (posType === 'before') return n <= 1 ? 'Chèn tệp vào đầu tài liệu (trước trang 1).' : `Chèn tệp giữa trang ${n - 1} và ${n}.`;
+      return n >= max ? `Chèn tệp vào cuối tài liệu (sau trang ${max}).` : `Chèn tệp giữa trang ${n} và ${n + 1}.`;
+    };
+
+    ov.innerHTML = `<div class="vts-dlg wide" style="max-width:660px" role="dialog" aria-modal="true">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+        <div>
+          <div style="font-size:11px;font-weight:800;letter-spacing:.05em;color:var(--mu)">— BỘ XỬ LÝ PDF · V2.0</div>
+          <h3 style="margin:4px 0 2px;font-size:20px">Chèn File theo vị trí</h3>
+          <p class="mu" style="margin:0;font-size:13px">Chọn vị trí chính xác, khác với Thêm File (luôn nối cuối).</p>
+        </div>
+        <button type="button" class="btn" id="ins-x">×</button>
+      </div>
+      <div style="margin-top:14px">
+        <label>Vị trí chèn</label>
+        <select id="ins-pos">
+          <option value="before">Trước trang số</option>
+          <option value="after" selected>Sau trang số</option>
+          <option value="start">Đầu tài liệu</option>
+          <option value="end">Cuối tài liệu</option>
+        </select>
+        <div id="ins-num-row" style="margin-top:10px">
+          <label>Trang mốc (1–${max})</label>
+          <input id="ins-pg" type="number" min="1" max="${max}" value="${pageNum}">
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">
+            <button type="button" class="btn" id="ins-q-first">Trang đầu</button>
+            <button type="button" class="btn" id="ins-q-sel">Sau trang đã chọn</button>
+            <button type="button" class="btn" id="ins-q-last">Trang cuối</button>
+          </div>
+        </div>
+        <div class="it ok" id="ins-pv" style="margin:14px 0 8px;font-weight:700;color:var(--ok)">${esc(previewText())}</div>
+        <div class="mu" style="font-size:12px">Chèn toàn bộ trang từ tệp nguồn. Có thể Hoàn tác.</div>
+      </div>
+      <input type="file" id="ins-file" multiple accept=".pdf" style="display:none">
+      <div class="bar" style="margin-top:14px;justify-content:flex-end">
+        <button type="button" class="btn" id="ins-no">Hủy</button>
+        <button type="button" class="btn p" id="ins-go">Chọn File để chèn</button>
+      </div>
+    </div>`;
+
+    ov.classList.add('on'); ov.setAttribute('aria-hidden', 'false');
+    const close = () => { ov.classList.remove('on'); ov.setAttribute('aria-hidden', 'true'); ov.innerHTML = ''; };
+    const syncUi = () => {
+      q('#ins-num-row').style.display = (posType === 'start' || posType === 'end') ? 'none' : '';
+      q('#ins-pv').textContent = previewText();
+    };
+    q('#ins-pos').onchange = e => { posType = e.target.value; syncUi(); };
+    q('#ins-pg').oninput = e => { pageNum = parseInt(e.target.value, 10) || 1; syncUi(); };
+    q('#ins-q-first').onclick = () => { posType = 'before'; pageNum = 1; q('#ins-pos').value = 'before'; q('#ins-pg').value = 1; syncUi(); };
+    q('#ins-q-sel').onclick = () => {
+      const si = pdfToolState.pages.findIndex(p => p.selected);
+      posType = 'after'; pageNum = si >= 0 ? si + 1 : 1;
+      q('#ins-pos').value = 'after'; q('#ins-pg').value = pageNum; syncUi();
+    };
+    q('#ins-q-last').onclick = () => { posType = 'end'; q('#ins-pos').value = 'end'; syncUi(); };
+    q('#ins-x').onclick = close; q('#ins-no').onclick = close;
+    ov.onclick = e => { if (e.target === ov) close(); };
+
+    const finp = q('#ins-file');
+    q('#ins-go').onclick = () => finp.click();
+    finp.onchange = async () => {
+      if (!finp.files.length) return;
+      let idx = max;
+      if (posType === 'start') idx = 0;
+      else if (posType === 'end') idx = max;
+      else if (posType === 'before') idx = Math.max(0, Math.min(max, pageNum - 1));
+      else idx = Math.max(0, Math.min(max, pageNum));
+      const files = [...finp.files];
+      close();
+      await addFilesToWorkspace(files, idx);
+    };
+  }
+
+  /* ----- Ảnh → PDF (chuyển nhiều ảnh thành PDF) ----- */
+  function openImageToPdfModal() {
+    const ov = q('#vts-modal'); if (!ov) return;
+    let items = []; // { id, name, file, url, w, h }
+    let paperSize = 'auto'; // auto | a4p | a4l
+    let marginMode = 'small'; // none | small | doc
+
+    const draw = () => {
+      ov.innerHTML = `<div class="vts-dlg wide" style="max-width:740px" role="dialog" aria-modal="true">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <div>
+            <div style="font-size:11px;font-weight:800;letter-spacing:.05em;color:var(--mu)">— BỘ XỬ LÝ PDF · CHUYỂN ĐỔI ẢNH</div>
+            <h3 style="margin:2px 0">Chuyển ảnh thành tệp PDF</h3>
+          </div>
+          <button type="button" class="btn" id="i2p-x">×</button>
+        </div>
+        <div class="drop" id="i2p-drop">
+          <input type="file" id="i2p-inp" multiple accept=".png,.jpg,.jpeg,.webp,.bmp,image/*" style="display:none">
+          <b>Chọn hoặc kéo thả ảnh (PNG, JPG, WebP)</b>
+          <div class="mu" style="font-size:12px;margin-top:4px">Sắp xếp thứ tự ảnh bằng ↑ / ↓ rồi tải về hoặc đưa vào Bàn xử lý PDF</div>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <div>
+            <label>Khổ trang PDF</label>
+            <select id="i2p-sz">
+              <option value="auto"${paperSize === 'auto' ? ' selected' : ''}>Tự động khớp kích thước ảnh gốc</option>
+              <option value="a4p"${paperSize === 'a4p' ? ' selected' : ''}>Khổ A4 dọc (210 × 297 mm)</option>
+              <option value="a4l"${paperSize === 'a4l' ? ' selected' : ''}>Khổ A4 ngang (297 × 210 mm)</option>
+            </select>
+          </div>
+          <div>
+            <label>Lề ảnh trên trang</label>
+            <select id="i2p-mar">
+              <option value="none"${marginMode === 'none' ? ' selected' : ''}>Không lề (tràn trang)</option>
+              <option value="small"${marginMode === 'small' ? ' selected' : ''}>Lề gọn (8 mm)</option>
+              <option value="doc"${marginMode === 'doc' ? ' selected' : ''}>Lề tài liệu (15 mm)</option>
+            </select>
+          </div>
+        </div>
+        <div style="max-height:240px;overflow-y:auto;margin-top:10px">
+          ${items.length ? items.map((it, i) => `
+            <div class="pdf-list-item">
+              <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1">
+                <img src="${it.url}" style="width:42px;height:52px;object-fit:cover;border-radius:6px;border:1px solid var(--bd)">
+                <div style="min-width:0"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${i + 1}. ${esc(it.name)}</b><span class="mu" style="font-size:12px">${it.w}×${it.h}px</span></div>
+              </div>
+              <div class="bar" style="margin:0">
+                <button type="button" class="btn i2p-up" data-i="${i}" style="padding:3px 8px"${i === 0 ? ' disabled' : ''}>↑</button>
+                <button type="button" class="btn i2p-dn" data-i="${i}" style="padding:3px 8px"${i === items.length - 1 ? ' disabled' : ''}>↓</button>
+                <button type="button" class="btn d i2p-del" data-i="${i}" style="padding:3px 8px">×</button>
+              </div>
+            </div>`).join('') : '<p class="mu" style="margin:8px 0">Chưa có ảnh nào được chọn.</p>'}
+        </div>
+        <div class="bar" style="margin-top:14px;justify-content:flex-end">
+          <button type="button" class="btn" id="i2p-no">Hủy</button>
+          <button type="button" class="btn" id="i2p-to-ws"${!items.length ? ' disabled' : ''}>+ Nạp vào Bàn xử lý PDF</button>
+          <button type="button" class="btn p" id="i2p-dl"${!items.length ? ' disabled' : ''}>Tạo &amp; Tải PDF (${items.length} ảnh)</button>
+        </div>
+      </div>`;
+
+      const close = () => { items.forEach(it => URL.revokeObjectURL(it.url)); ov.classList.remove('on'); ov.setAttribute('aria-hidden', 'true'); ov.innerHTML = ''; };
+      q('#i2p-x').onclick = close; q('#i2p-no').onclick = close;
+      ov.onclick = e => { if (e.target === ov) close(); };
+
+      const addImgs = async files => {
+        for (const f of [...(files || [])]) {
+          if (!/^image\//.test(f.type) && !/\.(png|jpe?g|webp|bmp)$/i.test(f.name || '')) continue;
+          const url = URL.createObjectURL(f);
+          const dim = await loadImgEl(url);
+          items.push({ id: Math.random(), name: f.name, file: f, url, w: dim?.naturalWidth || 800, h: dim?.naturalHeight || 1100 });
+        }
+        draw();
+      };
+      q('#i2p-drop').onclick = () => q('#i2p-inp').click();
+      q('#i2p-drop').ondragover = e => { e.preventDefault(); q('#i2p-drop').classList.add('ov'); };
+      q('#i2p-drop').ondragleave = () => q('#i2p-drop').classList.remove('ov');
+      q('#i2p-drop').ondrop = e => { e.preventDefault(); q('#i2p-drop').classList.remove('ov'); addImgs(e.dataTransfer.files); };
+      q('#i2p-inp').onchange = e => addImgs(e.target.files);
+      q('#i2p-sz').onchange = e => { paperSize = e.target.value; };
+      q('#i2p-mar').onchange = e => { marginMode = e.target.value; };
+      qa('.i2p-up').forEach(b => b.onclick = () => { const i = +b.dataset.i; [items[i - 1], items[i]] = [items[i], items[i - 1]]; draw(); });
+      qa('.i2p-dn').forEach(b => b.onclick = () => { const i = +b.dataset.i; [items[i], items[i + 1]] = [items[i + 1], items[i]]; draw(); });
+      qa('.i2p-del').forEach(b => b.onclick = () => { const i = +b.dataset.i; URL.revokeObjectURL(items[i].url); items.splice(i, 1); draw(); });
+
+      const buildPdfFileFromImages = async () => {
+        const lib = await ensurePdfLib();
+        const doc = await lib.PDFDocument.create();
+        const padPt = marginMode === 'none' ? 0 : marginMode === 'small' ? 23 : 42;
+        for (const it of items) {
+          let emb;
+          if (/png$/i.test(it.name) || it.file.type === 'image/png') {
+            emb = await doc.embedPng(await it.file.arrayBuffer());
+          } else if (/jpe?g$/i.test(it.name) || it.file.type === 'image/jpeg') {
+            emb = await doc.embedJpg(await it.file.arrayBuffer());
+          } else {
+            const im = await loadImgEl(it.url);
+            const cv = document.createElement('canvas');
+            cv.width = im.naturalWidth; cv.height = im.naturalHeight;
+            const ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.drawImage(im, 0, 0);
+            const jpg = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.92));
+            emb = await doc.embedJpg(await jpg.arrayBuffer());
+          }
+          const pw = paperSize === 'a4p' ? 595.28 : paperSize === 'a4l' ? 841.89 : emb.width;
+          const ph = paperSize === 'a4p' ? 841.89 : paperSize === 'a4l' ? 595.28 : emb.height;
+          const pg = doc.addPage([pw, ph]);
+          const maxW = Math.max(10, pw - padPt * 2), maxH = Math.max(10, ph - padPt * 2);
+          const sc = Math.min(maxW / emb.width, maxH / emb.height);
+          const dw = emb.width * sc, dh = emb.height * sc;
+          pg.drawImage(emb, { x: (pw - dw) / 2, y: (ph - dh) / 2, width: dw, height: dh });
+        }
+        return await doc.save({ useObjectStreams: true });
+      };
+
+      q('#i2p-dl').onclick = async () => {
+        try {
+          q('#i2p-dl').disabled = true; q('#i2p-dl').textContent = 'Đang tạo PDF...';
+          const bytes = await buildPdfFileFromImages();
+          downloadBlob(new Blob([bytes], { type: 'application/pdf' }), `${iso().replace(/-/g, '.')}. anh-sang-pdf.pdf`);
+          msg(`Đã chuyển ${items.length} ảnh thành PDF.`);
+          close();
+        } catch (e) { msg('Lỗi chuyển ảnh sang PDF: ' + (e.message || e)); draw(); }
+      };
+
+      q('#i2p-to-ws').onclick = async () => {
+        try {
+          q('#i2p-to-ws').disabled = true; q('#i2p-to-ws').textContent = 'Đang nạp...';
+          const bytes = await buildPdfFileFromImages();
+          const f = new File([bytes], `Anh-sang-PDF-${items.length}-trang.pdf`, { type: 'application/pdf' });
+          close();
+          await addFilesToWorkspace([f]);
+        } catch (e) { msg('Lỗi tạo PDF: ' + (e.message || e)); draw(); }
+      };
+    };
+
+    ov.classList.add('on'); ov.setAttribute('aria-hidden', 'false');
+    draw();
+  }
+
+  /* ----- Nén PDF thông minh (Chống phình dung lượng 77.9KB -> 623.6KB) ----- */
+  function openSmartCompressModal() {
+    const ov = q('#vts-modal'); if (!ov) return;
+    let level = 'medium';
+    let busy = false;
+    let result = pdfToolState.compressResult;
+
+    const draw = () => {
+      const origTotal = pdfToolState.sources.reduce((a, b) => a + (b.size || 0), 0);
+      ov.innerHTML = `<div class="vts-dlg wide" style="max-width:640px" role="dialog" aria-modal="true">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div style="font-size:11px;font-weight:800;letter-spacing:.05em;color:var(--mu)">— BỘ XỬ LÝ PDF · CHỐNG TĂNG DUNG LƯỢNG</div>
+            <h3 style="margin:2px 0">Nén PDF thông minh</h3>
+          </div>
+          <button type="button" class="btn" id="cmp-x">×</button>
+        </div>
+        <p class="mu" style="margin:6px 0 12px;font-size:13px">Tự phân biệt PDF chữ gốc (vector) và PDF ảnh scan. Nếu bản nén lớn hơn bản gốc, hệ thống tự giữ tệp nhẹ hơn để không bao giờ phình dung lượng.</p>
+        <label>Mức độ nén</label>
+        <select id="cmp-lvl"${busy ? ' disabled' : ''}>
+          <option value="light"${level === 'light' ? ' selected' : ''}>Nhẹ – Giữ nguyên chữ vector gốc, tối ưu luồng đối tượng</option>
+          <option value="medium"${level === 'medium' ? ' selected' : ''}>Trung bình – Giữ trang chữ vector; tối ưu trang scan ở 150 DPI</option>
+          <option value="strong"${level === 'strong' ? ' selected' : ''}>Mạnh – Tối ưu sâu cho bản scan nặng (105 DPI)</option>
+        </select>
+        <div id="cmp-prog" class="mu" style="margin-top:8px;font-size:12.5px">Tổng dung lượng gốc hiện tại: <b>${fmtBytes(origTotal)}</b> (${pdfToolState.pages.length} trang)</div>
+        ${result ? `<div class="it ok" style="margin-top:10px">
+          <b>Kết quả tối ưu:</b> ${fmtBytes(result.origSize)} → <b>${fmtBytes(result.newSize)}</b>
+          (${result.pct > 0 ? 'Giảm ' + result.pct + '%' : esc(result.note || 'Tệp gốc đã tối ưu sẵn')}).
+          <div class="bar" style="margin-top:8px"><button type="button" class="btn p" id="cmp-dl">⬇ Tải xuống PDF đã tối ưu</button></div>
+        </div>` : ''}
+        <div class="bar" style="margin-top:14px;justify-content:flex-end">
+          <button type="button" class="btn" id="cmp-no">Đóng</button>
+          <button type="button" class="btn p" id="cmp-run"${busy ? ' disabled' : ''}>${busy ? 'Đang tối ưu...' : 'Thực hiện nén PDF'}</button>
+        </div>
+      </div>`;
+
+      const close = () => { ov.classList.remove('on'); ov.setAttribute('aria-hidden', 'true'); ov.innerHTML = ''; renderPdfTab(); };
+      q('#cmp-x').onclick = close; q('#cmp-no').onclick = close;
+      ov.onclick = e => { if (e.target === ov && !busy) close(); };
+      q('#cmp-lvl').onchange = e => { level = e.target.value; };
+      if (q('#cmp-dl') && result) q('#cmp-dl').onclick = () => downloadBlob(new Blob([result.bytes], { type: 'application/pdf' }), result.fileName);
+
+      q('#cmp-run').onclick = async () => {
+        if (busy) return;
+        busy = true; draw();
+        try {
+          const lib = await ensurePdfLib();
+          const baselineBytes = await buildWorkspacePdfBytes(pdfToolState.pages, false);
+          const origSize = pdfToolState.sources.length === 1 && pdfToolState.pages.length === pdfToolState.sources[0].pageCount && pdfToolState.pages.every((p, i) => p.sourcePageIndex === i && p.rotate === 0)
+            ? pdfToolState.sources[0].size
+            : baselineBytes.length;
+          const origBytes = pdfToolState.sources.length === 1 && origSize === pdfToolState.sources[0].size
+            ? pdfToolState.sources[0].bytes
+            : baselineBytes;
+
+          let bestBytes = baselineBytes.length < origBytes.length ? baselineBytes : origBytes;
+          const allVector = pdfToolState.pages.every(p => p.hasText);
+
+          if (level !== 'light' && (!allVector || level === 'strong')) {
+            const pdfjs = await ensurePdfJs();
+            const dpiScale = level === 'strong' ? 105 / 72 : 145 / 72;
+            const quality = level === 'strong' ? 0.54 : 0.72;
+            const outDoc = await lib.PDFDocument.create();
+            const srcLoaded = new Map();
+            const srcJs = new Map();
+            for (const s of pdfToolState.sources) {
+              srcLoaded.set(s.id, await lib.PDFDocument.load(s.bytes, { ignoreEncryption: true }));
+              srcJs.set(s.id, await pdfjs.getDocument({ data: s.bytes.slice() }).promise);
+            }
+            for (let i = 0; i < pdfToolState.pages.length; i++) {
+              const pMeta = pdfToolState.pages[i];
+              if (q('#cmp-prog')) q('#cmp-prog').textContent = `Đang phân tích & tối ưu trang ${i + 1}/${pdfToolState.pages.length}...`;
+              // Chỉ rasterize trang scan (không có lớp text vector) để tránh phình dung lượng file chữ!
+              if (pMeta.hasText && level === 'medium') {
+                const [cp] = await outDoc.copyPages(srcLoaded.get(pMeta.sourceId), [pMeta.sourcePageIndex]);
+                if (pMeta.rotate) cp.setRotation(lib.degrees(((cp.getRotation().angle || 0) + pMeta.rotate) % 360));
+                outDoc.addPage(cp);
+              } else {
+                const jsPage = await srcJs.get(pMeta.sourceId).getPage(pMeta.sourcePageIndex + 1);
+                const origVp = jsPage.getViewport({ scale: 1 });
+                const renderVp = jsPage.getViewport({ scale: dpiScale });
+                const cv = document.createElement('canvas');
+                cv.width = Math.max(1, Math.round(renderVp.width));
+                cv.height = Math.max(1, Math.round(renderVp.height));
+                const ctx = cv.getContext('2d');
+                ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+                await jsPage.render({ canvasContext: ctx, viewport: renderVp }).promise;
+                const jpgBlob = await new Promise(r => cv.toBlob(r, 'image/jpeg', quality));
+                const img = await outDoc.embedJpg(await jpgBlob.arrayBuffer());
+                const np = outDoc.addPage([origVp.width, origVp.height]);
+                np.drawImage(img, { x: 0, y: 0, width: origVp.width, height: origVp.height });
+                if (pMeta.rotate) np.setRotation(lib.degrees(pMeta.rotate % 360));
+              }
+            }
+            const candBytes = await outDoc.save({ useObjectStreams: true, addDefaultPage: false });
+            if (candBytes.length < bestBytes.length) bestBytes = candBytes;
+          }
+
+          const pct = origSize > 0 ? Math.max(0, Math.round(((origSize - bestBytes.length) / origSize) * 100)) : 0;
+          const stem = (pdfToolState.sources[0]?.name || 'tai-lieu').replace(/\.pdf$/i, '');
+          result = pdfToolState.compressResult = {
+            bytes: bestBytes,
+            origSize,
+            newSize: bestBytes.length,
+            pct,
+            note: pct === 0 ? 'Tệp gốc đã tối ưu sẵn — giữ nguyên bản nhẹ nhất' : '',
+            fileName: `${stem}-da-nen.pdf`
+          };
+          msg(pct > 0 ? `Đã nén giảm ${pct}% (${fmtBytes(origSize)} → ${fmtBytes(bestBytes.length)}).` : 'Tệp gốc đã tối ưu sẵn, giữ nguyên dung lượng nhỏ nhất.');
+        } catch (e) {
+          msg('Lỗi nén PDF: ' + (e.message || e));
+        } finally {
+          busy = false; draw();
+        }
+      };
+    };
+    ov.classList.add('on'); ov.setAttribute('aria-hidden', 'false'); draw();
+  }
+
+  /* ----- Xoay & Xóa thông minh ----- */
+  function openSmartCleanModal() {
+    const ov = q('#vts-modal'); if (!ov) return;
+    const blanks = pdfToolState.pages.filter(p => p.blank).length;
+    ov.innerHTML = `<div class="vts-dlg" role="dialog" aria-modal="true">
+      <h3>Xoay &amp; Xóa thông minh</h3>
+      <p>Hệ thống phát hiện <b>${blanks} trang nghi trắng</b> trong ${pdfToolState.pages.length} trang hiện tại.</p>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px">
+        <button type="button" class="btn" id="cln-rot">↻ Tự xoay đồng bộ hướng chính (${pdfToolState.pages.length} trang)</button>
+        <button type="button" class="btn warn" id="cln-del-blank"${blanks === 0 ? ' disabled' : ''}>🗑 Xóa ${blanks} trang nghi trắng</button>
+      </div>
+      <div class="bar"><button type="button" class="btn" id="cln-x">Đóng</button></div>
+    </div>`;
+    ov.classList.add('on'); ov.setAttribute('aria-hidden', 'false');
+    const close = () => { ov.classList.remove('on'); ov.setAttribute('aria-hidden', 'true'); ov.innerHTML = ''; renderPdfTab(); };
+    q('#cln-x').onclick = close; ov.onclick = e => { if (e.target === ov) close(); };
+    q('#cln-rot').onclick = () => {
+      pushPdfUndo();
+      const land = pdfToolState.pages.filter(p => p.width > p.height).length > pdfToolState.pages.length / 2;
+      let changed = 0;
+      pdfToolState.pages.forEach(p => {
+        const curLand = (p.rotate % 180 === 0) ? (p.width > p.height) : (p.height > p.width);
+        if (curLand !== land) { p.rotate = (p.rotate + 90) % 360; changed++; }
+      });
+      pdfToolState.cleanDone = true;
+      msg(changed ? `Đã tự xoay ${changed} trang để đồng bộ.` : 'Tất cả trang đã cùng chiều.');
+      close();
+    };
+    q('#cln-del-blank').onclick = () => {
+      pushPdfUndo();
+      pdfToolState.pages = pdfToolState.pages.filter(p => !p.blank);
+      pdfToolState.cleanDone = true;
+      msg(`Đã loại bỏ ${blanks} trang trắng.`);
+      close();
+    };
+  }
+
+  /* ----- Nhận dạng chữ (OCR ngay trên Bàn xử lý) ----- */
+  async function openWorkspaceOcrModal() {
+    const ov = q('#vts-modal'); if (!ov) return;
+    let busy = false;
+    let outText = pdfToolState.pages.map((p, i) => `--- Trang ${i + 1} ---\n${p.ocrText || ''}`).join('\n\n').trim();
+    const draw = () => {
+      ov.innerHTML = `<div class="vts-dlg wide" style="max-width:740px" role="dialog" aria-modal="true">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <h3>Nhận dạng chữ tiếng Việt cục bộ (OCR)</h3>
+          <button type="button" class="btn" id="wocr-x">×</button>
+        </div>
+        <p class="mu" style="margin:6px 0 10px">Quét lớp chữ có sẵn hoặc chạy OCR cho trang ảnh scan. Dữ liệu chỉ xử lý trên trình duyệt.</p>
+        <div id="wocr-prog" class="mu" style="font-size:12.5px;margin-bottom:6px"></div>
+        <textarea id="wocr-ta" style="min-height:240px">${esc(outText)}</textarea>
+        <div class="bar" style="margin-top:10px;justify-content:flex-end">
+          <button type="button" class="btn" id="wocr-copy">Sao chép chữ</button>
+          <button type="button" class="btn p" id="wocr-run"${busy ? ' disabled' : ''}>${busy ? 'Đang OCR...' : 'Chạy OCR các trang scan'}</button>
+        </div>
+      </div>`;
+      const close = () => { ov.classList.remove('on'); ov.setAttribute('aria-hidden', 'true'); ov.innerHTML = ''; renderPdfTab(); };
+      q('#wocr-x').onclick = close; ov.onclick = e => { if (e.target === ov && !busy) close(); };
+      q('#wocr-copy').onclick = () => { navigator.clipboard?.writeText(q('#wocr-ta').value); msg('Đã sao chép văn bản.'); };
+      q('#wocr-run').onclick = async () => {
+        busy = true; draw();
+        try {
+          const pdfjs = await ensurePdfJs();
+          const needOcr = pdfToolState.pages.filter(p => !p.hasText);
+          if (needOcr.length) {
+            const Tess = await ensureTesseract();
+            const worker = await Tess.createWorker('vie');
+            const jsMap = new Map();
+            for (const s of pdfToolState.sources) jsMap.set(s.id, await pdfjs.getDocument({ data: s.bytes.slice() }).promise);
+            for (let i = 0; i < pdfToolState.pages.length; i++) {
+              const p = pdfToolState.pages[i];
+              if (p.hasText) continue;
+              if (q('#wocr-prog')) q('#wocr-prog').textContent = `Đang OCR trang ${i + 1}/${pdfToolState.pages.length}...`;
+              const pg = await jsMap.get(p.sourceId).getPage(p.sourcePageIndex + 1);
+              const vp = pg.getViewport({ scale: 1.8 });
+              const cv = document.createElement('canvas'); cv.width = vp.width; cv.height = vp.height;
+              const ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+              await pg.render({ canvasContext: ctx, viewport: vp }).promise;
+              const ret = await worker.recognize(cv);
+              p.ocrText = (ret.data?.text || '').trim();
+            }
+            await worker.terminate();
+          }
+          pdfToolState.ocrDone = true;
+          outText = pdfToolState.pages.map((p, i) => `--- Trang ${i + 1} ---\n${p.ocrText || ''}`).join('\n\n');
+          msg('Đã nhận dạng xong nội dung.');
+        } catch (e) { msg('Lỗi OCR: ' + (e.message || e)); }
+        finally { busy = false; draw(); }
+      };
+    };
+    ov.classList.add('on'); ov.setAttribute('aria-hidden', 'false'); draw();
+  }
+
+  /* ----- Hình 3-4: Đặt mật khẩu AES-256 & Phân quyền PDF ----- */
+  function openPasswordModal() {
+    const ov = q('#vts-modal'); if (!ov) return;
+    let pw1 = pdfToolState.secConfig?.password || '';
+    let pw2 = pw1;
+    let printMode = pdfToolState.secConfig?.printMode || 'full'; // full | low | none
+    let editMode = pdfToolState.secConfig?.editMode || 'none';   // none | annot | forms | assembly | full
+    let allowCopy = !!pdfToolState.secConfig?.allowCopy;
+
+    const strengthInfo = s => {
+      if (!s) return { label: 'Chưa nhập', pct: 0, color: '#94a3b8' };
+      let pts = s.length >= 10 ? 2 : s.length >= 6 ? 1 : 0;
+      if (/[A-Z]/.test(s) && /[a-z]/.test(s)) pts++;
+      if (/\d/.test(s)) pts++;
+      if (/[^A-Za-z0-9]/.test(s)) pts++;
+      if (s.length < 6) return { label: 'Quá ngắn', pct: 20, color: '#dc2626' };
+      if (pts <= 2) return { label: 'Trung bình', pct: 55, color: '#d97706' };
+      return { label: 'Mạnh (Khuyên dùng)', pct: 100, color: '#15803d' };
+    };
+
+    const draw = () => {
+      const stInfo = strengthInfo(pw1);
+      ov.innerHTML = `<div class="vts-dlg wide" style="max-width:700px" role="dialog" aria-modal="true">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+          <div>
+            <div style="font-size:11px;font-weight:800;letter-spacing:.05em;color:var(--mu)">— BỘ XỬ LÝ PDF · V2.0</div>
+            <h3 style="margin:4px 0 2px;font-size:20px">Đặt mật khẩu</h3>
+            <p class="mu" style="margin:0;font-size:13px">Đặt mật khẩu để bảo vệ tài liệu.</p>
+          </div>
+          <button type="button" class="btn" id="pw-x">×</button>
+        </div>
+
+        <div class="row" style="margin-top:12px">
+          <div><label>Mật khẩu mở tệp</label><input type="password" id="pw-1" value="${at(pw1)}" placeholder="Tối thiểu 10 ký tự" autocomplete="new-password"></div>
+          <div><label>Nhập lại mật khẩu</label><input type="password" id="pw-2" value="${at(pw2)}" autocomplete="new-password"></div>
+        </div>
+        <div style="margin:8px 0 12px">
+          <div style="display:flex;justify-content:space-between;font-size:12px"><span class="mu">Mức bảo vệ</span><b id="pw-str-lbl" style="color:${stInfo.color}">${stInfo.label}</b></div>
+          <div class="prog-bar" style="height:5px"><div id="pw-str-bar" class="prog-fill" style="width:${stInfo.pct}%;background:${stInfo.color}"></div></div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>In</label>
+            <select id="pw-print">
+              <option value="full"${printMode === 'full' ? ' selected' : ''}>Cho phép đầy đủ</option>
+              <option value="low"${printMode === 'low' ? ' selected' : ''}>Chất lượng thấp</option>
+              <option value="none"${printMode === 'none' ? ' selected' : ''}>Không cho phép</option>
+            </select>
+          </div>
+          <div>
+            <label>Chỉnh sửa</label>
+            <select id="pw-edit">
+              <option value="none"${editMode === 'none' ? ' selected' : ''}>Không cho phép</option>
+              <option value="annot"${editMode === 'annot' ? ' selected' : ''}>Chú thích</option>
+              <option value="forms"${editMode === 'forms' ? ' selected' : ''}>Điền biểu mẫu</option>
+              <option value="assembly"${editMode === 'assembly' ? ' selected' : ''}>Sắp xếp trang</option>
+              <option value="full"${editMode === 'full' ? ' selected' : ''}>Đầy đủ</option>
+            </select>
+          </div>
+        </div>
+
+        <label style="display:flex;align-items:center;gap:8px;margin-top:12px;cursor:pointer;color:var(--tx)">
+          <input type="checkbox" id="pw-copy" style="width:auto;margin:0"${allowCopy ? ' checked' : ''}> Cho phép sao chép/trích xuất nội dung
+        </label>
+
+        <div style="border-left:3px solid var(--bd);padding:8px 12px;margin-top:14px;font-size:12.5px">
+          <b>Kiểm tra bảo mật</b><br>
+          <span class="mu">Mật khẩu không ghi vào lịch sử hoặc localStorage. Bản mã hóa phải thất bại khi mở không mật khẩu và mở thành công bằng mật khẩu đúng.</span>
+        </div>
+
+        <div class="bar" style="margin-top:16px;justify-content:flex-end">
+          ${pdfToolState.secConfig ? '<button type="button" class="btn warn" id="pw-clr">Gỡ mật khẩu</button>' : ''}
+          <button type="button" class="btn" id="pw-no">Hủy</button>
+          <button type="button" class="btn p" id="pw-go">Mã hóa AES-256</button>
+        </div>
+      </div>`;
+
+      const close = () => { ov.classList.remove('on'); ov.setAttribute('aria-hidden', 'true'); ov.innerHTML = ''; renderPdfTab(); };
+      q('#pw-x').onclick = close; q('#pw-no').onclick = close;
+      ov.onclick = e => { if (e.target === ov) close(); };
+      q('#pw-1').oninput = e => {
+        pw1 = e.target.value;
+        const s = strengthInfo(pw1);
+        q('#pw-str-lbl').textContent = s.label; q('#pw-str-lbl').style.color = s.color;
+        q('#pw-str-bar').style.width = s.pct + '%'; q('#pw-str-bar').style.background = s.color;
+      };
+      q('#pw-2').oninput = e => { pw2 = e.target.value; };
+      q('#pw-print').onchange = e => { printMode = e.target.value; };
+      q('#pw-edit').onchange = e => { editMode = e.target.value; };
+      q('#pw-copy').onchange = e => { allowCopy = e.target.checked; };
+      if (q('#pw-clr')) q('#pw-clr').onclick = () => { pdfToolState.secConfig = null; msg('Đã gỡ cấu hình mật khẩu.'); close(); };
+
+      q('#pw-go').onclick = async () => {
+        if (pw1.length < 6) { msg('Mật khẩu tối thiểu 6 ký tự (khuyến nghị từ 10 ký tự).'); return; }
+        if (pw1 !== pw2) { msg('Hai ô mật khẩu chưa khớp.'); return; }
+        const btn = q('#pw-go');
+        btn.disabled = true; btn.textContent = 'Đang mã hóa & kiểm tra...';
+        try {
+          pdfToolState.secConfig = { password: pw1, printMode, editMode, allowCopy };
+          const bytes = await buildWorkspacePdfBytes(pdfToolState.pages, true);
+          // Tự kiểm tra bằng pdf.js: thất bại khi không mật khẩu, thành công với mật khẩu đúng
+          const pdfjs = await ensurePdfJs();
+          let blockedWithoutPw = false;
+          try { await pdfjs.getDocument({ data: bytes.slice() }).promise; } catch (_) { blockedWithoutPw = true; }
+          if (!blockedWithoutPw) throw new Error('Không xác minh được khóa bảo vệ.');
+          await pdfjs.getDocument({ data: bytes.slice(), password: pw1 }).promise;
+
+          const stem = (pdfToolState.sources[0]?.name || 'tai-lieu').replace(/\.pdf$/i, '');
+          downloadBlob(new Blob([bytes], { type: 'application/pdf' }), `${stem}-bao-mat.pdf`);
+          msg('Đã mã hóa AES-256, xác minh mở khóa hợp lệ & tải tệp bảo mật.');
+          close();
+        } catch (e) {
+          msg('Lỗi mã hóa PDF: ' + (e.message || e));
+          btn.disabled = false; btn.textContent = 'Mã hóa AES-256';
+        }
+      };
+    };
+    ov.classList.add('on'); ov.setAttribute('aria-hidden', 'false'); draw();
+  }
+
+  /* ----- Hình 5-9: Watermark & nhận diện tài liệu (Live Document Preview) ----- */
+  function openWatermarkModal() {
+    const ov = q('#vts-modal'); if (!ov) return;
+    const cfg = { ...pdfToolState.wmConfig };
+    let pvPage = 1;
+    let advOpen = true;
+    const total = pdfToolState.pages.length;
+
+    const renderLiveDoc = async () => {
+      const cv = q('#wm-live-cv');
+      if (!cv || !total) return;
+      const pMeta = pdfToolState.pages[Math.max(0, Math.min(total - 1, pvPage - 1))];
+      const pgImg = await loadImgEl(pMeta.thumbDataUrl);
+      const logoImg = (cfg.showLogo || cfg.showCenterLogo) ? await loadImgEl(cfg.logoMode === 'custom' && cfg.customLogoUrl ? cfg.customLogoUrl : getDdifLogoUrl()) : null;
+      cv.width = 460;
+      cv.height = Math.round(460 * ((pMeta.height || 842) / (pMeta.width || 595)));
+      const ctx = cv.getContext('2d');
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, cv.width, cv.height);
+      if (pgImg) {
+        ctx.save();
+        ctx.translate(cv.width / 2, cv.height / 2);
+        ctx.rotate((pMeta.rotate * Math.PI) / 180);
+        const dw = (pMeta.rotate % 180 === 0) ? cv.width : cv.height;
+        const dh = (pMeta.rotate % 180 === 0) ? cv.height : cv.width;
+        ctx.drawImage(pgImg, -dw / 2, -dh / 2, dw, dh);
+        ctx.restore();
+      }
+      renderWmOverlayOnCanvas(ctx, cv.width, cv.height, pvPage, total, cfg, logoImg);
+    };
+
+    const draw = () => {
+      ov.innerHTML = `<div class="vts-dlg wide" style="max-width:1100px" role="dialog" aria-modal="true">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+          <div>
+            <div style="font-size:11px;font-weight:800;letter-spacing:.05em;color:var(--mu)">— BỘ XỬ LÝ PDF · V2.0</div>
+            <h3 style="margin:4px 0 2px;font-size:21px">Watermark &amp; nhận diện tài liệu</h3>
+            <p class="mu" style="margin:0;font-size:13px">Gắn logo chìm hoặc chuẩn hóa nhận diện bản phát hành. Trang x/y được cấu hình sẵn; các trường nhận diện có thể chỉnh sửa trực tiếp.</p>
+          </div>
+          <button type="button" class="btn" id="wm-x">×</button>
+        </div>
+
+        <div class="pdf-wm-split" style="margin-top:12px">
+          <div style="max-height:66vh;overflow-y:auto;padding-right:4px">
+            <b>1. Chọn mục đích</b>
+            <div class="pdf-wm-purp">
+              <button type="button" class="pdf-wm-card${cfg.purpose === 'ddif' ? ' on' : ''}" data-purp="ddif">
+                <span class="tag" style="background:#dbeafe;color:#1e3a8a;font-weight:800">DD</span><br>
+                <b style="display:block;margin-top:6px">Nhận diện DDIF</b>
+                <span class="mu" style="font-size:11.5px">Logo + đầu trang + footer + số trang.</span>
+              </button>
+              <button type="button" class="pdf-wm-card${cfg.purpose === 'title' ? ' on' : ''}" data-purp="title">
+                <span class="tag" style="background:#fef3c7;color:#92400e;font-weight:800">T</span><br>
+                <b style="display:block;margin-top:6px">Tài liệu có tiêu đề</b>
+                <span class="mu" style="font-size:11.5px">Họp · trình lãnh đạo · đại biểu.</span>
+              </button>
+              <button type="button" class="pdf-wm-card${cfg.purpose === 'status' ? ' on' : ''}" data-purp="status">
+                <span class="tag" style="background:#f1f5f9;color:#0f172a;font-weight:800">D</span><br>
+                <b style="display:block;margin-top:6px">Dấu trạng thái</b>
+                <span class="mu" style="font-size:11.5px">Dự thảo · nội bộ · bản xem trước.</span>
+              </button>
+            </div>
+
+            <div style="margin-top:14px">
+              <b>2. Nội dung cấu hình</b>
+              <div style="border:1px solid var(--bd);border-radius:10px;padding:10px;margin-top:6px;background:var(--bg)">
+                <label style="margin-top:0">Nội dung đầu trang</label>
+                <input id="wm-hdr" value="${at(cfg.headerText)}" placeholder="Tên cơ quan, tên tài liệu hoặc nội dung tự nhập">
+                ${cfg.purpose === 'title' ? `<div class="row" style="margin-top:8px">
+                  <div><label style="margin-top:0">Tiêu đề / nhãn tài liệu</label><input id="wm-title" value="${at(cfg.docTitle)}" placeholder="TÀI LIỆU PHỤC VỤ HỌP"></div>
+                  <div><label style="margin-top:0">Người / đơn vị nhận (không bắt buộc)</label><input id="wm-rcp" value="${at(cfg.recipient)}" placeholder="VD: Thành viên HĐQL"></div>
+                </div>` : ''}
+                ${cfg.purpose === 'status' ? `<div style="margin-top:8px">
+                  <label style="margin-top:0">Dấu trạng thái</label>
+                  <input id="wm-st" value="${at(cfg.statusText)}" placeholder="VD: DỰ THẢO, TÀI LIỆU NỘI BỘ, BẢN XEM TRƯỚC">
+                </div>` : ''}
+              </div>
+            </div>
+
+            <div style="margin-top:14px">
+              <b>3. Hiển thị nhanh</b> <span class="mu" style="font-size:11.5px">(Trang x/y được cấu hình sẵn)</span>
+              <div class="pdf-wm-chips">
+                <label class="pdf-wm-chip"><input type="checkbox" id="wm-c-logo"${cfg.showLogo ? ' checked' : ''}> Logo DDIF</label>
+                <label class="pdf-wm-chip"><input type="checkbox" id="wm-c-hdr"${cfg.showHeader ? ' checked' : ''}> Nội dung đầu trang</label>
+                <label class="pdf-wm-chip"><input type="checkbox" id="wm-c-ftr"${cfg.showFooter ? ' checked' : ''}> Footer</label>
+                <label class="pdf-wm-chip"><input type="checkbox" id="wm-c-pgn"${cfg.showPageNum ? ' checked' : ''}> Trang x/y</label>
+                <label class="pdf-wm-chip"><input type="checkbox" id="wm-c-clogo"${cfg.showCenterLogo ? ' checked' : ''}> Logo chìm</label>
+              </div>
+            </div>
+
+            <div style="border:1px solid var(--bd);border-radius:10px;padding:10px;margin-top:12px">
+              <div style="display:flex;justify-content:space-between;align-items:center;cursor:pointer" id="wm-adv-tog">
+                <b>Tùy chỉnh nâng cao</b><span class="mu">${advOpen ? '−' : '+'}</span>
+              </div>
+              <div id="wm-adv-body" style="display:${advOpen ? 'block' : 'none'};margin-top:8px">
+                <div class="row">
+                  <div><label style="margin-top:0">Footer</label><input id="wm-ftr" value="${at(cfg.footerText)}" placeholder="DDIF - Tài liệu phát hành"></div>
+                  <div>
+                    <label style="margin-top:0">Trang áp dụng</label>
+                    <select id="wm-scope">
+                      <option value="all"${cfg.applyScope === 'all' ? ' selected' : ''}>Tất cả trang</option>
+                      <option value="first"${cfg.applyScope === 'first' ? ' selected' : ''}>Chỉ trang đầu</option>
+                      <option value="after1"${cfg.applyScope === 'after1' ? ' selected' : ''}>Từ trang 2 trở đi</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="row" style="margin-top:8px">
+                  <div>
+                    <label style="margin-top:0">Kiểu dấu trạng thái</label>
+                    <select id="wm-st-style">
+                      <option value="corner"${cfg.statusStyle === 'corner' ? ' selected' : ''}>Nhãn góc phải</option>
+                      <option value="diagonal"${cfg.statusStyle === 'diagonal' ? ' selected' : ''}>Chéo giữa trang</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label style="margin-top:0">Chế độ màu</label>
+                    <select id="wm-color">
+                      <option value="navy"${cfg.colorMode === 'navy' ? ' selected' : ''}>Navy DDIF</option>
+                      <option value="gray"${cfg.colorMode === 'gray' ? ' selected' : ''}>Xám trung tính</option>
+                      <option value="amber"${cfg.colorMode === 'amber' ? ' selected' : ''}>Đỏ cam</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="row" style="margin-top:8px">
+                  <div><label style="margin-top:0">Hậu tố tên file xuất</label><input id="wm-suf" value="${at(cfg.exportSuffix)}"></div>
+                  <div class="row" style="gap:6px">
+                    <div><label style="margin-top:0">Lề trên (pt)</label><input id="wm-mtop" type="number" value="${cfg.marginTop}"></div>
+                    <div><label style="margin-top:0">Lề dưới (pt)</label><input id="wm-mbot" type="number" value="${cfg.marginBottom}"></div>
+                  </div>
+                </div>
+                <div class="row" style="margin-top:8px">
+                  <div><label style="margin-top:0">Kích thước logo (${cfg.logoScale}%)</label><input id="wm-lsc" type="range" min="4" max="14" value="${cfg.logoScale}"></div>
+                  <div><label style="margin-top:0">Độ mờ chìm/trạng thái (${cfg.opacity}%)</label><input id="wm-opa" type="range" min="6" max="50" value="${cfg.opacity}"></div>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center">
+                  <button type="button" class="btn${cfg.logoMode === 'ddif' ? ' on' : ''}" id="wm-logo-ddif">Logo DDIF mặc định</button>
+                  <label class="btn${cfg.logoMode === 'custom' ? ' on' : ''}" style="margin:0;cursor:pointer">Tải Logo/ảnh khác<input type="file" id="wm-logo-file" accept=".png,.jpg,.jpeg,.webp" style="display:none"></label>
+                </div>
+                <div class="vts-sec-warn" style="margin:10px 0 0">Các dấu <b>MẬT, TỐI MẬT, TUYỆT MẬT, KHẨN, HỎA TỐC</b> không được tạo như dấu trang trí.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="pdf-wm-pv-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;width:100%">
+              <div><b>Live Document</b><br><span class="mu" style="font-size:11.5px">Kết quả thay đổi ngay khi chỉnh nội dung</span></div>
+              <div style="display:flex;align-items:center;gap:6px">
+                <button type="button" class="btn" id="wm-pv-prev" style="padding:3px 9px"${pvPage <= 1 ? ' disabled' : ''}>‹</button>
+                <b style="font-size:12.5px">${pvPage}/${total}</b>
+                <button type="button" class="btn" id="wm-pv-next" style="padding:3px 9px"${pvPage >= total ? ' disabled' : ''}>›</button>
+              </div>
+            </div>
+            <canvas id="wm-live-cv" style="max-width:100%;height:auto;border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.15);background:#fff"></canvas>
+          </div>
+        </div>
+
+        <div class="bar" style="margin-top:14px;justify-content:flex-end">
+          <button type="button" class="btn" id="wm-no">Hủy</button>
+          <button type="button" class="btn p" id="wm-go">Tạo bản PDF hoàn chỉnh</button>
+        </div>
+      </div>`;
+
+      const close = () => { ov.classList.remove('on'); ov.setAttribute('aria-hidden', 'true'); ov.innerHTML = ''; renderPdfTab(); };
+      q('#wm-x').onclick = close; q('#wm-no').onclick = close;
+      ov.onclick = e => { if (e.target === ov) close(); };
+
+      qa('[data-purp]').forEach(b => b.onclick = () => {
+        cfg.purpose = b.dataset.purp;
+        if (cfg.purpose === 'status') { cfg.showLogo = false; cfg.showHeader = false; cfg.footerText = 'BẢN DỰ THẢO - Không thay thế văn bản chính thức'; }
+        else { cfg.showLogo = true; cfg.showHeader = true; }
+        draw();
+      });
+      q('#wm-adv-tog').onclick = () => { advOpen = !advOpen; draw(); };
+      q('#wm-pv-prev').onclick = () => { if (pvPage > 1) { pvPage--; draw(); } };
+      q('#wm-pv-next').onclick = () => { if (pvPage < total) { pvPage++; draw(); } };
+
+      const bindVal = (sel, key, num) => {
+        const el = q(sel); if (!el) return;
+        el.oninput = () => { cfg[key] = num ? (+el.value || 0) : el.value; renderLiveDoc(); };
+      };
+      const bindChk = (sel, key) => {
+        const el = q(sel); if (!el) return;
+        el.onchange = () => { cfg[key] = el.checked; renderLiveDoc(); };
+      };
+      bindVal('#wm-hdr', 'headerText');
+      bindVal('#wm-title', 'docTitle');
+      bindVal('#wm-rcp', 'recipient');
+      bindVal('#wm-st', 'statusText');
+      bindVal('#wm-ftr', 'footerText');
+      bindVal('#wm-suf', 'exportSuffix');
+      bindVal('#wm-mtop', 'marginTop', true);
+      bindVal('#wm-mbot', 'marginBottom', true);
+      bindVal('#wm-lsc', 'logoScale', true);
+      bindVal('#wm-opa', 'opacity', true);
+      bindChk('#wm-c-logo', 'showLogo');
+      bindChk('#wm-c-hdr', 'showHeader');
+      bindChk('#wm-c-ftr', 'showFooter');
+      bindChk('#wm-c-pgn', 'showPageNum');
+      bindChk('#wm-c-clogo', 'showCenterLogo');
+
+      q('#wm-scope').onchange = e => { cfg.applyScope = e.target.value; renderLiveDoc(); };
+      q('#wm-st-style').onchange = e => { cfg.statusStyle = e.target.value; renderLiveDoc(); };
+      q('#wm-color').onchange = e => { cfg.colorMode = e.target.value; renderLiveDoc(); };
+      q('#wm-logo-ddif').onclick = () => { cfg.logoMode = 'ddif'; draw(); };
+      q('#wm-logo-file').onchange = e => {
+        const f = e.target.files[0]; if (!f) return;
+        const rd = new FileReader();
+        rd.onload = () => { cfg.customLogoUrl = rd.result; cfg.logoMode = 'custom'; draw(); };
+        rd.readAsDataURL(f);
+      };
+
+      q('#wm-go').onclick = async () => {
+        if (cfg.purpose === 'status' && RESTRICTED_STAMPS.test(cfg.statusText || '')) {
+          msg('Không được tạo dấu mật/khẩn (MẬT, TỐI MẬT, TUYỆT MẬT, KHẨN, HỎA TỐC) bằng công cụ trang trí.');
+          return;
+        }
+        const btn = q('#wm-go');
+        btn.disabled = true; btn.textContent = 'Đang gắn nhận diện vào PDF...';
+        try {
+          cfg.enabled = true;
+          pdfToolState.wmConfig = { ...cfg };
+          const bytes = await buildWorkspacePdfBytes(pdfToolState.pages, true);
+          const stem = (pdfToolState.sources[0]?.name || 'tai-lieu').replace(/\.pdf$/i, '');
+          const suf = sanitizeFilenamePart(cfg.exportSuffix || 'nhan-dien');
+          downloadBlob(new Blob([bytes], { type: 'application/pdf' }), `${stem}-${suf}.pdf`);
+          msg('Đã gắn nhận diện & tải xuống bản PDF hoàn chỉnh.');
+          close();
+        } catch (e) {
+          msg('Lỗi gắn nhận diện: ' + (e.message || e));
+          btn.disabled = false; btn.textContent = 'Tạo bản PDF hoàn chỉnh';
+        }
+      };
+
+      renderLiveDoc();
+    };
+    ov.classList.add('on'); ov.setAttribute('aria-hidden', 'false'); draw();
+  }
+
+  /* ----- Hình 10: Trích xuất và tách PDF ----- */
+  function openExtractSplitModal(initTab) {
+    const ov = q('#vts-modal'); if (!ov) return;
+    const max = pdfToolState.pages.length;
+    let tab = initTab || 'extract'; // extract | ranges | suggest
+    let rangeSpec = `1-${max}`;
+    let splitSpec = max >= 2 ? `1-${Math.ceil(max / 2)}, ${Math.ceil(max / 2) + 1}-${max}` : '1';
+
+    const suggestSplitRanges = () => {
+      const starts = [1];
+      pdfToolState.pages.forEach((p, i) => {
+        if (i === 0) return;
+        const txt = p.ocrText || '';
+        if (/CỘNG HÒA XÃ HỘI CHỦ NGHĨA|UBND THÀNH PHỐ|SỞ KHOA HỌC|QUYẾT ĐỊNH|THÔNG BÁO|KẾ HOẠCH/i.test(txt)) {
+          starts.push(i + 1);
+        }
+      });
+      if (starts.length <= 1) return `1-${max}`;
+      const ranges = [];
+      for (let i = 0; i < starts.length; i++) {
+        const a = starts[i];
+        const b = i + 1 < starts.length ? starts[i + 1] - 1 : max;
+        ranges.push(a === b ? `${a}` : `${a}-${b}`);
+      }
+      return ranges.join(', ');
+    };
+
+    const draw = () => {
+      let summaryHtml = '';
+      if (tab === 'extract') {
+        let cnt = 0;
+        try { cnt = parsePageSelection(rangeSpec || `1-${max}`, max).length; } catch (_) { cnt = 0; }
+        summaryHtml = `<b>${cnt} trang → 1 tệp PDF</b><br><span class="mu" style="font-size:12px">Ghép các trang ${esc(rangeSpec || '…')} theo thứ tự trong tài liệu.</span>`;
+      } else {
+        const spec = tab === 'suggest' ? suggestSplitRanges() : splitSpec;
+        const groups = String(spec || '').split(/[,;]+/).map(s => s.trim()).filter(Boolean);
+        summaryHtml = `<b>${groups.length} phần → 1 gói .ZIP</b><br><span class="mu" style="font-size:12px">Mỗi khoảng (${esc(spec)}) xuất thành một tệp PDF riêng bên trong tệp nén ZIP.</span>`;
+      }
+
+      ov.innerHTML = `<div class="vts-dlg wide" style="max-width:680px" role="dialog" aria-modal="true">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+          <div>
+            <div style="font-size:11px;font-weight:800;letter-spacing:.05em;color:var(--mu)">— BỘ XỬ LÝ PDF · V2.0</div>
+            <h3 style="margin:4px 0 2px;font-size:20px">Trích xuất và tách PDF</h3>
+            <p class="mu" style="margin:0;font-size:13px">Nhập trang cần lấy, xem kết quả rồi xuất.</p>
+          </div>
+          <button type="button" class="btn" id="es-x">×</button>
+        </div>
+
+        <div class="pdf-seg3">
+          <button type="button" class="${tab === 'extract' ? 'on' : ''}" data-estab="extract"><b>Trích xuất trang</b><br><span class="mu" style="font-size:11px">Ghép thành 1 PDF</span></button>
+          <button type="button" class="${tab === 'ranges' ? 'on' : ''}" data-estab="ranges"><b>Tách theo khoảng</b><br><span class="mu" style="font-size:11px">Mỗi khoảng là 1 PDF</span></button>
+          <button type="button" class="${tab === 'suggest' ? 'on' : ''}" data-estab="suggest"><b>Tách hồ sơ</b><br><span class="mu" style="font-size:11px">Quét và đề xuất</span></button>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:6px">
+          <b>${max} trang trong bản làm việc</b>
+          <span class="mu">Số trang theo thứ tự đang hiển thị</span>
+        </div>
+
+        <label>${tab === 'extract' ? 'Trang cần trích xuất' : 'Các khoảng trang tách tệp (ngăn cách bằng dấu phẩy)'}</label>
+        <input id="es-inp" value="${at(tab === 'extract' ? rangeSpec : tab === 'suggest' ? suggestSplitRanges() : splitSpec)}" placeholder="VD: 1-5 hoặc 1,3,5,7,9">
+
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center">
+          <span class="mu" style="font-size:12px">Ví dụ:</span>
+          <button type="button" class="btn" id="es-ex1" style="padding:3px 9px;font-size:12px">1-${Math.min(5, max)}</button>
+          <button type="button" class="btn" id="es-ex2" style="padding:3px 9px;font-size:12px">1,3,5</button>
+          <button type="button" class="btn" id="es-all" style="padding:3px 9px;font-size:12px">Tất cả trang</button>
+        </div>
+
+        <p class="mu" style="font-size:12px;margin:10px 0">Dấu gạch ngang lấy một khoảng; dấu phẩy chọn thêm trang hoặc phân tách các phần.</p>
+        <div class="it ok" id="es-sum" style="margin:0">${summaryHtml}</div>
+
+        <div class="bar" style="margin-top:16px;justify-content:flex-end">
+          <button type="button" class="btn" id="es-no">Hủy</button>
+          <button type="button" class="btn p" id="es-go">${tab === 'extract' ? 'Trích xuất PDF' : 'Tách PDF (.ZIP)'}</button>
+        </div>
+      </div>`;
+
+      const close = () => { ov.classList.remove('on'); ov.setAttribute('aria-hidden', 'true'); ov.innerHTML = ''; };
+      q('#es-x').onclick = close; q('#es-no').onclick = close;
+      ov.onclick = e => { if (e.target === ov) close(); };
+      qa('[data-estab]').forEach(b => b.onclick = () => { tab = b.dataset.estab; draw(); });
+
+      q('#es-inp').oninput = e => {
+        if (tab === 'extract') rangeSpec = e.target.value;
+        else splitSpec = e.target.value;
+      };
+      q('#es-ex1').onclick = () => { const v = `1-${Math.min(5, max)}`; if (tab === 'extract') rangeSpec = v; else splitSpec = v; draw(); };
+      q('#es-ex2').onclick = () => { const v = max >= 5 ? '1,3,5' : '1'; if (tab === 'extract') rangeSpec = v; else splitSpec = v; draw(); };
+      q('#es-all').onclick = () => { const v = `1-${max}`; if (tab === 'extract') rangeSpec = v; else splitSpec = v; draw(); };
+
+      q('#es-go').onclick = async () => {
+        const btn = q('#es-go');
+        btn.disabled = true; btn.textContent = 'Đang xử lý...';
+        try {
+          const stem = (pdfToolState.sources[0]?.name || 'tai-lieu').replace(/\.pdf$/i, '');
+          const rawSpec = q('#es-inp').value.trim() || `1-${max}`;
+          if (tab === 'extract') {
+            const pNums = parsePageSelection(rawSpec, max);
+            const sub = pNums.map(n => pdfToolState.pages[n - 1]).filter(Boolean);
+            const bytes = await buildWorkspacePdfBytes(sub, false);
+            downloadBlob(new Blob([bytes], { type: 'application/pdf' }), `${stem}-trich-xuat.pdf`);
+            msg(`Đã trích xuất ${sub.length} trang thành tệp PDF.`);
+          } else {
+            const Zip = await ensureJSZip();
+            const zip = new Zip();
+            const groups = rawSpec.split(/[,;]+/).map(s => s.trim()).filter(Boolean);
+            for (let i = 0; i < groups.length; i++) {
+              const pNums = parsePageSelection(groups[i], max);
+              const sub = pNums.map(n => pdfToolState.pages[n - 1]).filter(Boolean);
+              if (!sub.length) continue;
+              const bytes = await buildWorkspacePdfBytes(sub, false);
+              zip.file(`${stem}-phan-${i + 1}.pdf`, bytes);
+            }
+            const zBlob = await zip.generateAsync({ type: 'blob' });
+            downloadBlob(zBlob, `${stem}-tach-ho-so.zip`);
+            msg(`Đã tách thành ${groups.length} tệp PDF trong gói .ZIP.`);
+          }
+          close();
+        } catch (e) {
+          msg('Lỗi tách trang: ' + (e.message || e));
+          btn.disabled = false; btn.textContent = tab === 'extract' ? 'Trích xuất PDF' : 'Tách PDF (.ZIP)';
+        }
+      };
+    };
+    ov.classList.add('on'); ov.setAttribute('aria-hidden', 'false'); draw();
+  }
+
   /* ========================================================================
-   * PHẦN 4: CÀI ĐẶT ỨNG DỤNG LÊN THIẾT BỊ (PWA), OFFLINE & HƯỚNG DẪN .EXE
+   * PHẦN 4: MENU HEADER GỌN GÀNG, CÀI ĐẶT OFFLINE & CẬP NHẬT BẢN MÁY TÍNH
    * ======================================================================== */
   let deferredInstallPrompt = null;
   const isStandalone = () =>
@@ -1475,7 +2572,7 @@
     const alreadyDesktopApp = isStandalone() || isOfflineDesktopRunner();
     const guideBtn = q('#vts-app-guide');
     if (guideBtn) {
-      guideBtn.style.display = alreadyDesktopApp ? 'none' : 'inline-flex';
+      guideBtn.style.display = alreadyDesktopApp ? 'none' : 'flex';
     }
     const instBtn = q('#vts-install-btn');
     if (instBtn) {
@@ -1483,10 +2580,134 @@
       if (alreadyDesktopApp) {
         instBtn.style.display = 'none';
       } else if (deferredInstallPrompt || isIos) {
-        instBtn.style.display = '';
+        instBtn.style.display = 'flex';
       }
     }
+    // Nút Cập nhật phần mềm CHỈ hiển thị trên giao diện cài đặt thành công trên máy tính / app độc lập
+    const updBtn = q('#vts-check-update');
+    if (updBtn) {
+      updBtn.style.display = alreadyDesktopApp ? 'flex' : 'none';
+    }
   }
+
+  // Consolidated Header Menu popover
+  (function bindHeaderMenu() {
+    const btn = q('#vts-app-menu-btn');
+    const pop = q('#vts-app-menu-pop');
+    const offBtn = q('#vts-app-offline-btn');
+    const updBtn = q('#vts-check-update');
+    if (btn && pop) {
+      btn.onclick = e => {
+        e.stopPropagation();
+        const isOpen = pop.classList.toggle('on');
+        btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      };
+      document.addEventListener('click', e => {
+        if (pop.classList.contains('on') && !pop.contains(e.target) && e.target !== btn) {
+          pop.classList.remove('on');
+          btn.setAttribute('aria-expanded', 'false');
+        }
+      });
+    }
+    if (offBtn) {
+      offBtn.onclick = () => {
+        if (pop) pop.classList.remove('on');
+        openAppInstallModal();
+      };
+    }
+    if (updBtn) {
+      updBtn.onclick = async () => {
+        if (pop) pop.classList.remove('on');
+        updBtn.disabled = true;
+        try {
+          const curMeta = q('meta[name="app-version"]')?.getAttribute('content') || '';
+          if (location.hostname === '127.0.0.1' && location.port === '8787') {
+            let remoteOrigin = '';
+            try {
+              const or = await fetch('/app-origin.json?t=' + Date.now(), { cache: 'no-store' });
+              if (or.ok) {
+                const od = await or.json();
+                remoteOrigin = (od && od.origin ? String(od.origin) : '').replace(/\/+$/, '');
+              }
+            } catch (_) {}
+            if (!remoteOrigin) {
+              msg('Không tìm thấy địa chỉ web gốc để đồng bộ. Hãy kết nối mạng và mở trang Tải & Cài bản Máy tính.');
+              return;
+            }
+            const vr = await fetch(remoteOrigin + '/version.json?t=' + Date.now(), { cache: 'no-store' });
+            if (!vr.ok) throw new Error('Không kết nối được máy chủ web.');
+            const vd = await vr.json();
+            if (vd && vd.v && curMeta && vd.v === curMeta) {
+              msg('Phần mềm trên máy tính của bạn đã đồng bộ phiên bản mới nhất.');
+              return;
+            }
+            msg('Đang tải và đồng bộ bản cập nhật mới về máy tính...');
+            const up = await fetch('/__local_update', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ origin: remoteOrigin })
+            });
+            if (up.ok) {
+              const res = await up.json().catch(() => ({}));
+              if (res && res.ok) {
+                msg('Đã cập nhật đồng bộ với bản Web — đang khởi động lại...');
+                setTimeout(() => location.reload(), 700);
+                return;
+              }
+            }
+            msg('Đã có bản mới trên Web. Hãy mở ' + remoteOrigin + '/cai-dat.html để tải lại bộ cài nếu cần.');
+            return;
+          }
+
+          const r = await fetch('/version.json?t=' + Date.now(), { cache: 'no-store' });
+          if (r.ok) {
+            const d = await r.json();
+            if (d && d.v && curMeta && d.v !== curMeta) {
+              if ('caches' in window) {
+                const ks = await caches.keys();
+                await Promise.all(ks.filter(k => k.startsWith('vts-shell-')).map(k => caches.delete(k)));
+              }
+              if ('serviceWorker' in navigator) {
+                const reg = await navigator.serviceWorker.getRegistration();
+                if (reg) {
+                  await reg.update();
+                  if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+                }
+              }
+              msg('Đã tìm thấy bản cập nhật mới — đang tải lại phần mềm...');
+              setTimeout(() => location.replace(location.pathname + '?_v=' + encodeURIComponent(d.v) + location.hash), 600);
+              return;
+            }
+          }
+          if ('serviceWorker' in navigator) {
+            const reg = await navigator.serviceWorker.getRegistration();
+            if (reg) {
+              await reg.update();
+              if (reg.waiting) {
+                reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+                msg('Đang kích hoạt bản cập nhật mới...');
+                setTimeout(() => location.reload(), 600);
+                return;
+              }
+            }
+          }
+          msg('Phần mềm trên máy tính của bạn đang ở phiên bản mới nhất.');
+        } catch (_) {
+          msg('Không kiểm tra được máy chủ cập nhật lúc này. Hãy kiểm tra kết nối Internet và thử lại.');
+        } finally {
+          updBtn.disabled = false;
+        }
+      };
+    }
+
+    const wlcMenuBtn = q('#vts-open-welcome');
+    if (wlcMenuBtn) {
+      wlcMenuBtn.onclick = () => {
+        if (pop) pop.classList.remove('on');
+        openWelcomeModal(true);
+      };
+    }
+  })();
 
   function openAppInstallModal() {
     const ov = q('#vts-modal');
@@ -1496,25 +2717,25 @@
 
     ov.innerHTML = `<div class="vts-dlg wide" role="dialog" aria-modal="true">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
-        <h3 style="margin:0">Thêm vào màn hình chính từ trình duyệt &amp; Chạy Offline</h3>
+        <h3 style="margin:0">Cài đặt lên máy tính &amp; Chế độ Offline</h3>
         <button type="button" class="btn" id="pwa-close">Đóng</button>
       </div>
 
       <div class="it ok" style="margin:0 0 10px">
-        <b>1. Thêm lối tắt vào màn hình chính từ trình duyệt web (không phải file .exe)</b><br>
+        <b>1. Cài làm ứng dụng cửa sổ riêng từ trình duyệt (1 chạm, tự cập nhật)</b><br>
         ${standalone
-          ? '<span style="color:var(--ok)">✓ Bạn đang mở Văn thư số ở chế độ ứng dụng riêng trên thiết bị.</span>'
+          ? '<span style="color:var(--ok)">✓ Bạn đang mở Văn thư số ở chế độ ứng dụng độc lập trên thiết bị.</span>'
           : isIos
             ? 'Trên iPhone/iPad (Safari): nhấn nút <b>Chia sẻ (Share ⬆)</b> → chọn <b>Thêm vào MH chính (Add to Home Screen)</b>.'
-            : 'Trên máy tính (Microsoft Edge / Google Chrome) hoặc Android: thao tác này giúp tạo lối tắt mở nhanh như một cửa sổ riêng từ trình duyệt (Edge: <i>Menu ⋯ → Apps → Install this site as an app</i>).'
+            : 'Trên máy tính (Microsoft Edge / Google Chrome): cài nhanh để có biểu tượng ngoài Desktop và mở như phần mềm độc lập, luôn tự đồng bộ giao diện mới nhất với bản Web.'
         }
-        ${!standalone && deferredInstallPrompt ? '<div style="margin-top:8px"><button type="button" class="btn p" id="pwa-trigger-prompt">⬇ Thêm vào màn hình chính</button></div>' : ''}
+        ${!standalone && deferredInstallPrompt ? '<div style="margin-top:8px"><button type="button" class="btn p" id="pwa-trigger-prompt">⬇ Cài đặt ngay lên máy tính</button></div>' : ''}
       </div>
 
       <div class="it ok" style="margin:0 0 10px">
-        <b>2. Sử dụng Offline trên máy tính</b><br>
-        • <b>Các chức năng xử lý cục bộ trên máy:</b> Soạn thảo, Xem trước, Rà soát NĐ 30/2020/NĐ-CP &amp; HD 05-HD/VPTW, Lưu lịch sử, Xuất file Word (<code>.docx</code>), Đổi tên hàng loạt &amp; Công cụ PDF.<br>
-        • Nếu muốn tải trọn bộ về thư mục trên Windows để mở bằng tệp <code>.bat</code> khi không có Internet, hãy mở mục <a href="/cai-dat.html"><b>Tải &amp; Cài bản Máy tính</b></a>.<br>
+        <b>2. Cài đặt trọn bộ Offline lên Windows (dùng cả khi không có Internet)</b><br>
+        • <b>Xử lý cục bộ 100%:</b> Soạn thảo, Rà soát NĐ 30/2020 &amp; HD 05, Xuất Word (<code>.docx</code>), Đổi tên hàng loạt &amp; Công cụ PDF.<br>
+        • Tải bộ cài đặt tại mục <a href="/cai-dat.html"><b>Tải &amp; Cài bản Máy tính</b></a>, chạy cài đặt 1 lần duy nhất để tạo biểu tượng <b>Văn thư số Đà Nẵng</b> trên Desktop (những lần sau mở thẳng bằng biểu tượng, không cần bấm file <code>.bat</code>).<br>
         <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
           <button type="button" class="btn" id="pwa-prefetch-offline">⬇ Lưu sẵn thư viện (.docx, PDF) vào bộ nhớ trình duyệt</button>
           <span id="pwa-prefetch-msg" class="mu" style="font-size:12px"></span>
@@ -1606,92 +2827,75 @@
   updateNetworkAndInstallUI();
 
   /* ========================================================================
-   * PHẦN 5: TRANG CHỦ GIỚI THIỆU TỔNG QUAN WEBSITE
+   * PHẦN 5: HỘP THOẠI GIỚI THIỆU TỰ BẬT KHI MỚI TRUY CẬP (WEB & APP)
    * ======================================================================== */
-  function renderHomeTab() {
-    const el = q('#home');
-    if (!el) return;
+  function openWelcomeModal(force) {
+    const ov = q('#vts-modal');
+    if (!ov) return;
+    if (!force && ov.classList.contains('on')) return;
+    const isAppMode = isStandalone() || isOfflineDesktopRunner();
 
-    el.innerHTML = `<div class="vts-home-wrap">
-      <div class="vts-hero">
-        <div style="flex:1;min-width:0">
-          <div class="vts-hero-eyebrow">TỰ ĐỘNG NHẬN DIỆN · VĂN BẢN HÀNH CHÍNH NĐ 30/2020/NĐ-CP VÀ VĂN BẢN CỦA ĐẢNG HD 05-HD/VPTW</div>
-          <div class="vts-hero-meta">
-            <span class="vts-hero-pill"><span class="vts-hero-dot"></span> VĂN THƯ SỐ THÀNH PHỐ ĐÀ NẴNG</span>
-            <span style="font-size:12.5px;font-weight:600;opacity:.85">Hệ thống hỗ trợ soạn thảo, chuẩn hóa thể thức &amp; xử lý hồ sơ điện tử</span>
-          </div>
-          <h2>Tổng quan về hệ thống Văn thư số</h2>
-          <p>Website hỗ trợ cán bộ, công chức, viên chức soạn thảo văn bản đúng thể thức quy định, kiểm tra chính tả – định dạng, đặt tên tệp lưu trữ thống nhất và xử lý tài liệu PDF ngay trên trình duyệt mà không cần cài đặt phức tạp.</p>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px">
-            <span class="tag">🛡 Xử lý cục bộ trên trình duyệt</span>
-            <span class="tag">📄 Xuất tệp Word (.docx) chuẩn trình ký</span>
-            <span class="tag">🔒 Không lưu mật khẩu/tệp nội bộ lên máy chủ</span>
+    ov.innerHTML = `<div class="vts-wlc-dlg" role="dialog" aria-modal="true" aria-label="Giới thiệu Văn thư số thành phố Đà Nẵng">
+      <div class="vts-wlc-top">
+        <div class="vts-wlc-photo">
+          <img src="/icons/welcome-hero.jpg" alt="Văn thư số thành phố Đà Nẵng">
+          <div style="position:absolute;inset:auto 0 0 0;padding:18px;background:linear-gradient(180deg,transparent,rgba(8,21,44,.9));color:#fff">
+            <span class="vts-hero-pill" style="margin-bottom:6px"><span class="vts-hero-dot"></span> ${isAppMode ? 'PHIÊN BẢN ỨNG DỤNG MÁY TÍNH' : 'PHIÊN BẢN WEB TRỰC TUYẾN'}</span>
+            <div style="font-size:15px;font-weight:800;line-height:1.3">Văn thư số thành phố Đà Nẵng</div>
+            <div style="font-size:12px;opacity:.88">Chuẩn NĐ 30/2020/NĐ-CP &amp; HD 05-HD/VPTW</div>
           </div>
         </div>
-        <div style="flex:none;width:210px;border-radius:14px;overflow:hidden;border:1px solid rgba(180,83,9,.22);box-shadow:0 8px 24px rgba(15,23,42,.12)" class="vts-hero-art-photo">
-          <img src="/icons/welcome-hero.jpg" alt="Văn thư số thành phố Đà Nẵng" style="width:100%;height:160px;object-fit:cover;display:block">
-        </div>
-      </div>
+        <div class="vts-wlc-body">
+          <button type="button" class="vts-wlc-close" id="vts-wlc-x" title="Đóng">×</button>
+          <div class="vts-hero-eyebrow" style="margin-bottom:0">CHÀO MỪNG ĐẾN VỚI HỆ THỐNG</div>
+          <h2 style="margin:0;font-size:21px;line-height:1.25">Soạn thảo, rà soát thể thức &amp; xử lý hồ sơ điện tử</h2>
+          <p class="mu" style="margin:0;font-size:13px;line-height:1.5">Hỗ trợ cán bộ, công chức, viên chức soạn thảo văn bản đúng thể thức quy định, rà soát lỗi chính tả – định dạng, đặt tên tệp lưu trữ thống nhất và xử lý PDF ngay trên thiết bị.</p>
 
-      <div>
-        <b style="font-size:15.5px">Giới thiệu tổng quan các phân hệ chức năng trên website</b>
-        <p class="mu" style="margin:4px 0 0;font-size:13px">Bạn có thể chọn trực tiếp từng mục trên thanh điều hướng phía trên hoặc bấm vào thẻ tương ứng bên dưới để làm việc:</p>
-      </div>
+          <div class="vts-wlc-feat">
+            <div class="vts-wlc-ico" style="background:rgba(30,58,138,.12);color:var(--pr)">📝</div>
+            <div><b style="font-size:13.5px">Soạn thảo &amp; Rà soát thể thức thông minh</b><div class="mu" style="font-size:12px">Tự căn chỉnh Quốc hiệu, Phiếu trình, xuất <code>.docx</code> chuẩn và rà soát chấm điểm theo NĐ 30 / HD 05.</div></div>
+          </div>
+          <div class="vts-wlc-feat">
+            <div class="vts-wlc-ico" style="background:rgba(234,88,12,.12);color:#ea580c">📑</div>
+            <div><b style="font-size:13.5px">Bộ Công cụ PDF v2.0 &amp; Chuyển ảnh sang PDF</b><div class="mu" style="font-size:12px">Chèn vị trí, tách trang, nén tối ưu, đặt mật khẩu AES-256, gắn nhận diện DDIF &amp; quét OCR.</div></div>
+          </div>
+          <div class="vts-wlc-feat">
+            <div class="vts-wlc-ico" style="background:rgba(21,128,61,.12);color:var(--ok)">📚</div>
+            <div><b style="font-size:13.5px">Tổng hợp theo nguồn tài liệu &amp; Quy chuẩn văn bản</b><div class="mu" style="font-size:12px">AI đọc bám sát nguồn tài liệu do bạn cung cấp và tra cứu nhanh các quy chuẩn trình bày văn bản.</div></div>
+          </div>
 
-      <div class="vts-tool-row two">
-        <div class="vts-tcard" data-go-tab="soan">
-          <div class="vts-tcard-vis" style="min-height:92px">
-            <span class="vts-tcard-tag">PHÂN HỆ 1 · SOẠN THẢO &amp; XUẤT .DOCX</span>
-            <div style="font-size:13px;opacity:.92;margin-top:6px">Áp dụng song song Khối Chính quyền (NĐ 30/2020/NĐ-CP) &amp; Khối Đảng (HD 05-HD/VPTW).</div>
-          </div>
-          <div class="vts-tcard-body">
-            <div class="vts-tcard-hd"><span>1. Soạn thảo &amp; Xem trước trang A4</span><span>↗</span></div>
-            <div class="vts-tcard-sub">Chọn mẫu văn bản, điền thông tin cơ quan – người ký – nơi nhận, tự căn Quốc hiệu, gạch chân, lùi đầu dòng và xuất thẳng ra tệp Word (<code>.docx</code>) hoặc in PDF.</div>
-          </div>
-        </div>
-
-        <div class="vts-tcard" data-go-tab="opt">
-          <div class="vts-tcard-vis" style="min-height:92px">
-            <span class="vts-tcard-tag">PHÂN HỆ 2 &amp; 6 · RÀ SOÁT &amp; TỐI ƯU FILE</span>
-            <div style="font-size:13px;opacity:.92;margin-top:6px">Đối chiếu lỗi thể thức, chính tả văn thư, giãn đoạn – lề trang và hỗ trợ sửa hàng loạt.</div>
-          </div>
-          <div class="vts-tcard-body">
-            <div class="vts-tcard-hd"><span>2. Rà soát thể thức &amp; Tối ưu tệp tải lên</span><span>↗</span></div>
-            <div class="vts-tcard-sub">Kiểm tra văn bản dán vào hoặc phân tích cấu trúc tệp <code>.docx</code>, <code>.pdf</code>, ảnh scan (OCR cục bộ), gợi ý hoàn thiện câu từ và lưu hồ sơ định dạng cá nhân.</div>
-          </div>
-        </div>
-
-        <div class="vts-tcard" data-go-tab="batch">
-          <div class="vts-tcard-vis" style="min-height:92px">
-            <span class="vts-tcard-tag">PHÂN HỆ 8 &amp; 9 · HỒ SƠ HÀNG LOẠT &amp; PDF</span>
-            <div style="font-size:13px;opacity:.92;margin-top:6px">Chuẩn hóa tên tệp lưu trữ thống nhất theo ngày – số hiệu – trích yếu &amp; xử lý PDF.</div>
-          </div>
-          <div class="vts-tcard-body">
-            <div class="vts-tcard-hd"><span>3. Đổi tên hàng loạt &amp; Bộ công cụ PDF</span><span>↗</span></div>
-            <div class="vts-tcard-sub">Tự trích xuất ngày, số ký hiệu, trích yếu từ nhiều tệp để đặt tên đồng bộ và tải về dạng <code>.ZIP</code>; hỗ trợ nén, ghép, tách trang, xoay chiều &amp; lọc trang trắng PDF.</div>
-          </div>
-        </div>
-
-        <div class="vts-tcard" data-go-tab="cf">
-          <div class="vts-tcard-vis" style="min-height:92px">
-            <span class="vts-tcard-tag">PHÂN HỆ 3, 4 &amp; 5 · TRA CỨU, LỊCH SỬ &amp; CẤU HÌNH</span>
-            <div style="font-size:13px;opacity:.92;margin-top:6px">Lưu trữ cục bộ trên máy cá nhân, đồng bộ cấu hình JSON và sao lưu mã hóa AES-256.</div>
-          </div>
-          <div class="vts-tcard-body">
-            <div class="vts-tcard-hd"><span>4. Tra cứu quy chuẩn, Lịch sử &amp; Cấu hình đơn vị</span><span>↗</span></div>
-            <div class="vts-tcard-sub">Tra cứu nhanh quy định thể thức, quản lý các bản lưu theo thư mục, thiết lập tên cơ quan – danh bạ lãnh đạo và xuất/nhập cấu hình giữa các máy trong đơn vị.</div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px">
+            <button type="button" class="vts-cta-orange" data-wlc-tab="soan">Bắt đầu Soạn thảo →</button>
+            <button type="button" class="btn" data-wlc-tab="ra">Rà soát</button>
+            <button type="button" class="btn" data-wlc-tab="pdf-tools">Công cụ PDF</button>
+            <button type="button" class="btn" data-wlc-tab="tra">Quy chuẩn văn bản</button>
           </div>
         </div>
       </div>
-
-      <div class="it ok" style="margin:0;line-height:1.6">
-        <b>Lưu ý an toàn &amp; bảo mật thông tin:</b> Mọi thao tác soạn thảo, xuất <code>.docx</code>, đổi tên tệp và xử lý PDF đều chạy trực tiếp trên trình duyệt của bạn. Website không lưu trữ văn bản mật trên máy chủ ngoài; người dùng có thể bật <b>Chế độ riêng tư</b> ở thanh công cụ phía trên để tự động xóa mọi bản nháp sau khi đóng phiên làm việc.
+      <div class="vts-wlc-foot">
+        <div><b>🔒 An toàn cục bộ</b><br><span class="mu">Tài liệu xử lý trực tiếp trên máy bạn</span></div>
+        <div><b>⚖ Song song 2 khối</b><br><span class="mu">Chính quyền (NĐ 30) &amp; Khối Đảng (HD 05)</span></div>
+        <div><b>🔄 Đồng bộ Web &amp; App</b><br><span class="mu">Giao diện &amp; tính năng thống nhất 100%</span></div>
       </div>
     </div>`;
 
-    qa('#home [data-go-tab]').forEach(card => {
-      card.onclick = () => {
-        const t = card.dataset.goTab;
+    ov.classList.add('on');
+    ov.setAttribute('aria-hidden', 'false');
+    const close = () => {
+      try { sessionStorage.setItem('vts_wlc_seen', '1'); } catch (_) {}
+      document.removeEventListener('keydown', onEsc);
+      ov.classList.remove('on');
+      ov.setAttribute('aria-hidden', 'true');
+      ov.innerHTML = '';
+    };
+    const onEsc = e => { if (e.key === 'Escape') close(); };
+    document.addEventListener('keydown', onEsc);
+    q('#vts-wlc-x').onclick = close;
+    ov.onclick = e => { if (e.target === ov) close(); };
+    qa('[data-wlc-tab]').forEach(btn => {
+      btn.onclick = () => {
+        const t = btn.dataset.wlcTab;
+        close();
         nav(t);
         if (t === 'batch') renderBatchTab();
         if (t === 'pdf-tools') renderPdfTab();
@@ -1704,20 +2908,26 @@
    * ======================================================================== */
   qa('#nav button').forEach(b => {
     b.addEventListener('click', () => {
-      if (b.dataset.t === 'home') renderHomeTab();
       if (b.dataset.t === 'batch') renderBatchTab();
       if (b.dataset.t === 'pdf-tools') renderPdfTab();
     });
   });
 
-  renderHomeTab();
   renderBatchTab();
   renderPdfTab();
+
+  try {
+    if (!sessionStorage.getItem('vts_wlc_seen')) {
+      setTimeout(() => openWelcomeModal(false), 120);
+    }
+  } catch (_) {
+    setTimeout(() => openWelcomeModal(false), 120);
+  }
 
   window.VtsTools = {
     openOcrModal,
     openAppInstallModal,
-    renderHomeTab,
+    openWelcomeModal,
     renderBatchTab,
     renderPdfTab
   };

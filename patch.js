@@ -41,9 +41,14 @@ const st=document.createElement('style');st.textContent=`#toast{top:50%!importan
 .ra-out-idx{flex:none;width:22px;height:22px;border-radius:6px;background:var(--cd);border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
 .ra-out-item.warn .ra-out-idx{background:#fef3c7;color:#b45309;border-color:#f59e0b}
 .ra-out-item.err .ra-out-idx{background:#fee2e2;color:#b91c1c;border-color:#ef4444}
-.ra-paper-vp{background:#dfe4ed;border:1px solid var(--bd);border-radius:12px;padding:12px;overflow:auto;max-height:660px;min-height:360px}
+.ra-paper-vp{background:#dfe4ed;border:1px solid var(--bd);border-radius:12px;padding:12px;overflow:auto;max-height:680px;min-height:360px}
 :root[data-theme="dark"] .ra-paper-vp{background:#0b101b}
-.ra-a4-frame{background:#fff;color:#000;width:210mm;min-height:260mm;padding:20mm 20mm 20mm 30mm;font:14pt/1.15 "Times New Roman",Times,serif;box-shadow:0 4px 18px rgba(0,0,0,.18);transform-origin:top left;margin:0 auto}
+.ra-a4-stage{margin:0 auto;position:relative}
+.ra-a4-frame{background:#fff;color:#000;width:210mm;min-width:210mm;min-height:260mm;padding:20mm 20mm 20mm 30mm;font:14pt/1.0 "Times New Roman",Times,serif;box-shadow:0 4px 18px rgba(0,0,0,.18);transform-origin:top left;margin:0}
+.ra-a4-frame .hd{display:grid;grid-template-columns:minmax(0,4121fr) minmax(0,4950fr);gap:0;text-align:center;font-size:13pt;line-height:1.0}
+.ra-a4-frame .hd>div{min-width:0}
+.ra-a4-frame p{margin:0;text-align:justify;line-height:1.0}
+.ra-a4-frame .ln{border-top:1px solid #000;width:40%;margin:2pt auto}
 .ra-ftabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}
 .ra-ftab{border:1px solid var(--bd);background:var(--bg);color:var(--tx);padding:6px 8px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;text-align:center}
 .ra-ftab.on{background:#fff7ed;border-color:#f97316;color:#c2410c}
@@ -54,7 +59,9 @@ const st=document.createElement('style');st.textContent=`#toast{top:50%!importan
 .ra-det-box{border:1px solid var(--bd);border-radius:10px;padding:11px;background:var(--bg);font-size:12.5px;line-height:1.5}
 .ra-det-box h4{margin:4px 0 8px;font-size:14.5px;color:var(--tx)}
 .ra-det-sec{margin-top:8px;padding-top:8px;border-top:1px dashed var(--bd)}
-.ra-exp-bar{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.ra-exp-bar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.ra-exp-bar .btn{width:100%;text-align:center;white-space:nowrap;padding:8px 10px}
+#ra-exp-docx{grid-column:1 / -1;display:flex;align-items:center;justify-content:center;gap:6px}
 .ra-scan-card{display:grid;grid-template-columns:220px minmax(0,1fr);width:min(760px,95vw);border-radius:18px;overflow:hidden;background:#162032;color:#f1f5f9;box-shadow:0 24px 64px rgba(0,0,0,.5);border:1px solid rgba(148,163,184,.22)}
 @media(max-width:680px){.ra-scan-card{grid-template-columns:minmax(0,1fr)}}
 .ra-scan-vis{background:radial-gradient(circle at 50% 45%,#22324d 0%,#121a2a 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;gap:14px;position:relative}
@@ -101,7 +108,7 @@ document.head.appendChild(st);
 /* ---------- Đổi tên ---------- */
 document.title='Văn thư số thành phố Đà Nẵng';
 q('header h1').textContent='Văn thư số thành phố Đà Nẵng';
-q('#m-nn').textContent='Khối Chính quyền – NĐ 30/2020';
+q('#m-nn').textContent='Khối Chính quyền – NĐ 30/2020/NĐ-CP';
 KB.forEach(k=>{k[0]=k[0].replace(/Nhà nước/g,'Chính quyền');k[1]=k[1].replace(/([Kk])hối Nhà nước/g,'$1hối Chính quyền')});
 
 /* ---------- Thông báo giữa màn hình ---------- */
@@ -157,7 +164,7 @@ const _v=vis;vis=function(){_v();
 const rsByMode={nn:{rs:'',res:''},dang:{rs:'',res:''}};
 const _sm=setMode;setMode=function(m){const prev=mode,ch=m!=prev;
  if(ch&&q('#rs')){rsByMode[prev]={rs:q('#rs').value,res:q('#res')?q('#res').innerHTML:''}}
- _sm(m);$('#mtag').textContent=m=='nn'?'Khối Chính quyền – NĐ 30/2020':'Khối Đảng – HD 05-HD/VPTW';fillLead();
+ _sm(m);$('#mtag').textContent=m=='nn'?'Khối Chính quyền – NĐ 30/2020/NĐ-CP':'Khối Đảng – HD 05-HD/VPTW';fillLead();
  if(typeof syncSoanOrg==='function')syncSoanOrg();
  if(ch){
   if(q('#rs')){const st=rsByMode[m]||{rs:'',res:''};q('#rs').value=st.rs;if(q('#res'))q('#res').innerHTML=st.res}
@@ -687,11 +694,11 @@ function fillPtPickers(){
  setSel('#pt-pick-nt','— Chọn nhanh Người trình —',[
   ...groupByDept(spFilled,x=>`${x.name} (${x.role||'Chuyên viên'})`,x=>({name:x.name,role:x.role||'Chuyên viên',dept:x.dept})),
   ...(dpFilled.length?[{title:'Trưởng / Phó phòng',items:dpFilled.map(x=>({label:`${x.name} (${x.role} – ${x.dept})`,val:{name:x.name,role:x.role||'Trưởng phòng',dept:x.dept}}))}]:[])
- ],'Chưa có tên chuyên viên – nhập ở tab 4. Cấu hình đơn vị');
+ ],'Chưa có tên chuyên viên – nhập ở tab Cấu hình đơn vị');
 
  setSel('#pt-pick-ldp','— Chọn nhanh Lãnh đạo phòng —',
   groupByDept(dpFilled,x=>`${x.role} – ${x.name}`,x=>({name:x.name,role:x.role,dept:x.dept})),
- 'Chưa có tên Trưởng/Phó phòng – nhập ở tab 4. Cấu hình đơn vị');
+ 'Chưa có tên Trưởng/Phó phòng – nhập ở tab Cấu hình đơn vị');
 
  setSel('#pt-pick-dvn','— Chọn nhanh phòng trình —',[
   {title:'Các phòng thuộc Trung tâm',items:rooms.map(r=>({label:r,val:r}))}
@@ -703,11 +710,11 @@ function fillPtPickers(){
 
  setSel('#pt-pick-gd','— Chọn nhanh Giám đốc Trung tâm —',[
   {title:'Giám đốc Trung tâm',items:ttGd.map(x=>({label:`${x.role} – ${x.name}`,val:x.name}))}
- ],'Chưa có tên Giám đốc Trung tâm – nhập ở tab 4. Cấu hình đơn vị');
+ ],'Chưa có tên Giám đốc Trung tâm – nhập ở tab Cấu hình đơn vị');
 
  setSel('#pt-pick-pgd','+ Chọn nhanh Phó Giám đốc Trung tâm',[
   {title:'Phó Giám đốc Trung tâm',items:ttPgd.map(x=>({label:`${x.role} – ${x.name}`,val:x.name}))}
- ],'Chưa có tên Phó Giám đốc Trung tâm – nhập ở tab 4. Cấu hình đơn vị');
+ ],'Chưa có tên Phó Giám đốc Trung tâm – nhập ở tab Cấu hình đơn vị');
 
  setSel('#pt-pick-soph','+ Thêm phòng thuộc Sở',[
   {title:'Các phòng thuộc Sở KH&CN',items:soRooms.map(x=>({label:x.name+(x.head?' ('+x.head+')':''),val:x.name}))}
@@ -715,11 +722,11 @@ function fillPtPickers(){
 
  setSel('#pt-pick-sopgd','+ Chọn nhanh Phó Giám đốc Sở',[
   {title:'Phó Giám đốc Sở',items:soPgd.map(x=>({label:`${x.role} – ${x.name}`,val:x.name}))}
- ],'Chưa có tên Phó Giám đốc Sở – nhập ở tab 4. Cấu hình đơn vị');
+ ],'Chưa có tên Phó Giám đốc Sở – nhập ở tab Cấu hình đơn vị');
 
  setSel('#pt-pick-sogd','— Chọn nhanh Giám đốc Sở —',[
   {title:'Giám đốc Sở',items:soGd.map(x=>({label:`${x.role} – ${x.name}`,val:x.name}))}
- ],'Chưa có tên Giám đốc Sở – nhập ở tab 4. Cấu hình đơn vị');
+ ],'Chưa có tên Giám đốc Sở – nhập ở tab Cấu hình đơn vị');
 }
 
 const shortName=nm=>{const ps=String(nm||'').trim().split(/\s+/).filter(Boolean);return ps.length?ps[ps.length-1]:''};
@@ -793,7 +800,7 @@ if(_usetplOrig)$('#usetpl').onclick=()=>{_usetplOrig();if(kind()=='pt'){ensureDi
 fillPtPickers();syncSoanOrg();
 
 /* ---------- Quy chuẩn văn bản (Hình 14-15) và Lịch sử theo khối ---------- */
-let kbF='cq',kbKind='all',kbView='grid',kbSelId='kho-giay',hsF='cq',hsFolder='__all__';
+let kbF='cq',kbKind='all',kbView='grid',kbSelId='kho-giay',kbDetOpen=true,hsF='cq',hsFolder='__all__';
 function seg(target,get,set,fn){const d=document.createElement('div');d.className='bar blk';
  d.innerHTML=[['','Tất cả'],['cq','Khối Chính quyền'],['dang','Khối Đảng']].map(x=>`<button class="btn" data-f="${x[0]}">${x[1]}</button>`).join('');
  const mark=()=>[...d.children].forEach(b=>b.classList.toggle('on',b.dataset.f==get()));
@@ -809,7 +816,7 @@ const KB_RICH=[
   {num:'01',title:'Quốc hiệu',rows:[['Nội dung','CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM'],['Kiểu chữ','In hoa · cỡ 12–13 pt · chữ đứng, đậm'],['Vị trí','Ô bên phải phần đầu văn bản']],ref:'Phụ lục I · Phần II · Mục 1a'},
   {num:'02',title:'Tiêu ngữ',rows:[['Nội dung','Độc lập - Tự do - Hạnh phúc'],['Kiểu chữ','Chữ thường · cỡ 13–14 pt · chữ đứng, đậm'],['Đường kẻ dưới','Nét liền dài bằng độ dài dòng Tiêu ngữ']],ref:'Phụ lục I · Phần II · Mục 1b'}
  ]},
- {id:'co-quan',ico:'🏛',group:'cq',kind:'rule',title:'Tên cơ quan ban hành',short:'Ghi tên cơ quan đúng thẩm quyền; phân biệt kiểu chữ cơ quan chủ quản và ban hành.',law:'Nghị định 30/2020/NĐ-CP',date:'05/03/2020',sections:[
+ {id:'co-quan',ico:'🏛',group:'cq',kind:'rule',title:'Tên cơ quan ban hành',short:'Ghi tên cơ quan đúng thẩm quyền; phân biệt kiểu chữ của cơ quan chủ quản và cơ quan ban hành.',law:'Nghị định 30/2020/NĐ-CP',date:'05/03/2020',sections:[
   {num:'01',title:'Cơ quan chủ quản trực tiếp',rows:[['Kiểu chữ','In hoa · cỡ 12–13 pt · chữ đứng, không đậm'],['Ngắt dòng','Không tách cụm từ có nghĩa (VD: ĐỔI MỚI SÁNG TẠO)']],ref:'Phụ lục I · Phần II · Mục 2'},
   {num:'02',title:'Cơ quan, tổ chức ban hành',rows:[['Kiểu chữ','In hoa · cỡ 12–13 pt · chữ đứng, đậm'],['Đường kẻ dưới','Nét liền dài bằng 1/3 đến 1/2 độ dài dòng chữ, đặt cân đối']],ref:'Phụ lục I · Phần II · Mục 2'}
  ]},
@@ -824,16 +831,16 @@ const KB_RICH=[
   {num:'01',title:'Văn bản có tên loại (QĐ, KH, BC, TB, TTr…)',rows:[['Tên loại','In hoa · cỡ 13–14 pt · chữ đứng, đậm'],['Trích yếu','Chữ thường · cỡ 13–14 pt · đứng, đậm; không kết thúc dấu chấm'],['Đường kẻ dưới','Nét liền dài bằng 1/3 đến 1/2 độ dài dòng chữ']],ref:'Phụ lục I · Mục 5a'},
   {num:'02',title:'Công văn',rows:[['Tên loại','Không ghi tên loại'],['Trích yếu','Đặt dưới Số, ký hiệu; bắt đầu bằng “V/v …” · cỡ 12–13 pt · chữ đứng']],ref:'Phụ lục I · Mục 5b'}
  ]},
- {id:'noi-dung',ico:'📝',group:'cq',kind:'rule',title:'Nội dung & Căn cứ ban hành',short:'Trình bày lời văn, phần căn cứ và nội dung viện dẫn đúng quy cách.',law:'Nghị định 30/2020/NĐ-CP',date:'05/03/2020',sections:[
+ {id:'noi-dung',ico:'📝',group:'cq',kind:'rule',title:'Nội dung',short:'Trình bày lời văn, phần căn cứ và nội dung viện dẫn đúng quy cách.',law:'Nghị định 30/2020/NĐ-CP',date:'05/03/2020',sections:[
   {num:'01',title:'Đoạn văn & Căn cứ',rows:[['Thụt đầu dòng','1 cm hoặc 1,27 cm (thống nhất toàn văn bản)'],['Giãn đoạn & dòng','Khoảng cách đoạn tối thiểu 6 pt; giãn dòng đơn (1.0) – 1.5'],['Căn cứ (QĐ/NQ)','Chữ nghiêng; kết thúc bằng dấu chấm phẩy (;); dòng cuối dấu chấm (.)'],['Kết thúc nội dung','Phải kết thúc bằng ký hiệu “./.” trước phần ký']],ref:'Phụ lục I · Mục 6'}
  ]},
  {id:'cau-truc',ico:'📑',group:'cq',kind:'rule',title:'Cấu trúc văn bản',short:'Sắp xếp phần, chương, mục, điều, khoản, điểm theo thứ bậc dễ theo dõi.',law:'Nghị định 30/2020/NĐ-CP',date:'05/03/2020',sections:[
   {num:'01',title:'Thứ bậc đề mục',rows:[['Phần / Chương','Chữ đứng đậm, căn giữa (VD: Chương I + Tên chương)'],['Điều (QĐ/NQ/QC)','“Điều 1.” in đậm; tên điều viết ngay sau hoặc cùng dòng'],['Khoản / Điểm','1., 2. rồi đến a), b), c) hoặc mục I., 1., 1.1.']],ref:'Phụ lục I · Mục 6b'}
  ]},
- {id:'ky-vb',ico:'✍',group:'cq',kind:'rule',title:'Ký văn bản',short:'Chọn đúng quyền hạn ký và trình bày chức vụ, họ tên, chữ ký người có thẩm quyền.',law:'Nghị định 30/2020/NĐ-CP',date:'05/03/2020',sections:[
+ {id:'ky-vb',ico:'✍',group:'cq',kind:'rule',title:'Ký văn bản',short:'Chọn đúng quyền hạn ký và trình bày chức vụ, họ tên, chữ ký của người có thẩm quyền.',law:'Nghị định 30/2020/NĐ-CP',date:'05/03/2020',sections:[
   {num:'01',title:'Quyền hạn & chức vụ',rows:[['Quyền hạn ký','TM. (thay mặt), KT. (ký thay), TL. (thừa lệnh), TUQ. (thừa ủy quyền)'],['Chức vụ','In hoa · cỡ 13–14 pt · đứng, đậm'],['Họ và tên','Chữ thường · cỡ 13–14 pt · đứng, đậm (cách chức vụ khoảng 4–5 dòng)']],ref:'Phụ lục I · Mục 7'}
  ]},
- {id:'dau-vb',ico:'🛡',group:'both',kind:'rule',title:'Dấu và thông tin bổ sung',short:'Đặt dấu cơ quan, dấu khẩn và các thông tin bổ sung đúng vị trí.',law:'NĐ 30/2020 & HD 05-HD/VPTW',date:'2020–2026',sections:[
+ {id:'dau-vb',ico:'🛡',group:'both',kind:'rule',title:'Dấu và thông tin bổ sung',short:'Đặt dấu cơ quan, dấu khẩn và các thông tin bổ sung đúng vị trí, đúng trường hợp.',law:'NĐ 30/2020 & HD 05-HD/VPTW',date:'2020–2026',sections:[
   {num:'01',title:'Đóng dấu & chỉ dẫn',rows:[['Vị trí dấu','Trùm lên 1/3 chữ ký về phía bên trái (bản giấy) hoặc chữ ký số theo quy định'],['Mức độ khẩn','HỎA TỐC / THƯỢNG KHẨN / KHẨN (in hoa đậm, đặt góc trên phải/trái tùy khối)'],['Chính tả tên cơ quan','Chính quyền viết “Ủy”; Văn bản Đảng viết “Uỷ”']],ref:'Điều 33 NĐ 30/2020'}
  ]},
  {id:'noi-nhan',ico:'✉',group:'cq',kind:'rule',title:'Nơi nhận',short:'Ghi rõ người nhận, trình bày phần Kính gửi và danh sách Nơi nhận cuối văn bản.',law:'Nghị định 30/2020/NĐ-CP',date:'05/03/2020',sections:[
@@ -841,6 +848,18 @@ const KB_RICH=[
  ]},
  {id:'phu-luc',ico:'📎',group:'cq',kind:'rule',title:'Phụ lục và bản sao',short:'Trình bày phụ lục kèm theo và phân biệt yêu cầu của từng hình thức bản sao.',law:'Nghị định 30/2020/NĐ-CP',date:'05/03/2020',sections:[
   {num:'01',title:'Phụ lục văn bản',rows:[['Tiêu đề','“Phụ lục I” căn giữa, cỡ 14 pt đậm'],['Chỉ dẫn kèm theo','“(Kèm theo … số … ngày … tháng … năm … của …)” in nghiêng, căn giữa']],ref:'Phụ lục I · Phần III'}
+ ]},
+ {id:'viet-hoa',ico:'AT',group:'cq',kind:'rule',title:'Viết hoa',short:'Viết hoa đúng tên riêng, tên cơ quan và các trường hợp được quy định cụ thể.',law:'Nghị định 30/2020/NĐ-CP',date:'05/03/2020',sections:[
+  {num:'01',title:'Quy tắc viết hoa hành chính',rows:[['Đầu câu & sau dấu chấm','Viết hoa chữ cái đầu âm tiết thứ nhất của câu hoàn chỉnh'],['Tên cơ quan, tổ chức','Viết hoa chữ cái đầu các từ/cụm từ chỉ loại hình, chức năng, lĩnh vực (VD: Sở Khoa học và Công nghệ)'],['Chức vụ, học vị','Viết hoa khi gắn với tên cơ quan cụ thể hoặc mở đầu đoạn (VD: Giám đốc Trung tâm)']],ref:'Phụ lục II · NĐ 30/2020/NĐ-CP'}
+ ]},
+ {id:'dau-cau',ico:'🛡',group:'cq',kind:'rule',title:'Dấu câu thể thức',short:'Đối chiếu dấu phân cách và dấu kết thúc ở từng thành phần của văn bản.',law:'Nghị định 30/2020/NĐ-CP',date:'05/03/2020',sections:[
+  {num:'01',title:'Dấu phân cách bắt buộc',rows:[['Số & ký hiệu','Không có khoảng trắng hai bên dấu “/” và “-” (VD: Số: 12/KH-TTĐMST)'],['Căn cứ ban hành','Kết thúc dấu chấm phẩy (;); dòng “Theo đề nghị của …” kết thúc dấu chấm (.)'],['Kết thúc văn bản','Dấu chấm hết nội dung trước phần ký là “./.”'],['Nơi nhận cuối trang','Các dòng trên kết thúc “;”, dòng cuối “Lưu: VT, …” kết thúc dấu chấm “.”']],ref:'Phụ lục I · NĐ 30/2020/NĐ-CP'}
+ ]},
+ {id:'soan-thao-vb',ico:'📄',group:'cq',kind:'rule',title:'Soạn thảo văn bản',short:'Xác định loại văn bản, chuẩn bị nội dung và phân công trách nhiệm trước khi trình ký.',law:'Nghị định 30/2020/NĐ-CP',date:'05/03/2020',sections:[
+  {num:'01',title:'Quy trình chuẩn bị dự thảo',rows:[['Xác định thẩm quyền','Chọn đúng tên loại (QĐ, KH, BC, TB, TTr, CV…) phù hợp nội dung công việc'],['Thu thập căn cứ','Ghi đầy đủ số, ký hiệu, ngày ban hành, cơ quan ban hành văn bản làm căn cứ'],['Đặt tên tệp chuẩn','YYYY.MM.DD. [Số-Ký hiệu]. [Loại] [Trích yếu không dấu]']],ref:'Điều 9–11 · NĐ 30/2020/NĐ-CP'}
+ ]},
+ {id:'duyet-kiem-tra',ico:'✍',group:'cq',kind:'rule',title:'Duyệt và kiểm tra trước khi ký',short:'Xác định người duyệt nội dung và người kiểm tra thể thức trước khi phát hành.',law:'Nghị định 30/2020/NĐ-CP',date:'05/03/2020',sections:[
+  {num:'01',title:'Kiểm tra 2 vòng trước phát hành',rows:[['Kiểm tra nội dung','Lãnh đạo đơn vị soạn thảo duyệt tính pháp lý, số liệu và thẩm quyền ký'],['Kiểm tra thể thức','Văn thư rà soát Quốc hiệu, số/ký hiệu, ngày 2 chữ số, dấu câu và Nơi nhận'],['Trước khi cấp số','Bản trình ký giữ trống phần Số (hoặc ký hiệu chờ cấp), kiểm tra lại file .docx/PDF']],ref:'Điều 12–13 · NĐ 30/2020/NĐ-CP'}
  ]},
  {id:'mau-nd30',ico:'📋',group:'cq',kind:'rule',title:'10 Mẫu trình bày theo Phụ lục III',short:'Đối chiếu nhanh các mẫu 1.1 Nghị quyết, 1.2/1.3 Quyết định, 1.4 Tên loại, 1.5 Công văn, 1.7 Giấy mời, 1.9 Biên bản.',law:'Nghị định 30/2020/NĐ-CP',date:'05/03/2020',sections:[
   {num:'01',title:'Danh mục mẫu chính',rows:[['Mẫu 1.1 & 1.2/1.3','Nghị quyết, Quyết định cá biệt (trực tiếp / gián tiếp ban hành kèm theo)'],['Mẫu 1.4','Kế hoạch, Báo cáo, Thông báo, Tờ trình, Quy chế, Quy định, Đề án'],['Mẫu 1.5, 1.7, 1.9','Công văn (V/v), Giấy mời (Chủ trì/Thời gian/Địa điểm), Biên bản (Thư ký/Chủ tọa)']],ref:'Phụ lục III · NĐ 30/2020/NĐ-CP'}
@@ -904,14 +923,14 @@ function renderKbRich(){
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:12.5px" class="mu">
      <span id="kb-count"></span>
     </div>
-    <div class="kb-layout">
+    <div class="kb-layout" id="kb-layout">
      <div id="kb" class="kb-cards"></div>
      <div id="kb-det" class="kb-detail"></div>
     </div>
    </div>`;
   q('#q').oninput=()=>kb();
-  q('#kb-grp-seg').onclick=e=>{const b=e.target.closest('button[data-kg]');if(!b)return;kbF=b.dataset.kg;kb()};
-  q('#kb-kind-seg').onclick=e=>{const b=e.target.closest('button[data-kk]');if(!b)return;kbKind=b.dataset.kk;kb()};
+  q('#kb-grp-seg').onclick=e=>{const b=e.target.closest('button[data-kg]');if(!b)return;kbF=b.dataset.kg;kbDetOpen=true;kb()};
+  q('#kb-kind-seg').onclick=e=>{const b=e.target.closest('button[data-kk]');if(!b)return;kbKind=b.dataset.kk;kbDetOpen=true;kb()};
   q('#kb-view-seg').onclick=e=>{const b=e.target.closest('button[data-kv]');if(!b)return;kbView=b.dataset.kv;kb()};
  }
  q('#kb-grp-seg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.kg===kbF));
@@ -930,34 +949,44 @@ function renderKbRich(){
  const sel=list.find(x=>x.id===kbSelId)||list[0]||null;
  const cntEl=q('#kb-count');
  if(cntEl)cntEl.textContent=`Tổng ${list.length} nhóm nội dung`;
+ const kbLayout=q('#kb-layout');
  const kbBox=q('#kb');
  kbBox.className='kb-cards'+(kbView==='list'?' list':'');
  kbBox.innerHTML=list.length?list.map(it=>`
-  <button type="button" class="kb-card${sel&&sel.id===it.id?' on':''}" data-kbid="${it.id}">
+  <button type="button" class="kb-card${sel&&sel.id===it.id&&kbDetOpen?' on':''}" data-kbid="${it.id}">
    <div class="kb-card-hd">
     <span class="kb-card-title"><span class="kb-ico">${esc(it.ico)}</span><span>${esc(it.title)}</span></span>
     <span class="mu" aria-hidden="true">›</span>
    </div>
    <div class="mu" style="font-size:12.5px;line-height:1.45">${esc(it.short)}</div>
   </button>`).join(''):'<p class="mu">Không tìm thấy quy chuẩn phù hợp từ khóa.</p>';
- kbBox.querySelectorAll('[data-kbid]').forEach(b=>b.onclick=()=>{kbSelId=b.dataset.kbid;kb();if(window.innerWidth<960)q('#kb-det')?.scrollIntoView({behavior:'smooth',block:'nearest'})});
+ kbBox.querySelectorAll('[data-kbid]').forEach(b=>b.onclick=()=>{kbSelId=b.dataset.kbid;kbDetOpen=true;kb();if(window.innerWidth<960)q('#kb-det')?.scrollIntoView({behavior:'smooth',block:'nearest'})});
 
  const det=q('#kb-det');
  if(det){
-  det.innerHTML=sel?`
-   <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
-    <div>
-     <div style="font-size:11px;font-weight:800;color:var(--mu);letter-spacing:.04em">CHI TIẾT QUY CHUẨN</div>
-     <div style="display:flex;align-items:center;gap:8px;margin-top:6px"><span class="kb-ico">${esc(sel.ico)}</span><b style="font-size:15.5px">${esc(sel.title)}</b></div>
-     <div class="mu" style="font-size:12px;margin-top:4px;display:flex;justify-content:space-between;gap:8px"><span>${esc(sel.law)}</span><span>${esc(sel.date)}</span></div>
+  if(!kbDetOpen){
+   det.style.display='none';
+   if(kbLayout)kbLayout.style.gridTemplateColumns='minmax(0,1fr)';
+  }else{
+   det.style.display='';
+   if(kbLayout)kbLayout.style.gridTemplateColumns='';
+   det.innerHTML=sel?`
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+     <div style="flex:1;min-width:0">
+      <div style="font-size:11px;font-weight:800;color:var(--mu);letter-spacing:.04em">CHI TIẾT QUY CHUẨN</div>
+      <div style="display:flex;align-items:center;gap:8px;margin-top:6px"><span class="kb-ico">${esc(sel.ico)}</span><b style="font-size:15.5px">${esc(sel.title)}</b></div>
+      <div class="mu" style="font-size:12px;margin-top:4px;display:flex;justify-content:space-between;gap:8px"><span>${esc(sel.law)}</span><span>${esc(sel.date)}</span></div>
+     </div>
+     <button type="button" class="btn" id="kb-det-close" title="Đóng bảng chi tiết" style="padding:4px 9px;line-height:1.1">×</button>
     </div>
-   </div>
-   ${sel.sections.map(s=>`<div class="kb-sec">
-    <div class="kb-sec-hd"><span class="kb-sec-num">${esc(s.num)}</span><span>${esc(s.title)}</span></div>
-    <div class="kb-kv-table">${s.rows.map(r=>`<div class="kb-kv-row"><span class="mu" style="font-weight:600">${esc(r[0])}</span><span><b>${esc(r[1])}</b></span></div>`).join('')}</div>
-    ${s.ref?`<div class="mu" style="font-size:11.5px;margin-top:6px">📖 ${esc(s.ref)}</div>`:''}
-   </div>`).join('')}
-  `:'<p class="mu">Chọn một nhóm quy chuẩn bên trái để xem chi tiết.</p>';
+    ${sel.sections.map(s=>`<div class="kb-sec">
+     <div class="kb-sec-hd"><span class="kb-sec-num">${esc(s.num)}</span><span>${esc(s.title)}</span></div>
+     <div class="kb-kv-table">${s.rows.map(r=>`<div class="kb-kv-row"><span class="mu" style="font-weight:600">${esc(r[0])}</span><span><b>${esc(r[1])}</b></span></div>`).join('')}</div>
+     ${s.ref?`<div class="mu" style="font-size:11.5px;margin-top:6px">📖 ${esc(s.ref)}</div>`:''}
+    </div>`).join('')}
+   `:'<p class="mu">Chọn một nhóm quy chuẩn bên trái để xem chi tiết.</p>';
+   if(q('#kb-det-close'))q('#kb-det-close').onclick=()=>{kbDetOpen=false;kb()};
+  }
  }
 }
 kb=renderKbRich;
@@ -985,9 +1014,10 @@ function syncModeFilters(m){const f=m==='dang'?'dang':'cq';kbF=f;hsF=f;if(hsSeg.
 
 /* ---------- 2. Chế độ riêng tư & Xóa nhanh dữ liệu cục bộ ---------- */
 (function initPrivacyControls(){
- const chk=q('#vts-private-mode'),st=q('#vts-priv-status'),wipeBtn=q('#vts-quick-wipe');
+ const chk=q('#vts-private-mode'),st=q('#vts-priv-status'),badge=q('#vts-priv-badge'),wipeBtn=q('#vts-quick-wipe');
  const upd=()=>{
   if(chk)chk.checked=!!window._vtsPrivateMode;
+  if(badge)badge.style.display=window._vtsPrivateMode?'':'none';
   if(st)st.textContent=window._vtsPrivateMode?'Đang bật: dự thảo & lịch sử chỉ giữ trong phiên hiện tại.':'';
  };
  upd();
@@ -1279,6 +1309,479 @@ window.VtsBatchFix={run:runBatchFix,undo:undoBatchFix,hasUndo:()=>_batchUndoStac
    pv.innerHTML=`<div class="it er">${esc(err.message||'Không đọc được tệp sao lưu.')}</div>`;
   }
  };
+})();
+
+/* ---------- 5. Review Studio (2. Rà soát – Hình 11-13) ---------- */
+(function initReviewStudio(){
+ const root=q('#ra-studio-root');
+ if(!root)return;
+ const rsEl=q('#rs'),resEl=q('#res');
+ const raSt={
+  docTitle:'Dự thảo hiện tại trên màn hình soạn thảo',
+  sourceKind:'draft', // draft | docx
+  activeTab:'all_open', // er | wa | resolved | ignored
+  selId:null,
+  zoom:0.70,
+  showOutline:true,
+  showIssues:true,
+  editOpen:false,
+  focusParaIdx:-1,
+  issues:[], // { id, sev:'er'|'wa', state:'open'|'resolved'|'ignored', paraIdx, title, detect, why, action, snippet, rawMsg }
+  score:100
+ };
+
+ function computeExternalTextIssues(txt){
+  const R=[],add=(l,m)=>R.push([l,m]),nn=mode==='nn',t=String(txt||''),L=t.split('\n').map(x=>x.trim()).filter(Boolean);
+  if(!t.trim())return [['wa','Chưa có nội dung văn bản để rà soát.']];
+  if(/…|\.{3}/.test(t))add('wa','Còn chỗ giữ chỗ “…” chưa điền.');
+  if(/ {2,}/.test(t))add('wa','Có khoảng trắng kép trong nội dung.');
+  if(/ [,.;:!?]/.test(t.replace(/\.\/\./g,'')))add('wa','Có dấu câu đứng sau khoảng trắng (VD “ ,”).');
+  if(/[,;:]\S/.test(t.replace(/\d[,.]\d/g,'').replace(/https?:\S+/g,'')))add('wa','Thiếu khoảng trắng sau dấu phẩy/chấm phẩy/hai chấm.');
+  if(/ngày\s+[1-9]\s+tháng/i.test(t))add('er','Ngày nhỏ hơn 10 phải ghi 0 phía trước (ngày 05 tháng …).');
+  if(/tháng\s+[12]\s+năm/i.test(t))add('wa','Tháng 1, 2 phải ghi 01, 02 khi viết ngày ban hành.');
+  if(nn&&/uỷ/i.test(t))add('wa','Khối Chính quyền viết “Ủy”, không viết “Uỷ”.');
+  if(!nn&&/ủy/i.test(t))add('wa','Văn bản Đảng viết “Uỷ”/“uỷ” theo hướng dẫn của Văn phòng Trung ương.');
+  const cl=L.filter(x=>/^Căn cứ/.test(x));cl.forEach((x,i)=>{if(i<cl.length-1&&!/;$/.test(x))add('wa',`Căn cứ “${x.slice(0,45)}…” phải kết thúc bằng dấu chấm phẩy.`)});
+  L.filter(x=>/^Theo đề nghị/.test(x)).forEach(x=>{if(nn&&!/\.$/.test(x))add('wa','Dòng “Theo đề nghị của …” khối Chính quyền kết thúc bằng dấu chấm.')});
+  L.filter(x=>!/^(Căn cứ|[-•]|Điều|Chương|Thời gian|Địa điểm|Chủ trì|Thư ký|Thành phần|Tới dự|Nội dung)/.test(x)&&!/^[IVX]+\./.test(x)&&x.split(' ').length>14&&!/[.;:,\/]$/.test(x)).slice(0,3).forEach(x=>add('wa',`Đoạn “${x.slice(0,45)}…” không kết thúc bằng dấu câu.`));
+  if(/Số:?\s+\d\s*[\/-]/i.test(t))add('wa','Số văn bản nhỏ hơn 10 phải ghi thêm số 0 phía trước (01, 02…).');
+  const trTxt=t.trim();if(trTxt&&!/[.\/]\s*$/.test(trTxt)&&!/(Nơi nhận:|GIÁM ĐỐC|CHỦ TỊCH|BÍ THƯ)/i.test(L[L.length-1]||''))add('wa','Nội dung chưa kết thúc bằng dấu chấm hoặc “./.” trước phần chữ ký.');
+  return R;
+ }
+
+ function computeIssues(txt){
+  const rawList=raSt.sourceKind==='docx'?computeExternalTextIssues(txt):check(String(txt||''));
+  const lines=String(txt||'').split('\n').map(l=>l.trim());
+  const findPara=(msgText)=>{
+   const m=msgText.match(/“([^”]{3,40})”/);
+   if(m){
+    const idx=lines.findIndex(l=>l.includes(m[1]));
+    if(idx>=0)return idx+1;
+   }
+   if(/Số nhỏ hơn 10|không có số/i.test(msgText))return 1;
+   if(/Trích yếu/i.test(msgText))return 2;
+   if(/Căn cứ/i.test(msgText))return Math.max(1,lines.findIndex(l=>/^Căn cứ/i.test(l))+1);
+   if(/Nơi nhận|Lưu:/i.test(msgText))return Math.max(1,lines.length);
+   if(/kết thúc/i.test(msgText))return Math.max(1,lines.length);
+   return 1;
+  };
+  const classify=(sev,msgText)=>{
+   const lower=msgText.toLowerCase();
+   let title='Cần kiểm tra thể thức';
+   let why='Đảm bảo văn bản tuân thủ đúng quy chuẩn trình bày trước khi trình ký và phát hành.';
+   let action='Kiểm tra lại thành phần liên quan hoặc bấm “Chuẩn hóa thể thức hàng loạt” để sửa nhanh.';
+   if(lower.includes('cơ quan'))title='Thiếu thông tin cơ quan ban hành';
+   else if(lower.includes('viết tắt cơ quan'))title='Thiếu tên viết tắt ký hiệu văn bản';
+   else if(lower.includes('số nhỏ hơn 10')||lower.includes('không có số')){title='Kiểm tra Số, ký hiệu văn bản';why='Theo Phụ lục I NĐ 30/2020/NĐ-CP, số văn bản nhỏ hơn 10 phải ghi thêm số 0 ở trước (01, 02…).';action='Kiểm tra số và ký hiệu ở phần đầu; dùng Sửa thủ công hoặc tab Soạn thảo để cập nhật.';}
+   else if(lower.includes('trích yếu')){title='Kiểm tra Trích yếu nội dung';why='Trích yếu phản ánh ngắn gọn nội dung chính, không kết thúc bằng dấu câu.';action='Chỉnh trích yếu ngắn gọn, bỏ dấu chấm/phẩy ở cuối.';}
+   else if(lower.includes('ngày'))title='Định dạng ngày tháng chưa chuẩn';
+   else if(lower.includes('kính gửi'))title='Thiếu mục Kính gửi / Kính trình';
+   else if(lower.includes('nơi nhận')||lower.includes('lưu:'))title='Kiểm tra phần Nơi nhận / Lưu VT';
+   else if(lower.includes('khoảng trắng')||lower.includes('dấu câu')){title='Lỗi khoảng trắng / dấu câu';action='Bấm nút “Chuẩn hóa thể thức hàng loạt” ở thanh trên hoặc sửa trực tiếp tại ô Sửa thủ công.';}
+   else if(lower.includes('căn cứ'))title='Dấu câu phần Căn cứ ban hành';
+   else if(lower.includes('./.')||lower.includes('kết thúc')){title='Kiểm tra ký hiệu kết thúc nội dung (./.)';why='Cuối phần nội dung văn bản hành chính trước khu vực ký cần kết thúc bằng “./.”.';action='Bổ sung “./.” vào cuối đoạn văn bản cuối cùng.';}
+   else if(lower.includes('giữ chỗ'))title='Còn ký tự giữ chỗ “…” chưa điền';
+   return {title,why,action};
+  };
+
+  const issues=[];
+  rawList.forEach(([sev,rawMsg],idx)=>{
+   if(sev==='ok')return;
+   const prev=raSt.issues.find(x=>x.rawMsg===rawMsg);
+   const meta=classify(sev,rawMsg);
+   issues.push({
+    id:'iss-'+idx+'-'+Math.abs(rawMsg.length*31),
+    sev:sev==='er'?'er':'wa',
+    state:prev?prev.state:'open',
+    paraIdx:findPara(rawMsg),
+    title:meta.title,
+    detect:rawMsg,
+    why:meta.why,
+    action:meta.action,
+    snippet:lines[Math.max(0,findPara(rawMsg)-1)]||'',
+    rawMsg
+   });
+  });
+
+  if(raSt.sourceKind==='draft'&&(!S.so||!String(S.so).trim())&&!noSo()&&S.type!=='ĐA'){
+   const numMsg='Dòng “'+soLine()+'” còn trống số đứng trước dấu “/”. Phần ký hiệu đã có sẵn.';
+   if(!issues.some(x=>x.detect===numMsg)){
+    const prev=raSt.issues.find(x=>x.rawMsg===numMsg);
+    issues.unshift({
+     id:'iss-num-empty',
+     sev:'wa',
+     state:prev?prev.state:'open',
+     paraIdx:1,
+     title:'Chưa điền số thứ tự văn bản',
+     detect:numMsg,
+     why:'Bổ sung số văn bản trước khi phát hành chính thức.',
+     action:'Trước khi phát hành, Văn thư cấp và điền số theo sổ đăng ký, kiểm tra cả số và ký hiệu; không tự tạo số.',
+     snippet:soLine(),
+     rawMsg:numMsg
+    });
+   }
+  }
+  raSt.issues=issues;
+  const openEr=issues.filter(x=>x.sev==='er'&&x.state==='open').length;
+  const openWa=issues.filter(x=>x.sev==='wa'&&x.state==='open').length;
+  raSt.score=Math.max(40,Math.min(100,100-openEr*12-openWa*3));
+  if(!issues.some(x=>x.id===raSt.selId))raSt.selId=issues[0]?.id||null;
+ }
+
+ function buildOutline(txt){
+  const items=[];
+  const lines=String(txt||'').split('\n').map(l=>l.trim()).filter(Boolean);
+  if(raSt.sourceKind==='draft'){
+   items.push({idx:1,label:(mode==='nn'?C.nP:C.dP)||'Cơ quan chủ quản',role:'Cơ quan, tổ chức chủ quản trực tiếp',para:1});
+   items.push({idx:2,label:(mode==='nn'?C.nO:C.dO)||'Cơ quan ban hành',role:'Cơ quan, tổ chức ban hành văn bản',para:1});
+   items.push({idx:3,label:mode==='nn'?'CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM':'ĐẢNG CỘNG SẢN VIỆT NAM',role:mode==='nn'?'Quốc hiệu · Tiêu ngữ':'Tiêu đề văn bản Đảng',para:1});
+   if(!noSo())items.push({idx:'!',label:soLine(),role:'Số, ký hiệu văn bản',para:1,hasWarn:!S.so});
+   if(S.ty)items.push({idx:4,label:S.ty,role:'Trích yếu nội dung văn bản',para:2});
+   const dateLabel=(typeof dt==='function'&&S.date)?dt():`${C.place||'Đà Nẵng'}, ngày …`;
+   items.push({idx:items.length+1,label:dateLabel,role:'Địa danh và ngày ban hành',para:2});
+  }
+  lines.forEach((l,i)=>{
+   if(/^(Điều \d+\.|[IVX]+\.\s|Chương\s|Kính gửi:|Căn cứ\s)/i.test(l)||i<2&&raSt.sourceKind!=='draft'){
+    items.push({idx:items.length+1,label:l.slice(0,55)+(l.length>55?'…':''),role:/^Điều/i.test(l)?'Điều khoản nội dung':/^Căn cứ/i.test(l)?'Căn cứ ban hành':/^Kính gửi/i.test(l)?'Nơi kính gửi':'Đoạn / Mục nội dung',para:i+1});
+   }
+  });
+  return items.slice(0,22);
+ }
+
+ function buildA4PreviewHtml(txt){
+  if(raSt.sourceKind==='draft'&&q('#paper')&&q('#paper').innerHTML.trim()){
+   return q('#paper').innerHTML;
+  }
+  const paras=String(txt||'').split('\n');
+  return paras.map((ln,i)=>{
+   const isFocus=(i+1)===raSt.focusParaIdx;
+   const st=isFocus?'background:#fff7ed;outline:2px solid #f97316;border-radius:3px;':'';
+   if(!ln.trim())return '<p style="margin:0;line-height:1.0">&nbsp;</p>';
+   return `<p data-ra-p="${i+1}" style="margin:0 0 5pt 0;text-align:justify;text-indent:1.27cm;line-height:1.15;${st}">${esc(ln)}</p>`;
+  }).join('');
+ }
+
+ function openScanAnimationModal(txt,fileLabel){
+  if(fileLabel)raSt.docTitle=fileLabel;
+  const ov=q('#vts-modal');
+  if(!ov){computeIssues(txt);renderStudio();return}
+  const steps=['Đọc tài liệu','Nhận diện cấu trúc','Đối chiếu quy chuẩn','Hoàn thiện kết quả'];
+  let cur=0,pct=18;
+  const draw=(done)=>{
+   ov.innerHTML=`<div class="ra-scan-card" role="dialog" aria-modal="true">
+    <div class="ra-scan-vis">
+     <div class="ra-scan-doc">
+      <div class="ra-scan-line" style="width:58%;margin:0 auto 12px;background:#334155"></div>
+      <div class="ra-scan-line" style="width:88%"></div>
+      <div class="ra-scan-line" style="width:74%"></div>
+      <div class="ra-scan-line" style="width:92%"></div>
+      <div class="ra-scan-line" style="width:65%"></div>
+      <div class="ra-scan-beam"></div>
+     </div>
+     <span style="font-size:12px;color:#86efac;font-weight:600">● Đọc trực tiếp trên thiết bị</span>
+    </div>
+    <div style="padding:24px 26px">
+     <div style="font-size:11px;font-weight:800;letter-spacing:.08em;color:#fb923c;text-transform:uppercase">VĂN THƯ SỐ · RÀ SOÁT THỂ THỨC</div>
+     <h3 style="margin:6px 0 4px;font-size:21px;color:#fff">Đang nhận diện cấu trúc văn bản...</h3>
+     <div style="font-size:12.5px;color:#94a3b8;margin-bottom:14px;word-break:break-word">${esc(raSt.docTitle)}</div>
+     <div style="height:8px;border-radius:99px;background:#0f172a;overflow:hidden"><div style="width:${pct}%;height:100%;background:linear-gradient(90deg,#ea580c,#fb923c);transition:width .2s"></div></div>
+     <div style="display:flex;justify-content:space-between;font-size:12px;margin-top:6px"><b style="color:#fff">${pct}%</b><span style="color:#94a3b8">Tiến trình rà soát</span></div>
+     <div class="ra-scan-steps">${steps.map((s,i)=>`<div class="ra-scan-st ${i<cur?'done':i===cur?'act':''}"><span>${i<cur?'✓':i+1}</span><span>${esc(s)}</span></div>`).join('')}</div>
+    </div>
+   </div>`;
+  };
+  ov.classList.add('on');ov.setAttribute('aria-hidden','false');
+  draw(false);
+  const timer=setInterval(()=>{
+   cur++;pct=Math.min(100,25+cur*25);
+   if(cur<steps.length){draw(false)}
+   else{
+    clearInterval(timer);
+    computeIssues(txt);
+    renderStudio();
+    openDoneSummaryModal();
+   }
+  },220);
+ }
+
+ function openDoneSummaryModal(){
+  const ov=q('#vts-modal');if(!ov)return;
+  const openEr=raSt.issues.filter(x=>x.sev==='er'&&x.state==='open').length;
+  const openWa=raSt.issues.filter(x=>x.sev==='wa'&&x.state==='open').length;
+  const sc=raSt.score;
+  const badge=sc>=95?'HOÀN TẤT XUẤT SẮC':sc>=80?'ĐẠT YÊU CẦU CƠ BẢN':'CẦN RÀ SOÁT VÀ CHỈNH SỬA';
+  const headline=openEr===0&&openWa===0?'Thể thức đã hoàn thiện chuẩn quy định.':openEr===0?`Thể thức tốt; còn ${openWa} mục cần kiểm tra thêm.`:`Phát hiện ${openEr} lỗi và ${openWa} điểm cần kiểm tra.`;
+  ov.innerHTML=`<div class="ra-done-card" role="dialog" aria-modal="true">
+   <div class="ra-done-hero">
+    <button type="button" id="ra-done-x" style="position:absolute;right:12px;top:12px;background:rgba(255,255,255,.15);border:0;color:#fff;width:30px;height:30px;border-radius:50%;cursor:pointer;font-weight:700">×</button>
+    <div style="display:inline-block;padding:4px 12px;border-radius:99px;background:rgba(255,255,255,.12);font-size:11.5px;max-width:90%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">📄 ${esc(raSt.docTitle)}</div>
+    <div style="margin-top:12px;font-size:28px">🛡</div>
+    <div class="ra-done-score">${sc}/100</div>
+    <div style="font-size:12px;font-weight:800;letter-spacing:.06em;color:#6ee7b7;margin-top:4px">${badge} · ${sc}/100</div>
+   </div>
+   <div class="ra-done-bars"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+   <div style="padding:8px 22px 22px">
+    <h3 style="margin:0 0 6px;font-size:20px">${esc(headline)}</h3>
+    <p class="mu" style="margin:0 0 14px;font-size:13px">${openEr} lỗi cần sửa · ${openWa} mục cần kiểm tra. Vẫn cần rà soát nội dung chuyên môn và thẩm quyền trước khi phát hành.</p>
+    <div class="it ok" style="text-align:left;margin:0 0 16px">
+     <b>Đánh giá tổng hợp ${sc}/100</b><br>
+     <span class="mu" style="font-size:12.5px">Bấm nút bên dưới để xem từng vị trí được đánh dấu trên bản A4 và sửa trực tiếp.</span>
+    </div>
+    <button type="button" class="btn p" id="ra-done-go" style="width:100%;padding:11px;font-size:14.5px;background:#0f766e;border-color:#0f766e">Hoàn tất &amp; Xem văn bản</button>
+   </div>
+  </div>`;
+  const close=()=>{ov.classList.remove('on');ov.setAttribute('aria-hidden','true');ov.innerHTML=''};
+  q('#ra-done-x').onclick=close;
+  q('#ra-done-go').onclick=close;
+  ov.onclick=e=>{if(e.target===ov)close()};
+ }
+
+ function renderStudio(){
+  const txt=rsEl?rsEl.value:'';
+  const erList=raSt.issues.filter(x=>x.sev==='er'&&x.state==='open');
+  const waList=raSt.issues.filter(x=>x.sev==='wa'&&x.state==='open');
+  const resList=raSt.issues.filter(x=>x.state==='resolved');
+  const ignList=raSt.issues.filter(x=>x.state==='ignored');
+
+  let shownList=raSt.issues.filter(x=>x.state==='open');
+  if(raSt.activeTab==='er')shownList=erList;
+  else if(raSt.activeTab==='wa')shownList=waList;
+  else if(raSt.activeTab==='resolved')shownList=resList;
+  else if(raSt.activeTab==='ignored')shownList=ignList;
+
+  const sel=shownList.find(x=>x.id===raSt.selId)||shownList[0]||raSt.issues[0]||null;
+  if(sel)raSt.selId=sel.id;
+  const outline=buildOutline(txt);
+  const lawTitle=mode==='nn'?'Nghị định 30/2020/NĐ-CP':'Hướng dẫn 05-HD/VPTW';
+  const colTpl=(raSt.showOutline&&raSt.showIssues)?'255px minmax(0,1fr) 340px':(!raSt.showOutline&&raSt.showIssues)?'minmax(0,1fr) 340px':(raSt.showOutline&&!raSt.showIssues)?'255px minmax(0,1fr)':'minmax(0,1fr)';
+
+  root.innerHTML=`<div class="ra-shell">
+   <div class="ra-topbar">
+    <div class="ra-score-grp">
+     <div class="ra-score-num">${raSt.score}<span>/100</span></div>
+     <span class="ra-pill er">${erList.length} lỗi cần sửa</span>
+     <span class="ra-pill wa">${waList.length} cần kiểm tra</span>
+     <span class="ra-pill ok">${resList.length} đã xử lý</span>
+    </div>
+    <div class="bar" style="margin:0;align-items:center">
+     <button type="button" class="btn${raSt.showOutline?' on':''}" id="ra-tog-out">Cấu trúc</button>
+     <button type="button" class="btn${raSt.showIssues?' on':''}" id="ra-tog-iss">Vấn đề</button>
+     <label class="btn" style="margin:0;cursor:pointer;display:inline-flex;align-items:center;gap:5px">📂 Mở văn bản gốc (.docx/.txt)<input type="file" id="ra-open-doc" accept=".docx,.txt,.md" style="display:none"></label>
+     <button type="button" class="btn" id="ra-zoom-out">−</button>
+     <span class="mu" style="font-size:12px;min-width:38px;text-align:center">${Math.round(raSt.zoom*100)}%</span>
+     <button type="button" class="btn" id="ra-zoom-in">+</button>
+     <button type="button" class="btn" id="ra-zoom-fit">100%</button>
+    </div>
+   </div>
+
+   <div class="ra-meta-row">
+    <div class="ra-meta-box">
+     <div><div style="font-weight:700">${esc(name(S.type))}</div><div class="mu" style="font-size:12px">Loại văn bản đang đối chiếu</div></div>
+     <button type="button" class="btn" id="ra-chg-type">Đổi</button>
+    </div>
+    <div class="ra-meta-box">
+     <div><div style="font-weight:700">Căn cứ trình bày</div><div class="mu" style="font-size:12px">${esc(lawTitle)}</div></div>
+     <span class="tag">${esc(raSt.docTitle.slice(0,26))}${raSt.docTitle.length>26?'…':''}</span>
+    </div>
+   </div>
+
+   <div class="ra-grid" style="grid-template-columns:${colTpl}">
+    ${raSt.showOutline?`<div class="ra-panel ra-col-outline">
+     <div style="display:flex;justify-content:space-between;align-items:center">
+      <b>Cấu trúc văn bản</b>
+      <span class="tag">${outline.length} mục</span>
+     </div>
+     <div class="ra-out-list">
+      ${outline.map(o=>`<button type="button" class="ra-out-item${o.hasWarn?' warn':''}${raSt.focusParaIdx===o.para?' on':''}" data-ra-para="${o.para}">
+       <span class="ra-out-idx">${esc(String(o.idx))}</span>
+       <span style="min-width:0;flex:1"><b style="display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(o.label)}</b><span class="mu" style="font-size:11px">${esc(o.role)}</span></span>
+      </button>`).join('')}
+     </div>
+    </div>`:''}
+
+    <div class="ra-panel" style="padding:10px">
+     <div class="ra-paper-vp">
+      <div class="ra-a4-stage" id="ra-a4-stage" style="width:${Math.round(794*raSt.zoom)}px">
+       <div class="ra-a4-frame" id="ra-a4-frame" style="transform:scale(${raSt.zoom.toFixed(2)})">
+        ${buildA4PreviewHtml(txt)}
+       </div>
+      </div>
+     </div>
+    </div>
+
+    ${raSt.showIssues?`<div class="ra-panel">
+     <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+      <b>Vấn đề được phát hiện</b>
+      <span class="tag">${erList.length+waList.length} đang mở</span>
+     </div>
+     <div class="ra-ftabs">
+      <button type="button" class="ra-ftab${raSt.activeTab==='er'?' on':''}" data-rtab="er">Lỗi cần sửa (${erList.length})</button>
+      <button type="button" class="ra-ftab${raSt.activeTab==='wa'?' on':''}" data-rtab="wa">Cần kiểm tra (${waList.length})</button>
+      <button type="button" class="ra-ftab${raSt.activeTab==='resolved'?' on':''}" data-rtab="resolved">Đã xử lý (${resList.length})</button>
+      <button type="button" class="ra-ftab${raSt.activeTab==='ignored'?' on':''}" data-rtab="ignored">Bỏ qua (${ignList.length})</button>
+     </div>
+     <div class="ra-iss-list">
+      ${shownList.length?shownList.map((it,i)=>`<div class="ra-iss-item${sel&&sel.id===it.id?' on':''}" data-rid="${it.id}">
+       <div style="display:flex;justify-content:space-between;gap:6px;align-items:center">
+        <b>${String(i+1).padStart(2,'0')}. ${esc(it.title)}</b>
+        <span class="tag" style="font-size:10.5px">${it.sev==='er'?'Lỗi':'Kiểm tra'}</span>
+       </div>
+       <div class="mu" style="font-size:11.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Đoạn ${it.paraIdx}: ${esc(it.snippet||it.detect)}</div>
+      </div>`).join(''):'<p class="mu" style="font-size:12px;margin:6px 0">Không có mục nào trong nhóm này.</p>'}
+     </div>
+     ${sel?`<div class="ra-det-box">
+      <div style="display:flex;justify-content:space-between;font-size:11.5px" class="mu"><span>Đoạn ${sel.paraIdx}</span><span>${esc(lawTitle)}</span></div>
+      <h4>${esc(sel.title)}</h4>
+      <div><b>Nội dung phát hiện</b><br><span class="mu">${esc(sel.detect)}</span></div>
+      <div class="ra-det-sec"><b>Vì sao cần lưu ý?</b><br><span class="mu">${esc(sel.why)}</span></div>
+      <div class="ra-det-sec"><b>Cần thực hiện</b><br><span class="mu">${esc(sel.action)}</span></div>
+      <div class="bar" style="margin:10px 0 0">
+       <button type="button" class="btn" id="ra-man-edit">✏ Sửa thủ công</button>
+       <button type="button" class="btn p" id="ra-mark-ok">${sel.state==='resolved'?'Mở lại':'✓ Đã kiểm tra'}</button>
+       <button type="button" class="btn" id="ra-mark-ign">${sel.state==='ignored'?'Khôi phục':'Bỏ qua'}</button>
+      </div>
+      ${raSt.editOpen?`<div style="margin-top:8px">
+       <textarea id="ra-edit-ta" style="min-height:90px;font-size:12.5px">${esc(txt)}</textarea>
+       <div class="bar" style="margin:6px 0 0">
+        <button type="button" class="btn p" id="ra-edit-save">Áp dụng &amp; Rà soát lại</button>
+        <button type="button" class="btn" id="ra-edit-cancel">Đóng</button>
+       </div>
+      </div>`:''}
+     </div>`:''}
+     <div class="ra-exp-bar">
+      <button type="button" class="btn p" id="ra-exp-docx">📄 Xuất Word để trình ký</button>
+      <button type="button" class="btn" id="ra-exp-rep-doc">Báo cáo Word</button>
+      <button type="button" class="btn" id="ra-exp-rep-html">Báo cáo HTML</button>
+     </div>
+    </div>`:''}
+   </div>
+  </div>`;
+
+  requestAnimationFrame(()=>{
+   const stg=q('#ra-a4-stage'),frm=q('#ra-a4-frame');
+   if(stg&&frm){
+    const pw=frm.offsetWidth||794,ph=frm.scrollHeight||frm.offsetHeight||980;
+    stg.style.width=Math.round(pw*raSt.zoom)+'px';
+    stg.style.height=Math.ceil(ph*raSt.zoom)+'px';
+   }
+  });
+  q('#ra-tog-out')?.addEventListener('click',()=>{raSt.showOutline=!raSt.showOutline;renderStudio()});
+  q('#ra-tog-iss')?.addEventListener('click',()=>{raSt.showIssues=!raSt.showIssues;renderStudio()});
+  q('#ra-zoom-out')?.addEventListener('click',()=>{raSt.zoom=Math.max(0.4,+(raSt.zoom-0.1).toFixed(2));renderStudio()});
+  q('#ra-zoom-in')?.addEventListener('click',()=>{raSt.zoom=Math.min(1.2,+(raSt.zoom+0.1).toFixed(2));renderStudio()});
+  q('#ra-zoom-fit')?.addEventListener('click',()=>{raSt.zoom=raSt.zoom>=0.98?0.70:1.0;renderStudio()});
+
+  q('#ra-chg-type')?.addEventListener('click',()=>{
+   const list=T[mode];
+   const cur=list.findIndex(t=>t[0]===S.type);
+   const next=list[(cur+1)%list.length];
+   S.type=next[0];
+   if(q('[data-k=type]'))q('[data-k=type]').value=S.type;
+   sync();vis();render();
+   computeIssues(rsEl?rsEl.value:'');
+   renderStudio();
+   msg('Đã chuyển loại văn bản đối chiếu sang: '+next[1]);
+  });
+
+  q('#ra-open-doc')?.addEventListener('change',async e=>{
+   const file=e.target.files[0];e.target.value='';
+   if(!file)return;
+   try{
+    let text='';
+    if(/\.docx$/i.test(file.name)){
+     if(typeof JSZip==='undefined'&&window._vtsLoadExt)await _vtsLoadExt('JSZip','https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js');
+     const zip=await JSZip.loadAsync(await file.arrayBuffer());
+     const xml=await zip.file('word/document.xml')?.async('string');
+     if(!xml)throw new Error('Không tìm thấy nội dung word/document.xml trong tệp .docx');
+     const doc=new DOMParser().parseFromString(xml,'application/xml');
+     const ps=[...doc.getElementsByTagName('w:p')];
+     text=ps.map(p=>[...p.getElementsByTagName('w:t')].map(t=>t.textContent).join('')).filter(l=>l.trim()).join('\n');
+    }else{
+     text=await file.text();
+    }
+    if(rsEl)rsEl.value=text;
+    raSt.sourceKind='docx';
+    raSt.docTitle=file.name;
+    openScanAnimationModal(text,file.name);
+   }catch(err){
+    msg('Không đọc được tệp văn bản: '+(err.message||err));
+   }
+  });
+
+  root.querySelectorAll('[data-ra-para]').forEach(b=>b.onclick=()=>{
+   raSt.focusParaIdx=+b.dataset.raPara;
+   renderStudio();
+  });
+  root.querySelectorAll('[data-rtab]').forEach(b=>b.onclick=()=>{
+   raSt.activeTab=b.dataset.rtab;
+   renderStudio();
+  });
+  root.querySelectorAll('[data-rid]').forEach(d=>d.onclick=()=>{
+   raSt.selId=d.dataset.rid;
+   const f=raSt.issues.find(x=>x.id===raSt.selId);
+   if(f)raSt.focusParaIdx=f.paraIdx;
+   renderStudio();
+  });
+
+  q('#ra-man-edit')?.addEventListener('click',()=>{raSt.editOpen=!raSt.editOpen;renderStudio()});
+  q('#ra-edit-cancel')?.addEventListener('click',()=>{raSt.editOpen=false;renderStudio()});
+  q('#ra-edit-save')?.addEventListener('click',()=>{
+   const v=q('#ra-edit-ta')?.value||'';
+   if(rsEl)rsEl.value=v;
+   if(raSt.sourceKind==='draft'){const ccPref=S.cc?(S.cc+'\n'):'';S.nd=(ccPref&&v.startsWith(ccPref))?v.slice(ccPref.length):v;sync();render()}
+   raSt.editOpen=false;
+   runCheck(v);
+   msg('Đã cập nhật nội dung và rà soát lại.');
+  });
+
+  q('#ra-mark-ok')?.addEventListener('click',()=>{
+   if(!sel)return;
+   sel.state=(sel.state==='resolved')?'open':'resolved';
+   const openEr=raSt.issues.filter(x=>x.sev==='er'&&x.state==='open').length;
+   const openWa=raSt.issues.filter(x=>x.sev==='wa'&&x.state==='open').length;
+   raSt.score=Math.max(40,Math.min(100,100-openEr*12-openWa*3));
+   renderStudio();
+  });
+  q('#ra-mark-ign')?.addEventListener('click',()=>{
+   if(!sel)return;
+   sel.state=(sel.state==='ignored')?'open':'ignored';
+   const openEr=raSt.issues.filter(x=>x.sev==='er'&&x.state==='open').length;
+   const openWa=raSt.issues.filter(x=>x.sev==='wa'&&x.state==='open').length;
+   raSt.score=Math.max(40,Math.min(100,100-openEr*12-openWa*3));
+   renderStudio();
+  });
+
+  q('#ra-exp-docx')?.addEventListener('click',()=>$('#word')?.click());
+  const buildReportHtml=()=>`<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Báo cáo rà soát thể thức - ${esc(raSt.docTitle)}</title><style>body{font:14px/1.55 "Times New Roman",serif;max-width:820px;margin:28px auto;padding:0 16px;color:#111}h1{font-size:20px;margin-bottom:4px}.meta{color:#555;margin-bottom:16px}.card{border:1px solid #cbd5e1;border-left:4px solid #b45309;padding:10px 14px;margin:8px 0;border-radius:6px}.card.er{border-left-color:#b91c1c}</style></head><body><h1>BÁO CÁO RÀ SOÁT THỂ THỨC VĂN BẢN</h1><div class="meta">Tài liệu: <b>${esc(raSt.docTitle)}</b> · Điểm đánh giá: <b>${raSt.score}/100</b> · Căn cứ: ${esc(lawTitle)} · Ngày xuất: ${new Date().toLocaleString('vi-VN')}</div>${raSt.issues.map((it,i)=>`<div class="card ${it.sev}"><b>${i+1}. [${it.sev==='er'?'Lỗi':'Cần kiểm tra'} – ${esc(it.state)}] ${esc(it.title)}</b><br><span>${esc(it.detect)}</span><br><i>Khuyến nghị: ${esc(it.action)}</i></div>`).join('')||'<p>Không phát hiện lỗi thể thức.</p>'}</body></html>`;
+  const dlText=(blob,fn)=>{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),8000)};
+  q('#ra-exp-rep-html')?.addEventListener('click',()=>{dlText(new Blob([buildReportHtml()],{type:'text/html;charset=utf-8'}),`BaoCao_RaSoat_${iso()}.html`);msg('Đã tải báo cáo HTML.')});
+  q('#ra-exp-rep-doc')?.addEventListener('click',()=>{dlText(new Blob(['\ufeff'+buildReportHtml()],{type:'application/msword;charset=utf-8'}),`BaoCao_RaSoat_${iso()}.doc`);msg('Đã tải báo cáo Word (.doc).')});
+ }
+
+ const _rcOrig=runCheck;
+ runCheck=function(txt){
+  _rcOrig(txt);
+  computeIssues(txt);
+  renderStudio();
+ };
+ if(q('#pull'))q('#pull').onclick=()=>{if(rsEl)rsEl.value=(S.cc?S.cc+'\n':'')+S.nd;raSt.sourceKind='draft';raSt.docTitle=(S.ty?S.ty:'Dự thảo '+name(S.type));computeIssues(rsEl?rsEl.value:'');renderStudio();msg('Đã lấy nội dung từ bản soạn.')};
+ if(q('#torv'))q('#torv').onclick=()=>{if(rsEl)rsEl.value=(S.cc?S.cc+'\n':'')+S.nd;raSt.sourceKind='draft';raSt.docTitle=(S.ty?S.ty:'Dự thảo '+name(S.type));nav('ra');openScanAnimationModal(rsEl?rsEl.value:'',raSt.docTitle)};
+ if(q('#run'))q('#run').onclick=()=>{openScanAnimationModal(rsEl?rsEl.value:'',raSt.docTitle)};
+
+ document.querySelectorAll('#nav button').forEach(b=>{
+  if(b.dataset.t==='ra')b.addEventListener('click',()=>{
+   if(raSt.sourceKind==='draft'){
+    if(rsEl)rsEl.value=(S.cc?S.cc+'\n':'')+S.nd;
+    raSt.docTitle=S.ty?S.ty:('Dự thảo '+name(S.type));
+   }
+   computeIssues(rsEl?rsEl.value:'');
+   renderStudio();
+  });
+ });
+
+ if(rsEl&&!rsEl.value.trim()){rsEl.value=(S.cc?S.cc+'\n':'')+S.nd;raSt.docTitle=S.ty?S.ty:('Dự thảo '+name(S.type));}
+ computeIssues(rsEl?rsEl.value:'');
+ renderStudio();
 })();
 
 /* ---------- Làm mới ---------- */
