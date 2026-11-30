@@ -5,14 +5,16 @@ const sha = (buf) => crypto.createHash('sha256').update(buf).digest('hex').slice
 
 const patchHash = sha(fs.readFileSync('patch.js'));
 const featuresHash = sha(fs.readFileSync('features.js'));
+const toolsHash = sha(fs.readFileSync('tools.js'));
 
 let html = fs.readFileSync('index.html', 'utf8');
 html = html
   .replace(/src="patch\.js(?:\?v=[^"]*)?"/, `src="patch.js?v=${patchHash}"`)
-  .replace(/src="features\.js(?:\?v=[^"]*)?"/, `src="features.js?v=${featuresHash}"`);
+  .replace(/src="features\.js(?:\?v=[^"]*)?"/, `src="features.js?v=${featuresHash}"`)
+  .replace(/src="tools\.js(?:\?v=[^"]*)?"/, `src="tools.js?v=${toolsHash}"`);
 
 const htmlForHash = html.replace(/<meta name="app-version" content="[^"]*">/, '<meta name="app-version" content="">');
-const appVersion = sha(htmlForHash + ':' + patchHash + ':' + featuresHash);
+const appVersion = sha(htmlForHash + ':' + patchHash + ':' + featuresHash + ':' + toolsHash);
 
 html = html.replace(
   /<meta name="app-version" content="[^"]*">/,
@@ -30,4 +32,4 @@ if (versionPayload !== prevVersion) {
   fs.writeFileSync('version.json', versionPayload, 'utf8');
 }
 
-console.log(`Build stamped: v=${appVersion} (patch=${patchHash}, features=${featuresHash})`);
+console.log(`Build stamped: v=${appVersion} (patch=${patchHash}, features=${featuresHash}, tools=${toolsHash})`);

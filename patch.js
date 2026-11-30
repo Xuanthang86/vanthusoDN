@@ -27,12 +27,14 @@ document.title='Văn thư số thành phố Đà Nẵng';
 q('header h1').textContent='Văn thư số thành phố Đà Nẵng';
 q('#m-nn').textContent='Khối Chính quyền – NĐ 30/2020';
 KB.forEach(k=>{k[0]=k[0].replace(/Nhà nước/g,'Chính quyền');k[1]=k[1].replace(/([Kk])hối Nhà nước/g,'$1hối Chính quyền')});
+KB.push(['Cảnh báo tệp cài đặt (SmartScreen / Code Signing)','Nếu tải gói cài đặt máy tính (như DDIF_Office_v2.0_Setup.exe) mà Windows hiện “Unknown publisher” hoặc SmartScreen cảnh báo: đây là hiện tượng phổ biến khi tệp cài đặt chưa được ký số bằng chứng thư số Code Signing hợp lệ. Quản trị viên nên thực hiện Code Signing chính thức cho bản phát hành và công bố mã kiểm tra SHA-256 trên trang tải chính thức; người dùng KHÔNG tắt chính sách bảo mật/chống virus của cơ quan mà chỉ cài khi đã đối chiếu đúng nguồn phát hành và mã SHA-256.']);
 
 /* ---------- Thông báo giữa màn hình ---------- */
 msg=function(t){const e=$('#toast');e.textContent=t;e.style.display='block';e.onclick=()=>e.style.display='none';clearTimeout(window._tt2);window._tt2=setTimeout(()=>e.style.display='none',4500)};
 
 /* ---------- Danh bạ lãnh đạo theo từng khối ---------- */
 C.leadersD=C.leadersD||'BÍ THƯ | | T/M ĐẢNG UỶ\nPHÓ BÍ THƯ | | ';
+C.unitRules=Object.assign({unitName:'Quy chế văn thư Trung tâm Đổi mới sáng tạo Đà Nẵng',requireSoZeroPad:true,requireSlashDot:true,checkUnitAbbr:true,forbiddenTerms:'',requiredNotice:''},C.unitRules||{});
 leaders=function(){return((mode=='dang'?C.leadersD:C.leaders)||'').split('\n').map(x=>x.split('|').map(s=>s.trim())).filter(a=>a[0])};
 
 /* ---------- Bọc các hàm dựng văn bản ---------- */
@@ -46,14 +48,15 @@ const _b=build;build=function(){let m;
   if(dir){const ab=TY(t)[2];m.L=m.L.map(o=>o.so?{...o,x:'Số:'+(S.so?' '+S.so:NB.repeat(14))+'/'+ab+'-'+C.nA}:o)}
   else{m.L=m.L.filter(o=>!o.so);
    const ri=m.B.findIndex(b=>b.rule);
-   m.B.splice(ri+1,0,{rs:[{x:'Ban hành kèm theo Quyết định số'+NB.repeat(10)+'/QĐ-'+C.nA,i:1}],al:'c',gap:1});
+   m.B.splice(ri+1,0,{rs:[{x:'Ban hành kèm theo Quyết định số'+NB.repeat(10)+'/QĐ-'+C.nA,i:1}],al:'c',noSp:1,bf:0,af:0});
+   if(m.B[ri+2]&&!m.B[ri+2].sp)m.B.splice(ri+2,0,{sp:1,sz:14});
    m.F={k:'none'}}
   m.plain=false}
  else m=_b();
  if(mode=='nn'&&kind()=='bb'&&m.F.k=='bb')m.F.nr=[];
- if(kind()=='pt'){m.B=m.B.filter(b=>!b.rule);const sp={rs:[{x:NB}],al:'c',noSp:true};
+ if(kind()=='pt'){m.B=m.B.filter(b=>!b.rule);const sp={sp:1,sz:14};
   const ki=m.B.findIndex(b=>b.rs&&/^Kính gửi/.test(b.rs[0].x));
-  if(ki>-1){if(ki>0)m.B[ki-1].noAf=true;m.B.splice(ki,0,sp)}
+  if(ki>-1){if(ki>0)m.B[ki-1].af=0;m.B.splice(ki,0,sp)}
   const ni=m.B.findIndex(b=>b.rs&&/^Người trình/.test(b.rs[0].x));
   if(ni>-1)m.B[ni].noBf=true}
  return m};
@@ -65,15 +68,28 @@ const _dx=docXml;docXml=function(){let x=_dx();
  if(kind()=='bb')x=x.replace(/<w:p>(?:(?!<w:p>).)*?Nơi nhận:<\/w:t><\/w:r><\/w:p>/s,'');
  return x};
 
-const _ck=check;check=function(t){return _ck(t).filter(r=>!(kind()=='bb'&&/Thiếu Nơi nhận/.test(r[1]))&&!(isQBase()&&/kèm theo Quyết định/.test(r[1]))&&!(isQ()&&(/Thiếu chức vụ hoặc họ tên/.test(r[1])||/Thiếu Nơi nhận/.test(r[1])))).map(r=>[r[0],r[1].replace(/([Kk])hối Nhà nước/g,'$1hối Chính quyền')])};
+const _ck=check;check=function(t){
+ const list=_ck(t).filter(r=>!(kind()=='bb'&&/Thiếu Nơi nhận/.test(r[1]))&&!(isQBase()&&/kèm theo Quyết định/.test(r[1]))&&!(isQ()&&(/Thiếu chức vụ hoặc họ tên/.test(r[1])||/Thiếu Nơi nhận/.test(r[1])||/chữ viết tắt phòng soạn thảo/.test(r[1])))).map(r=>[r[0],r[1].replace(/([Kk])hối Nhà nước/g,'$1hối Chính quyền')]);
+ const ur=C.unitRules||{};
+ if(ur.forbiddenTerms&&String(ur.forbiddenTerms).trim()){
+  const terms=String(ur.forbiddenTerms).split(/[,;\n]/).map(s=>s.trim()).filter(Boolean);
+  const full=[S.ty,S.cc,S.nd,t].join('\n').toLowerCase();
+  terms.forEach(term=>{if(full.includes(term.toLowerCase()))list.splice(Math.max(0,list.length-1),0,['wa',`Quy chế đơn vị: phát hiện từ/cụm từ cần kiểm tra lại “${term}”.`])});
+ }
+ if(ur.unitName&&String(ur.unitName).trim()){
+  const extra=ur.requiredNotice&&String(ur.requiredNotice).trim()?' '+String(ur.requiredNotice).trim():'';
+  list.push(['ok',`Đã áp dụng quy chế đơn vị: ${String(ur.unitName).trim()}.${extra}`]);
+ }
+ return list;
+};
 
 const _v=vis;vis=function(){_v();
- const kd=kind(),hideSo=(noSo()&&!S.qcDirect);
+ const kd=kind(),hideSo=(noSo()&&!S.qcDirect)||S.type==='ĐA';
  const fSo=q('#f-so'),fQcd=q('#f-qcd');
  if(fSo)fSo.style.display=hideSo?'none':'';
  if(fQcd)fQcd.style.display=isQBase()?'':'none';
- if(kd=='bb'||isQ())$('#f-nn').style.display='none';
- if(isQ())$('#f-sg').style.display='none'};
+ if(kd=='bb'||isQ()||S.type==='ĐA'||(mode=='nn'&&S.type==='NQ'))$('#f-nn').style.display='none';
+ if(isQ()||S.type==='ĐA')$('#f-sg').style.display='none'};
 
 const rsByMode={nn:{rs:'',res:''},dang:{rs:'',res:''}};
 const _sm=setMode;setMode=function(m){const prev=mode,ch=m!=prev;
@@ -721,7 +737,7 @@ function seg(target,get,set,fn){const d=document.createElement('div');d.classNam
  d._mark=mark;
  d.onclick=e=>{const b=e.target.closest('button');if(!b)return;set(b.dataset.f);mark();fn()};mark();target.before(d);return d}
 kb=function(){const s=$('#q').value.toLowerCase();
- $('#kb').innerHTML=KB.filter(k=>{const dg=/Đảng/.test(k[0]),ch=/^(Ngày tháng|Văn bản liên quan)$/.test(k[0]);return(!kbF||ch||(kbF=='dang')==dg)&&(k[0]+k[1]).toLowerCase().includes(s)}).map(k=>{const dg=/Đảng/.test(k[0]),ch=/^(Ngày tháng|Văn bản liên quan)$/.test(k[0]);const tag=ch?'Chung 2 khối':(dg?'Khối Đảng':'Khối Chính quyền');return `<div class="it ok"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>${esc(k[0])}</b><span class="tag">${tag}</span></div>${esc(k[1])}</div>`}).join('')||'<p class="mu">Không có kết quả.</p>'};
+ $('#kb').innerHTML=KB.filter(k=>{const dg=/Đảng/.test(k[0]),ch=/^(Ngày tháng|Văn bản liên quan|Cảnh báo tệp cài đặt)/.test(k[0]);return(!kbF||ch||(kbF=='dang')==dg)&&(k[0]+k[1]).toLowerCase().includes(s)}).map(k=>{const dg=/Đảng/.test(k[0]),ch=/^(Ngày tháng|Văn bản liên quan|Cảnh báo tệp cài đặt)/.test(k[0]);const tag=ch?'Chung 2 khối':(dg?'Khối Đảng':'Khối Chính quyền');return `<div class="it ok"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>${esc(k[0])}</b><span class="tag">${tag}</span></div>${esc(k[1])}</div>`}).join('')||'<p class="mu">Không có kết quả.</p>'};
 $('#q').oninput=()=>kb();
 hist=function(){const h=ls.g('vts-hs',[]),folders=hsFolders();
  if(hsFolder!=='__all__'&&hsFolder!=='__none__'&&!folders.includes(hsFolder))hsFolder='__all__';
@@ -744,6 +760,336 @@ hist=function(){const h=ls.g('vts-hs',[]),folders=hsFolders();
 const kbSeg=seg(q('#kb'),()=>kbF,v=>kbF=v,()=>kb());
 const hsSeg=seg(q('#hs'),()=>hsF,v=>hsF=v,()=>hist());
 function syncModeFilters(m){const f=m==='dang'?'dang':'cq';kbF=f;hsF=f;if(kbSeg._mark)kbSeg._mark();if(hsSeg._mark)hsSeg._mark();kb();hist()}
+
+/* ---------- 1. Quy chế văn thư riêng của đơn vị (tab 5) ---------- */
+(function initUnitRulesUI(){
+ const cfCard=q('#cf .card');if(!cfCard)return;
+ const box=document.createElement('div');
+ box.style.cssText='margin-top:16px;padding:12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg)';
+ box.innerHTML=`<b>Quy chế văn thư &amp; kiểm tra đặc thù của đơn vị</b>
+  <p class="mu" style="margin:4px 0 8px">Đồng bộ theo quy chế văn thư của đơn vị (ngoài khung chung NĐ 30/2020 và HD 05-HD/VPTW).</p>
+  <div class="row">
+   <div><label>Tên quy chế / quy định áp dụng</label><input id="ur-name" maxlength="160" placeholder="VD: Quy chế văn thư Trung tâm Đổi mới sáng tạo"></div>
+   <div><label>Ghi chú nhắc rà soát khi kiểm tra</label><input id="ur-notice" maxlength="180" placeholder="VD: Kiểm tra phân cấp ký thay trước khi trình"></div>
+  </div>
+  <label>Từ / cụm từ nhạy cảm hoặc cần cảnh báo khi xuất hiện (phân cách bằng dấu phẩy)</label>
+  <input id="ur-forbid" maxlength="300" placeholder="VD: Mật, Tuyệt mật, Tối mật, Lưu hành nội bộ">`;
+ const svBar=q('#svcf')?.parentElement;
+ if(svBar)cfCard.insertBefore(box,svBar);else cfCard.appendChild(box);
+ const syncUr=()=>{
+  C.unitRules=C.unitRules||{};
+  if(q('#ur-name'))q('#ur-name').value=C.unitRules.unitName||'';
+  if(q('#ur-notice'))q('#ur-notice').value=C.unitRules.requiredNotice||'';
+  if(q('#ur-forbid'))q('#ur-forbid').value=C.unitRules.forbiddenTerms||'';
+ };
+ syncUr();
+ box.addEventListener('input',()=>{
+  C.unitRules=C.unitRules||{};
+  C.unitRules.unitName=q('#ur-name')?.value||'';
+  C.unitRules.requiredNotice=q('#ur-notice')?.value||'';
+  C.unitRules.forbiddenTerms=q('#ur-forbid')?.value||'';
+ });
+ window._vtsSyncUnitRulesUI=syncUr;
+})();
+
+/* ---------- 2. Chế độ riêng tư & Xóa nhanh dữ liệu cục bộ ---------- */
+(function initPrivacyControls(){
+ const chk=q('#vts-private-mode'),st=q('#vts-priv-status'),wipeBtn=q('#vts-quick-wipe');
+ const upd=()=>{
+  if(chk)chk.checked=!!window._vtsPrivateMode;
+  if(st)st.textContent=window._vtsPrivateMode?'Đang bật: dự thảo & lịch sử chỉ giữ trong phiên hiện tại.':'';
+ };
+ upd();
+ if(chk)chk.onchange=()=>{
+  window._vtsPrivateMode=chk.checked;
+  try{if(chk.checked)sessionStorage.setItem('vts-private-mode','1');else sessionStorage.removeItem('vts-private-mode')}catch(_){}
+  upd();
+  msg(chk.checked?'Đã bật chế độ riêng tư – bản lưu & lịch sử mới sẽ không ghi xuống localStorage.':'Đã tắt chế độ riêng tư.');
+ };
+ if(wipeBtn)wipeBtn.onclick=()=>{
+  const ov=q('#vts-modal');if(!ov)return;
+  ov.innerHTML=`<div class="vts-dlg" role="dialog" aria-modal="true">
+   <h3>Xóa nhanh dữ liệu cục bộ</h3>
+   <p>Chọn phạm vi xóa dữ liệu đang lưu trên trình duyệt của bạn:</p>
+   <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px">
+    <button type="button" class="btn warn" id="vts-wipe-session">1. Chỉ xóa dự thảo đang soạn &amp; lịch sử văn bản (giữ nguyên cấu hình đơn vị)</button>
+    <button type="button" class="btn d" id="vts-wipe-all">2. Xóa toàn bộ dữ liệu trên trình duyệt (cấu hình, danh bạ, lịch sử, hồ sơ)</button>
+   </div>
+   <div class="bar"><button type="button" class="btn" id="vts-dlg-no">Đóng</button></div>
+  </div>`;
+  ov.classList.add('on');ov.setAttribute('aria-hidden','false');
+  const close=()=>{ov.classList.remove('on');ov.setAttribute('aria-hidden','true');ov.innerHTML=''};
+  ov.onclick=e=>{if(e.target===ov)close()};
+  q('#vts-dlg-no').onclick=close;
+  q('#vts-wipe-session').onclick=()=>{
+   ['vts-hs','vts-hs-folders','vts-last-folder'].forEach(k=>{try{localStorage.removeItem(k)}catch(_){};delete _vtsMemStore[k]});
+   drafts.nn=blankDraft('nn');drafts.dang=blankDraft('dang');S=drafts[mode];
+   if(q('#rs'))q('#rs').value='';if(q('#res'))q('#res').innerHTML='';
+   sync();vis();render();hist();close();
+   msg('Đã xóa sạch dự thảo phiên hiện tại và lịch sử văn bản.');
+  };
+  q('#vts-wipe-all').onclick=()=>{
+   try{Object.keys(localStorage).forEach(k=>{if(/^vts-/.test(k))localStorage.removeItem(k)})}catch(_){}
+   try{Object.keys(sessionStorage).forEach(k=>{if(/^vts-/.test(k))sessionStorage.removeItem(k)})}catch(_){}
+   close();msg('Đã xóa toàn bộ dữ liệu cục bộ – đang tải lại trang...');
+   setTimeout(()=>location.reload(),600);
+  };
+ };
+})();
+
+/* ---------- 3. Sửa thể thức hàng loạt & Hoàn tác (Undo) ---------- */
+const _batchUndoStack=[];
+function updateUndoButtons(){
+ const has=_batchUndoStack.length>0;
+ ['soan-fix-undo','ra-fix-undo'].forEach(id=>{const b=q('#'+id);if(b)b.style.display=has?'':'none'});
+}
+function cleanTextBatch(txt,isNn){
+ let t=String(txt||'').replace(/\r\n/g,'\n');
+ t=t.replace(/[ \t]{2,}/g,' ');
+ t=t.replace(/ ([,.;:!?])/g,(m,p,idx,str)=>{
+  if(str.slice(Math.max(0,idx-2),idx+3).includes('./.'))return m;
+  return p;
+ });
+ t=t.replace(/([,;:])([^\s\n\d./])/g,'$1 $2');
+ t=t.replace(/\bngày\s+([1-9])\s+tháng/gi,'ngày 0$1 tháng');
+ t=t.replace(/\btháng\s+([1-9])\s+năm/gi,'tháng 0$1 năm');
+ t=isNn?t.replace(/Uỷ/g,'Ủy').replace(/uỷ/g,'ủy'):t.replace(/Ủy/g,'Uỷ').replace(/ủy/g,'uỷ');
+ return t.split('\n').map(l=>l.trim()).filter((l,i,arr)=>l||(i>0&&arr[i-1])).join('\n').trim();
+}
+function runBatchFix(fromReview){
+ const rsEl=q('#rs');
+ _batchUndoStack.push({
+  mode,
+  S:JSON.parse(JSON.stringify(S)),
+  rs:rsEl?rsEl.value:'',
+  res:q('#res')?q('#res').innerHTML:''
+ });
+ if(_batchUndoStack.length>15)_batchUndoStack.shift();
+ const isNn=mode!=='dang';
+ if(/^\d$/.test(String(S.so||'').trim()))S.so='0'+String(S.so).trim();
+ if(S.ty){
+  S.ty=cleanTextBatch(S.ty,isNn).replace(/[.;,]+$/,'');
+  if(!isNn&&kind()!='cv'&&S.ty)S.ty=S.ty.charAt(0).toLowerCase()+S.ty.slice(1);
+ }
+ if(S.cc){
+  const cl=S.cc.split('\n').map(x=>cleanTextBatch(x,isNn).replace(/[.;]+$/,'')).filter(Boolean);
+  S.cc=cl.map((c,i)=>(i===cl.length-1&&isNn&&/^Theo đề nghị/i.test(c))?(c+'.'):(c+';')).join('\n');
+ }
+ if(S.nd){
+  let nd=cleanTextBatch(S.nd,isNn);
+  nd=nd.replace(/\/\.\/\.+$/,'./.');
+  const kd=kind();
+  if(S.type!=='ĐA'&&!isQBase()){
+   if(nd.endsWith('.')&&!nd.endsWith('..')&&!nd.endsWith('./.')&&!/\/\.+\/?$/.test(nd))nd=nd.slice(0,-1)+'./.';
+   else if(kd=='pt'&&nd&&!nd.endsWith('./.')&&!nd.endsWith('..'))nd+='./.';
+  }
+  S.nd=nd;
+ }
+ if(S.nn&&S.type!=='ĐA'&&!(isNn&&S.type==='NQ')&&kind()!=='bb'){
+  const sep=isNn?';':',';
+  const lines=S.nn.split('\n').map(x=>cleanTextBatch(x,isNn)).filter(Boolean).map(x=>x.startsWith('-')?x:'- '+x.replace(/^[-•+]\s*/,''));
+  S.nn=lines.map((l,i)=>{
+   const body=l.replace(/[;,.]+$/,'');
+   if(i<lines.length-1)return body+sep;
+   if(/Lưu:\s*VT/i.test(body)&&C.drafter&&!body.endsWith(C.drafter))return body+'. '+C.drafter;
+   return body+'.';
+  }).join('\n');
+ }
+ if(fromReview&&rsEl&&rsEl.value.trim()){
+  let rv=cleanTextBatch(rsEl.value,isNn).replace(/\/\.\/\.+$/,'./.');
+  if(rv.endsWith('.')&&!rv.endsWith('..')&&!rv.endsWith('./.')&&!/\/\.+\/?$/.test(rv))rv=rv.slice(0,-1)+'./.';
+  rsEl.value=rv;
+  runCheck(rsEl.value);
+ }
+ sync();vis();render();updateUndoButtons();
+ msg('Đã chuẩn hóa thể thức hàng loạt. Nếu chưa ưng ý, bấm “Hoàn tác sửa” để quay lại nguyên trạng.');
+}
+function undoBatchFix(){
+ const snap=_batchUndoStack.pop();
+ if(!snap){msg('Không còn thao tác sửa hàng loạt nào để hoàn tác.');return}
+ if(snap.mode!==mode)setMode(snap.mode);
+ Object.assign(S,snap.S);
+ if(q('#rs')&&snap.rs!==undefined)q('#rs').value=snap.rs;
+ if(q('#res')&&snap.res!==undefined)q('#res').innerHTML=snap.res;
+ sync();vis();render();updateUndoButtons();
+ msg('Đã hoàn tác về nguyên trạng trước khi sửa thể thức hàng loạt.');
+}
+if(q('#soan-fix-batch'))q('#soan-fix-batch').onclick=()=>runBatchFix(false);
+if(q('#soan-fix-undo'))q('#soan-fix-undo').onclick=undoBatchFix;
+if(q('#ra-fix-batch'))q('#ra-fix-batch').onclick=()=>runBatchFix(true);
+if(q('#ra-fix-undo'))q('#ra-fix-undo').onclick=undoBatchFix;
+window.VtsBatchFix={run:runBatchFix,undo:undoBatchFix,hasUndo:()=>_batchUndoStack.length>0};
+
+/* ---------- 4. Sao lưu & Khôi phục đa thiết bị (AES-256-GCM + SHA-256) ---------- */
+(function initBackupRestoreUI(){
+ const cfCard=q('#cf .card');if(!cfCard)return;
+ const wrap=document.createElement('div');
+ wrap.style.cssText='margin-top:16px;padding:12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg)';
+ wrap.innerHTML=`<b>Sao lưu &amp; Khôi phục đa thiết bị (tệp .json)</b>
+  <p class="mu" style="margin:4px 0 8px">Xuất toàn bộ cấu hình, danh bạ lãnh đạo, lịch sử văn bản và hồ sơ cá nhân để chuyển sang máy tính hoặc điện thoại khác. Dữ liệu trên máy hiện tại được giữ nguyên.</p>
+  <div class="vts-sec-warn" style="margin:0 0 10px">Cảnh báo: Gói sao lưu có thể chứa danh sách nhân sự, lãnh đạo và nội dung văn bản. Nên đặt mật khẩu mã hóa AES-256 trước khi gửi qua mạng hoặc lưu lên thiết bị dùng chung.</div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:6px;margin-bottom:8px">
+   <label style="margin:0;display:flex;align-items:center;gap:6px;font-weight:500;color:var(--tx)"><input type="checkbox" id="bk-sc-cf" checked style="width:auto"> Cấu hình đơn vị, danh bạ &amp; quy chế</label>
+   <label style="margin:0;display:flex;align-items:center;gap:6px;font-weight:500;color:var(--tx)"><input type="checkbox" id="bk-sc-hs" checked style="width:auto"> Lịch sử văn bản &amp; thư mục</label>
+   <label style="margin:0;display:flex;align-items:center;gap:6px;font-weight:500;color:var(--tx)"><input type="checkbox" id="bk-sc-pf" checked style="width:auto"> Hồ sơ định dạng cá nhân</label>
+   <label style="margin:0;display:flex;align-items:center;gap:6px;font-weight:500;color:var(--tx)"><input type="checkbox" id="bk-sc-dr" style="width:auto"> Bản nháp đang soạn hiện tại</label>
+  </div>
+  <div class="row">
+   <div><label>Mật khẩu mã hóa / giải mã (khuyến nghị, để trống nếu không mã hóa)</label><input type="password" id="bk-pass" autocomplete="new-password" placeholder="Nhập mật khẩu bảo vệ tệp sao lưu..."></div>
+   <div style="display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap">
+    <button type="button" class="btn p" id="bk-export">Tạo &amp; tải tệp sao lưu (.json)</button>
+    <button type="button" class="btn" id="bk-import-btn">Nạp tệp sao lưu (.json)</button>
+    <input type="file" id="bk-import-file" accept=".json,application/json" style="display:none">
+   </div>
+  </div>
+  <div id="bk-preview" style="margin-top:8px"></div>`;
+ cfCard.appendChild(wrap);
+
+ const b64e=u8=>{let s='';for(let i=0;i<u8.length;i++)s+=String.fromCharCode(u8[i]);return btoa(s)};
+ const b64d=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+ async function sha256Hex(str){
+  const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(str));
+  return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
+ }
+ async function deriveKey(pass,salt,usage){
+  const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:150000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,[usage]);
+ }
+
+ q('#bk-export').onclick=async()=>{
+  $$('[data-c]').forEach(e=>{if(e.dataset.c)C[e.dataset.c]=e.value});
+  const payload={exportedAt:new Date().toISOString(),app:'vanthuso-dn',version:2};
+  if(q('#bk-sc-cf').checked){payload.config=C;payload.org=OT}
+  if(q('#bk-sc-hs').checked){payload.history=ls.g('vts-hs',[]);payload.folders=ls.g('vts-hs-folders',[])}
+  if(q('#bk-sc-pf').checked){payload.profiles=ls.g('vts-profiles-v1',null)}
+  if(q('#bk-sc-dr').checked){payload.drafts={mode,nn:drafts.nn,dang:drafts.dang}}
+  if(!payload.config&&!payload.history&&!payload.profiles&&!payload.drafts){msg('Hãy chọn ít nhất 1 nhóm dữ liệu để sao lưu.');return}
+
+  const pass=(q('#bk-pass').value||'').trim();
+  if(!pass&&payload.config){
+   const ok=await uiConfirm('Tệp sao lưu có chứa thông tin cơ cấu tổ chức và danh bạ lãnh đạo nhưng bạn chưa đặt mật khẩu mã hóa. Bạn vẫn muốn tải tệp JSON thường chứ?','Cảnh báo bảo mật xuất dữ liệu','Vẫn tải tệp');
+   if(!ok)return;
+  }
+  const plainJson=JSON.stringify(payload);
+  const checksum=await sha256Hex(plainJson);
+  let envelope;
+  if(pass){
+   if(!crypto?.subtle){msg('Trình duyệt không hỗ trợ Web Crypto API để mã hóa.');return}
+   const salt=crypto.getRandomValues(new Uint8Array(16));
+   const iv=crypto.getRandomValues(new Uint8Array(12));
+   const key=await deriveKey(pass,salt,'encrypt');
+   const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(plainJson));
+   envelope={format:'vts-backup-v2',encrypted:true,alg:'AES-256-GCM/PBKDF2-SHA256',salt:b64e(salt),iv:b64e(iv),ciphertext:b64e(new Uint8Array(ct)),checksum};
+  }else{
+   envelope={format:'vts-backup-v2',encrypted:false,checksum,payload};
+  }
+  const blob=new Blob([JSON.stringify(envelope,null,2)],{type:'application/json'});
+  const u=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=u;a.download=`VTS_Backup_${iso()}${pass?'_encrypted':''}.json`;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(u),10000);
+  msg(pass?'Đã tạo và tải xuống gói sao lưu đã mã hóa AES-256.':'Đã tạo và tải xuống tệp sao lưu JSON.');
+ };
+
+ const finp=q('#bk-import-file');
+ q('#bk-import-btn').onclick=()=>finp.click();
+ finp.onchange=async()=>{
+  const file=finp.files[0];finp.value='';
+  if(!file)return;
+  const pv=q('#bk-preview');
+  try{
+   const txt=await file.text();
+   const env=JSON.parse(txt);
+   if(!env||env.format!=='vts-backup-v2'){throw new Error('Định dạng tệp sao lưu không hợp lệ hoặc không đúng phiên bản.')}
+   let data=null;
+   if(env.encrypted){
+    let pass=(q('#bk-pass').value||'').trim();
+    if(!pass){pass=await uiPrompt('Nhập mật khẩu giải mã tệp sao lưu','','Mật khẩu đã đặt khi xuất tệp...','Giải mã')||''}
+    if(!pass)throw new Error('Cần nhập mật khẩu để giải mã tệp sao lưu.');
+    try{
+     const key=await deriveKey(pass,b64d(env.salt),'decrypt');
+     const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(env.iv)},key,b64d(env.ciphertext));
+     const plain=new TextDecoder().decode(pt);
+     const sum=await sha256Hex(plain);
+     if(env.checksum&&sum!==env.checksum)throw new Error('Sai mã kiểm tra toàn vẹn dữ liệu.');
+     data=JSON.parse(plain);
+    }catch(_){throw new Error('Không giải mã được – mật khẩu không đúng hoặc tệp bị hỏng.')}
+   }else{
+    data=env.payload;
+    if(!data||typeof data!=='object')throw new Error('Thiếu dữ liệu payload trong tệp.');
+    if(env.checksum){
+     const sum=await sha256Hex(JSON.stringify(data));
+     if(sum!==env.checksum)throw new Error('Dữ liệu trong tệp có dấu hiệu bị chỉnh sửa (sai checksum SHA-256).');
+    }
+   }
+   const cntHs=Array.isArray(data.history)?data.history.length:0;
+   const cntPf=data.profiles&&Array.isArray(data.profiles.items)?data.profiles.items.length:0;
+   pv.innerHTML=`<div class="it ok">
+    <b>Xem trước gói khôi phục (${esc(file.name)})</b><br>
+    <span class="mu">Ngày xuất: ${esc(data.exportedAt?new Date(data.exportedAt).toLocaleString('vi-VN'):'Không rõ')} · ${data.config?'Có cấu hình & danh bạ':'Không có cấu hình'} · ${cntHs} bản lưu lịch sử · ${cntPf} hồ sơ cá nhân${data.drafts?' · Có bản nháp':''}</span>
+    <div class="bar" style="margin:8px 0 0">
+     <button type="button" class="btn p" id="bk-apply-merge">Khôi phục kiểu Gộp thêm (giữ dữ liệu hiện có)</button>
+     <button type="button" class="btn d" id="bk-apply-replace">Khôi phục kiểu Thay thế hoàn toàn</button>
+    </div>
+   </div>`;
+   const applyRestore=async(replaceMode)=>{
+    const ok=await uiConfirm(replaceMode?'Thay thế hoàn toàn sẽ ghi đè cấu hình, lịch sử và hồ sơ hiện có trên máy này bằng dữ liệu từ tệp sao lưu. Tiếp tục?':'Gộp thêm sẽ giữ nguyên dữ liệu hiện có và bổ sung các mục chưa có từ tệp sao lưu (cấu hình đơn vị sẽ được cập nhật nếu có trong gói).',replaceMode?'Xác nhận Thay thế dữ liệu':'Xác nhận Gộp dữ liệu',replaceMode?'Thay thế':'Gộp dữ liệu');
+    if(!ok)return;
+    if(data.config&&typeof data.config==='object'){
+     C={...CD,...data.config};
+     ls.s('vts-cf2',C);
+     $$('[data-c]').forEach(e=>{if(e.dataset.c)e.value=C[e.dataset.c]||''});
+     if(window._vtsSyncUnitRulesUI)window._vtsSyncUnitRulesUI();
+    }
+    if(data.org&&Array.isArray(data.org.cq)&&Array.isArray(data.org.dang)){
+     if(replaceMode){OT.cq=data.org.cq;OT.dang=data.org.dang}
+     else{
+      ['cq','dang'].forEach(k=>{
+       const seen=new Set(OT[k].map(x=>x.id));
+       data.org[k].forEach(x=>{if(x&&x.id&&!seen.has(x.id))OT[k].push(x)});
+      });
+     }
+     ls.s('vts-org',OT);
+    }
+    if(Array.isArray(data.history)){
+     const cur=replaceMode?[]:ls.g('vts-hs',[]);
+     const sig=x=>`${x.t}|${x.name||''}|${x.S?.ty||''}`;
+     const seen=new Set(cur.map(sig));
+     data.history.forEach(x=>{if(x&&!seen.has(sig(x))){seen.add(sig(x));cur.push(x)}});
+     cur.sort((a,b)=>b.t-a.t);
+     ls.s('vts-hs',cur.slice(0,100));
+    }
+    if(Array.isArray(data.folders)){
+     const curF=replaceMode?[]:hsFolders();
+     saveHsFolders([...curF,...data.folders]);
+    }
+    if(data.profiles&&Array.isArray(data.profiles.items)){
+     if(replaceMode){ls.s('vts-profiles-v1',data.profiles)}
+     else{
+      const curP=ls.g('vts-profiles-v1',{activeId:'default',items:[]});
+      const seen=new Set((curP.items||[]).map(x=>x.id));
+      data.profiles.items.forEach(x=>{if(x&&x.id&&!seen.has(x.id))curP.items.push(x)});
+      ls.s('vts-profiles-v1',curP);
+     }
+    }
+    if(data.drafts&&typeof data.drafts==='object'){
+     if(data.drafts.nn)drafts.nn={...blankDraft('nn'),...data.drafts.nn};
+     if(data.drafts.dang)drafts.dang={...blankDraft('dang'),...data.drafts.dang};
+     S=drafts[mode];
+    }
+    ensureDir();syncDirToLegacy();if(_redrawDir)_redrawDir();
+    if(Lc._orgSync)Lc._orgSync();if(Rc._orgSync)Rc._orgSync();
+    fillLead();fillPtPickers();syncSoanOrg();sync();vis();render();hist();
+    pv.innerHTML='<div class="it ok">Đã khôi phục dữ liệu thành công!</div>';
+    msg('Đã khôi phục dữ liệu từ tệp sao lưu.');
+   };
+   q('#bk-apply-merge').onclick=()=>applyRestore(false);
+   q('#bk-apply-replace').onclick=()=>applyRestore(true);
+  }catch(err){
+   pv.innerHTML=`<div class="it er">${esc(err.message||'Không đọc được tệp sao lưu.')}</div>`;
+  }
+ };
+})();
 
 /* ---------- Làm mới ---------- */
 fillLead();setMode(mode);syncModeFilters(mode);

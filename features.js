@@ -64,12 +64,12 @@
     defaultSignerPower: '',
     fontSizePt: 14,
     lineHeight: 1.0,
-    indentCm: 1.0,
+    indentCm: 1.27,
     marginPreset: 'nd30',
     marginsMm: { top: 20, bottom: 20, left: 30, right: 20 },
     autoNormalizeText: true,
     perType: {},
-    v: 2
+    v: 3
   });
 
   function loadProfiles() {
@@ -83,6 +83,11 @@
           }
           if (p.lineHeight === 1.3) p.lineHeight = 1.0;
           p.v = 2;
+          dirty = true;
+        }
+        if (p.v < 3) {
+          if (p.indentCm === 1 || p.indentCm === undefined) p.indentCm = 1.27;
+          p.v = 3;
           dirty = true;
         }
       });
@@ -101,7 +106,7 @@
     return {
       fontSizePt: Number(ov.fontSizePt || p.fontSizePt || 14),
       lineHeight: Number(ov.lineHeight || p.lineHeight || 1.0),
-      indentCm: ov.indentCm !== undefined ? Number(ov.indentCm) : Number(p.indentCm ?? 1.0),
+      indentCm: ov.indentCm !== undefined ? Number(ov.indentCm) : Number(p.indentCm ?? 1.27),
       marginsMm: { ...(p.marginsMm || { top: 20, bottom: 20, left: 30, right: 20 }), ...(ov.marginsMm || {}) },
       autoNormalizeText: p.autoNormalizeText !== false
     };
@@ -179,7 +184,7 @@
     if (lineVal !== 240) {
       xml = xml.replace(/(<w:spacing w:before="(?:0|120)" w:after="(?:0|120)" )w:line="240"([^>]*\/><w:ind[^>]*\/><w:jc w:val="both")/g, `$1w:line="${lineVal}"$2`);
     }
-    xml = xml.replace(/w:firstLine="567"/g, `w:firstLine="${indentTwips}"`);
+    xml = xml.replace(/w:firstLine="(?:567|720)"/g, `w:firstLine="${indentTwips}"`);
     xml = xml.replace(
       /<w:pgMar w:top="\d+" w:right="\d+" w:bottom="\d+" w:left="\d+"/,
       `<w:pgMar w:top="${mm2tw(fmt.marginsMm.top)}" w:right="${mm2tw(fmt.marginsMm.right)}" w:bottom="${mm2tw(fmt.marginsMm.bottom)}" w:left="${mm2tw(fmt.marginsMm.left)}"`
@@ -357,6 +362,15 @@
         issues.push(`Lề trang hiện tại (${top}/${bottom}/${left}/${right} mm) lệch chuẩn A4 (trên/dưới 20–25mm, trái 30–35mm, phải 15–20mm).`);
       }
     }
+    if (meta.tableCount || meta.drawingCount) {
+      const notes = [];
+      if (meta.tableCount) notes.push(`${meta.tableCount} bảng biểu${meta.mergedCellCount ? ` (${meta.mergedCellCount} ô gộp)` : ''}`);
+      if (meta.drawingCount) notes.push(`${meta.drawingCount} hình ảnh/biểu đồ/đối tượng vẽ`);
+      issues.push(`Phát hiện cấu trúc phức tạp (${notes.join(', ')}): nội dung bảng đã được trích dạng dòng văn bản; cần đối chiếu và căn chỉnh lại bảng/biểu đồ trên tệp .docx gốc trước khi trình ký.`);
+    }
+    if (meta.sections && meta.sections.length >= 3) {
+      issues.push(`Văn bản dài có ${meta.sections.length} đề mục/chương mục lớn (${meta.sections.slice(0, 4).join(', ')}${meta.sections.length > 4 ? '…' : ''}). Khuyến nghị rà soát ngắt trang và căn lề bảng biểu.`);
+    }
     if (/ {2,}/.test(rawText)) issues.push('Có khoảng trắng kép trong văn bản → sẽ tự động loại bỏ.');
     if (/ngày\s+[1-9]\s+tháng/i.test(rawText) || /tháng\s+[1-9]\s+năm/i.test(rawText)) {
       issues.push('Ngày/tháng nhỏ hơn 10 chưa thêm số 0 phía trước → sẽ tự động chuẩn hóa.');
@@ -425,13 +439,18 @@
     };
   }
 
+  let optUndoSnap = null;
+
   async function parseUploadedFile(file) {
     const ext = (file.name.split('.').pop() || '').toLowerCase();
     if (ext === 'doc') {
       throw new Error('Định dạng .doc cũ chưa hỗ trợ trực tiếp trên trình duyệt. Hãy mở file trong Word và chọn Lưu dạng .docx hoặc .pdf rồi tải lại.');
     }
+    if (['png', 'jpg', 'jpeg', 'webp', 'bmp'].includes(ext)) {
+      return { needOcr: true, file };
+    }
     if (ext !== 'docx' && ext !== 'pdf') {
-      throw new Error('Chỉ hỗ trợ file .docx (Word) hoặc .pdf (PDF).');
+      throw new Error('Chỉ hỗ trợ file .docx (Word), .pdf (PDF) hoặc ảnh scan (.png/.jpg/.webp).');
     }
     if (ext === 'docx') {
       if (typeof JSZip === 'undefined' && window._vtsLoadExt) {
@@ -450,17 +469,18 @@
       const stylesDoc = stylesXmlStr ? parser.parseFromString(stylesXmlStr, 'application/xml') : null;
 
       const lines = [];
+      const sections = [];
       const fontCount = {};
       const sizeCount = {};
       const lineSpCount = {};
       const indentCount = {};
+      let tableCount = 0;
+      let mergedCellCount = 0;
+      const drawingCount = xmlDoc.getElementsByTagName('w:drawing').length
+        + xmlDoc.getElementsByTagName('w:pict').length
+        + xmlDoc.getElementsByTagName('c:chart').length;
 
-      const ps = [...xmlDoc.getElementsByTagName('w:p')];
-      ps.forEach(p => {
-        const ts = [...p.getElementsByTagName('w:t')].map(t => t.textContent).join('');
-        const text = ts.replace(/\s+/g, ' ').trim();
-        if (text) lines.push(text);
-
+      const collectParagraphStyle = (p) => {
         const rFonts = p.getElementsByTagName('w:rFonts')[0];
         const fName = rFonts && (rFonts.getAttribute('w:ascii') || rFonts.getAttribute('w:hAnsi'));
         if (fName) fontCount[fName] = (fontCount[fName] || 0) + 1;
@@ -484,6 +504,42 @@
         if (flVal && flVal > 100 && flVal < 1500) {
           const cm = Math.round((flVal / 567) * 100) / 100;
           indentCount[cm] = (indentCount[cm] || 0) + 1;
+        }
+      };
+
+      const bodyEl = xmlDoc.getElementsByTagName('w:body')[0];
+      const topNodes = bodyEl ? [...bodyEl.children] : [...xmlDoc.getElementsByTagName('w:p')];
+      topNodes.forEach(node => {
+        const ln = node.localName || node.tagName;
+        if (ln === 'p' || ln === 'w:p') {
+          const ts = [...node.getElementsByTagName('w:t')].map(t => t.textContent).join('');
+          const text = ts.replace(/\s+/g, ' ').trim();
+          if (text) {
+            lines.push(text);
+            if (/^(Chương\s+[IVXLC\d]+|Mục\s+\d+|Phần\s+[IVXLC\d]+|PHỤ LỤC)/i.test(text) && sections.length < 25) {
+              sections.push(text.slice(0, 60));
+            }
+          }
+          collectParagraphStyle(node);
+        } else if (ln === 'tbl' || ln === 'w:tbl') {
+          tableCount++;
+          mergedCellCount += node.getElementsByTagName('w:gridSpan').length + node.getElementsByTagName('w:vMerge').length;
+          const rows = [...node.children].filter(ch => (ch.localName || ch.tagName).endsWith('tr'));
+          rows.forEach(tr => {
+            const cells = [...tr.children].filter(ch => (ch.localName || ch.tagName).endsWith('tc'));
+            const cellTexts = cells.map(tc => {
+              const ps = [...tc.getElementsByTagName('w:p')];
+              ps.forEach(collectParagraphStyle);
+              return ps.map(p => [...p.getElementsByTagName('w:t')].map(t => t.textContent).join('').replace(/\s+/g, ' ').trim()).filter(Boolean).join(' / ');
+            }).filter(Boolean);
+            if (cellTexts.length && tableCount > 1) {
+              // Bỏ qua bảng đầu tiên thường là bảng Quốc hiệu/Số hiệu ở phần đầu
+              lines.push(cellTexts.join(' | '));
+            } else if (cellTexts.length && tableCount === 1) {
+              // Vẫn đẩy các ô để analyzeExtractedData nhận diện Số hiệu / Ngày tháng / Trích yếu
+              cellTexts.forEach(ct => lines.push(ct));
+            }
+          });
         }
       });
 
@@ -514,8 +570,12 @@
         fontFamily: topKey(fontCount) || 'Times New Roman',
         fontSizePt: Number(topKey(sizeCount)) || 14,
         lineHeight: Number(topKey(lineSpCount)) || 1.0,
-        indentCm: Number(topKey(indentCount)) || 1.0,
-        marginsMm
+        indentCm: Number(topKey(indentCount)) || 1.27,
+        marginsMm,
+        tableCount: Math.max(0, tableCount - 1),
+        mergedCellCount,
+        drawingCount,
+        sections
       }, file.name);
     }
 
@@ -529,6 +589,7 @@
     const buf = await file.arrayBuffer();
     const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(buf) }).promise;
     const lines = [];
+    const sections = [];
     const sizeCount = {};
     const fontCount = {};
 
@@ -554,20 +615,26 @@
       for (const y of ys) {
         const parts = rows.get(y).sort((a, b) => a.x - b.x).map(p => p.str.trim()).filter(Boolean);
         const line = parts.join(' ').replace(/\s+/g, ' ').trim();
-        if (line) lines.push(line);
+        if (line) {
+          lines.push(line);
+          if (/^(Chương\s+[IVXLC\d]+|Mục\s+\d+|Phần\s+[IVXLC\d]+|PHỤ LỤC)/i.test(line) && sections.length < 25) {
+            sections.push(line.slice(0, 60));
+          }
+        }
       }
     }
     if (!lines.length) {
-      throw new Error('File PDF không có lớp văn bản (có thể là bản scan ảnh). Hãy dùng PDF có chữ chọn được hoặc file .docx.');
+      return { needOcr: true, file };
     }
     const topKey = obj => Object.entries(obj).sort((a, b) => b[1] - a[1])[0]?.[0];
     return analyzeExtractedData(lines, {
-      format: 'PDF',
+      format: `PDF (${pdf.numPages} trang)`,
       fontFamily: topKey(fontCount) || null,
       fontSizePt: Number(topKey(sizeCount)) || null,
       lineHeight: null,
       indentCm: null,
-      marginsMm: null
+      marginsMm: null,
+      sections
     }, file.name);
   }
 
@@ -579,7 +646,8 @@
     const eff = effectiveFormat(curType);
     const learnedTypes = Object.keys(p.perType || {});
 
-    el.innerHTML = `<div class="opt-grid">
+    el.innerHTML = `<div class="vts-sec-warn"><b>Lưu ý:</b> Không nhập thông tin mật hoặc nhạy cảm cao trực tiếp lên website. Luôn đối chiếu lại tệp .docx / PDF xuất ra với quy định thể thức hiện hành và quy chế đơn vị trước khi trình ký hoặc phát hành.</div>
+    <div class="opt-grid">
       <div class="card">
         <b>Hồ sơ tối ưu thể thức theo cá nhân</b>
         <p class="mu" style="margin:4px 0 10px">Mỗi cá nhân có thể lưu thói quen soạn thảo riêng (cỡ chữ, lề, thụt dòng, phòng ban, người ký) và tối ưu riêng theo từng loại văn bản.</p>
@@ -620,8 +688,8 @@
         <div class="row">
           <div><label>Thụt đầu dòng</label>
             <select id="pf-ind">
-              <option value="1"${p.indentCm == 1 ? ' selected' : ''}>1.0 cm (chuẩn NĐ 30)</option>
-              <option value="1.27"${p.indentCm == 1.27 ? ' selected' : ''}>1.27 cm (0.5 inch)</option>
+              <option value="1.27"${p.indentCm == 1.27 ? ' selected' : ''}>1.27 cm (0.5 inch – chuẩn đơn vị)</option>
+              <option value="1"${p.indentCm == 1 ? ' selected' : ''}>1.0 cm (chuẩn NĐ 30 tối thiểu)</option>
               <option value="0"${p.indentCm == 0 ? ' selected' : ''}>Không thụt đầu dòng</option>
             </select>
           </div>
@@ -646,12 +714,15 @@
       </div>
 
       <div class="card">
-        <b>Tải lên file văn bản để phân tích & tối ưu thể thức</b>
-        <p class="mu" style="margin:4px 0 10px">Hỗ trợ <b>.docx</b> (Word), <b>.pdf</b> (PDF). Xử lý trực tiếp trên trình duyệt, không gửi nội dung văn bản lên máy chủ.</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <b>Tải lên file văn bản để phân tích & tối ưu thể thức</b>
+          <button type="button" class="btn" id="opt-open-ocr" style="font-size:12px">Quét OCR bản scan (PDF/Ảnh)</button>
+        </div>
+        <p class="mu" style="margin:4px 0 10px">Hỗ trợ <b>.docx</b> (kể cả văn bản dài, bảng biểu), <b>.pdf</b>, và <b>ảnh/PDF scan</b> (tiền xử lý + OCR tiếng Việt cục bộ ngay trên trình duyệt).</p>
         <div class="drop" id="opt-drop">
-          <input type="file" id="opt-file" accept=".docx,.pdf" style="display:none">
+          <input type="file" id="opt-file" accept=".docx,.pdf,.png,.jpg,.jpeg,.webp" style="display:none">
           <b>Kéo thả file văn bản vào đây hoặc bấm để chọn file</b>
-          <div class="mu" style="margin-top:4px;font-size:12px">Hệ thống tự nhận diện Khối, Loại văn bản, Căn cứ, Nơi nhận, Lề, Font và tối ưu theo hồ sơ "${esc(p.name)}"</div>
+          <div class="mu" style="margin-top:4px;font-size:12px">Tự nhận diện Khối, Loại văn bản, Căn cứ, Bảng biểu, Nơi nhận, Lề, Font và tối ưu theo hồ sơ "${esc(p.name)}"</div>
         </div>
         <div id="opt-result" style="margin-top:14px">${renderAnalysisHtml(lastAnalysis, eff)}</div>
       </div>
@@ -661,16 +732,23 @@
   }
 
   function renderAnalysisHtml(a, eff) {
-    if (!a) return '<p class="mu">Chưa có file nào được tải lên. Hãy chọn một file .docx hoặc .pdf để bắt đầu tối ưu hóa thể thức.</p>';
+    if (!a) return '<p class="mu">Chưa có file nào được tải lên. Hãy chọn file .docx, .pdf hoặc bấm "Quét OCR bản scan" cho tài liệu scan/ảnh.</p>';
     const m = a.meta;
     const modeLabel = a.detectedMode === 'nn' ? 'Khối Chính quyền (NĐ 30/2020)' : 'Khối Đảng (HD 05-HD/VPTW)';
     const typeObj = (T[a.detectedMode].find(t => t[0] === a.detectedType) || T[a.detectedMode][0]);
+    const structSummary = [
+      m.tableCount ? `${m.tableCount} bảng` : '',
+      m.mergedCellCount ? `${m.mergedCellCount} ô gộp` : '',
+      m.drawingCount ? `${m.drawingCount} hình/biểu đồ` : '',
+      m.sections && m.sections.length ? `${m.sections.length} chương/mục` : ''
+    ].filter(Boolean).join(' · ') || 'Văn bản thuần đoạn văn';
+
     return `
       <div class="kpi-row">
         <div class="kpi"><span class="mu">Tệp đã tải</span><b>${esc(a.fileName)}</b></div>
         <div class="kpi"><span class="mu">Khối nhận diện</span><b>${esc(modeLabel)}</b></div>
         <div class="kpi"><span class="mu">Loại văn bản</span><b>${esc(typeObj[1])} (${esc(a.detectedType)})</b></div>
-        <div class="kpi"><span class="mu">Số lỗi/lệch chuẩn</span><b>${a.issues.length} mục</b></div>
+        <div class="kpi"><span class="mu">Cấu trúc / Cảnh báo</span><b>${esc(structSummary)} (${a.issues.length} mục)</b></div>
       </div>
       <div class="tbl-wrap"><table class="tbl-cmp">
         <thead><tr><th>Tiêu chí thể thức</th><th>File gốc tải lên</th><th>Tối ưu theo chuẩn & cá nhân</th></tr></thead>
@@ -685,8 +763,10 @@
       ${a.issues.length ? a.issues.map(i => `<div class="it wa">${esc(i)}</div>`).join('') : '<div class="it ok">Cấu trúc và thông số cơ bản phù hợp thể thức quy định.</div>'}
       <div class="bar" style="margin-top:12px;align-items:center">
         <button type="button" class="btn p" id="opt-to-editor">Tối ưu & Nạp vào Soạn thảo</button>
+        <button type="button" class="btn" id="opt-fix-batch" style="border-color:var(--wn);color:#92400e">Sửa thể thức hàng loạt</button>
+        <button type="button" class="btn undo" id="opt-fix-undo" style="display:${optUndoSnap ? '' : 'none'}">Hoàn tác sửa</button>
         <select id="opt-ai-provider" style="width:auto;min-width:160px;max-width:100%;padding:7px 8px" title="Chọn công cụ AI"></select>
-        <button type="button" class="btn" id="opt-ai-polish" style="border-color:var(--pr);color:var(--pr)">✨ AI biên tập câu từ & nạp Soạn thảo</button>
+        <button type="button" class="btn" id="opt-ai-polish" style="border-color:var(--pr);color:var(--pr)">AI biên tập câu từ & nạp Soạn thảo</button>
         <button type="button" class="btn" id="opt-dl-docx">Xuất ngay Word (.docx) đã tối ưu</button>
         <button type="button" class="btn" id="opt-learn">Học thói quen file vào hồ sơ cá nhân</button>
         <button type="button" class="btn" id="opt-to-review">Gửi sang Rà soát</button>
@@ -795,6 +875,39 @@
       };
       finp.onchange = () => { if (finp.files[0]) handleFile(finp.files[0]); };
     }
+
+    const openOcrBtn = q('#opt-open-ocr');
+    if (openOcrBtn) openOcrBtn.onclick = () => {
+      if (window.VtsTools && typeof window.VtsTools.openOcrModal === 'function') {
+        window.VtsTools.openOcrModal(null, applyOcrResultToOpt);
+      } else {
+        msg('Bộ công cụ OCR đang được tải, vui lòng thử lại sau giây lát.');
+      }
+    };
+
+    const optBatchBtn = q('#opt-fix-batch');
+    if (optBatchBtn && lastAnalysis) optBatchBtn.onclick = () => {
+      optUndoSnap = JSON.stringify(lastAnalysis.draft);
+      const d = lastAnalysis.draft;
+      const isState = lastAnalysis.detectedMode === 'nn';
+      if (typeof window.VtsBatchFix?.normalizeDraftObj === 'function') {
+        window.VtsBatchFix.normalizeDraftObj(d, lastAnalysis.detectedMode);
+      } else {
+        if (d.nd) d.nd = normalizeTextRules(d.nd, isState);
+        if (d.cc) d.cc = normalizeTextRules(d.cc, isState);
+      }
+      renderOptTab();
+      msg('Đã chuẩn hóa thể thức hàng loạt cho văn bản tải lên. Bấm "Hoàn tác sửa" nếu cần khôi phục.');
+    };
+    const optUndoBtn = q('#opt-fix-undo');
+    if (optUndoBtn && lastAnalysis && optUndoSnap) optUndoBtn.onclick = () => {
+      try {
+        lastAnalysis.draft = JSON.parse(optUndoSnap);
+        optUndoSnap = null;
+        renderOptTab();
+        msg('Đã hoàn tác thao tác sửa hàng loạt.');
+      } catch (_) {}
+    };
 
     const toEd = q('#opt-to-editor');
     if (toEd && lastAnalysis) toEd.onclick = () => {
@@ -917,9 +1030,39 @@
     };
   }
 
+  function applyOcrResultToOpt(text, fileName) {
+    const rawLines = String(text || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    if (!rawLines.length) {
+      msg('Không trích xuất được nội dung văn bản từ bản scan.');
+      return;
+    }
+    optUndoSnap = null;
+    lastAnalysis = analyzeExtractedData(rawLines, {
+      format: 'OCR (Scan cục bộ)',
+      fontFamily: null,
+      fontSizePt: null,
+      lineHeight: null,
+      indentCm: null,
+      marginsMm: null
+    }, fileName || 'ban-scan-ocr.txt');
+    renderOptTab();
+    msg('Đã quét OCR và phân tích thể thức xong.');
+  }
+
   async function handleFile(file) {
     try {
-      lastAnalysis = await parseUploadedFile(file);
+      const parsed = await parseUploadedFile(file);
+      if (parsed && parsed.needOcr) {
+        if (window.VtsTools && typeof window.VtsTools.openOcrModal === 'function') {
+          msg('Tệp là ảnh hoặc PDF scan không có lớp chữ. Đang mở bộ tiền xử lý & OCR cục bộ...');
+          window.VtsTools.openOcrModal(parsed.file, applyOcrResultToOpt);
+        } else {
+          msg('File là bản scan ảnh. Hãy chọn "Quét OCR bản scan (PDF/Ảnh)".');
+        }
+        return;
+      }
+      optUndoSnap = null;
+      lastAnalysis = parsed;
       renderOptTab();
       msg('Đã phân tích xong file "' + file.name + '".');
     } catch (e) {
@@ -1004,6 +1147,21 @@
     }
   }
 
+  let fbState = { name: '', org: '', contact: '', page: 'Soạn thảo / Rà soát / Công cụ', msg: '', sending: false, status: null, configured: null };
+
+  async function checkFeedbackConfig() {
+    if (fbState.configured !== null) return;
+    try {
+      const r = await fetch('/api/feedback', { headers: { Accept: 'application/json' } });
+      if (r.ok) {
+        const d = await r.json();
+        fbState.configured = !!d?.configured;
+      }
+    } catch (_) {
+      fbState.configured = false;
+    }
+  }
+
   function renderDgTab() {
     const el = q('#dg');
     if (!el) return;
@@ -1035,6 +1193,33 @@
           <button type="button" class="btn p" id="dg-submit">Gửi đánh giá</button>
           <button type="button" class="btn" id="dg-reset">Làm lại</button>
         </div>
+
+        <hr style="border:0;border-top:1px solid var(--bd);margin:16px 0">
+        <b>Gửi góp ý / báo lỗi trực tiếp về Email Quản trị viên</b>
+        <p class="mu" style="margin:4px 0 8px">Nội dung được gửi bảo mật qua máy chủ tới hộp thư quản trị để hoàn thiện phần mềm (không hiển thị công khai và không lộ địa chỉ email quản trị).</p>
+        <div class="row">
+          <div><label>Họ tên / Người gửi (tùy chọn)</label><input id="fb-name" maxlength="80" value="${at(fbState.name)}" placeholder="VD: Nguyễn Văn A"></div>
+          <div><label>Đơn vị / Phòng (tùy chọn)</label><input id="fb-org" maxlength="100" value="${at(fbState.org)}" placeholder="VD: Văn phòng / TTTK"></div>
+        </div>
+        <div class="row">
+          <div><label>Email hoặc SĐT liên hệ lại (tùy chọn)</label><input id="fb-contact" maxlength="120" value="${at(fbState.contact)}" placeholder="Để nhận phản hồi nếu cần"></div>
+          <div><label>Khu vực / Chức năng góp ý</label>
+            <select id="fb-page">
+              <option${fbState.page === 'Soạn thảo / Rà soát / Công cụ' ? ' selected' : ''}>Soạn thảo / Rà soát / Công cụ</option>
+              <option${fbState.page === 'Xuất Word (.docx) & Thể thức' ? ' selected' : ''}>Xuất Word (.docx) & Thể thức</option>
+              <option${fbState.page === 'Đổi tên hàng loạt & PDF' ? ' selected' : ''}>Đổi tên hàng loạt & PDF</option>
+              <option${fbState.page === 'OCR bản scan & Tối ưu file' ? ' selected' : ''}>OCR bản scan & Tối ưu file</option>
+              <option${fbState.page === 'Sao lưu / Bảo mật & Cấu hình' ? ' selected' : ''}>Sao lưu / Bảo mật & Cấu hình</option>
+            </select>
+          </div>
+        </div>
+        <input id="fb-web" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0" aria-hidden="true">
+        <label style="margin-top:6px">Nội dung góp ý chi tiết *</label>
+        <textarea id="fb-msg" rows="4" maxlength="2000" placeholder="Mô tả góp ý cải tiến, lỗi thể thức gặp phải hoặc nhu cầu bổ sung tính năng...">${esc(fbState.msg)}</textarea>
+        <div class="bar" style="margin-top:10px">
+          <button type="button" class="btn p" id="fb-submit"${fbState.sending ? ' disabled' : ''}>${fbState.sending ? 'Đang gửi góp ý...' : 'Gửi góp ý về Admin'}</button>
+        </div>
+        ${fbState.status ? `<div id="fb-status" class="it ${fbState.status.ok ? 'ok' : 'wa'}" style="margin-top:8px">${esc(fbState.status.text)}</div>` : '<div id="fb-status"></div>'}
       </div>
 
       <div class="card">
@@ -1066,6 +1251,7 @@
     </div>`;
 
     bindDgEvents();
+    checkFeedbackConfig();
   }
 
   function bindDgEvents() {
@@ -1124,6 +1310,54 @@
       rvState = { stars: 5, hover: 0, tags: new Set(), note: '' };
       renderDgTab();
       msg('Cảm ơn bạn đã gửi đánh giá trải nghiệm!');
+    };
+
+    const fbName = q('#fb-name'); if (fbName) fbName.oninput = () => { fbState.name = fbName.value; };
+    const fbOrg = q('#fb-org'); if (fbOrg) fbOrg.oninput = () => { fbState.org = fbOrg.value; };
+    const fbContact = q('#fb-contact'); if (fbContact) fbContact.oninput = () => { fbState.contact = fbContact.value; };
+    const fbPage = q('#fb-page'); if (fbPage) fbPage.onchange = () => { fbState.page = fbPage.value; };
+    const fbMsg = q('#fb-msg'); if (fbMsg) fbMsg.oninput = () => { fbState.msg = fbMsg.value; };
+
+    const fbSub = q('#fb-submit');
+    if (fbSub) fbSub.onclick = async () => {
+      const text = (fbState.msg || '').trim();
+      if (text.length < 10) {
+        fbState.status = { ok: false, text: 'Vui lòng nhập nội dung góp ý tối thiểu 10 ký tự.' };
+        renderDgTab();
+        return;
+      }
+      fbState.sending = true;
+      fbState.status = null;
+      renderDgTab();
+      try {
+        const res = await fetch('/api/feedback', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({
+            name: fbState.name,
+            org: fbState.org,
+            contact: fbState.contact,
+            page: fbState.page,
+            message: text,
+            website: q('#fb-web')?.value || ''
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.error || 'Không gửi được góp ý lúc này.');
+        }
+        fbState.msg = '';
+        fbState.status = {
+          ok: true,
+          text: data.message || data.note || 'Đã tiếp nhận và chuyển góp ý của bạn tới quản trị viên. Xin cảm ơn!'
+        };
+        msg('Đã gửi góp ý tới quản trị viên.');
+      } catch (err) {
+        fbState.status = { ok: false, text: err.message || 'Lỗi kết nối khi gửi góp ý.' };
+      } finally {
+        fbState.sending = false;
+        renderDgTab();
+      }
     };
   }
 
