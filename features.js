@@ -1779,7 +1779,7 @@
       <div style="margin-top:8px">
         <div class="ai-mode-seg" id="ai-mode-seg">
           <button type="button" class="on" data-aimode="polish">✨ Biên tập câu từ</button>
-          <button type="button" data-aimode="notebook">📚 Soạn theo nguồn (kiểu NotebookLM)</button>
+          <button type="button" data-aimode="notebook">📚 Soạn nội dung theo nguồn</button>
         </div>
 
         <div id="ai-pane-polish">
@@ -1798,7 +1798,7 @@
 
         <div id="ai-pane-notebook" style="display:none">
           <div class="ai-priv-note">
-            <b>🔒 Bảo mật theo mô hình khép kín (NotebookLM):</b>
+            <b>🔒 Bảo mật theo mô hình khép kín:</b>
             Tệp <code>.docx</code>, <code>.pdf</code>, <code>.txt</code> được tách chữ <b>trực tiếp trên trình duyệt</b>, chỉ giữ tạm trong RAM phiên làm việc (không lưu vào lịch sử/máy chủ, không dùng huấn luyện mô hình). AI <b>chỉ được phép đọc các nguồn bên dưới</b> và trích dẫn <code>[Nguồn X]</code> — không tự bịa số liệu ngoài nguồn. Để xử lý hoàn toàn nội bộ không qua Internet, chọn <b>AI Cục bộ Offline (Ollama)</b> bên dưới.
           </div>
           <div class="ai-src-box">

@@ -1159,16 +1159,14 @@
     try {
       pushPdfUndo();
       let cursor = typeof insertAtIdx === 'number' ? Math.max(0, Math.min(insertAtIdx, pdfToolState.pages.length)) : pdfToolState.pages.length;
-      let addedPages = 0;
       for (const f of list) {
         const parsed = await parsePdfToWorkspacePages(f);
         pdfToolState.sources.push(parsed.source);
         pdfToolState.pages.splice(cursor, 0, ...parsed.pages);
         cursor += parsed.pages.length;
-        addedPages += parsed.pages.length;
       }
       pdfToolState.compressResult = null;
-      msg(`Đã nạp ${list.length} tệp (${addedPages} trang) vào bàn xử lý PDF.`);
+      msg('Đã thêm file thành công');
     } catch (e) {
       msg('Không đọc được tệp PDF: ' + (e.message || e));
     } finally {

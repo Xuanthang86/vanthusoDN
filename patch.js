@@ -20,9 +20,9 @@ const st=document.createElement('style');st.textContent=`#toast{top:50%!importan
 .soan-org{border:1px solid var(--bd);border-radius:10px;padding:10px;margin:8px 0 4px;background:var(--bg);min-width:0;max-width:100%}
 .soan-org label:first-child{margin-top:0}
 /* Review Studio (2. Ra soat) */
-.ra-shell{display:flex;flex-direction:column;gap:12px;margin-top:4px}
-.ra-topbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;background:var(--bg);border:1px solid var(--bd);border-radius:12px}
-.ra-score-grp{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ra-shell{display:flex;flex-direction:column;gap:12px;margin-top:4px;min-width:0;max-width:100%}
+.ra-topbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;background:var(--bg);border:1px solid var(--bd);border-radius:12px;min-width:0}
+.ra-score-grp{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}
 .ra-score-num{font-size:22px;font-weight:800;color:#ea580c;line-height:1}.ra-score-num span{font-size:12px;color:var(--mu);font-weight:600}
 .ra-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid var(--bd);background:var(--cd)}
 .ra-pill.er{color:var(--er);border-color:rgba(185,28,28,.25);background:rgba(185,28,28,.07)}
@@ -30,21 +30,27 @@ const st=document.createElement('style');st.textContent=`#toast{top:50%!importan
 .ra-pill.ok{color:var(--ok);border-color:rgba(21,128,61,.25);background:rgba(21,128,61,.08)}
 .ra-meta-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 @media(max-width:720px){.ra-meta-row{grid-template-columns:minmax(0,1fr)}}
-.ra-meta-box{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--bd);border-radius:12px;background:var(--cd)}
+.ra-meta-box{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 10px;padding:10px 12px;border:1px solid var(--bd);border-radius:12px;background:var(--cd);min-width:0}
+.ra-meta-box>div{min-width:0;flex:1 1 150px}
+.ra-meta-box .tag{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ra-grid{display:grid;grid-template-columns:255px minmax(0,1fr) 340px;gap:12px;align-items:start}
-@media(max-width:1180px){.ra-grid{grid-template-columns:minmax(0,1fr) 330px}.ra-col-outline{display:none}}
-@media(max-width:860px){.ra-grid{grid-template-columns:minmax(0,1fr)}.ra-col-outline{display:block}}
-.ra-panel{border:1px solid var(--bd);border-radius:12px;background:var(--cd);padding:12px;min-width:0}
+.ra-grid.no-out{grid-template-columns:minmax(0,1fr) 340px}
+.ra-grid.no-iss{grid-template-columns:255px minmax(0,1fr)}
+.ra-grid.only-main{grid-template-columns:minmax(0,1fr)}
+.ra-grid>*{min-width:0;max-width:100%}
+@media(max-width:1180px){.ra-grid,.ra-grid.no-out{grid-template-columns:minmax(0,1fr) 330px}.ra-grid .ra-col-outline{grid-column:1 / -1}.ra-grid.no-iss{grid-template-columns:minmax(0,1fr)}.ra-grid.no-iss .ra-col-outline{grid-column:auto}.ra-out-list{max-height:220px}}
+@media(max-width:860px){.ra-grid,.ra-grid.no-out,.ra-grid.no-iss,.ra-grid.only-main{grid-template-columns:minmax(0,1fr)}.ra-grid .ra-col-outline{grid-column:auto}}
+.ra-panel{border:1px solid var(--bd);border-radius:12px;background:var(--cd);padding:12px;min-width:0;max-width:100%}
 .ra-out-list{display:flex;flex-direction:column;gap:6px;max-height:600px;overflow-y:auto;margin-top:8px}
 .ra-out-item{display:flex;align-items:flex-start;gap:8px;padding:8px 9px;border:1px solid var(--bd);border-radius:9px;background:var(--bg);cursor:pointer;text-align:left;width:100%;font:inherit;color:var(--tx)}
 .ra-out-item:hover,.ra-out-item.on{border-color:var(--pr);background:rgba(30,58,138,.06)}
 .ra-out-idx{flex:none;width:22px;height:22px;border-radius:6px;background:var(--cd);border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
 .ra-out-item.warn .ra-out-idx{background:#fef3c7;color:#b45309;border-color:#f59e0b}
 .ra-out-item.err .ra-out-idx{background:#fee2e2;color:#b91c1c;border-color:#ef4444}
-.ra-paper-vp{background:#dfe4ed;border:1px solid var(--bd);border-radius:12px;padding:12px;overflow:auto;max-height:680px;min-height:360px}
+.ra-paper-vp{background:#dfe4ed;border:1px solid var(--bd);border-radius:12px;padding:12px;overflow:auto;max-height:680px;min-height:320px;max-width:100%;min-width:0;-webkit-overflow-scrolling:touch}
 :root[data-theme="dark"] .ra-paper-vp{background:#0b101b}
-.ra-a4-stage{margin:0 auto;position:relative}
-.ra-a4-frame{background:#fff;color:#000;width:210mm;min-width:210mm;min-height:260mm;padding:20mm 20mm 20mm 30mm;font:14pt/1.0 "Times New Roman",Times,serif;box-shadow:0 4px 18px rgba(0,0,0,.18);transform-origin:top left;margin:0}
+.ra-a4-stage{margin:0 auto;position:relative;overflow:hidden}
+.ra-a4-frame{background:#fff;color:#000;width:210mm;min-width:210mm;min-height:260mm;padding:20mm 20mm 20mm 30mm;font:14pt/1.0 "Times New Roman",Times,serif;box-shadow:0 4px 18px rgba(0,0,0,.18);transform-origin:top left;margin:0;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .ra-a4-frame .hd{display:grid;grid-template-columns:minmax(0,4121fr) minmax(0,4950fr);gap:0;text-align:center;font-size:13pt;line-height:1.0}
 .ra-a4-frame .hd>div{min-width:0}
 .ra-a4-frame p{margin:0;text-align:justify;line-height:1.0}
@@ -56,7 +62,7 @@ const st=document.createElement('style');st.textContent=`#toast{top:50%!importan
 .ra-iss-list{display:flex;flex-direction:column;gap:6px;max-height:175px;overflow-y:auto;margin-bottom:10px}
 .ra-iss-item{padding:8px 10px;border:1px solid var(--bd);border-radius:9px;background:var(--bg);cursor:pointer;font-size:12.5px}
 .ra-iss-item.on{border-color:#f97316;background:rgba(249,115,22,.07)}
-.ra-det-box{border:1px solid var(--bd);border-radius:10px;padding:11px;background:var(--bg);font-size:12.5px;line-height:1.5}
+.ra-det-box{border:1px solid var(--bd);border-radius:10px;padding:11px;background:var(--bg);font-size:12.5px;line-height:1.5;word-break:break-word}
 .ra-det-box h4{margin:4px 0 8px;font-size:14.5px;color:var(--tx)}
 .ra-det-sec{margin-top:8px;padding-top:8px;border-top:1px dashed var(--bd)}
 .ra-exp-bar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
@@ -65,6 +71,7 @@ const st=document.createElement('style');st.textContent=`#toast{top:50%!importan
 .ra-scan-card{display:grid;grid-template-columns:220px minmax(0,1fr);width:min(760px,95vw);border-radius:18px;overflow:hidden;background:#162032;color:#f1f5f9;box-shadow:0 24px 64px rgba(0,0,0,.5);border:1px solid rgba(148,163,184,.22)}
 @media(max-width:680px){.ra-scan-card{grid-template-columns:minmax(0,1fr)}}
 .ra-scan-vis{background:radial-gradient(circle at 50% 45%,#22324d 0%,#121a2a 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;gap:14px;position:relative}
+.ra-scan-body{padding:24px 26px}
 .ra-scan-doc{width:110px;height:142px;border-radius:10px;background:#fff;padding:14px 12px;position:relative;overflow:hidden;box-shadow:0 12px 30px rgba(0,0,0,.35)}
 .ra-scan-line{height:8px;border-radius:4px;background:#cbd5e1;margin-bottom:9px}
 .ra-scan-beam{position:absolute;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,#f97316,transparent);box-shadow:0 0 12px #f97316;animation:raBeam 1.2s ease-in-out infinite}
@@ -79,6 +86,7 @@ const st=document.createElement('style');st.textContent=`#toast{top:50%!importan
 .ra-done-score{font-size:44px;font-weight:900;color:#fde047;line-height:1.05;margin-top:6px}
 .ra-done-bars{display:flex;gap:5px;justify-content:center;padding:8px 18px;background:var(--cd);border-radius:999px;margin:-14px auto 12px;width:fit-content;box-shadow:0 4px 12px rgba(0,0,0,.1)}
 .ra-done-bars span{width:24px;height:6px;border-radius:99px;background:#10b981}
+@media(max-width:640px){.ra-shell{gap:8px}.ra-topbar{padding:8px 10px;gap:8px;flex-direction:column;align-items:stretch}.ra-score-grp{gap:6px}.ra-pill{padding:3px 8px;font-size:11.5px}.ra-topbar .bar{gap:5px}.ra-topbar .btn{padding:6px 9px;font-size:12.5px;white-space:normal;text-align:center}.ra-panel{padding:9px}.ra-paper-vp{padding:6px;max-height:460px;min-height:220px}.ra-out-list{max-height:200px}.ra-iss-list{max-height:200px}.ra-exp-bar .btn{white-space:normal;line-height:1.25;padding:8px}#ra .card>.bar .btn{flex:1 1 auto;text-align:center}.vts-ov{padding:10px;overflow-y:auto}.ra-scan-card,.ra-done-card{max-height:calc(100dvh - 20px);overflow-y:auto}.ra-scan-vis{padding:14px;gap:8px}.ra-scan-doc{width:82px;height:106px;padding:10px 8px}.ra-scan-body{padding:16px}.ra-done-hero{padding:18px 14px 16px}.ra-done-score{font-size:36px}}
 .kb-hero{position:relative;overflow:hidden;border-radius:16px;padding:20px 24px;border:1px solid #f0d7b4;background:linear-gradient(125deg,#fff8ef 0%,#fdecd5 62%,#f9e2c4 100%);color:#1e293b;display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:14px}
 :root[data-theme="dark"] .kb-hero{border-color:#42331f;background:linear-gradient(125deg,#1c2333 0%,#261f18 100%);color:#f1f5f9}
 .kb-filter-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
@@ -1316,19 +1324,40 @@ window.VtsBatchFix={run:runBatchFix,undo:undoBatchFix,hasUndo:()=>_batchUndoStac
  const root=q('#ra-studio-root');
  if(!root)return;
  const rsEl=q('#rs'),resEl=q('#res');
- const raSt={
-  docTitle:'Dự thảo hiện tại trên màn hình soạn thảo',
-  sourceKind:'draft', // draft | docx
-  activeTab:'all_open', // er | wa | resolved | ignored
-  selId:null,
-  zoom:0.70,
-  showOutline:true,
-  showIssues:true,
-  editOpen:false,
-  focusParaIdx:-1,
-  issues:[], // { id, sev:'er'|'wa', state:'open'|'resolved'|'ignored', paraIdx, title, detect, why, action, snippet, rawMsg }
-  score:100
- };
+  const raSt={
+   docTitle:'Dự thảo hiện tại trên màn hình soạn thảo',
+   sourceKind:'draft', // draft | docx
+   activeTab:'all_open', // er | wa | resolved | ignored
+   selId:null,
+   zoom:window.innerWidth<=860?0.44:0.70,
+   userZoomed:false,
+   showOutline:window.innerWidth>860,
+   showIssues:true,
+   editOpen:false,
+   focusParaIdx:-1,
+   issues:[], // { id, sev:'er'|'wa', state:'open'|'resolved'|'ignored', paraIdx, title, detect, why, action, snippet, rawMsg }
+   score:100
+  };
+  function calcFitZoom(){
+   const vp=q('.ra-paper-vp');
+   if(!vp||!vp.clientWidth)return window.innerWidth<=640?0.42:0.70;
+   const cs=getComputedStyle(vp);
+   const padX=(parseFloat(cs.paddingLeft)||0)+(parseFloat(cs.paddingRight)||0);
+   const avail=Math.max(220,vp.clientWidth-padX-4);
+   const maxDef=window.innerWidth<=860?0.95:0.70;
+   return Math.max(0.30,Math.min(maxDef,+(avail/794).toFixed(3)));
+  }
+  function applyA4Scale(autoFit){
+   const stg=q('#ra-a4-stage'),frm=q('#ra-a4-frame'),zPct=q('#ra-zoom-pct'),zFit=q('#ra-zoom-fit');
+   if(!stg||!frm)return;
+   if(autoFit&&!raSt.userZoomed)raSt.zoom=calcFitZoom();
+   const pw=frm.offsetWidth||794,ph=frm.scrollHeight||frm.offsetHeight||980;
+   frm.style.transform=`scale(${raSt.zoom.toFixed(3)})`;
+   stg.style.width=Math.round(pw*raSt.zoom)+'px';
+   stg.style.height=Math.ceil(ph*raSt.zoom)+'px';
+   if(zPct)zPct.textContent=Math.round(raSt.zoom*100)+'%';
+   if(zFit)zFit.textContent=raSt.zoom>=0.98?'Vừa khung':'100%';
+  }
 
  function computeExternalTextIssues(txt){
   const R=[],add=(l,m)=>R.push([l,m]),nn=mode==='nn',t=String(txt||''),L=t.split('\n').map(x=>x.trim()).filter(Boolean);
@@ -1480,7 +1509,7 @@ window.VtsBatchFix={run:runBatchFix,undo:undoBatchFix,hasUndo:()=>_batchUndoStac
      </div>
      <span style="font-size:12px;color:#86efac;font-weight:600">● Đọc trực tiếp trên thiết bị</span>
     </div>
-    <div style="padding:24px 26px">
+    <div class="ra-scan-body">
      <div style="font-size:11px;font-weight:800;letter-spacing:.08em;color:#fb923c;text-transform:uppercase">VĂN THƯ SỐ · RÀ SOÁT THỂ THỨC</div>
      <h3 style="margin:6px 0 4px;font-size:21px;color:#fff">Đang nhận diện cấu trúc văn bản...</h3>
      <div style="font-size:12.5px;color:#94a3b8;margin-bottom:14px;word-break:break-word">${esc(raSt.docTitle)}</div>
@@ -1553,39 +1582,39 @@ window.VtsBatchFix={run:runBatchFix,undo:undoBatchFix,hasUndo:()=>_batchUndoStac
   if(sel)raSt.selId=sel.id;
   const outline=buildOutline(txt);
   const lawTitle=mode==='nn'?'Nghị định 30/2020/NĐ-CP':'Hướng dẫn 05-HD/VPTW';
-  const colTpl=(raSt.showOutline&&raSt.showIssues)?'255px minmax(0,1fr) 340px':(!raSt.showOutline&&raSt.showIssues)?'minmax(0,1fr) 340px':(raSt.showOutline&&!raSt.showIssues)?'255px minmax(0,1fr)':'minmax(0,1fr)';
+   const gridCls=(raSt.showOutline&&raSt.showIssues)?'':(!raSt.showOutline&&raSt.showIssues)?'no-out':(raSt.showOutline&&!raSt.showIssues)?'no-iss':'only-main';
 
-  root.innerHTML=`<div class="ra-shell">
-   <div class="ra-topbar">
-    <div class="ra-score-grp">
-     <div class="ra-score-num">${raSt.score}<span>/100</span></div>
-     <span class="ra-pill er">${erList.length} lỗi cần sửa</span>
-     <span class="ra-pill wa">${waList.length} cần kiểm tra</span>
-     <span class="ra-pill ok">${resList.length} đã xử lý</span>
+   root.innerHTML=`<div class="ra-shell">
+    <div class="ra-topbar">
+     <div class="ra-score-grp">
+      <div class="ra-score-num">${raSt.score}<span>/100</span></div>
+      <span class="ra-pill er">${erList.length} lỗi cần sửa</span>
+      <span class="ra-pill wa">${waList.length} cần kiểm tra</span>
+      <span class="ra-pill ok">${resList.length} đã xử lý</span>
+     </div>
+     <div class="bar" style="margin:0;align-items:center">
+      <button type="button" class="btn${raSt.showOutline?' on':''}" id="ra-tog-out">Cấu trúc</button>
+      <button type="button" class="btn${raSt.showIssues?' on':''}" id="ra-tog-iss">Vấn đề</button>
+      <label class="btn" style="margin:0;cursor:pointer;display:inline-flex;align-items:center;gap:5px">📂 Mở văn bản gốc (.docx/.txt)<input type="file" id="ra-open-doc" accept=".docx,.txt,.md" style="display:none"></label>
+      <button type="button" class="btn" id="ra-zoom-out">−</button>
+      <span class="mu" id="ra-zoom-pct" style="font-size:12px;min-width:38px;text-align:center">${Math.round(raSt.zoom*100)}%</span>
+      <button type="button" class="btn" id="ra-zoom-in">+</button>
+      <button type="button" class="btn" id="ra-zoom-fit">${raSt.zoom>=0.98?'Vừa khung':'100%'}</button>
+     </div>
     </div>
-    <div class="bar" style="margin:0;align-items:center">
-     <button type="button" class="btn${raSt.showOutline?' on':''}" id="ra-tog-out">Cấu trúc</button>
-     <button type="button" class="btn${raSt.showIssues?' on':''}" id="ra-tog-iss">Vấn đề</button>
-     <label class="btn" style="margin:0;cursor:pointer;display:inline-flex;align-items:center;gap:5px">📂 Mở văn bản gốc (.docx/.txt)<input type="file" id="ra-open-doc" accept=".docx,.txt,.md" style="display:none"></label>
-     <button type="button" class="btn" id="ra-zoom-out">−</button>
-     <span class="mu" style="font-size:12px;min-width:38px;text-align:center">${Math.round(raSt.zoom*100)}%</span>
-     <button type="button" class="btn" id="ra-zoom-in">+</button>
-     <button type="button" class="btn" id="ra-zoom-fit">100%</button>
-    </div>
-   </div>
 
-   <div class="ra-meta-row">
-    <div class="ra-meta-box">
-     <div><div style="font-weight:700">${esc(name(S.type))}</div><div class="mu" style="font-size:12px">Loại văn bản đang đối chiếu</div></div>
-     <button type="button" class="btn" id="ra-chg-type">Đổi</button>
+    <div class="ra-meta-row">
+     <div class="ra-meta-box">
+      <div><div style="font-weight:700">${esc(name(S.type))}</div><div class="mu" style="font-size:12px">Loại văn bản đang đối chiếu</div></div>
+      <button type="button" class="btn" id="ra-chg-type">Đổi</button>
+     </div>
+     <div class="ra-meta-box">
+      <div><div style="font-weight:700">Căn cứ trình bày</div><div class="mu" style="font-size:12px">${esc(lawTitle)}</div></div>
+      <span class="tag" title="${at(raSt.docTitle)}">${esc(raSt.docTitle.slice(0,26))}${raSt.docTitle.length>26?'…':''}</span>
+     </div>
     </div>
-    <div class="ra-meta-box">
-     <div><div style="font-weight:700">Căn cứ trình bày</div><div class="mu" style="font-size:12px">${esc(lawTitle)}</div></div>
-     <span class="tag">${esc(raSt.docTitle.slice(0,26))}${raSt.docTitle.length>26?'…':''}</span>
-    </div>
-   </div>
 
-   <div class="ra-grid" style="grid-template-columns:${colTpl}">
+    <div class="ra-grid ${gridCls}">
     ${raSt.showOutline?`<div class="ra-panel ra-col-outline">
      <div style="display:flex;justify-content:space-between;align-items:center">
       <b>Cấu trúc văn bản</b>
@@ -1620,15 +1649,15 @@ window.VtsBatchFix={run:runBatchFix,undo:undoBatchFix,hasUndo:()=>_batchUndoStac
       <button type="button" class="ra-ftab${raSt.activeTab==='resolved'?' on':''}" data-rtab="resolved">Đã xử lý (${resList.length})</button>
       <button type="button" class="ra-ftab${raSt.activeTab==='ignored'?' on':''}" data-rtab="ignored">Bỏ qua (${ignList.length})</button>
      </div>
-     <div class="ra-iss-list">
-      ${shownList.length?shownList.map((it,i)=>`<div class="ra-iss-item${sel&&sel.id===it.id?' on':''}" data-rid="${it.id}">
-       <div style="display:flex;justify-content:space-between;gap:6px;align-items:center">
-        <b>${String(i+1).padStart(2,'0')}. ${esc(it.title)}</b>
-        <span class="tag" style="font-size:10.5px">${it.sev==='er'?'Lỗi':'Kiểm tra'}</span>
-       </div>
-       <div class="mu" style="font-size:11.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Đoạn ${it.paraIdx}: ${esc(it.snippet||it.detect)}</div>
-      </div>`).join(''):'<p class="mu" style="font-size:12px;margin:6px 0">Không có mục nào trong nhóm này.</p>'}
-     </div>
+      <div class="ra-iss-list">
+       ${shownList.length?shownList.map((it,i)=>`<div class="ra-iss-item${sel&&sel.id===it.id?' on':''}" data-rid="${it.id}">
+        <div style="display:flex;justify-content:space-between;gap:6px;align-items:center;min-width:0">
+         <b style="min-width:0">${String(i+1).padStart(2,'0')}. ${esc(it.title)}</b>
+         <span class="tag" style="font-size:10.5px;flex-shrink:0">${it.sev==='er'?'Lỗi':'Kiểm tra'}</span>
+        </div>
+        <div class="mu" style="font-size:11.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Đoạn ${it.paraIdx}: ${esc(it.snippet||it.detect)}</div>
+       </div>`).join(''):'<p class="mu" style="font-size:12px;margin:6px 0">Không có mục nào trong nhóm này.</p>'}
+      </div>
      ${sel?`<div class="ra-det-box">
       <div style="display:flex;justify-content:space-between;font-size:11.5px" class="mu"><span>Đoạn ${sel.paraIdx}</span><span>${esc(lawTitle)}</span></div>
       <h4>${esc(sel.title)}</h4>
@@ -1657,19 +1686,12 @@ window.VtsBatchFix={run:runBatchFix,undo:undoBatchFix,hasUndo:()=>_batchUndoStac
    </div>
   </div>`;
 
-  requestAnimationFrame(()=>{
-   const stg=q('#ra-a4-stage'),frm=q('#ra-a4-frame');
-   if(stg&&frm){
-    const pw=frm.offsetWidth||794,ph=frm.scrollHeight||frm.offsetHeight||980;
-    stg.style.width=Math.round(pw*raSt.zoom)+'px';
-    stg.style.height=Math.ceil(ph*raSt.zoom)+'px';
-   }
-  });
+  requestAnimationFrame(()=>applyA4Scale(true));
   q('#ra-tog-out')?.addEventListener('click',()=>{raSt.showOutline=!raSt.showOutline;renderStudio()});
   q('#ra-tog-iss')?.addEventListener('click',()=>{raSt.showIssues=!raSt.showIssues;renderStudio()});
-  q('#ra-zoom-out')?.addEventListener('click',()=>{raSt.zoom=Math.max(0.4,+(raSt.zoom-0.1).toFixed(2));renderStudio()});
-  q('#ra-zoom-in')?.addEventListener('click',()=>{raSt.zoom=Math.min(1.2,+(raSt.zoom+0.1).toFixed(2));renderStudio()});
-  q('#ra-zoom-fit')?.addEventListener('click',()=>{raSt.zoom=raSt.zoom>=0.98?0.70:1.0;renderStudio()});
+  q('#ra-zoom-out')?.addEventListener('click',()=>{raSt.userZoomed=true;raSt.zoom=Math.max(0.30,+(raSt.zoom-0.1).toFixed(2));applyA4Scale(false)});
+  q('#ra-zoom-in')?.addEventListener('click',()=>{raSt.userZoomed=true;raSt.zoom=Math.min(1.20,+(raSt.zoom+0.1).toFixed(2));applyA4Scale(false)});
+  q('#ra-zoom-fit')?.addEventListener('click',()=>{if(raSt.zoom>=0.98){raSt.userZoomed=false;raSt.zoom=calcFitZoom();}else{raSt.userZoomed=true;raSt.zoom=1.0;}applyA4Scale(false)});
 
   q('#ra-chg-type')?.addEventListener('click',()=>{
    const list=T[mode];
@@ -1778,6 +1800,11 @@ window.VtsBatchFix={run:runBatchFix,undo:undoBatchFix,hasUndo:()=>_batchUndoStac
    renderStudio();
   });
  });
+
+ const _schedRaFit=()=>requestAnimationFrame(()=>applyA4Scale(true));
+ window.addEventListener('resize',_schedRaFit);
+ window.addEventListener('orientationchange',()=>setTimeout(_schedRaFit,120));
+ if(typeof ResizeObserver!=='undefined')new ResizeObserver(_schedRaFit).observe(root);
 
  if(rsEl&&!rsEl.value.trim()){rsEl.value=(S.cc?S.cc+'\n':'')+S.nd;raSt.docTitle=S.ty?S.ty:('Dự thảo '+name(S.type));}
  computeIssues(rsEl?rsEl.value:'');
