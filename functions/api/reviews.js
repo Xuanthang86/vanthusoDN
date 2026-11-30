@@ -4,9 +4,16 @@ const json = (data, status = 200) =>
     status,
     headers: {
       'content-type': 'application/json; charset=utf-8',
-      'cache-control': 'no-store'
+      'cache-control': 'no-store',
+      'x-content-type-options': 'nosniff'
     }
   });
+
+const cleanText = (val, maxLen) =>
+  String(val || '')
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
+    .trim()
+    .slice(0, maxLen);
 
 export async function onRequestGet({ env }) {
   try {
@@ -23,17 +30,24 @@ export async function onRequestGet({ env }) {
 
 export async function onRequestPost({ request, env }) {
   try {
+    const cl = Number(request.headers.get('content-length') || 0);
+    if (cl > 32768) {
+      return json({ error: 'Payload too large' }, 413);
+    }
     const b = await request.json();
-    const stars = Number(b && b.stars);
+    if (!b || typeof b !== 'object' || Array.isArray(b)) {
+      return json({ error: 'Invalid request body' }, 400);
+    }
+    const stars = Number(b.stars);
     if (!Number.isInteger(stars) || stars < 1 || stars > 5) {
       return json({ error: 'Invalid stars rating' }, 400);
     }
     const tags = Array.isArray(b.tags)
-      ? b.tags.filter(t => typeof t === 'string').slice(0, 15).map(t => t.slice(0, 120))
+      ? b.tags.filter(t => typeof t === 'string').slice(0, 15).map(t => cleanText(t, 120)).filter(Boolean)
       : [];
-    const note = typeof b.note === 'string' ? b.note.trim().slice(0, 500) : '';
+    const note = typeof b.note === 'string' ? cleanText(b.note, 500) : '';
     const item = {
-      id: typeof b.id === 'string' ? b.id.slice(0, 64) : `rv-${Date.now()}`,
+      id: typeof b.id === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(b.id) ? b.id : `rv-${Date.now()}`,
       stars,
       tags,
       note,

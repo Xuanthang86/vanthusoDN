@@ -1,4 +1,15 @@
-/* tools.js – OCR bản scan, Đổi tên hàng loạt & Bộ công cụ PDF cục bộ trên trình duyệt */
+/* ============================================================================
+ * tools.js – OCR tiếng Việt, Đổi tên hàng loạt & Bộ công cụ PDF v2.0 cục bộ
+ * Thứ tự nạp: index.html -> patch.js -> features.js -> tools.js
+ * Xuất API toàn cục: window.VtsTools { openOcrModal, openAppInstallModal,
+ *   openWelcomeModal, renderBatchTab, renderPdfTab, extractFileTextForReview }
+ * Các phần chính:
+ *  1. Tải lười thư viện ngoài (JSZip, pdf.js, pdf-lib, pdf-encrypt, Tesseract)
+ *  2. OCR trích xuất chữ từ ảnh/PDF scan & chuyển sang Rà soát / Soạn thảo
+ *  3. Đổi tên file hàng loạt chuẩn lưu trữ (yyyy.mm.dd. ...) & xuất .ZIP
+ *  4. Bàn xử lý PDF v2.0 (chèn vị trí, Ảnh->PDF, nén, AES-256, nhận diện DDIF)
+ *  5. Hộp thoại giới thiệu ban đầu, menu Tiện ích & App, cập nhật bản Offline
+ * ============================================================================ */
 (function () {
   const q = s => document.querySelector(s);
   const qa = s => [...document.querySelectorAll(s)];
@@ -24,6 +35,8 @@
   .ocr-grid{display:grid;grid-template-columns:minmax(260px,1.15fr) minmax(260px,1fr);gap:14px;margin-top:10px}
   @media(max-width:860px){.ocr-grid{grid-template-columns:minmax(0,1fr)}}
   .ocr-cv-wrap{border:1px solid var(--bd);border-radius:10px;background:#f1f5f9;padding:8px;min-height:240px;max-height:430px;overflow:auto;display:flex;align-items:center;justify-content:center}
+  :root[data-theme="dark"] .ocr-cv-wrap{background:#0b101b}
+  @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .ocr-cv-wrap{background:#0b101b}}
   .ocr-cv-wrap canvas{max-width:100%;height:auto;box-shadow:0 2px 10px rgba(0,0,0,.12);background:#fff}
   .ocr-ctrl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
   @media(max-width:560px){.ocr-ctrl{grid-template-columns:minmax(0,1fr)}}
@@ -46,6 +59,8 @@
   .vts-hero h2{margin:0 0 6px;font-size:26px;font-weight:800;letter-spacing:-.01em}
   .vts-hero p{margin:0;opacity:.86;font-size:14px;max-width:600px}
   .vts-hero-art{flex:none;width:110px;height:110px;border-radius:20px;background:rgba(255,255,255,.72);border:1px solid rgba(180,83,9,.2);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(180,83,9,.12)}
+  :root[data-theme="dark"] .vts-hero-art{background:rgba(15,23,42,.78);border-color:rgba(251,191,36,.28);color:#f1f5f9}
+  @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .vts-hero-art{background:rgba(15,23,42,.78);border-color:rgba(251,191,36,.28);color:#f1f5f9}}
   @media(max-width:720px){.vts-hero{padding:18px;flex-direction:column;align-items:flex-start}.vts-hero h2{font-size:21px}.vts-hero-art{display:none}.vts-hero-art-photo{width:100%!important}}
   .vts-tool-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
   .vts-tool-row.two{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -71,72 +86,90 @@
   .vts-mode-btn{border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:10px;padding:11px 12px;font-weight:600;font-size:13px;cursor:pointer;text-align:left;display:flex;align-items:center;gap:8px}
   .vts-mode-btn.on{background:#fff3e6;border-color:#fdba74;color:#c2410c}
   :root[data-theme="dark"] .vts-mode-btn.on{background:rgba(249,115,22,.15);border-color:#f97316;color:#fdba74}
+  @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .vts-mode-btn.on{background:rgba(249,115,22,.15);border-color:#f97316;color:#fdba74}}
   .vts-dropzone-main{border:2px dashed var(--bd);border-radius:12px;padding:18px;display:flex;align-items:center;justify-content:space-between;gap:14px;background:var(--bg);flex-wrap:wrap;cursor:pointer}
   .vts-dropzone-main.ov{border-color:#f97316;background:rgba(249,115,22,.06)}
   .vts-cta-orange{background:#f97316;border:0;color:#fff;padding:10px 18px;border-radius:10px;font-weight:700;cursor:pointer;font-size:13.5px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
   .vts-cta-orange:hover{background:#ea580c}
   .vts-home-cfg{border:1px solid var(--bd);border-radius:12px;padding:12px;background:var(--bg);display:flex;flex-direction:column;gap:8px}
   .vts-home-cfg label{margin:0;font-size:11px;text-transform:uppercase;letter-spacing:.03em}
-  .vts-wlc-dlg{background:var(--cd);color:var(--tx);border-radius:20px;width:min(940px,96vw);max-height:92vh;overflow-y:auto;box-shadow:0 24px 60px rgba(0,0,0,.42);position:relative}
+  .vts-wlc-dlg{background:var(--cd);color:var(--tx);border-radius:20px;width:min(940px,96vw);max-height:92vh;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.42);position:relative;display:flex;flex-direction:column}
+  .vts-wlc-scroll{overflow-y:auto;max-height:92vh;border-radius:20px}
   .vts-wlc-top{display:grid;grid-template-columns:44% 56%}
-  @media(max-width:780px){.vts-wlc-top{grid-template-columns:minmax(0,1fr)}.vts-wlc-photo{max-height:210px}}
+  @media(max-width:780px){.vts-wlc-top{grid-template-columns:minmax(0,1fr)}.vts-wlc-photo{min-height:240px;max-height:310px}}
   .vts-wlc-photo{position:relative;overflow:hidden;min-height:360px;background:#0f2344}
-  .vts-wlc-photo img{width:100%;height:100%;object-fit:cover;display:block}
-  .vts-wlc-body{padding:24px 26px 18px;display:flex;flex-direction:column;gap:10px;position:relative}
-  .vts-wlc-close{position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:50%;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .vts-wlc-photo img{width:100%;height:100%;object-fit:cover;object-position:62% 82%;display:block}
+  .vts-wlc-body{padding:24px 48px 18px 26px;display:flex;flex-direction:column;gap:10px;position:relative}
+  @media(max-width:780px){.vts-wlc-body{padding:18px 18px 16px}}
+  .vts-wlc-close{position:absolute;top:14px;right:14px;z-index:20;width:34px;height:34px;border-radius:50%;border:1px solid var(--bd);background:var(--cd);color:var(--tx);font-size:18px;line-height:1;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.18)}
+  .vts-wlc-close:hover{border-color:#f97316;color:#ea580c}
   .vts-wlc-feat{display:flex;align-items:flex-start;gap:11px;padding:9px 12px;border:1px solid var(--bd);border-radius:11px;background:var(--bg)}
   .vts-wlc-ico{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex:none;font-size:16px;font-weight:700}
   .vts-wlc-foot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:12px 22px;border-top:1px solid var(--bd);background:var(--bg);border-radius:0 0 20px 20px;font-size:12px}
   @media(max-width:680px){.vts-wlc-foot{grid-template-columns:minmax(0,1fr)}}
   /* PDF Workspace v2.0 (Hinh 1-10) */
   .pdf-hero{position:relative;overflow:hidden;border-radius:16px;padding:20px 24px;border:1px solid #f0d7b4;background:linear-gradient(125deg,#fff8ef 0%,#fdecd5 58%,#f8dfb9 100%);color:#1e293b;display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:14px}
+  .pdf-hero .mu{color:#475569}
+  .pdf-hero .tag{background:rgba(255,255,255,.86);color:#1e293b;border-color:rgba(180,83,9,.22)}
   :root[data-theme="dark"] .pdf-hero{border-color:#42331f;background:linear-gradient(125deg,#1c2333 0%,#261f18 100%);color:#f1f5f9}
-  .pdf-hero-badge{background:rgba(255,255,255,.85);border:1px solid rgba(180,83,9,.2);border-radius:12px;padding:12px 16px;min-width:210px;box-shadow:0 6px 18px rgba(15,23,42,.08)}
-  :root[data-theme="dark"] .pdf-hero-badge{background:rgba(15,23,42,.72);border-color:rgba(251,191,36,.25)}
+  :root[data-theme="dark"] .pdf-hero .mu{color:#cbd5e1}
+  :root[data-theme="dark"] .pdf-hero .tag{background:rgba(15,23,42,.74);color:#e2e8f0;border-color:rgba(251,191,36,.28)}
+  @media(prefers-color-scheme:dark){
+    :root:not([data-theme="light"]) .pdf-hero{border-color:#42331f;background:linear-gradient(125deg,#1c2333 0%,#261f18 100%);color:#f1f5f9}
+    :root:not([data-theme="light"]) .pdf-hero .mu{color:#cbd5e1}
+    :root:not([data-theme="light"]) .pdf-hero .tag{background:rgba(15,23,42,.74);color:#e2e8f0;border-color:rgba(251,191,36,.28)}
+  }
+  .pdf-hero-badge{background:rgba(255,255,255,.85);color:#1e293b;border:1px solid rgba(180,83,9,.2);border-radius:12px;padding:12px 16px;min-width:210px;box-shadow:0 6px 18px rgba(15,23,42,.08)}
+  :root[data-theme="dark"] .pdf-hero-badge{background:rgba(15,23,42,.78);color:#f1f5f9;border-color:rgba(251,191,36,.25)}
+  @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .pdf-hero-badge{background:rgba(15,23,42,.78);color:#f1f5f9;border-color:rgba(251,191,36,.25)}}
   @media(max-width:760px){.pdf-hero{flex-direction:column;align-items:flex-start;padding:16px}.pdf-hero-badge{width:100%}}
   .pdf-ribbon{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
-  .pdf-rgrp{background:var(--cd);border:1px solid var(--bd);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:6px}
+  .pdf-rgrp{background:var(--cd);color:var(--tx);border:1px solid var(--bd);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:6px}
   .pdf-rgrp-lbl{font-size:10.5px;font-weight:800;letter-spacing:.05em;color:var(--mu);text-transform:uppercase}
   .pdf-rgrp-btns{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
   .pdf-rbtn{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:9px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap}
-  .pdf-rbtn:hover:not(:disabled){border-color:#f97316;color:#c2410c;background:rgba(249,115,22,.07)}
+  .pdf-rbtn:hover:not(:disabled){border-color:#f97316;color:#ea580c;background:rgba(249,115,22,.08)}
+  :root[data-theme="dark"] .pdf-rbtn:hover:not(:disabled){color:#fdba74}
+  @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .pdf-rbtn:hover:not(:disabled){color:#fdba74}}
   .pdf-rbtn:disabled{opacity:.48;cursor:not-allowed}
   .pdf-rbtn.cta{background:#ea580c;border-color:#ea580c;color:#fff}
   .pdf-rbtn.cta:hover:not(:disabled){background:#c2410c;color:#fff}
   .pdf-ws-grid{display:grid;grid-template-columns:220px minmax(0,1fr) 265px;gap:12px;align-items:start}
   @media(max-width:1040px){.pdf-ws-grid{grid-template-columns:minmax(0,1fr) 250px}.pdf-ws-sources{grid-column:1 / -1}}
   @media(max-width:760px){.pdf-ws-grid{grid-template-columns:minmax(0,1fr)}}
-  .pdf-ws-panel{background:var(--cd);border:1px solid var(--bd);border-radius:12px;padding:12px;min-width:0}
-  .pdf-src-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 9px;border:1px solid var(--bd);border-radius:9px;background:var(--bg);margin-top:6px;font-size:12px}
+  .pdf-ws-panel{background:var(--cd);color:var(--tx);border:1px solid var(--bd);border-radius:12px;padding:12px;min-width:0}
+  .pdf-src-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 9px;border:1px solid var(--bd);border-radius:9px;background:var(--bg);color:var(--tx);margin-top:6px;font-size:12px}
   .pdf-board-hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
   .pdf-board-sub{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--bd)}
   .pdf-page-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:10px}
   .pdf-page-grid.list{grid-template-columns:minmax(0,1fr)}
-  .pdf-pcard{position:relative;border:1px solid var(--bd);border-radius:12px;background:var(--bg);padding:8px;display:flex;flex-direction:column;gap:6px;transition:border-color .15s,box-shadow .15s}
+  .pdf-pcard{position:relative;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--tx);padding:8px;display:flex;flex-direction:column;gap:6px;transition:border-color .15s,box-shadow .15s}
   .pdf-pcard.sel{border-color:#ea580c;box-shadow:0 0 0 2px rgba(234,88,12,.18)}
   .pdf-pcard.blank{border-color:#f59e0b}
-  .pdf-pcard-top{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px}
+  .pdf-pcard-top{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px;color:var(--tx)}
+  .pdf-pcard-top label{color:var(--tx)}
   .pdf-pcard-imgwrap{height:210px;display:flex;align-items:center;justify-content:center;background:#fff;border:1px solid var(--bd);border-radius:8px;overflow:hidden;padding:4px}
   .pdf-pcard-imgwrap img{max-width:100%;max-height:100%;object-fit:contain;transition:transform .15s}
   .pdf-pcard-acts{display:flex;align-items:center;justify-content:center;gap:4px}
   .pdf-pcard-acts button{padding:4px 8px;border:1px solid var(--bd);background:var(--cd);color:var(--tx);border-radius:7px;cursor:pointer;font-size:12.5px}
   .pdf-pcard-acts button:hover{border-color:var(--pr);color:var(--pr)}
   .pdf-kpi-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
-  .pdf-kpi{border:1px solid var(--bd);border-radius:9px;padding:8px 10px;background:var(--bg)}
+  .pdf-kpi{border:1px solid var(--bd);border-radius:9px;padding:8px 10px;background:var(--bg);color:var(--tx)}
   .pdf-kpi-lbl{font-size:11px;color:var(--mu);font-weight:600}
   .pdf-kpi-val{font-size:17px;font-weight:800;margin-top:2px;color:var(--tx)}
   .pdf-stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
-  .pdf-stat-cell{border:1px solid var(--bd);border-radius:8px;padding:7px 8px;background:var(--bg);font-size:11.5px}
+  .pdf-stat-cell{border:1px solid var(--bd);border-radius:8px;padding:7px 8px;background:var(--bg);color:var(--tx);font-size:11.5px}
   .pdf-wm-split{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(290px,1fr);gap:14px;align-items:start}
   @media(max-width:840px){.pdf-wm-split{grid-template-columns:minmax(0,1fr)}}
   .pdf-wm-purp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}
   @media(max-width:600px){.pdf-wm-purp{grid-template-columns:minmax(0,1fr)}}
   .pdf-wm-card{border:1px solid var(--bd);border-radius:11px;padding:10px;background:var(--bg);cursor:pointer;text-align:left;font:inherit;color:var(--tx)}
   .pdf-wm-card.on{border-color:#ea580c;background:rgba(249,115,22,.08);box-shadow:0 0 0 1px #ea580c}
-  .pdf-wm-pv-box{border:1px solid var(--bd);border-radius:12px;background:#eef2f7;padding:12px;display:flex;flex-direction:column;align-items:center;gap:10px}
+  .pdf-wm-pv-box{border:1px solid var(--bd);border-radius:12px;background:#eef2f7;color:var(--tx);padding:12px;display:flex;flex-direction:column;align-items:center;gap:10px}
   :root[data-theme="dark"] .pdf-wm-pv-box{background:#0b101b}
+  @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .pdf-wm-pv-box{background:#0b101b}}
   .pdf-wm-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-  .pdf-wm-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);font-size:12px;font-weight:600;cursor:pointer}
+  .pdf-wm-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font-size:12px;font-weight:600;cursor:pointer}
   .pdf-wm-chip input{width:auto;margin:0}
   .pdf-seg3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:5px;margin:10px 0}
   .pdf-seg3 button{border:0;background:transparent;color:var(--mu);padding:8px 6px;border-radius:8px;cursor:pointer;font:inherit;font-size:12.5px;text-align:center}
@@ -653,10 +686,12 @@
     q('#ocr-to-ra').onclick = () => {
       const txt = getOutText();
       if (!txt) { msg('Chưa có văn bản OCR.'); return; }
+      const fn = stOcr.file?.name ? `Bản quét OCR: ${stOcr.file.name}` : 'Văn bản quét OCR';
       q('#rs').value = txt;
       closeModal();
       nav('ra');
-      if (typeof runCheck === 'function') runCheck(txt);
+      if (typeof window._vtsSetExternalReview === 'function') window._vtsSetExternalReview(txt, fn);
+      else if (typeof runCheck === 'function') runCheck(txt);
     };
     q('#ocr-dl-txt').onclick = () => {
       const txt = getOutText();
@@ -1492,7 +1527,7 @@
         <div class="pdf-ws-panel">
           <div style="display:flex;align-items:center;justify-content:space-between">
             <b style="font-size:12.5px;letter-spacing:.04em;text-transform:uppercase">Tổng quan PDF</b>
-            <span style="font-size:12px;color:#15803d;font-weight:700">● Sẵn sàng</span>
+            <span style="font-size:12px;color:var(--ok);font-weight:700">● Sẵn sàng</span>
           </div>
           <div class="pdf-kpi-grid">
             <div class="pdf-kpi"><div class="pdf-kpi-lbl">Số trang</div><div class="pdf-kpi-val">${pages.length}</div></div>
@@ -2834,20 +2869,19 @@
     const isAppMode = isStandalone() || isOfflineDesktopRunner();
 
     ov.innerHTML = `<div class="vts-wlc-dlg" role="dialog" aria-modal="true" aria-label="Giới thiệu Văn thư số thành phố Đà Nẵng">
+      <button type="button" class="vts-wlc-close" id="vts-wlc-x" title="Đóng">×</button>
+      <div class="vts-wlc-scroll">
       <div class="vts-wlc-top">
         <div class="vts-wlc-photo">
           <img src="/icons/welcome-hero.jpg" alt="Văn thư số thành phố Đà Nẵng">
-          <div style="position:absolute;inset:auto 0 0 0;padding:18px;background:linear-gradient(180deg,transparent,rgba(8,21,44,.9));color:#fff">
-            <span class="vts-hero-pill" style="margin-bottom:6px"><span class="vts-hero-dot"></span> ${isAppMode ? 'PHIÊN BẢN ỨNG DỤNG MÁY TÍNH' : 'PHIÊN BẢN WEB TRỰC TUYẾN'}</span>
-            <div style="font-size:15px;font-weight:800;line-height:1.3">Văn thư số thành phố Đà Nẵng</div>
-            <div style="font-size:12px;opacity:.88">Chuẩn NĐ 30/2020/NĐ-CP &amp; HD 05-HD/VPTW</div>
-          </div>
         </div>
         <div class="vts-wlc-body">
-          <button type="button" class="vts-wlc-close" id="vts-wlc-x" title="Đóng">×</button>
-          <div class="vts-hero-eyebrow" style="margin-bottom:0">CHÀO MỪNG ĐẾN VỚI HỆ THỐNG</div>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+            <span class="vts-hero-pill"><span class="vts-hero-dot"></span> ${isAppMode ? 'PHIÊN BẢN ỨNG DỤNG MÁY TÍNH' : 'PHIÊN BẢN WEB TRỰC TUYẾN'}</span>
+            <span class="vts-hero-eyebrow" style="margin:0">VĂN THƯ SỐ TP ĐÀ NẴNG</span>
+          </div>
           <h2 style="margin:0;font-size:21px;line-height:1.25">Soạn thảo, rà soát thể thức &amp; xử lý hồ sơ điện tử</h2>
-          <p class="mu" style="margin:0;font-size:13px;line-height:1.5">Hỗ trợ cán bộ, công chức, viên chức soạn thảo văn bản đúng thể thức quy định, rà soát lỗi chính tả – định dạng, đặt tên tệp lưu trữ thống nhất và xử lý PDF ngay trên thiết bị.</p>
+          <p class="mu" style="margin:0;font-size:13px;line-height:1.5">Hỗ trợ cán bộ, công chức, viên chức soạn thảo văn bản chuẩn NĐ 30/2020/NĐ-CP &amp; HD 05-HD/VPTW, rà soát lỗi chính tả – định dạng, đặt tên tệp lưu trữ thống nhất và xử lý PDF ngay trên thiết bị.</p>
 
           <div class="vts-wlc-feat">
             <div class="vts-wlc-ico" style="background:rgba(30,58,138,.12);color:var(--pr)">📝</div>
@@ -2874,6 +2908,7 @@
         <div><b>🔒 An toàn cục bộ</b><br><span class="mu">Tài liệu xử lý trực tiếp trên máy bạn</span></div>
         <div><b>⚖ Song song 2 khối</b><br><span class="mu">Chính quyền (NĐ 30) &amp; Khối Đảng (HD 05)</span></div>
         <div><b>🔄 Đồng bộ Web &amp; App</b><br><span class="mu">Giao diện &amp; tính năng thống nhất 100%</span></div>
+      </div>
       </div>
     </div>`;
 
@@ -2922,11 +2957,71 @@
     setTimeout(() => openWelcomeModal(false), 120);
   }
 
+  async function extractFileTextForReview(file) {
+    if (!file) throw new Error('Không tìm thấy tệp để đọc.');
+    if (file.size > 50 * 1024 * 1024) throw new Error('Tệp vượt quá giới hạn 50 MB.');
+    const fn = String(file.name || '').toLowerCase();
+    if (/\.docx$/i.test(fn)) {
+      await ensureJSZip();
+      const zip = await JSZip.loadAsync(await file.arrayBuffer());
+      const xml = await zip.file('word/document.xml')?.async('string');
+      if (!xml) throw new Error('Không tìm thấy nội dung word/document.xml trong tệp .docx');
+      const doc = new DOMParser().parseFromString(xml, 'application/xml');
+      const ps = [...doc.getElementsByTagName('w:p')];
+      const text = ps
+        .map(p => [...p.getElementsByTagName('w:t')].map(t => t.textContent).join(''))
+        .filter(l => l.trim())
+        .join('\n');
+      return { text, needsOcr: false, format: 'DOCX', pageCount: 1 };
+    }
+    if (/\.pdf$/i.test(fn) || file.type === 'application/pdf') {
+      const lib = await ensurePdfJs();
+      const buf = new Uint8Array(await file.arrayBuffer());
+      const pdf = await lib.getDocument({ data: buf }).promise;
+      const pageLines = [];
+      const maxPages = Math.min(pdf.numPages, 60);
+      for (let pno = 1; pno <= maxPages; pno++) {
+        const page = await pdf.getPage(pno);
+        const tc = await page.getTextContent();
+        const rows = [];
+        for (const it of tc.items || []) {
+          const str = String(it.str || '');
+          if (!str.trim()) continue;
+          const y = Array.isArray(it.transform) ? Math.round(it.transform[5]) : 0;
+          const x = Array.isArray(it.transform) ? it.transform[4] : 0;
+          let row = rows.find(r => Math.abs(r.y - y) <= 3.5);
+          if (!row) {
+            row = { y, items: [] };
+            rows.push(row);
+          }
+          row.items.push({ x, str });
+        }
+        rows.sort((a, b) => b.y - a.y);
+        const lines = rows
+          .map(r => r.items.sort((a, b) => a.x - b.x).map(it => it.str).join(' ').replace(/\s+/g, ' ').trim())
+          .filter(Boolean);
+        if (lines.length) pageLines.push(lines.join('\n'));
+      }
+      const text = pageLines.join('\n');
+      const cleanLen = text.replace(/\s+/g, '').length;
+      if (cleanLen < 20) {
+        return { text: '', needsOcr: true, format: 'PDF', pageCount: pdf.numPages };
+      }
+      return { text, needsOcr: false, format: 'PDF', pageCount: pdf.numPages };
+    }
+    if (/\.(txt|md|csv|log)$/i.test(fn) || /^text\//i.test(file.type || '')) {
+      const text = await file.text();
+      return { text, needsOcr: false, format: 'TXT', pageCount: 1 };
+    }
+    throw new Error('Định dạng không hỗ trợ rà soát. Hãy chọn tệp .docx, .pdf hoặc .txt.');
+  }
+
   window.VtsTools = {
     openOcrModal,
     openAppInstallModal,
     openWelcomeModal,
     renderBatchTab,
-    renderPdfTab
+    renderPdfTab,
+    extractFileTextForReview
   };
 })();

@@ -1,4 +1,13 @@
-/* patch.js – Văn thư số thành phố Đà Nẵng – bản vá 1 (chạy sau script chính của index.html) */
+/* ============================================================================
+ * patch.js – Văn thư số thành phố Đà Nẵng (lõi mở rộng trên nền index.html)
+ * Thứ tự nạp: index.html -> patch.js -> features.js -> tools.js
+ * Các phần chính:
+ *  1. CSS bổ sung (Rà soát Studio, Quy chuẩn, Lịch sử, Cấu hình đơn vị)
+ *  2. Đồng bộ Khối Chính quyền (NĐ 30) / Khối Đảng (HD 05), xuất Word & In A4
+ *  3. Danh bạ đơn vị phân cấp, sao lưu / khôi phục dữ liệu (.json) & Chế độ riêng tư
+ *  4. Thư viện Quy chuẩn văn bản (#tra) & Quản lý Lịch sử theo thư mục/trạng thái (#ls)
+ *  5. Rà soát Studio (#ra): kiểm tra theo yêu cầu từ file .docx/.pdf/.txt hoặc bản soạn
+ * ============================================================================ */
 (function(){
 const NB='\u00a0',q=s=>document.querySelector(s),at=s=>esc(s).replace(/"/g,'&quot;');
 
@@ -49,6 +58,7 @@ const st=document.createElement('style');st.textContent=`#toast{top:50%!importan
 .ra-out-item.err .ra-out-idx{background:#fee2e2;color:#b91c1c;border-color:#ef4444}
 .ra-paper-vp{background:#dfe4ed;border:1px solid var(--bd);border-radius:12px;padding:12px;overflow:auto;max-height:680px;min-height:320px;max-width:100%;min-width:0;-webkit-overflow-scrolling:touch}
 :root[data-theme="dark"] .ra-paper-vp{background:#0b101b}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .ra-paper-vp{background:#0b101b}}
 .ra-a4-stage{margin:0 auto;position:relative;overflow:hidden}
 .ra-a4-frame{background:#fff;color:#000;width:210mm;min-width:210mm;min-height:260mm;padding:20mm 20mm 20mm 30mm;font:14pt/1.0 "Times New Roman",Times,serif;box-shadow:0 4px 18px rgba(0,0,0,.18);transform-origin:top left;margin:0;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .ra-a4-frame .hd{display:grid;grid-template-columns:minmax(0,4121fr) minmax(0,4950fr);gap:0;text-align:center;font-size:13pt;line-height:1.0}
@@ -59,6 +69,10 @@ const st=document.createElement('style');st.textContent=`#toast{top:50%!importan
 .ra-ftab{border:1px solid var(--bd);background:var(--bg);color:var(--tx);padding:6px 8px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;text-align:center}
 .ra-ftab.on{background:#fff7ed;border-color:#f97316;color:#c2410c}
 :root[data-theme="dark"] .ra-ftab.on{background:rgba(249,115,22,.16);color:#fdba74}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .ra-ftab.on{background:rgba(249,115,22,.16);color:#fdba74}}
+.ra-standby{border:2px dashed var(--bd);border-radius:14px;background:var(--bg);color:var(--tx);padding:28px 18px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
+.ra-standby h3{margin:0;font-size:17px;color:var(--tx)}
+.ra-standby p{margin:0;max-width:560px;font-size:13px;line-height:1.5}
 .ra-iss-list{display:flex;flex-direction:column;gap:6px;max-height:175px;overflow-y:auto;margin-bottom:10px}
 .ra-iss-item{padding:8px 10px;border:1px solid var(--bd);border-radius:9px;background:var(--bg);cursor:pointer;font-size:12.5px}
 .ra-iss-item.on{border-color:#f97316;background:rgba(249,115,22,.07)}
@@ -88,27 +102,50 @@ const st=document.createElement('style');st.textContent=`#toast{top:50%!importan
 .ra-done-bars span{width:24px;height:6px;border-radius:99px;background:#10b981}
 @media(max-width:640px){.ra-shell{gap:8px}.ra-topbar{padding:8px 10px;gap:8px;flex-direction:column;align-items:stretch}.ra-score-grp{gap:6px}.ra-pill{padding:3px 8px;font-size:11.5px}.ra-topbar .bar{gap:5px}.ra-topbar .btn{padding:6px 9px;font-size:12.5px;white-space:normal;text-align:center}.ra-panel{padding:9px}.ra-paper-vp{padding:6px;max-height:460px;min-height:220px}.ra-out-list{max-height:200px}.ra-iss-list{max-height:200px}.ra-exp-bar .btn{white-space:normal;line-height:1.25;padding:8px}#ra .card>.bar .btn{flex:1 1 auto;text-align:center}.vts-ov{padding:10px;overflow-y:auto}.ra-scan-card,.ra-done-card{max-height:calc(100dvh - 20px);overflow-y:auto}.ra-scan-vis{padding:14px;gap:8px}.ra-scan-doc{width:82px;height:106px;padding:10px 8px}.ra-scan-body{padding:16px}.ra-done-hero{padding:18px 14px 16px}.ra-done-score{font-size:36px}}
 .kb-hero{position:relative;overflow:hidden;border-radius:16px;padding:20px 24px;border:1px solid #f0d7b4;background:linear-gradient(125deg,#fff8ef 0%,#fdecd5 62%,#f9e2c4 100%);color:#1e293b;display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:14px}
+.kb-hero .mu{color:#475569}
+.kb-hero .tag{background:rgba(255,255,255,.86);color:#1e293b;border-color:rgba(180,83,9,.22)}
+.kb-eyebrow{font-size:11px;font-weight:800;letter-spacing:.05em;color:#b45309;text-transform:uppercase;margin-bottom:4px}
+.kb-hero-art{width:140px;height:96px;flex-direction:column;gap:4px;font-weight:800;color:#1e3a8a}
+.kb-art-sub{font-size:11px;color:#b45309}
+.kb-art-hd{color:#a61b1b}
 :root[data-theme="dark"] .kb-hero{border-color:#42331f;background:linear-gradient(125deg,#1c2333 0%,#261f18 100%);color:#f1f5f9}
+:root[data-theme="dark"] .kb-hero .mu{color:#cbd5e1}
+:root[data-theme="dark"] .kb-hero .tag{background:rgba(15,23,42,.74);color:#e2e8f0;border-color:rgba(251,191,36,.28)}
+:root[data-theme="dark"] .kb-eyebrow,:root[data-theme="dark"] .kb-art-sub{color:#fbbf24}
+:root[data-theme="dark"] .kb-hero-art{color:#93c5fd}
+:root[data-theme="dark"] .kb-art-hd{color:#fca5a5}
+@media(prefers-color-scheme:dark){
+ :root:not([data-theme="light"]) .kb-hero{border-color:#42331f;background:linear-gradient(125deg,#1c2333 0%,#261f18 100%);color:#f1f5f9}
+ :root:not([data-theme="light"]) .kb-hero .mu{color:#cbd5e1}
+ :root:not([data-theme="light"]) .kb-hero .tag{background:rgba(15,23,42,.74);color:#e2e8f0;border-color:rgba(251,191,36,.28)}
+ :root:not([data-theme="light"]) .kb-eyebrow,:root:not([data-theme="light"]) .kb-art-sub{color:#fbbf24}
+ :root:not([data-theme="light"]) .kb-hero-art{color:#93c5fd}
+ :root:not([data-theme="light"]) .kb-art-hd{color:#fca5a5}
+}
 .kb-filter-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
 .kb-seg{display:inline-flex;flex-wrap:wrap;gap:4px;background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:4px}
-.kb-seg button{border:0;background:transparent;color:var(--mu);padding:6px 11px;border-radius:7px;font-weight:600;font-size:12.5px;cursor:pointer}
+.kb-seg button{border:0;background:transparent;color:var(--mu);padding:6px 11px;border-radius:7px;font:inherit;font-weight:600;font-size:12.5px;cursor:pointer}
 .kb-seg button.on{background:var(--cd);color:var(--pr);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+:root[data-theme="dark"] .kb-seg button.on{color:#93c5fd}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .kb-seg button.on{color:#93c5fd}}
 .kb-layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,420px);gap:14px;align-items:start}
 @media(max-width:960px){.kb-layout{grid-template-columns:minmax(0,1fr)}}
 .kb-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .kb-cards.list{grid-template-columns:minmax(0,1fr)}
 @media(max-width:640px){.kb-cards{grid-template-columns:minmax(0,1fr)}}
-.kb-card{border:1px solid var(--bd);border-radius:12px;padding:13px 14px;background:var(--bg);cursor:pointer;text-align:left;transition:border-color .15s,box-shadow .15s;display:flex;flex-direction:column;gap:6px}
+.kb-card{border:1px solid var(--bd);border-radius:12px;padding:13px 14px;background:var(--bg);color:var(--tx);font:inherit;cursor:pointer;text-align:left;transition:border-color .15s,box-shadow .15s;display:flex;flex-direction:column;gap:6px}
 .kb-card:hover,.kb-card.on{border-color:#f97316;background:var(--cd);box-shadow:0 6px 18px rgba(15,23,42,.07)}
 .kb-card-hd{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .kb-card-title{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;color:var(--tx)}
 .kb-ico{width:28px;height:28px;border-radius:8px;background:rgba(249,115,22,.12);color:#c2410c;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex:none}
-.kb-detail{border:1px solid var(--bd);border-radius:14px;background:var(--cd);padding:16px;position:sticky;top:12px}
+:root[data-theme="dark"] .kb-ico{background:rgba(249,115,22,.22);color:#fb923c}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .kb-ico{background:rgba(249,115,22,.22);color:#fb923c}}
+.kb-detail{border:1px solid var(--bd);border-radius:14px;background:var(--cd);color:var(--tx);padding:16px;position:sticky;top:12px}
 .kb-sec{margin-top:12px;padding-top:10px;border-top:1px solid var(--bd)}
 .kb-sec-hd{font-size:13px;font-weight:700;color:var(--tx);margin-bottom:8px;display:flex;align-items:center;gap:6px}
 .kb-sec-num{color:#ea580c;font-weight:800}
 .kb-kv-table{display:flex;flex-direction:column;gap:4px}
-.kb-kv-row{display:grid;grid-template-columns:125px minmax(0,1fr);gap:8px;padding:6px 9px;border-radius:8px;background:var(--bg);font-size:12.5px}
+.kb-kv-row{display:grid;grid-template-columns:125px minmax(0,1fr);gap:8px;padding:6px 9px;border-radius:8px;background:var(--bg);color:var(--tx);font-size:12.5px}
 @media(max-width:480px){.kb-kv-row{grid-template-columns:minmax(0,1fr);gap:2px}}
 @media(max-width:640px){.lr,.lr2{grid-template-columns:minmax(0,1fr);gap:6px;padding:8px;border:1px solid var(--bd);border-radius:8px;margin:8px 0;background:var(--cd)}.lr button[data-x],.lr2 button[data-x]{justify-self:end;width:auto;padding:4px 12px}.hs-fbar{flex-direction:column;align-items:stretch}.soan-org{padding:8px}}`;
 document.head.appendChild(st);
@@ -175,7 +212,7 @@ const _sm=setMode;setMode=function(m){const prev=mode,ch=m!=prev;
  _sm(m);$('#mtag').textContent=m=='nn'?'Khối Chính quyền – NĐ 30/2020/NĐ-CP':'Khối Đảng – HD 05-HD/VPTW';fillLead();
  if(typeof syncSoanOrg==='function')syncSoanOrg();
  if(ch){
-  if(q('#rs')){const st=rsByMode[m]||{rs:'',res:''};q('#rs').value=st.rs;if(q('#res'))q('#res').innerHTML=st.res}
+  if(q('#rs')){const st=rsByMode[m]||{rs:'',res:''};q('#rs').value=st.rs;if(q('#res'))q('#res').innerHTML=st.res;if(!st.rs.trim()&&typeof window._vtsResetReview==='function')window._vtsResetReview()}
   if(q('#ai-out'))q('#ai-out').style.display='none';if(q('#ai-err'))q('#ai-err').innerHTML='';
   if(typeof syncModeFilters==='function')syncModeFilters(m);
   sync();render();
@@ -808,7 +845,7 @@ if(_usetplOrig)$('#usetpl').onclick=()=>{_usetplOrig();if(kind()=='pt'){ensureDi
 fillPtPickers();syncSoanOrg();
 
 /* ---------- Quy chuẩn văn bản (Hình 14-15) và Lịch sử theo khối ---------- */
-let kbF='cq',kbKind='all',kbView='grid',kbSelId='kho-giay',kbDetOpen=true,hsF='cq',hsFolder='__all__';
+let kbF='cq',kbKind='all',kbView='grid',kbSelId='kho-giay',kbDetOpen=true,hsF='cq',hsFolder='__all__',hsQ='',hsTypeF='',hsDateF='',hsStF='';
 function seg(target,get,set,fn){const d=document.createElement('div');d.className='bar blk';
  d.innerHTML=[['','Tất cả'],['cq','Khối Chính quyền'],['dang','Khối Đảng']].map(x=>`<button class="btn" data-f="${x[0]}">${x[1]}</button>`).join('');
  const mark=()=>[...d.children].forEach(b=>b.classList.toggle('on',b.dataset.f==get()));
@@ -897,7 +934,7 @@ function renderKbRich(){
    <div id="kb-shell">
     <div class="kb-hero">
      <div style="flex:1;min-width:0">
-      <div style="font-size:11px;font-weight:800;letter-spacing:.05em;color:#b45309;text-transform:uppercase;margin-bottom:4px">— THƯ VIỆN QUY CHUẨN</div>
+      <div class="kb-eyebrow">— THƯ VIỆN QUY CHUẨN</div>
       <h2 style="margin:0 0 6px;font-size:24px;font-weight:800">Quy chuẩn văn bản</h2>
       <p class="mu" style="margin:0 0 10px;font-size:13.5px">Tra cứu thể thức, kỹ thuật trình bày và căn cứ áp dụng để thống nhất cách soạn thảo.</p>
       <div style="display:flex;flex-wrap:wrap;gap:6px">
@@ -906,9 +943,9 @@ function renderKbRich(){
        <span class="tag">✓ Căn cứ áp dụng</span>
       </div>
      </div>
-     <div class="vts-hero-art" style="width:140px;height:96px;flex-direction:column;gap:4px;font-weight:800;color:#1e3a8a">
-      <span style="font-size:11px;color:#b45309">Thể thức · Căn cứ</span>
-      <div style="display:flex;gap:10px;font-size:16px"><span>NĐ 30</span><span style="opacity:.35">|</span><span style="color:#a61b1b">HD 05</span></div>
+     <div class="vts-hero-art kb-hero-art">
+      <span class="kb-art-sub">Thể thức · Căn cứ</span>
+      <div style="display:flex;gap:10px;font-size:16px"><span class="kb-art-nd">NĐ 30</span><span style="opacity:.45">|</span><span class="kb-art-hd">HD 05</span></div>
      </div>
     </div>
     <div class="kb-filter-bar">
@@ -999,21 +1036,99 @@ function renderKbRich(){
 }
 kb=renderKbRich;
 
-hist=function(){const h=ls.g('vts-hs',[]),folders=hsFolders();
+const HS_STATUS_META={
+ draft:{lbl:'Bản nháp',bg:'rgba(148,163,184,.18)',fg:'var(--mu)',bd:'rgba(148,163,184,.45)'},
+ reviewed:{lbl:'Đã rà soát',bg:'rgba(245,158,11,.15)',fg:'#b45309',bd:'rgba(245,158,11,.4)'},
+ exported:{lbl:'Đã xuất file',bg:'rgba(21,128,61,.14)',fg:'var(--ok)',bd:'rgba(21,128,61,.38)'}
+};
+const _normHsSt=st=>HS_STATUS_META[st]?st:'draft';
+
+hist=function(){const hsRoot=$('#hs');if(!hsRoot)return;const h=ls.g('vts-hs',[]),folders=hsFolders();
  if(hsFolder!=='__all__'&&hsFolder!=='__none__'&&!folders.includes(hsFolder))hsFolder='__all__';
  const byMode=h.map((x,i)=>[x,i]).filter(([x])=>!hsF||x.mode==(hsF=='dang'?'dang':'nn'));
  const cntOf=f=>byMode.filter(([x])=>(x.folder||'')===f).length;
  const noneCnt=cntOf('');
- const v=byMode.filter(([x])=>hsFolder==='__all__'?!0:hsFolder==='__none__'?!(x.folder||''):(x.folder||'')===hsFolder);
+ const byFolder=byMode.filter(([x])=>hsFolder==='__all__'?!0:hsFolder==='__none__'?!(x.folder||''):(x.folder||'')===hsFolder);
+ const qTerm=hsQ.trim().toLowerCase();
+ const typeOpts=[...new Set(byMode.map(([x])=>x.S?.type).filter(Boolean))];
+ if(hsTypeF&&!typeOpts.includes(hsTypeF))hsTypeF='';
+
+ const v=byFolder.filter(([x])=>{
+  const st=_normHsSt(x.status);
+  if(hsStF&&st!==hsStF)return false;
+  if(hsTypeF&&(x.S?.type||'')!==hsTypeF)return false;
+  const docDate=(x.S&&x.S.date)||'';
+  const savedIso=x.t?new Date(x.t).toISOString().slice(0,10):'';
+  if(hsDateF&&docDate!==hsDateF&&savedIso!==hsDateF)return false;
+  if(qTerm){
+   const dmyDoc=docDate?isoToDmy(docDate):'';
+   const dmySaved=x.t?new Date(x.t).toLocaleDateString('vi-VN'):'';
+   const tpObj=(T[x.mode]||T.nn).find(t=>t[0]===(x.S?.type||''));
+   const hay=[x.name||'',x.S?.ty||'',x.S?.type||'',tpObj?tpObj[1]:'',x.folder||'',docDate,dmyDoc,dmySaved,HS_STATUS_META[st].lbl].join(' ').toLowerCase();
+   if(!hay.includes(qTerm))return false;
+  }
+  return true;
+ });
+
  const isCustomFd=hsFolder!=='__all__'&&hsFolder!=='__none__';
- const fbar=`<div class="hs-fbar"><div class="hs-ftabs"><button type="button" class="btn${hsFolder==='__all__'?' on':''}" data-hf="__all__">Tất cả (${byMode.length})</button>${folders.map(f=>`<button type="button" class="btn${hsFolder===f?' on':''}" data-hf="${at(f)}">📁 ${esc(f)} (${cntOf(f)})</button>`).join('')}${folders.length?`<button type="button" class="btn${hsFolder==='__none__'?' on':''}" data-hf="__none__">Chưa phân loại (${noneCnt})</button>`:''}</div><div class="hs-facts"><button type="button" class="btn" id="hs-add-fd">+ Thư mục mới</button>${isCustomFd?`<button type="button" class="btn" id="hs-ren-fd">Đổi tên thư mục</button><button type="button" class="btn" id="hs-del-fd">Xóa thư mục</button>`:''}</div></div>`;
- const listHtml=v.length?v.map(([x,i])=>{const title=x.name||x.S.ty||'(Chưa có trích yếu)';const subTy=x.name&&x.S.ty&&x.name!==x.S.ty?` · Trích yếu: ${esc(x.S.ty)}`:'';const fdTag=x.folder?` <span class="tag">📁 ${esc(x.folder)}</span>`:'';return `<div class="it ok" style="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div><b>${esc(title)}</b>${fdTag}<br><span class="mu">${x.mode=='nn'?'Khối Chính quyền':'Khối Đảng'} · ${esc(x.S.type)} · ${new Date(x.t).toLocaleString('vi-VN')}${subTy}</span></div><div class="bar" style="margin:0"><button class="btn" data-o="${i}">Mở</button><button class="btn" data-rn="${i}">Đổi tên</button><button class="btn" data-mv="${i}">Thư mục</button><button class="btn" data-d="${i}">Xóa</button></div></div>`}).join(''):`<p class="mu">${isCustomFd?`Thư mục “${esc(hsFolder)}” chưa có bản lưu nào.`:'Chưa có bản nào được lưu.'}</p>`;
- $('#hs').innerHTML=fbar+listHtml;
+ const fbarHtml=`<div class="hs-ftabs"><button type="button" class="btn${hsFolder==='__all__'?' on':''}" data-hf="__all__">Tất cả (${byMode.length})</button>${folders.map(f=>`<button type="button" class="btn${hsFolder===f?' on':''}" data-hf="${at(f)}">📁 ${esc(f)} (${cntOf(f)})</button>`).join('')}${folders.length?`<button type="button" class="btn${hsFolder==='__none__'?' on':''}" data-hf="__none__">Chưa phân loại (${noneCnt})</button>`:''}</div><div class="hs-facts"><button type="button" class="btn" id="hs-add-fd">+ Thư mục mới</button>${isCustomFd?`<button type="button" class="btn" id="hs-ren-fd">Đổi tên thư mục</button><button type="button" class="btn" id="hs-del-fd">Xóa thư mục</button>`:''}</div>`;
+
+ if(!q('#hs-controls')){
+  hsRoot.innerHTML=`<div class="hs-fbar" id="hs-fbar"></div>
+   <div id="hs-controls" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg)">
+    <input id="hs-q" placeholder="🔍 Tìm theo trích yếu, tên bản lưu, loại VB, ngày (dd/mm/yyyy)..." style="flex:1;min-width:210px;margin:0">
+    <select id="hs-type-f" style="width:auto;min-width:130px;max-width:100%;margin:0"></select>
+    <input type="date" id="hs-date-f" title="Lọc theo ngày soạn / ngày lưu" style="width:auto;margin:0">
+    <select id="hs-st-f" style="width:auto;min-width:135px;max-width:100%;margin:0">
+     <option value="">Tất cả trạng thái</option>
+     <option value="draft">Bản nháp</option>
+     <option value="reviewed">Đã rà soát</option>
+     <option value="exported">Đã xuất file</option>
+    </select>
+    <button type="button" class="btn" id="hs-clear-f" style="display:none">Xóa lọc</button>
+   </div>
+   <div id="hs-list"></div>`;
+  q('#hs-q').oninput=e=>{hsQ=e.target.value;hist()};
+  q('#hs-type-f').onchange=e=>{hsTypeF=e.target.value;hist()};
+  q('#hs-date-f').onchange=e=>{hsDateF=e.target.value;hist()};
+  q('#hs-st-f').onchange=e=>{hsStF=e.target.value;hist()};
+  q('#hs-clear-f').onclick=()=>{hsQ='';hsTypeF='';hsDateF='';hsStF='';q('#hs-q').value='';q('#hs-date-f').value='';q('#hs-st-f').value='';hist()};
+ }
+
+ const fbarEl=q('#hs-fbar');if(fbarEl)fbarEl.innerHTML=fbarHtml;
+ const typeSel=q('#hs-type-f');
+ if(typeSel){
+  typeSel.innerHTML='<option value="">Tất cả loại VB</option>'+typeOpts.map(tp=>{
+   const tpObj=(T.nn.find(t=>t[0]===tp)||T.dang.find(t=>t[0]===tp));
+   return `<option value="${at(tp)}">${esc(tpObj?`${tpObj[1]} (${tp})`:tp)}</option>`;
+  }).join('');
+  typeSel.value=hsTypeF;
+ }
+ if(q('#hs-q')&&document.activeElement!==q('#hs-q'))q('#hs-q').value=hsQ;
+ if(q('#hs-date-f'))q('#hs-date-f').value=hsDateF;
+ if(q('#hs-st-f'))q('#hs-st-f').value=hsStF;
+ if(q('#hs-clear-f'))q('#hs-clear-f').style.display=(hsQ||hsTypeF||hsDateF||hsStF)?'':'none';
+
+ const listHtml=v.length?v.map(([x,i])=>{
+  const title=x.name||x.S.ty||'(Chưa có trích yếu)';
+  const subTy=x.name&&x.S.ty&&x.name!==x.S.ty?` · Trích yếu: ${esc(x.S.ty)}`:'';
+  const fdTag=x.folder?` <span class="tag">📁 ${esc(x.folder)}</span>`:'';
+  const stKey=_normHsSt(x.status);
+  const stMeta=HS_STATUS_META[stKey];
+  const stBadge=` <span class="tag" style="background:${stMeta.bg};color:${stMeta.fg};border:1px solid ${stMeta.bd}">${esc(stMeta.lbl)}</span>`;
+  const tpObj=(T[x.mode]||T.nn).find(t=>t[0]===(x.S?.type||''));
+  const typeLbl=tpObj?`${tpObj[1]} (${x.S.type})`:(x.S?.type||'');
+  const docDateLbl=x.S?.date?` · Ngày soạn: ${isoToDmy(x.S.date)||x.S.date}`:'';
+  return `<div class="it ok" style="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div style="min-width:0;flex:1 1 260px"><b>${esc(title)}</b>${fdTag}${stBadge}<br><span class="mu">${x.mode=='nn'?'Khối Chính quyền':'Khối Đảng'} · ${esc(typeLbl)}${esc(docDateLbl)} · Lưu: ${new Date(x.t).toLocaleString('vi-VN')}${subTy}</span></div><div class="bar" style="margin:0;align-items:center"><select data-hs-st="${i}" title="Cập nhật trạng thái" style="width:auto;padding:5px 7px;font-size:12px;margin:0"><option value="draft"${stKey==='draft'?' selected':''}>Bản nháp</option><option value="reviewed"${stKey==='reviewed'?' selected':''}>Đã rà soát</option><option value="exported"${stKey==='exported'?' selected':''}>Đã xuất file</option></select><button class="btn" data-o="${i}">Mở</button><button class="btn" data-rn="${i}">Đổi tên</button><button class="btn" data-mv="${i}">Thư mục</button><button class="btn" data-d="${i}">Xóa</button></div></div>`;
+ }).join(''):`<p class="mu">${(hsQ||hsTypeF||hsDateF||hsStF)?'Không tìm thấy bản lưu nào phù hợp bộ lọc hiện tại.':(isCustomFd?`Thư mục “${esc(hsFolder)}” chưa có bản lưu nào.`:'Chưa có bản nào được lưu.')}</p>`;
+
+ const listEl=q('#hs-list');if(listEl)listEl.innerHTML=listHtml;
  $$('[data-hf]').forEach(b=>b.onclick=()=>{hsFolder=b.dataset.hf;hist()});
  const addFd=q('#hs-add-fd');if(addFd)addFd.onclick=async()=>{const nm=await uiPrompt('Tạo thư mục mới','','VD: Công văn 2026','Tạo');if(nm===null)return;if(!nm){msg('Tên thư mục không được để trống.');return}const f=_ensureFolder(nm);hsFolder=f;hist();msg('Đã tạo thư mục “'+f+'”.')};
  const renFd=q('#hs-ren-fd');if(renFd)renFd.onclick=async()=>{const oldF=hsFolder;const nm=await uiPrompt('Đổi tên thư mục',oldF,'Nhập tên thư mục mới...','Cập nhật');if(nm===null)return;if(!nm){msg('Tên thư mục không được để trống.');return}if(nm===oldF)return;const cur=hsFolders();if(cur.some(f=>f!==oldF&&f.toLowerCase()===nm.toLowerCase())){msg('Thư mục “'+nm+'” đã tồn tại.');return}saveHsFolders(cur.map(f=>f===oldF?nm:f));h.forEach(x=>{if(x.folder===oldF)x.folder=nm});ls.s('vts-hs',h);if(ls.g('vts-last-folder','')===oldF)ls.s('vts-last-folder',nm);hsFolder=nm;hist();msg('Đã đổi tên thư mục thành “'+nm+'”.')};
  const delFd=q('#hs-del-fd');if(delFd)delFd.onclick=async()=>{const oldF=hsFolder;if(!(await uiConfirm('Bạn có chắc muốn xóa thư mục “'+oldF+'”? Các bản lưu bên trong sẽ được chuyển về mục Chưa phân loại.','Xác nhận xóa thư mục')))return;saveHsFolders(hsFolders().filter(f=>f!==oldF));h.forEach(x=>{if(x.folder===oldF)x.folder=''});ls.s('vts-hs',h);if(ls.g('vts-last-folder','')===oldF)ls.s('vts-last-folder','');hsFolder='__all__';hist();msg('Đã xóa thư mục “'+oldF+'”.')};
- $$('[data-o]').forEach(b=>b.onclick=()=>{const x=h[b.dataset.o];setMode(x.mode);S=drafts[x.mode]={...blankDraft(x.mode),...x.S};if(!T[mode].some(t=>t[0]==S.type))S.type='KH';fillSel();vis();sync();syncSoanOrg();fillPtPickers();render();nav('soan')});
+ $$('[data-hs-st]').forEach(sel=>sel.onchange=()=>{const i=+sel.dataset.hsSt;if(!h[i])return;h[i].status=_normHsSt(sel.value);ls.s('vts-hs',h);hist();msg('Đã cập nhật trạng thái văn bản thành “'+HS_STATUS_META[h[i].status].lbl+'”.')});
+ $$('[data-o]').forEach(b=>b.onclick=()=>{const x=h[b.dataset.o];setMode(x.mode);S=drafts[x.mode]={...blankDraft(x.mode),...x.S,_docStatus:_normHsSt(x.status)};if(!T[mode].some(t=>t[0]==S.type))S.type='CV';fillSel();vis();sync();syncSoanOrg();fillPtPickers();render();if(typeof saveDrafts==='function')saveDrafts();nav('soan')});
  $$('[data-rn]').forEach(b=>b.onclick=async()=>{const i=+b.dataset.rn,x=h[i];if(!x)return;const cur=x.name||x.S.ty||'';const nm=await uiPrompt('Đổi tên bản lưu',cur,'Nhập tên mới...','Cập nhật');if(nm===null)return;if(!nm){msg('Tên bản lưu không được để trống.');return}x.name=nm;ls.s('vts-hs',h);hist();msg('Đã đổi tên bản lưu.')});
  $$('[data-mv]').forEach(b=>b.onclick=async()=>{const i=+b.dataset.mv,x=h[i];if(!x)return;const r=await _folderDlg({title:'Chuyển vào thư mục',showName:false,defFolder:x.folder||'',okText:'Cập nhật'});if(!r)return;x.folder=r.folder||'';ls.s('vts-hs',h);hist();msg(x.folder?'Đã chuyển vào thư mục “'+x.folder+'”.':'Đã chuyển về mục Chưa phân loại.')});
  $$('[data-d]').forEach(b=>b.onclick=async()=>{const i=+b.dataset.d,x=h[i];if(!x)return;const title=x.name||x.S.ty||'(Bản lưu)';if(!(await uiConfirm('Bạn có chắc muốn xóa bản lưu “'+title+'” khỏi lịch sử?','Xác nhận xóa bản lưu')))return;h.splice(i,1);ls.s('vts-hs',h);hist();msg('Đã xóa bản lưu.')})};
@@ -1035,14 +1150,14 @@ function syncModeFilters(m){const f=m==='dang'?'dang':'cq';kbF=f;hsF=f;if(hsSeg.
   upd();
   msg(chk.checked?'Đã bật chế độ riêng tư – bản lưu & lịch sử mới sẽ không ghi xuống localStorage.':'Đã tắt chế độ riêng tư.');
  };
- if(wipeBtn)wipeBtn.onclick=()=>{
+ const openQuickWipeModal=()=>{
   const ov=q('#vts-modal');if(!ov)return;
   ov.innerHTML=`<div class="vts-dlg" role="dialog" aria-modal="true">
    <h3>Xóa nhanh dữ liệu cục bộ</h3>
-   <p>Chọn phạm vi xóa dữ liệu đang lưu trên trình duyệt của bạn:</p>
+   <p>Chọn phạm vi xóa dữ liệu đang lưu trên trình duyệt của bạn (hữu ích khi dùng máy công cộng hoặc bàn giao máy):</p>
    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px">
     <button type="button" class="btn warn" id="vts-wipe-session">1. Chỉ xóa dự thảo đang soạn &amp; lịch sử văn bản (giữ nguyên cấu hình đơn vị)</button>
-    <button type="button" class="btn d" id="vts-wipe-all">2. Xóa toàn bộ dữ liệu trên trình duyệt (cấu hình, danh bạ, lịch sử, hồ sơ)</button>
+    <button type="button" class="btn d" id="vts-wipe-all">2. Xóa toàn bộ dữ liệu trên trình duyệt (cấu hình, danh bạ, lịch sử, hồ sơ, cache offline)</button>
    </div>
    <div class="bar"><button type="button" class="btn" id="vts-dlg-no">Đóng</button></div>
   </div>`;
@@ -1051,19 +1166,24 @@ function syncModeFilters(m){const f=m==='dang'?'dang':'cq';kbF=f;hsF=f;if(hsSeg.
   ov.onclick=e=>{if(e.target===ov)close()};
   q('#vts-dlg-no').onclick=close;
   q('#vts-wipe-session').onclick=()=>{
-   ['vts-hs','vts-hs-folders','vts-last-folder'].forEach(k=>{try{localStorage.removeItem(k)}catch(_){};delete _vtsMemStore[k]});
+   ['vts-hs','vts-hs-folders','vts-last-folder','vts-drafts-v1'].forEach(k=>{try{localStorage.removeItem(k)}catch(_){};delete _vtsMemStore[k]});
    drafts.nn=blankDraft('nn');drafts.dang=blankDraft('dang');S=drafts[mode];
    if(q('#rs'))q('#rs').value='';if(q('#res'))q('#res').innerHTML='';
+   if(typeof window._vtsResetReview==='function')window._vtsResetReview();
    sync();vis();render();hist();close();
-   msg('Đã xóa sạch dự thảo phiên hiện tại và lịch sử văn bản.');
+   msg('Đã xóa sạch dự thảo đang soạn và lịch sử văn bản.');
   };
   q('#vts-wipe-all').onclick=()=>{
    try{Object.keys(localStorage).forEach(k=>{if(/^vts-/.test(k))localStorage.removeItem(k)})}catch(_){}
    try{Object.keys(sessionStorage).forEach(k=>{if(/^vts-/.test(k))sessionStorage.removeItem(k)})}catch(_){}
+   try{Object.keys(_vtsMemStore).forEach(k=>{delete _vtsMemStore[k]})}catch(_){}
+   try{if(navigator.serviceWorker&&navigator.serviceWorker.controller)navigator.serviceWorker.controller.postMessage({type:'CLEAR_CACHES'})}catch(_){}
    close();msg('Đã xóa toàn bộ dữ liệu cục bộ – đang tải lại trang...');
    setTimeout(()=>location.reload(),600);
   };
  };
+ window.VtsOpenQuickWipe=openQuickWipeModal;
+ if(wipeBtn)wipeBtn.onclick=openQuickWipeModal;
 })();
 
 /* ---------- 3. Sửa thể thức hàng loạt & Hoàn tác (Undo) ---------- */
@@ -1079,6 +1199,14 @@ function cleanTextBatch(txt,isNn){
   if(str.slice(Math.max(0,idx-2),idx+3).includes('./.'))return m;
   return p;
  });
+ t=t.replace(/;{2,}/g,';').replace(/,{2,}/g,',');
+ t=t.replace(/\.\s*;/g,';').replace(/;\s*\./g,(m,idx,str)=>str.slice(Math.max(0,idx-1),idx+3).includes('./.')?m:';');
+ t=t.replace(/\.{2,}/g,(m,idx,str)=>{
+  if(m.length>=3)return '…';
+  if(str[idx-1]==='/'||str[idx+2]==='/')return m;
+  return '.';
+ });
+ t=t.replace(/\/\.\/\.+/g,'./.');
  t=t.replace(/([,;:])([^\s\n\d./])/g,'$1 $2');
  t=t.replace(/\bngày\s+([1-9])\s+tháng/gi,'ngày 0$1 tháng');
  t=t.replace(/\btháng\s+([1-9])\s+năm/gi,'tháng 0$1 năm');
@@ -1147,32 +1275,64 @@ if(q('#soan-fix-batch'))q('#soan-fix-batch').onclick=()=>runBatchFix(false);
 if(q('#soan-fix-undo'))q('#soan-fix-undo').onclick=undoBatchFix;
 if(q('#ra-fix-batch'))q('#ra-fix-batch').onclick=()=>runBatchFix(true);
 if(q('#ra-fix-undo'))q('#ra-fix-undo').onclick=undoBatchFix;
-window.VtsBatchFix={run:runBatchFix,undo:undoBatchFix,hasUndo:()=>_batchUndoStack.length>0};
+window.VtsBatchFix={
+ run:runBatchFix,
+ undo:undoBatchFix,
+ hasUndo:()=>_batchUndoStack.length>0,
+ normalizeDraftObj:(d,m)=>{
+  if(!d||typeof d!=='object')return d;
+  const isNn=m!=='dang';
+  if(d.so&&/^\d$/.test(String(d.so).trim()))d.so='0'+String(d.so).trim();
+  if(d.ty)d.ty=cleanTextBatch(d.ty,isNn).replace(/[.;,]+$/,'');
+  if(d.cc){
+   const cl=d.cc.split('\n').map(x=>cleanTextBatch(x,isNn).replace(/[.;]+$/,'')).filter(Boolean);
+   d.cc=cl.map((c,i)=>(i===cl.length-1&&isNn&&/^Theo đề nghị/i.test(c))?(c+'.'):(c+';')).join('\n');
+  }
+  if(d.nd){
+   let nd=cleanTextBatch(d.nd,isNn).replace(/\/\.\/\.+$/,'./.');
+   if(nd.endsWith('.')&&!nd.endsWith('..')&&!nd.endsWith('./.')&&!/\/\.+\/?$/.test(nd))nd=nd.slice(0,-1)+'./.';
+   d.nd=nd;
+  }
+  return d;
+ }
+};
 
 /* ---------- 4. Sao lưu & Khôi phục đa thiết bị (AES-256-GCM + SHA-256) ---------- */
 (function initBackupRestoreUI(){
  const cfCard=q('#cf .card');if(!cfCard)return;
+ const stripUnsafeKeys=(v,depth=0)=>{
+  if(depth>12||v===null||typeof v!=='object')return v;
+  if(Array.isArray(v))return v.map(x=>stripUnsafeKeys(x,depth+1));
+  const out={};
+  Object.keys(v).forEach(k=>{
+   if(k==='__proto__'||k==='constructor'||k==='prototype')return;
+   out[k]=stripUnsafeKeys(v[k],depth+1);
+  });
+  return out;
+ };
  const wrap=document.createElement('div');
  wrap.style.cssText='margin-top:16px;padding:12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg)';
- wrap.innerHTML=`<b>Sao lưu &amp; Khôi phục đa thiết bị (tệp .json)</b>
-  <p class="mu" style="margin:4px 0 8px">Xuất toàn bộ cấu hình, danh bạ lãnh đạo, lịch sử văn bản và hồ sơ cá nhân để chuyển sang máy tính hoặc điện thoại khác. Dữ liệu trên máy hiện tại được giữ nguyên.</p>
-  <div class="vts-sec-warn" style="margin:0 0 10px">Cảnh báo: Gói sao lưu có thể chứa danh sách nhân sự, lãnh đạo và nội dung văn bản. Nên đặt mật khẩu mã hóa AES-256 trước khi gửi qua mạng hoặc lưu lên thiết bị dùng chung.</div>
+ wrap.innerHTML=`<b>Sao lưu &amp; Khôi phục đa thiết bị (gói dữ liệu thống nhất .json)</b>
+  <p class="mu" style="margin:4px 0 8px">Xuất toàn bộ cấu hình đơn vị, danh bạ lãnh đạo, bản nháp đang soạn, lịch sử văn bản và hồ sơ cá nhân sang thiết bị khác mà không làm mất dữ liệu trên máy cũ.</p>
+  <div class="vts-sec-warn" style="margin:0 0 10px">Cảnh báo: Gói sao lưu có thể chứa danh bạ lãnh đạo và nội dung dự thảo. Nên đặt mật khẩu mã hóa AES-256 trước khi gửi qua mạng hoặc dùng trên thiết bị dùng chung.</div>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:6px;margin-bottom:8px">
    <label style="margin:0;display:flex;align-items:center;gap:6px;font-weight:500;color:var(--tx)"><input type="checkbox" id="bk-sc-cf" checked style="width:auto"> Cấu hình đơn vị, danh bạ &amp; quy chế</label>
    <label style="margin:0;display:flex;align-items:center;gap:6px;font-weight:500;color:var(--tx)"><input type="checkbox" id="bk-sc-hs" checked style="width:auto"> Lịch sử văn bản &amp; thư mục</label>
    <label style="margin:0;display:flex;align-items:center;gap:6px;font-weight:500;color:var(--tx)"><input type="checkbox" id="bk-sc-pf" checked style="width:auto"> Hồ sơ định dạng cá nhân</label>
-   <label style="margin:0;display:flex;align-items:center;gap:6px;font-weight:500;color:var(--tx)"><input type="checkbox" id="bk-sc-dr" style="width:auto"> Bản nháp đang soạn hiện tại</label>
+   <label style="margin:0;display:flex;align-items:center;gap:6px;font-weight:500;color:var(--tx)"><input type="checkbox" id="bk-sc-dr" checked style="width:auto"> Bản nháp đang soạn hiện tại</label>
   </div>
   <div class="row">
    <div><label>Mật khẩu mã hóa / giải mã (khuyến nghị, để trống nếu không mã hóa)</label><input type="password" id="bk-pass" autocomplete="new-password" placeholder="Nhập mật khẩu bảo vệ tệp sao lưu..."></div>
    <div style="display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap">
-    <button type="button" class="btn p" id="bk-export">Tạo &amp; tải tệp sao lưu (.json)</button>
-    <button type="button" class="btn" id="bk-import-btn">Nạp tệp sao lưu (.json)</button>
+    <button type="button" class="btn p" id="bk-export">Xuất gói sao lưu (.json)</button>
+    <button type="button" class="btn" id="bk-import-btn">Nhập gói khôi phục (.json)</button>
+    <button type="button" class="btn d" id="bk-quick-wipe">🗑 Xóa nhanh dữ liệu cục bộ</button>
     <input type="file" id="bk-import-file" accept=".json,application/json" style="display:none">
    </div>
   </div>
   <div id="bk-preview" style="margin-top:8px"></div>`;
  cfCard.appendChild(wrap);
+ if(q('#bk-quick-wipe'))q('#bk-quick-wipe').onclick=()=>{if(typeof window.VtsOpenQuickWipe==='function')window.VtsOpenQuickWipe()};
 
  const b64e=u8=>{let s='';for(let i=0;i<u8.length;i++)s+=String.fromCharCode(u8[i]);return btoa(s)};
  const b64d=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
@@ -1217,7 +1377,7 @@ window.VtsBatchFix={run:runBatchFix,undo:undoBatchFix,hasUndo:()=>_batchUndoStac
   a.href=u;a.download=`VTS_Backup_${iso()}${pass?'_encrypted':''}.json`;
   document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(u),10000);
-  msg(pass?'Đã tạo và tải xuống gói sao lưu đã mã hóa AES-256.':'Đã tạo và tải xuống tệp sao lưu JSON.');
+  msg(pass?'Đã xuất và tải xuống gói sao lưu mã hóa AES-256 (dữ liệu thiết bị này vẫn được giữ nguyên).':'Đã xuất và tải xuống gói sao lưu JSON (dữ liệu thiết bị này vẫn được giữ nguyên).');
  };
 
  const finp=q('#bk-import-file');
@@ -1228,7 +1388,7 @@ window.VtsBatchFix={run:runBatchFix,undo:undoBatchFix,hasUndo:()=>_batchUndoStac
   const pv=q('#bk-preview');
   try{
    const txt=await file.text();
-   const env=JSON.parse(txt);
+   const env=stripUnsafeKeys(JSON.parse(txt));
    if(!env||env.format!=='vts-backup-v2'){throw new Error('Định dạng tệp sao lưu không hợp lệ hoặc không đúng phiên bản.')}
    let data=null;
    if(env.encrypted){
@@ -1241,7 +1401,7 @@ window.VtsBatchFix={run:runBatchFix,undo:undoBatchFix,hasUndo:()=>_batchUndoStac
      const plain=new TextDecoder().decode(pt);
      const sum=await sha256Hex(plain);
      if(env.checksum&&sum!==env.checksum)throw new Error('Sai mã kiểm tra toàn vẹn dữ liệu.');
-     data=JSON.parse(plain);
+     data=stripUnsafeKeys(JSON.parse(plain));
     }catch(_){throw new Error('Không giải mã được – mật khẩu không đúng hoặc tệp bị hỏng.')}
    }else{
     data=env.payload;
@@ -1257,12 +1417,12 @@ window.VtsBatchFix={run:runBatchFix,undo:undoBatchFix,hasUndo:()=>_batchUndoStac
     <b>Xem trước gói khôi phục (${esc(file.name)})</b><br>
     <span class="mu">Ngày xuất: ${esc(data.exportedAt?new Date(data.exportedAt).toLocaleString('vi-VN'):'Không rõ')} · ${data.config?'Có cấu hình & danh bạ':'Không có cấu hình'} · ${cntHs} bản lưu lịch sử · ${cntPf} hồ sơ cá nhân${data.drafts?' · Có bản nháp':''}</span>
     <div class="bar" style="margin:8px 0 0">
-     <button type="button" class="btn p" id="bk-apply-merge">Khôi phục kiểu Gộp thêm (giữ dữ liệu hiện có)</button>
-     <button type="button" class="btn d" id="bk-apply-replace">Khôi phục kiểu Thay thế hoàn toàn</button>
+     <button type="button" class="btn p" id="bk-apply-merge">Gộp thêm (giữ nguyên dữ liệu máy này)</button>
+     <button type="button" class="btn d" id="bk-apply-replace">Ghi đè toàn bộ (có xác nhận)</button>
     </div>
    </div>`;
    const applyRestore=async(replaceMode)=>{
-    const ok=await uiConfirm(replaceMode?'Thay thế hoàn toàn sẽ ghi đè cấu hình, lịch sử và hồ sơ hiện có trên máy này bằng dữ liệu từ tệp sao lưu. Tiếp tục?':'Gộp thêm sẽ giữ nguyên dữ liệu hiện có và bổ sung các mục chưa có từ tệp sao lưu (cấu hình đơn vị sẽ được cập nhật nếu có trong gói).',replaceMode?'Xác nhận Thay thế dữ liệu':'Xác nhận Gộp dữ liệu',replaceMode?'Thay thế':'Gộp dữ liệu');
+    const ok=await uiConfirm(replaceMode?'Chế độ Ghi đè sẽ thay thế cấu hình đơn vị, danh bạ, lịch sử văn bản, bản nháp và hồ sơ trên máy này bằng dữ liệu trong tệp sao lưu. Tiếp tục?':'Chế độ Gộp thêm sẽ giữ nguyên dữ liệu hiện có trên máy này và bổ sung các danh bạ, bản lưu, thư mục, hồ sơ chưa có từ tệp sao lưu.',replaceMode?'Xác nhận Ghi đè dữ liệu':'Xác nhận Gộp thêm dữ liệu',replaceMode?'Xác nhận Ghi đè':'Gộp thêm');
     if(!ok)return;
     if(data.config&&typeof data.config==='object'){
      C={...CD,...data.config};
@@ -1283,7 +1443,7 @@ window.VtsBatchFix={run:runBatchFix,undo:undoBatchFix,hasUndo:()=>_batchUndoStac
      const cur=replaceMode?[]:ls.g('vts-hs',[]);
      const sig=x=>`${x.t}|${x.name||''}|${x.S?.ty||''}`;
      const seen=new Set(cur.map(sig));
-     data.history.forEach(x=>{if(x&&!seen.has(sig(x))){seen.add(sig(x));cur.push(x)}});
+     data.history.forEach(x=>{if(x&&!seen.has(sig(x))){seen.add(sig(x));cur.push({...x,status:_normHsSt(x.status)})}});
      cur.sort((a,b)=>b.t-a.t);
      ls.s('vts-hs',cur.slice(0,100));
     }
@@ -1301,15 +1461,16 @@ window.VtsBatchFix={run:runBatchFix,undo:undoBatchFix,hasUndo:()=>_batchUndoStac
      }
     }
     if(data.drafts&&typeof data.drafts==='object'){
-     if(data.drafts.nn)drafts.nn={...blankDraft('nn'),...data.drafts.nn};
-     if(data.drafts.dang)drafts.dang={...blankDraft('dang'),...data.drafts.dang};
+     if(replaceMode||!String(drafts.nn?.nd||'').trim()){if(data.drafts.nn)drafts.nn={...blankDraft('nn'),...data.drafts.nn}}
+     if(replaceMode||!String(drafts.dang?.nd||'').trim()){if(data.drafts.dang)drafts.dang={...blankDraft('dang'),...data.drafts.dang}}
      S=drafts[mode];
+     if(typeof saveDrafts==='function')saveDrafts();
     }
     ensureDir();syncDirToLegacy();if(_redrawDir)_redrawDir();
     if(Lc._orgSync)Lc._orgSync();if(Rc._orgSync)Rc._orgSync();
     fillLead();fillPtPickers();syncSoanOrg();sync();vis();render();hist();
     pv.innerHTML='<div class="it ok">Đã khôi phục dữ liệu thành công!</div>';
-    msg('Đã khôi phục dữ liệu từ tệp sao lưu.');
+    msg('Đã khôi phục dữ liệu từ gói sao lưu.');
    };
    q('#bk-apply-merge').onclick=()=>applyRestore(false);
    q('#bk-apply-replace').onclick=()=>applyRestore(true);
@@ -1325,8 +1486,9 @@ window.VtsBatchFix={run:runBatchFix,undo:undoBatchFix,hasUndo:()=>_batchUndoStac
  if(!root)return;
  const rsEl=q('#rs'),resEl=q('#res');
   const raSt={
-   docTitle:'Dự thảo hiện tại trên màn hình soạn thảo',
-   sourceKind:'draft', // draft | docx
+   hasAnalyzed:false,
+   docTitle:'',
+   sourceKind:'none', // none | draft | docx
    activeTab:'all_open', // er | wa | resolved | ignored
    selId:null,
    zoom:window.innerWidth<=860?0.44:0.70,
@@ -1336,7 +1498,7 @@ window.VtsBatchFix={run:runBatchFix,undo:undoBatchFix,hasUndo:()=>_batchUndoStac
    editOpen:false,
    focusParaIdx:-1,
    issues:[], // { id, sev:'er'|'wa', state:'open'|'resolved'|'ignored', paraIdx, title, detect, why, action, snippet, rawMsg }
-   score:100
+   score:null
   };
   function calcFitZoom(){
    const vp=q('.ra-paper-vp');
@@ -1359,6 +1521,27 @@ window.VtsBatchFix={run:runBatchFix,undo:undoBatchFix,hasUndo:()=>_batchUndoStac
    if(zFit)zFit.textContent=raSt.zoom>=0.98?'Vừa khung':'100%';
   }
 
+ function computeCommonPreReleaseWarnings(txt,add,isDraft){
+  const t=String(txt||''),all=isDraft?(t+'\n'+(S.ty||'')+'\n'+(S.kg||'')+'\n'+(S.tq||'')+'\n'+(S.kemTheo||'')):t;
+  if(/\[(?:\s|\.{2,}|…|điền[^\]]*|nhập[^\]]*)\]|_{3,}|<\s*(?:điền|nhập|\.{2,}|…)[^>]*>|\bXXX\b/i.test(all)){
+   add('wa','Còn chỗ trống hoặc ký hiệu tạm ([...], ___, <...>, XXX) chưa điền trước khi trình ký/đăng tải.');
+  }
+  const tNoEllipsis=t.replace(/\.{3,}|…/g,'').replace(/\.\/\./g,'');
+  if(/;;|,,|\.;|;\.|\.\./.test(tNoEllipsis)){
+   add('wa','Phát hiện lỗi trùng hoặc lệch dấu câu (VD “..”, “;;”, “.;”, “;.”).');
+  }
+  if(/ngày\s+(?:00|3[2-9]|[4-9]\d)\s+tháng/i.test(t)||/tháng\s+(?:00|1[3-9]|[2-9]\d)\s+năm/i.test(t)){
+   add('er','Ngày hoặc tháng ban hành không hợp lệ (ngày > 31 hoặc tháng > 12).');
+  }
+  if(/ngày\s+(?:…|\.{2,}|_{2,})\s+tháng|tháng\s+(?:…|\.{2,}|_{2,})\s+năm/i.test(all)){
+   add('wa','Còn bỏ trống ngày/tháng/năm ban hành (ngày … tháng … năm …).');
+  }
+  const dmSlash=t.match(/\b(\d{1,2})\/(\d{1,2})\/(20\d{2})\b/);
+  if(dmSlash&&(dmSlash[1].length===1||dmSlash[2].length===1)){
+   add('wa',`Định dạng ngày viết tắt “${dmSlash[0]}” chưa đủ 2 chữ số (nên ghi đủ dd/mm/yyyy).`);
+  }
+ }
+
  function computeExternalTextIssues(txt){
   const R=[],add=(l,m)=>R.push([l,m]),nn=mode==='nn',t=String(txt||''),L=t.split('\n').map(x=>x.trim()).filter(Boolean);
   if(!t.trim())return [['wa','Chưa có nội dung văn bản để rà soát.']];
@@ -1373,13 +1556,22 @@ window.VtsBatchFix={run:runBatchFix,undo:undoBatchFix,hasUndo:()=>_batchUndoStac
   const cl=L.filter(x=>/^Căn cứ/.test(x));cl.forEach((x,i)=>{if(i<cl.length-1&&!/;$/.test(x))add('wa',`Căn cứ “${x.slice(0,45)}…” phải kết thúc bằng dấu chấm phẩy.`)});
   L.filter(x=>/^Theo đề nghị/.test(x)).forEach(x=>{if(nn&&!/\.$/.test(x))add('wa','Dòng “Theo đề nghị của …” khối Chính quyền kết thúc bằng dấu chấm.')});
   L.filter(x=>!/^(Căn cứ|[-•]|Điều|Chương|Thời gian|Địa điểm|Chủ trì|Thư ký|Thành phần|Tới dự|Nội dung)/.test(x)&&!/^[IVX]+\./.test(x)&&x.split(' ').length>14&&!/[.;:,\/]$/.test(x)).slice(0,3).forEach(x=>add('wa',`Đoạn “${x.slice(0,45)}…” không kết thúc bằng dấu câu.`));
-  if(/Số:?\s+\d\s*[\/-]/i.test(t))add('wa','Số văn bản nhỏ hơn 10 phải ghi thêm số 0 phía trước (01, 02…).');
+  if(/Số:?\s*(?:…|\.{2,}|_{2,})?\s*[\/-]/i.test(t)||/^Số:?\s*$/im.test(t)){
+   add('wa','Thiếu số văn bản hoặc còn trống phần số trước dấu “/” (Số: .../...) khi ban hành trực tiếp.');
+  }else if(/Số:?\s+\d\s*[\/-]/i.test(t)){
+   add('wa','Số văn bản nhỏ hơn 10 phải ghi thêm số 0 phía trước (01, 02…).');
+  }
   const trTxt=t.trim();if(trTxt&&!/[.\/]\s*$/.test(trTxt)&&!/(Nơi nhận:|GIÁM ĐỐC|CHỦ TỊCH|BÍ THƯ)/i.test(L[L.length-1]||''))add('wa','Nội dung chưa kết thúc bằng dấu chấm hoặc “./.” trước phần chữ ký.');
+  computeCommonPreReleaseWarnings(t,add,false);
   return R;
  }
 
  function computeIssues(txt){
   const rawList=raSt.sourceKind==='docx'?computeExternalTextIssues(txt):check(String(txt||''));
+  if(raSt.sourceKind!=='docx'){
+   const addExtra=(l,m)=>{if(!rawList.some(x=>x[1]===m))rawList.push([l,m])};
+   computeCommonPreReleaseWarnings(txt,addExtra,true);
+  }
   const lines=String(txt||'').split('\n').map(l=>l.trim());
   const findPara=(msgText)=>{
    const m=msgText.match(/“([^”]{3,40})”/);
@@ -1387,11 +1579,11 @@ window.VtsBatchFix={run:runBatchFix,undo:undoBatchFix,hasUndo:()=>_batchUndoStac
     const idx=lines.findIndex(l=>l.includes(m[1]));
     if(idx>=0)return idx+1;
    }
-   if(/Số nhỏ hơn 10|không có số/i.test(msgText))return 1;
+   if(/Số nhỏ hơn 10|không có số|Thiếu số văn bản/i.test(msgText))return 1;
    if(/Trích yếu/i.test(msgText))return 2;
    if(/Căn cứ/i.test(msgText))return Math.max(1,lines.findIndex(l=>/^Căn cứ/i.test(l))+1);
    if(/Nơi nhận|Lưu:/i.test(msgText))return Math.max(1,lines.length);
-   if(/kết thúc/i.test(msgText))return Math.max(1,lines.length);
+   if(/kết thúc|dấu câu/i.test(msgText))return Math.max(1,lines.length);
    return 1;
   };
   const classify=(sev,msgText)=>{
@@ -1401,15 +1593,15 @@ window.VtsBatchFix={run:runBatchFix,undo:undoBatchFix,hasUndo:()=>_batchUndoStac
    let action='Kiểm tra lại thành phần liên quan hoặc bấm “Chuẩn hóa thể thức hàng loạt” để sửa nhanh.';
    if(lower.includes('cơ quan'))title='Thiếu thông tin cơ quan ban hành';
    else if(lower.includes('viết tắt cơ quan'))title='Thiếu tên viết tắt ký hiệu văn bản';
-   else if(lower.includes('số nhỏ hơn 10')||lower.includes('không có số')){title='Kiểm tra Số, ký hiệu văn bản';why='Theo Phụ lục I NĐ 30/2020/NĐ-CP, số văn bản nhỏ hơn 10 phải ghi thêm số 0 ở trước (01, 02…).';action='Kiểm tra số và ký hiệu ở phần đầu; dùng Sửa thủ công hoặc tab Soạn thảo để cập nhật.';}
+   else if(lower.includes('số nhỏ hơn 10')||lower.includes('không có số')||lower.includes('thiếu số văn bản')){title='Kiểm tra Số, ký hiệu văn bản';why='Theo Phụ lục I NĐ 30/2020/NĐ-CP, văn bản ban hành trực tiếp phải có số, ký hiệu hợp lệ; số nhỏ hơn 10 ghi thêm số 0 (01, 02…).';action='Kiểm tra số và ký hiệu ở phần đầu; bổ sung trước khi phát hành/đăng tải.';}
    else if(lower.includes('trích yếu')){title='Kiểm tra Trích yếu nội dung';why='Trích yếu phản ánh ngắn gọn nội dung chính, không kết thúc bằng dấu câu.';action='Chỉnh trích yếu ngắn gọn, bỏ dấu chấm/phẩy ở cuối.';}
-   else if(lower.includes('ngày'))title='Định dạng ngày tháng chưa chuẩn';
+   else if(lower.includes('ngày')||lower.includes('tháng'))title='Định dạng ngày tháng chưa chuẩn';
    else if(lower.includes('kính gửi'))title='Thiếu mục Kính gửi / Kính trình';
    else if(lower.includes('nơi nhận')||lower.includes('lưu:'))title='Kiểm tra phần Nơi nhận / Lưu VT';
-   else if(lower.includes('khoảng trắng')||lower.includes('dấu câu')){title='Lỗi khoảng trắng / dấu câu';action='Bấm nút “Chuẩn hóa thể thức hàng loạt” ở thanh trên hoặc sửa trực tiếp tại ô Sửa thủ công.';}
+   else if(lower.includes('khoảng trắng')||lower.includes('dấu câu')){title='Lỗi khoảng trắng / trùng hoặc lệch dấu câu';action='Bấm nút “Chuẩn hóa thể thức hàng loạt” ở thanh trên hoặc sửa trực tiếp tại ô Sửa thủ công.';}
    else if(lower.includes('căn cứ'))title='Dấu câu phần Căn cứ ban hành';
    else if(lower.includes('./.')||lower.includes('kết thúc')){title='Kiểm tra ký hiệu kết thúc nội dung (./.)';why='Cuối phần nội dung văn bản hành chính trước khu vực ký cần kết thúc bằng “./.”.';action='Bổ sung “./.” vào cuối đoạn văn bản cuối cùng.';}
-   else if(lower.includes('giữ chỗ'))title='Còn ký tự giữ chỗ “…” chưa điền';
+   else if(lower.includes('giữ chỗ')||lower.includes('chỗ trống')||lower.includes('ký hiệu tạm'))title='Còn chỗ trống / ký hiệu tạm (…, [...]) chưa điền';
    return {title,why,action};
   };
 
@@ -1432,8 +1624,8 @@ window.VtsBatchFix={run:runBatchFix,undo:undoBatchFix,hasUndo:()=>_batchUndoStac
    });
   });
 
-  if(raSt.sourceKind==='draft'&&(!S.so||!String(S.so).trim())&&!noSo()&&S.type!=='ĐA'){
-   const numMsg='Dòng “'+soLine()+'” còn trống số đứng trước dấu “/”. Phần ký hiệu đã có sẵn.';
+  if(raSt.sourceKind==='draft'&&(!S.so||!String(S.so).trim())&&(!noSo()||S.qcDirect)&&S.type!=='ĐA'){
+   const numMsg='Dòng “'+soLine()+'” còn trống số đứng trước dấu “/” khi ban hành trực tiếp.';
    if(!issues.some(x=>x.detect===numMsg)){
     const prev=raSt.issues.find(x=>x.rawMsg===numMsg);
     issues.unshift({
@@ -1441,9 +1633,9 @@ window.VtsBatchFix={run:runBatchFix,undo:undoBatchFix,hasUndo:()=>_batchUndoStac
      sev:'wa',
      state:prev?prev.state:'open',
      paraIdx:1,
-     title:'Chưa điền số thứ tự văn bản',
+     title:'Thiếu số văn bản khi ban hành trực tiếp',
      detect:numMsg,
-     why:'Bổ sung số văn bản trước khi phát hành chính thức.',
+     why:'Cần kiểm tra số, ký hiệu trước khi trình ký chính thức hoặc đăng tải cổng thông tin.',
      action:'Trước khi phát hành, Văn thư cấp và điền số theo sổ đăng ký, kiểm tra cả số và ký hiệu; không tự tạo số.',
      snippet:soLine(),
      rawMsg:numMsg
@@ -1565,7 +1757,68 @@ window.VtsBatchFix={run:runBatchFix,undo:undoBatchFix,hasUndo:()=>_batchUndoStac
   ov.onclick=e=>{if(e.target===ov)close()};
  }
 
+ function bindDocInput(){
+  const inp=q('#ra-open-doc');
+  if(!inp)return;
+  inp.onchange=async()=>{
+   const f=inp.files&&inp.files[0];inp.value='';
+   if(!f)return;
+   try{
+    msg('Đang đọc tài liệu “'+f.name+'”...');
+    let res;
+    if(window.VtsTools&&typeof window.VtsTools.extractFileTextForReview==='function'){
+     res=await window.VtsTools.extractFileTextForReview(f);
+    }else{
+     res={text:await f.text(),needsOcr:false};
+    }
+    if(res.needsOcr){
+     msg('Tệp PDF này là bản scan ảnh chưa có lớp chữ — vui lòng dùng chức năng OCR trước khi rà soát.');
+     return;
+    }
+    const docTxt=String(res.text||'').trim();
+    if(!docTxt){
+     msg('Không trích xuất được nội dung chữ từ tệp “'+f.name+'”.');
+     return;
+    }
+    raSt.hasAnalyzed=true;
+    raSt.sourceKind='docx';
+    raSt.docTitle=f.name;
+    if(rsEl)rsEl.value=docTxt;
+    openScanAnimationModal(docTxt,f.name);
+   }catch(err){
+    msg('Lỗi đọc tệp: '+(err&&err.message?err.message:String(err)));
+   }
+  };
+ }
+
  function renderStudio(){
+  if(!raSt.hasAnalyzed){
+   if(resEl)resEl.innerHTML='';
+   root.innerHTML=`<div class="ra-standby">
+    <div style="font-size:34px;line-height:1">🛡️</div>
+    <h3>Chưa có văn bản nào được đưa vào rà soát</h3>
+    <p class="mu">Hệ thống chỉ rà soát khi bạn yêu cầu cụ thể cho một tài liệu. Hãy tải lên tệp <b>.docx / .pdf / .txt</b>, dán văn bản vào ô kiểm tra bên dưới, hoặc chọn rà soát bản đang soạn.</p>
+    <div class="bar" style="justify-content:center;margin:4px 0 0">
+     <label class="btn p" style="margin:0;cursor:pointer;display:inline-flex;align-items:center;gap:6px">📂 Mở văn bản (.docx/.pdf/.txt)<input type="file" id="ra-open-doc" accept=".docx,.pdf,.txt,.md" style="display:none"></label>
+     <button type="button" class="btn" id="ra-standby-draft">📝 Rà soát bản đang soạn</button>
+    </div>
+   </div>`;
+   bindDocInput();
+   q('#ra-standby-draft')?.addEventListener('click',()=>{
+    const draftTxt=(S.cc?S.cc+'\n':'')+S.nd;
+    if(!draftTxt.trim()){
+     msg('Bản đang soạn hiện chưa có nội dung để rà soát.');
+     return;
+    }
+    if(rsEl)rsEl.value=draftTxt;
+    raSt.hasAnalyzed=true;
+    raSt.sourceKind='draft';
+    raSt.docTitle=(S.ty?S.ty:'Dự thảo '+name(S.type));
+    openScanAnimationModal(draftTxt,raSt.docTitle);
+   });
+   return;
+  }
+
   const txt=rsEl?rsEl.value:'';
   const erList=raSt.issues.filter(x=>x.sev==='er'&&x.state==='open');
   const waList=raSt.issues.filter(x=>x.sev==='wa'&&x.state==='open');
@@ -1587,7 +1840,7 @@ window.VtsBatchFix={run:runBatchFix,undo:undoBatchFix,hasUndo:()=>_batchUndoStac
    root.innerHTML=`<div class="ra-shell">
     <div class="ra-topbar">
      <div class="ra-score-grp">
-      <div class="ra-score-num">${raSt.score}<span>/100</span></div>
+      <div class="ra-score-num">${raSt.score??0}<span>/100</span></div>
       <span class="ra-pill er">${erList.length} lỗi cần sửa</span>
       <span class="ra-pill wa">${waList.length} cần kiểm tra</span>
       <span class="ra-pill ok">${resList.length} đã xử lý</span>
@@ -1595,7 +1848,8 @@ window.VtsBatchFix={run:runBatchFix,undo:undoBatchFix,hasUndo:()=>_batchUndoStac
      <div class="bar" style="margin:0;align-items:center">
       <button type="button" class="btn${raSt.showOutline?' on':''}" id="ra-tog-out">Cấu trúc</button>
       <button type="button" class="btn${raSt.showIssues?' on':''}" id="ra-tog-iss">Vấn đề</button>
-      <label class="btn" style="margin:0;cursor:pointer;display:inline-flex;align-items:center;gap:5px">📂 Mở văn bản gốc (.docx/.txt)<input type="file" id="ra-open-doc" accept=".docx,.txt,.md" style="display:none"></label>
+      <label class="btn" style="margin:0;cursor:pointer;display:inline-flex;align-items:center;gap:5px">📂 Mở văn bản (.docx/.pdf/.txt)<input type="file" id="ra-open-doc" accept=".docx,.pdf,.txt,.md" style="display:none"></label>
+      <button type="button" class="btn" id="ra-clear-btn" title="Xóa kết quả rà soát hiện tại">↻ Làm mới</button>
       <button type="button" class="btn" id="ra-zoom-out">−</button>
       <span class="mu" id="ra-zoom-pct" style="font-size:12px;min-width:38px;text-align:center">${Math.round(raSt.zoom*100)}%</span>
       <button type="button" class="btn" id="ra-zoom-in">+</button>
@@ -1705,29 +1959,10 @@ window.VtsBatchFix={run:runBatchFix,undo:undoBatchFix,hasUndo:()=>_batchUndoStac
    msg('Đã chuyển loại văn bản đối chiếu sang: '+next[1]);
   });
 
-  q('#ra-open-doc')?.addEventListener('change',async e=>{
-   const file=e.target.files[0];e.target.value='';
-   if(!file)return;
-   try{
-    let text='';
-    if(/\.docx$/i.test(file.name)){
-     if(typeof JSZip==='undefined'&&window._vtsLoadExt)await _vtsLoadExt('JSZip','https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js');
-     const zip=await JSZip.loadAsync(await file.arrayBuffer());
-     const xml=await zip.file('word/document.xml')?.async('string');
-     if(!xml)throw new Error('Không tìm thấy nội dung word/document.xml trong tệp .docx');
-     const doc=new DOMParser().parseFromString(xml,'application/xml');
-     const ps=[...doc.getElementsByTagName('w:p')];
-     text=ps.map(p=>[...p.getElementsByTagName('w:t')].map(t=>t.textContent).join('')).filter(l=>l.trim()).join('\n');
-    }else{
-     text=await file.text();
-    }
-    if(rsEl)rsEl.value=text;
-    raSt.sourceKind='docx';
-    raSt.docTitle=file.name;
-    openScanAnimationModal(text,file.name);
-   }catch(err){
-    msg('Không đọc được tệp văn bản: '+(err.message||err));
-   }
+  bindDocInput();
+  q('#ra-clear-btn')?.addEventListener('click',()=>{
+   if(typeof window._vtsResetReview==='function')window._vtsResetReview();
+   msg('Đã làm mới mục Rà soát.');
   });
 
   root.querySelectorAll('[data-ra-para]').forEach(b=>b.onclick=()=>{
@@ -1780,23 +2015,79 @@ window.VtsBatchFix={run:runBatchFix,undo:undoBatchFix,hasUndo:()=>_batchUndoStac
   q('#ra-exp-rep-doc')?.addEventListener('click',()=>{dlText(new Blob(['\ufeff'+buildReportHtml()],{type:'application/msword;charset=utf-8'}),`BaoCao_RaSoat_${iso()}.doc`);msg('Đã tải báo cáo Word (.doc).')});
  }
 
- const _rcOrig=runCheck;
- runCheck=function(txt){
-  _rcOrig(txt);
-  computeIssues(txt);
+ window._vtsResetReview=function(){
+  raSt.hasAnalyzed=false;
+  raSt.sourceKind='none';
+  raSt.docTitle='';
+  raSt.issues=[];
+  raSt.score=null;
+  raSt.selId=null;
+  raSt.editOpen=false;
+  raSt.focusParaIdx=-1;
+  if(rsEl)rsEl.value='';
+  if(resEl)resEl.innerHTML='';
   renderStudio();
  };
- if(q('#pull'))q('#pull').onclick=()=>{if(rsEl)rsEl.value=(S.cc?S.cc+'\n':'')+S.nd;raSt.sourceKind='draft';raSt.docTitle=(S.ty?S.ty:'Dự thảo '+name(S.type));computeIssues(rsEl?rsEl.value:'');renderStudio();msg('Đã lấy nội dung từ bản soạn.')};
- if(q('#torv'))q('#torv').onclick=()=>{if(rsEl)rsEl.value=(S.cc?S.cc+'\n':'')+S.nd;raSt.sourceKind='draft';raSt.docTitle=(S.ty?S.ty:'Dự thảo '+name(S.type));nav('ra');openScanAnimationModal(rsEl?rsEl.value:'',raSt.docTitle)};
- if(q('#run'))q('#run').onclick=()=>{openScanAnimationModal(rsEl?rsEl.value:'',raSt.docTitle)};
+ window._vtsSetExternalReview=function(txt,title){
+  raSt.hasAnalyzed=true;
+  raSt.sourceKind='docx';
+  raSt.docTitle=title||'Văn bản tải lên / OCR';
+  if(rsEl)rsEl.value=txt||'';
+  openScanAnimationModal(txt||'',raSt.docTitle);
+ };
+
+ const _rcOrig=runCheck;
+ runCheck=function(txt){
+  const str=String(txt||'');
+  if(!str.trim()&&raSt.sourceKind!=='draft'){
+   if(resEl)resEl.innerHTML='';
+   return;
+  }
+  raSt.hasAnalyzed=true;
+  if(raSt.sourceKind==='none'){
+   raSt.sourceKind='docx';
+   raSt.docTitle=raSt.docTitle||'Văn bản nhập / dán trực tiếp';
+  }
+  _rcOrig(str);
+  if(raSt.sourceKind==='draft'&&S._docStatus!=='exported'){S._docStatus='reviewed';if(typeof saveDrafts==='function')saveDrafts()}
+  computeIssues(str);
+  renderStudio();
+ };
+ if(q('#pull'))q('#pull').onclick=()=>{
+  const draftTxt=(S.cc?S.cc+'\n':'')+S.nd;
+  if(rsEl)rsEl.value=draftTxt;
+  raSt.hasAnalyzed=true;
+  raSt.sourceKind='draft';
+  raSt.docTitle=(S.ty?S.ty:'Dự thảo '+name(S.type));
+  computeIssues(draftTxt);
+  renderStudio();
+  msg('Đã lấy nội dung từ bản soạn và rà soát.');
+ };
+ if(q('#torv'))q('#torv').onclick=()=>{
+  const draftTxt=(S.cc?S.cc+'\n':'')+S.nd;
+  if(rsEl)rsEl.value=draftTxt;
+  raSt.hasAnalyzed=true;
+  raSt.sourceKind='draft';
+  raSt.docTitle=(S.ty?S.ty:'Dự thảo '+name(S.type));
+  nav('ra');
+  openScanAnimationModal(draftTxt,raSt.docTitle);
+ };
+ if(q('#run'))q('#run').onclick=()=>{
+  const val=rsEl?rsEl.value:'';
+  if(!val.trim()&&raSt.sourceKind!=='draft'){
+   msg('Chưa có văn bản để rà soát. Hãy chọn tệp (.docx/.pdf/.txt), dán nội dung hoặc bấm "Lấy từ bản soạn".');
+   return;
+  }
+  if(raSt.sourceKind==='none'){
+   raSt.sourceKind='docx';
+   raSt.docTitle='Văn bản nhập / dán trực tiếp';
+  }
+  raSt.hasAnalyzed=true;
+  openScanAnimationModal(val,raSt.docTitle);
+ };
 
  document.querySelectorAll('#nav button').forEach(b=>{
   if(b.dataset.t==='ra')b.addEventListener('click',()=>{
-   if(raSt.sourceKind==='draft'){
-    if(rsEl)rsEl.value=(S.cc?S.cc+'\n':'')+S.nd;
-    raSt.docTitle=S.ty?S.ty:('Dự thảo '+name(S.type));
-   }
-   computeIssues(rsEl?rsEl.value:'');
    renderStudio();
   });
  });
@@ -1806,8 +2097,8 @@ window.VtsBatchFix={run:runBatchFix,undo:undoBatchFix,hasUndo:()=>_batchUndoStac
  window.addEventListener('orientationchange',()=>setTimeout(_schedRaFit,120));
  if(typeof ResizeObserver!=='undefined')new ResizeObserver(_schedRaFit).observe(root);
 
- if(rsEl&&!rsEl.value.trim()){rsEl.value=(S.cc?S.cc+'\n':'')+S.nd;raSt.docTitle=S.ty?S.ty:('Dự thảo '+name(S.type));}
- computeIssues(rsEl?rsEl.value:'');
+ if(rsEl)rsEl.value='';
+ if(resEl)resEl.innerHTML='';
  renderStudio();
 })();
 

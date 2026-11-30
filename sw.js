@@ -2,7 +2,7 @@
  * Chiến lược: Network-First cho mã ứng dụng (để luôn tự cập nhật bản mới từ GitHub/Cloudflare),
  * dự phòng Offline đầy đủ cho App Shell và các thư viện xử lý cục bộ (.docx, PDF, OCR).
  */
-const CACHE_VER = 'bdd027bf73';
+const CACHE_VER = 'f3b87b6601';
 const SHELL_CACHE = 'vts-shell-' + CACHE_VER;
 const CDN_CACHE = 'vts-cdn-v1';
 
@@ -51,6 +51,13 @@ self.addEventListener('activate', event => {
 self.addEventListener('message', event => {
   if (event.data && event.data.type === 'SKIP_WAITING') {
     self.skipWaiting();
+  }
+  if (event.data && event.data.type === 'CLEAR_CACHES') {
+    event.waitUntil(
+      caches.keys().then(keys =>
+        Promise.all(keys.filter(k => k.startsWith('vts-')).map(k => caches.delete(k)))
+      )
+    );
   }
 });
 

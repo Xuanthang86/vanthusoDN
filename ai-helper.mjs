@@ -28,10 +28,77 @@ export function getAvailableAiProviders() {
   };
 }
 
+export function sanitizeInputText(value, maxLen = 40000) {
+  return String(value || "")
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "")
+    .slice(0, maxLen);
+}
+
+export function sanitizeErrorMessage(msg) {
+  return String(msg || "Không thể xử lý yêu cầu AI.")
+    .replace(/\b(AIza[0-9A-Za-z_-]{20,}|sk-[A-Za-z0-9_-]{16,}|gsk_[A-Za-z0-9_-]{16,})\b/g, "[REDACTED_KEY]")
+    .slice(0, 320);
+}
+
+export function redactSensitiveText(input, state = { counters: { email: 0, phone: 0, id: 0, bank: 0, tax: 0, dob: 0 } }) {
+  let text = sanitizeInputText(input, 45000);
+  if (!text) return { text: "", count: 0, types: [] };
+  const c = state.counters;
+  const hitTypes = new Set();
+
+  // 1. Email addresses
+  text = text.replace(/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g, () => {
+    c.email += 1;
+    hitTypes.add("Email");
+    return `[EMAIL_${c.email}]`;
+  });
+
+  // 2. CCCD / CMND / So dinh danh / Ho chieu with context or 12-digit VN ID starting with 0
+  text = text.replace(/((?:CCCD|CMND|căn cước(?:\s+công dân)?|chứng minh(?:\s+nhân dân)?|số định danh|hộ chiếu)\s*(?:số|:)?\s*)([A-Z]?\d[\d.\s-]{7,14}\d)/gi, (_m, pre) => {
+    c.id += 1;
+    hitTypes.add("CCCD/CMND");
+    return `${pre}[CCCD_${c.id}]`;
+  });
+  text = text.replace(/\b0\d{11}\b/g, () => {
+    c.id += 1;
+    hitTypes.add("CCCD/CMND");
+    return `[CCCD_${c.id}]`;
+  });
+
+  // 3. Bank account / MST with label
+  text = text.replace(/((?:STK|số tài khoản|tài khoản(?:\s+ngân hàng)?)\s*(?:số|:)?\s*)(\d[\d.\s-]{6,18}\d)/gi, (_m, pre) => {
+    c.bank += 1;
+    hitTypes.add("Số tài khoản");
+    return `${pre}[STK_${c.bank}]`;
+  });
+  text = text.replace(/((?:MST|mã số thuế)\s*(?:số|:)?\s*)(\d{10}(?:-\d{3})?)/gi, (_m, pre) => {
+    c.tax += 1;
+    hitTypes.add("Mã số thuế");
+    return `${pre}[MST_${c.tax}]`;
+  });
+
+  // 4. Vietnamese mobile/landline phone numbers
+  text = text.replace(/(?:\+84|(?<![\d.])0)(?:3|5|7|8|9|2\d)(?:[.\s-]?\d){7,9}\b/g, () => {
+    c.phone += 1;
+    hitTypes.add("SĐT");
+    return `[SĐT_${c.phone}]`;
+  });
+
+  // 5. Birth dates with explicit context (keep document issuance dates untouched)
+  text = text.replace(/((?:sinh ngày|ngày sinh)\s*(?::)?\s*)(\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4})/gi, (_m, pre) => {
+    c.dob += 1;
+    hitTypes.add("Ngày sinh");
+    return `${pre}[NGÀY_SINH_${c.dob}]`;
+  });
+
+  const total = c.email + c.phone + c.id + c.bank + c.tax + c.dob;
+  return { text, count: total, types: [...hitTypes] };
+}
+
 export function buildPolishPromptPayload({
   mode = "nn",
-  docType = "KH",
-  docTypeName = "Kế hoạch",
+  docType = "CV",
+  docTypeName = "Công văn",
   orgName = "",
   editStyle = "polish",
   rawInfo = "",
@@ -39,23 +106,49 @@ export function buildPolishPromptPayload({
   strictSources = false,
   sources = [],
   userPrompt = "",
+  redactPII = false,
 }) {
   const isState = mode !== "dang";
+  const redactState = { counters: { email: 0, phone: 0, id: 0, bank: 0, tax: 0, dob: 0 } };
+  const redactTypes = new Set();
+  const maybeMask = (s, maxLen) => {
+    const clean = sanitizeInputText(s, maxLen);
+    if (!redactPII || !clean) return clean;
+    const r = redactSensitiveText(clean, redactState);
+    r.types.forEach((t) => redactTypes.add(t));
+    return r.text;
+  };
+
+  const safeDocType = sanitizeInputText(docType, 16) || "CV";
+  const safeDocTypeName = sanitizeInputText(docTypeName, 80) || "Công văn";
+  const safeOrgName = sanitizeInputText(orgName, 200);
+  const safeRawInfo = maybeMask(rawInfo, 15000);
+  const safeUserPrompt = maybeMask(userPrompt, 6000);
+  const safeDraft = {
+    ty: maybeMask(currentDraft?.ty || "", 500),
+    cc: maybeMask(currentDraft?.cc || "", 4000),
+    nd: maybeMask(currentDraft?.nd || "", 15000),
+  };
+
+  const piiRule = redactPII
+    ? "BẢO MẬT ĐỊNH DANH: Dữ liệu đã được ẩn/khử định danh thành các thẻ như [CCCD_1], [SĐT_1], [EMAIL_1], [STK_1], [MST_1], [NGÀY_SINH_1]. Hãy GIỮ NGUYÊN các thẻ này đúng nguyên văn trong kết quả."
+    : "";
 
   if (strictSources && Array.isArray(sources) && sources.length > 0) {
     const sourceBlocks = sources
-      .map((s, idx) => `--- [Nguồn ${idx + 1}: ${String(s.title || `Tài liệu ${idx + 1}`).trim()}] ---\n${String(s.content || "").trim()}`)
+      .map((s, idx) => `--- [Nguồn ${idx + 1}: ${sanitizeInputText(s.title || `Tài liệu ${idx + 1}`, 160).trim()}] ---\n${maybeMask(s.content || "", 40000).trim()}`)
       .join("\n\n");
 
     const systemInstruction = [
-      "Bạn là chuyên gia văn thư - lưu trữ và tổng hợp báo cáo hành chính Việt Nam theo mô hình tài liệu khép kín (giống NotebookLM), am hiểu Nghị định 30/2020/NĐ-CP (Khối Chính quyền) và Hướng dẫn 05-HD/VPTW (Khối Đảng).",
+      "Bạn là chuyên gia văn thư - lưu trữ và tổng hợp báo cáo hành chính Việt Nam theo mô hình tài liệu khép kín, am hiểu Nghị định 30/2020/NĐ-CP (Khối Chính quyền) và Hướng dẫn 05-HD/VPTW (Khối Đảng).",
       `Chế độ hiện tại: ${isState ? "Khối Chính quyền (NĐ 30/2020/NĐ-CP) - BẮT BUỘC viết 'Ủy'/'ủy'." : "Khối Đảng (HD 05-HD/VPTW) - BẮT BUỘC viết 'Uỷ'/'uỷ', trích yếu viết thường chữ cái đầu."}`,
-      `Loại văn bản mục tiêu: ${docTypeName} (mã ${docType}).`,
-      orgName ? `Cơ quan ban hành: ${orgName}.` : "",
+      `Loại văn bản mục tiêu: ${safeDocTypeName} (mã ${safeDocType}).`,
+      safeOrgName ? `Cơ quan ban hành: ${safeOrgName}.` : "",
+      piiRule,
       "NGUYÊN TẮC BẢO MẬT & BÁM SÁT NGUỒN TUYỆT ĐỐI:",
       "1. CHỈ ĐƯỢC PHÉP đọc, tổng hợp, trích xuất dữ liệu từ danh sách CÁC NGUỒN TÀI LIỆU do người dùng cung cấp bên dưới.",
       "2. TUYỆT ĐỐI KHÔNG tự bịa đặt, suy diễn số liệu, ngày tháng, tên người, tên đơn vị, văn bản quy phạm hoặc sự kiện không có trong các nguồn đã cấp.",
-      "3. Nếu yêu cầu của người dùng hỏi về một chi tiết không có trong nguồn, phải ghi rõ '(Chưa có dữ liệu trong nguồn tài liệu đã cung cấp)' hoặc dùng '…' thay vì tự điền.",
+      "3. Nếu yêu cầu của người dùng hỏi về chi tiết không có trong nguồn, phải ghi rõ '(Chưa có dữ liệu trong nguồn tài liệu đã cung cấp)' hoặc dùng '…' thay vì tự điền.",
       "4. Trong phần 'nd': trình bày đúng bố cục thể thức của loại văn bản đang chọn (Điều 1/2..., I./II..., hoặc 1./2...); không đưa Quốc hiệu, Số ký hiệu, Nơi nhận, Chữ ký vào 'nd'; kết thúc 'nd' bằng './.'. Khi tổng hợp số liệu/ý chính từ nguồn, có thể gắn tham chiếu gọn [Nguồn 1], [Nguồn 2] ở các ý cần đối chiếu hoặc liệt kê rõ trong 'summary'.",
       "5. Trong phần 'cc': chỉ liệt kê các căn cứ thực sự xuất hiện trong nguồn tài liệu (mỗi dòng kết thúc ';' hoặc '.' nếu là 'Theo đề nghị...').",
       "6. Trả về duy nhất JSON hợp lệ gồm 4 khóa: ty (string), cc (string[]), nd (string), summary (string - nêu rõ đã trích từ những [Nguồn X] nào và lưu ý nếu có mục thiếu dữ liệu trong nguồn).",
@@ -67,10 +160,11 @@ export function buildPolishPromptPayload({
       "=== KHO NGUỒN TÀI LIỆU ĐƯỢC PHÉP SỬ DỤNG ===",
       sourceBlocks,
       "=== YÊU CẦU SOẠN THẢO / BÁO CÁO CỦA NGƯỜI DÙNG ===",
-      (userPrompt || rawInfo || `Hãy tổng hợp và soạn thảo ${docTypeName} chỉ dựa trên các nguồn tài liệu trên.`).trim(),
+      (safeUserPrompt || safeRawInfo || `Hãy tổng hợp và soạn thảo ${safeDocTypeName} chỉ dựa trên các nguồn tài liệu trên.`).trim(),
     ].join("\n\n");
 
-    return { systemInstruction, contents };
+    const redactedCount = Object.values(redactState.counters).reduce((a, b) => a + b, 0);
+    return { systemInstruction, contents, redactedCount, redactedTypes: [...redactTypes] };
   }
 
   const styleDesc =
@@ -83,8 +177,9 @@ export function buildPolishPromptPayload({
   const systemInstruction = [
     "Bạn là chuyên gia văn thư - lưu trữ hành chính Việt Nam, am hiểu sâu Nghị định 30/2020/NĐ-CP (Khối Chính quyền) và Hướng dẫn 05-HD/VPTW (Khối Đảng).",
     `Chế độ hiện tại: ${isState ? "Khối Chính quyền (NĐ 30/2020/NĐ-CP) - BẮT BUỘC viết 'Ủy'/'ủy' (ví dụ: Ủy ban, ủy quyền)." : "Khối Đảng (HD 05-HD/VPTW) - BẮT BUỘC viết 'Uỷ'/'uỷ' (ví dụ: Đảng uỷ, Uỷ ban), trích yếu viết thường chữ cái đầu."}`,
-    `Loại văn bản đang soạn: ${docTypeName} (mã ${docType}).`,
-    orgName ? `Cơ quan ban hành: ${orgName}.` : "",
+    `Loại văn bản đang soạn: ${safeDocTypeName} (mã ${safeDocType}).`,
+    safeOrgName ? `Cơ quan ban hành: ${safeOrgName}.` : "",
+    piiRule,
     `Yêu cầu biên tập: ${styleDesc}`,
     "Nguyên tắc bắt buộc:",
     "1. Câu từ trang trọng, khách quan, chuẩn mực văn phong hành chính công vụ Việt Nam; diễn đạt suôn mượt, gọn gàng, không lặp từ, không lặp ý giữa các mục.",
@@ -103,24 +198,27 @@ export function buildPolishPromptPayload({
     .join("\n");
 
   const userParts = [];
-  if (rawInfo && rawInfo.trim()) {
-    userParts.push("=== THÔNG TIN GỐC / Ý CHÍNH NGƯỜI DÙNG CUNG CẤP ===\n" + rawInfo.trim());
+  if (safeRawInfo && safeRawInfo.trim()) {
+    userParts.push("=== THÔNG TIN GỐC / Ý CHÍNH NGƯỜI DÙNG CUNG CẤP ===\n" + safeRawInfo.trim());
   }
-  if (currentDraft && (currentDraft.ty || currentDraft.cc || currentDraft.nd)) {
+  if (safeDraft.ty || safeDraft.cc || safeDraft.nd) {
     userParts.push(
       "=== BẢN NHÁP HIỆN CÓ TRONG TRÌNH SOẠN THẢO ===\n" +
-        (currentDraft.ty ? `Trích yếu hiện tại: ${currentDraft.ty}\n` : "") +
-        (currentDraft.cc ? `Căn cứ hiện tại:\n${currentDraft.cc}\n` : "") +
-        (currentDraft.nd ? `Nội dung hiện tại:\n${currentDraft.nd}` : "")
+        (safeDraft.ty ? `Trích yếu hiện tại: ${safeDraft.ty}\n` : "") +
+        (safeDraft.cc ? `Căn cứ hiện tại:\n${safeDraft.cc}\n` : "") +
+        (safeDraft.nd ? `Nội dung hiện tại:\n${safeDraft.nd}` : "")
     );
   }
   if (!userParts.length) {
-    userParts.push(`Hãy gợi ý nội dung mẫu hoàn chỉnh, ngắn gọn cho loại văn bản ${docTypeName}.`);
+    userParts.push(`Hãy gợi ý nội dung mẫu hoàn chỉnh, ngắn gọn cho loại văn bản ${safeDocTypeName}.`);
   }
 
+  const redactedCount = Object.values(redactState.counters).reduce((a, b) => a + b, 0);
   return {
     systemInstruction,
     contents: userParts.join("\n\n"),
+    redactedCount,
+    redactedTypes: [...redactTypes],
   };
 }
 
@@ -346,12 +444,12 @@ export async function polishDocumentWithAI(input) {
       err.statusCode = 503;
       throw err;
     }
-    return out;
+    return { ...out, redactedCount: payload.redactedCount || 0, redactedTypes: payload.redactedTypes || [] };
   }
 
   for (const key of ["gemini", "openai", "claude", "groq", "free_auto"]) {
     const out = await runners[key].fn(payload);
-    if (out) return out;
+    if (out) return { ...out, redactedCount: payload.redactedCount || 0, redactedTypes: payload.redactedTypes || [] };
   }
 
   const err = new Error("Không thể kết nối AI tự động lúc này. Hãy thử kết nối công cụ AI trực tiếp trên trang.");

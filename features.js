@@ -1,4 +1,12 @@
-/* features.js – Tối ưu hóa thể thức theo cá nhân (upload file) & Đánh giá trải nghiệm */
+/* ============================================================================
+ * features.js – Phân hệ Hồ sơ cá nhân, Tối ưu hóa .docx, Trợ lý AI & Đánh giá
+ * Thứ tự nạp: index.html -> patch.js -> features.js -> tools.js
+ * Các phần chính:
+ *  1. Hồ sơ cá nhân hóa thể thức (vts-profiles-v1) & tích hợp xuất/xem trước
+ *  2. Tối ưu hóa tệp .docx tải lên (kiểm tra & sửa thể thức hàng loạt)
+ *  3. Trợ lý AI soạn thảo & tổng hợp bám sát nguồn tài liệu (bảo mật định danh)
+ *  4. Đánh giá trải nghiệm người dùng (/api/reviews)
+ * ============================================================================ */
 (function () {
   const q = s => document.querySelector(s);
   const qa = s => [...document.querySelectorAll(s)];
@@ -56,6 +64,8 @@
   .ai-src-item input[type=checkbox]{width:auto;margin:0;flex:none}
   .ai-src-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .ai-priv-note{padding:7px 9px;border:1px solid var(--bd);border-radius:8px;background:rgba(21,128,61,.07);font-size:12px;line-height:1.45;color:var(--tx);margin:6px 0}
+  .ai-status-box{margin-top:8px;padding:7px 10px;border:1px solid var(--bd);border-left:4px solid var(--pr);border-radius:7px;background:var(--cd);font-size:12.5px;line-height:1.45;color:var(--tx)}
+  .ai-status-box.ok{border-left-color:var(--ok)}
   @media(max-width:560px){.ai-mode-seg{grid-template-columns:1fr}}
   `;
   document.head.appendChild(css);
@@ -782,7 +792,14 @@
         <button type="button" class="btn" id="opt-learn">Học thói quen file vào hồ sơ cá nhân</button>
         <button type="button" class="btn" id="opt-to-review">Gửi sang Rà soát</button>
       </div>
+      <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+        <label style="display:flex;align-items:center;gap:6px;margin:0;font-size:12.5px;font-weight:600;color:var(--tx);cursor:pointer">
+          <input type="checkbox" id="opt-ai-redact" checked style="width:auto;margin:0">
+          🛡 Ẩn thông tin định danh (CCCD, SĐT, email, STK, MST) trước khi gửi AI
+        </label>
+      </div>
       <div id="opt-ai-conn-panel"></div>
+      <div id="opt-ai-status"></div>
       <div id="opt-ai-err"></div>
     `;
   }
@@ -940,10 +957,26 @@
     const optAi = q('#opt-ai-polish');
     if (optAi && lastAnalysis) optAi.onclick = async () => {
       const errBox = q('#opt-ai-err');
+      const stBox = q('#opt-ai-status');
       if (errBox) errBox.innerHTML = '';
+      if (stBox) stBox.innerHTML = '';
       const origTxt = optAi.textContent;
       optAi.disabled = true;
-      optAi.textContent = 'Đang nhờ AI biên tập...';
+      optAi.textContent = 'Đang xử lý AI...';
+      const redactPII = q('#opt-ai-redact') ? q('#opt-ai-redact').checked : true;
+      const updateStage = st => {
+        if (!stBox || !st) return;
+        const badge = st.redactedCount
+          ? ` (đã che ${st.redactedCount} mục: ${(st.redactedTypes || []).join(', ')})`
+          : (redactPII ? ' (không phát hiện dữ liệu định danh nhạy cảm)' : ' (không bật ẩn định danh)');
+        if (st.stage === 'redact') {
+          stBox.innerHTML = `<div class="ai-status-box">🛡 <b>Bước 1/3:</b> Đang kiểm tra &amp; ẩn thông tin định danh trước khi gửi${esc(badge)}...</div>`;
+        } else if (st.stage === 'calling') {
+          stBox.innerHTML = `<div class="ai-status-box">⚡ <b>Bước 2/3:</b> Đang gửi nội dung qua <b>${esc(st.providerLabel || 'AI')}</b>${esc(badge)}...</div>`;
+        } else if (st.stage === 'done') {
+          stBox.innerHTML = `<div class="ai-status-box ok">✓ <b>Bước 3/3 — Hoàn tất:</b> ${esc(st.provider || 'AI')}${st.redactedCount ? ` · Đã bảo vệ ${st.redactedCount} mục định danh &amp; tự khôi phục cục bộ.` : '.'}</div>`;
+        }
+      };
       try {
         const d = lastAnalysis.draft;
         const orgName = lastAnalysis.detectedMode === 'dang' ? C.dO : C.nO;
@@ -954,9 +987,11 @@
           orgName,
           editStyle: 'polish',
           provider: optSel ? optSel.value : selectedAiProvider,
+          redactPII,
+          restorePII: true,
           rawInfo: '',
           currentDraft: { ty: d.ty || '', cc: d.cc || '', nd: d.nd || '' }
-        });
+        }, updateStage);
         populateProviderSelect(q('#ai-provider'));
         populateProviderSelect(q('#opt-ai-provider'));
         renderAiConnections();
@@ -971,8 +1006,10 @@
         nav('soan');
         msg('AI (' + (res.provider || 'AI Tự động') + ') đã biên tập mượt mà & nạp vào Soạn thảo.');
       } catch (e) {
-        if (errBox) errBox.innerHTML = `<div class="ai-err">${esc(e.message || 'Không thể kết nối AI.')}</div>`;
-        msg(e.message || 'Không thể xử lý AI.');
+        if (stBox) stBox.innerHTML = '';
+        const safeErr = sanitizeAiErr(e && e.message ? e.message : 'Không thể kết nối AI.');
+        if (errBox) errBox.innerHTML = `<div class="ai-err">${esc(safeErr)}</div>`;
+        msg(safeErr);
       } finally {
         optAi.disabled = false;
         optAi.textContent = origTxt;
@@ -1036,9 +1073,11 @@
 
     const toRev = q('#opt-to-review');
     if (toRev && lastAnalysis) toRev.onclick = () => {
-      q('#rs').value = (lastAnalysis.draft.cc ? lastAnalysis.draft.cc + '\n' : '') + lastAnalysis.draft.nd;
+      const txt = (lastAnalysis.draft.cc ? lastAnalysis.draft.cc + '\n' : '') + lastAnalysis.draft.nd;
+      q('#rs').value = txt;
       nav('ra');
-      runCheck(q('#rs').value);
+      if (typeof window._vtsSetExternalReview === 'function') window._vtsSetExternalReview(txt, lastAnalysis.fileName || 'Văn bản từ Tối ưu file');
+      else runCheck(txt);
     };
   }
 
@@ -1474,8 +1513,11 @@
     } catch (_) {}
   }
 
-  function buildClientPrompts({ mode = 'nn', docType = 'KH', docTypeName = 'Kế hoạch', orgName = '', editStyle = 'polish', rawInfo = '', currentDraft = {}, strictSources = false, sources = [], userPrompt = '' }) {
+  function buildClientPrompts({ mode = 'nn', docType = 'KH', docTypeName = 'Kế hoạch', orgName = '', editStyle = 'polish', rawInfo = '', currentDraft = {}, strictSources = false, sources = [], userPrompt = '', redactPII = false }) {
     const isState = mode !== 'dang';
+    const piiRule = redactPII
+      ? 'BẢO MẬT ĐỊNH DANH: Dữ liệu đã được ẩn/khử định danh thành các thẻ như [CCCD_1], [SĐT_1], [EMAIL_1], [STK_1], [MST_1], [NGÀY_SINH_1]. Hãy GIỮ NGUYÊN các thẻ này đúng nguyên văn trong kết quả.'
+      : '';
 
     if (strictSources && Array.isArray(sources) && sources.length > 0) {
       const sourceBlocks = sources
@@ -1483,10 +1525,11 @@
         .join('\n\n');
 
       const systemInstruction = [
-        'Bạn là chuyên gia văn thư - lưu trữ và tổng hợp báo cáo hành chính Việt Nam theo mô hình tài liệu khép kín (giống NotebookLM), am hiểu Nghị định 30/2020/NĐ-CP (Khối Chính quyền) và Hướng dẫn 05-HD/VPTW (Khối Đảng).',
+        'Bạn là chuyên gia văn thư - lưu trữ và tổng hợp báo cáo hành chính Việt Nam theo mô hình tài liệu khép kín, am hiểu Nghị định 30/2020/NĐ-CP (Khối Chính quyền) và Hướng dẫn 05-HD/VPTW (Khối Đảng).',
         `Chế độ hiện tại: ${isState ? "Khối Chính quyền (NĐ 30/2020/NĐ-CP) - BẮT BUỘC viết 'Ủy'/'ủy'." : "Khối Đảng (HD 05-HD/VPTW) - BẮT BUỘC viết 'Uỷ'/'uỷ', trích yếu viết thường chữ cái đầu."}`,
         `Loại văn bản mục tiêu: ${docTypeName} (mã ${docType}).`,
         orgName ? `Cơ quan ban hành: ${orgName}.` : '',
+        piiRule,
         'NGUYÊN TẮC BẢO MẬT & BÁM SÁT NGUỒN TUYỆT ĐỐI:',
         '1. CHỈ ĐƯỢC PHÉP đọc, tổng hợp, trích xuất dữ liệu từ danh sách CÁC NGUỒN TÀI LIỆU do người dùng cung cấp bên dưới.',
         '2. TUYỆT ĐỐI KHÔNG tự bịa đặt, suy diễn số liệu, ngày tháng, tên người, tên đơn vị, văn bản quy phạm hoặc sự kiện không có trong các nguồn đã cấp.',
@@ -1518,6 +1561,7 @@
       `Chế độ hiện tại: ${isState ? "Khối Chính quyền (NĐ 30/2020/NĐ-CP) - BẮT BUỘC viết 'Ủy'/'ủy'." : "Khối Đảng (HD 05-HD/VPTW) - BẮT BUỘC viết 'Uỷ'/'uỷ', trích yếu viết thường chữ cái đầu."}`,
       `Loại văn bản đang soạn: ${docTypeName} (mã ${docType}).`,
       orgName ? `Cơ quan ban hành: ${orgName}.` : '',
+      piiRule,
       `Yêu cầu biên tập: ${styleDesc}`,
       'Nguyên tắc: văn phong hành chính công vụ Việt Nam, câu từ suôn mượt, gọn gàng, không lặp nội dung; giữ nguyên số liệu/ngày tháng/tên riêng gốc; không đưa Quốc hiệu/Số/Nơi nhận/Chữ ký vào phần nd; kết thúc nd bằng ./.',
       'Trả về duy nhất JSON hợp lệ gồm 4 khóa: ty (string), cc (string[]), nd (string), summary (string).'
@@ -1682,43 +1726,157 @@
     return parseAiRawOutput(raw, `Ollama Offline (${model})`);
   }
 
-  async function callAiPolish(payload) {
+  function sanitizeAiErr(s) {
+    return String(s || 'Không thể xử lý yêu cầu AI.')
+      .replace(/\b(AIza[0-9A-Za-z_-]{20,}|sk-[A-Za-z0-9_-]{16,}|gsk_[A-Za-z0-9_-]{16,})\b/g, '[REDACTED_KEY]')
+      .slice(0, 320);
+  }
+
+  function redactPiiLocal(input, state) {
+    let text = String(input || '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '');
+    if (!text) return '';
+    const c = state.counters;
+    const hit = state.hitTypes;
+    const put = (key, orig) => {
+      state.tokenMap[key] = orig;
+      return key;
+    };
+
+    text = text.replace(/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g, m => {
+      c.email += 1; hit.add('Email');
+      return put(`[EMAIL_${c.email}]`, m);
+    });
+    text = text.replace(/((?:CCCD|CMND|căn cước(?:\s+công dân)?|chứng minh(?:\s+nhân dân)?|số định danh|hộ chiếu)\s*(?:số|:)?\s*)([A-Z]?\d[\d.\s-]{7,14}\d)/gi, (_m, pre, val) => {
+      c.id += 1; hit.add('CCCD/CMND');
+      return `${pre}${put(`[CCCD_${c.id}]`, val)}`;
+    });
+    text = text.replace(/\b0\d{11}\b/g, m => {
+      c.id += 1; hit.add('CCCD/CMND');
+      return put(`[CCCD_${c.id}]`, m);
+    });
+    text = text.replace(/((?:STK|số tài khoản|tài khoản(?:\s+ngân hàng)?)\s*(?:số|:)?\s*)(\d[\d.\s-]{6,18}\d)/gi, (_m, pre, val) => {
+      c.bank += 1; hit.add('Số tài khoản');
+      return `${pre}${put(`[STK_${c.bank}]`, val)}`;
+    });
+    text = text.replace(/((?:MST|mã số thuế)\s*(?:số|:)?\s*)(\d{10}(?:-\d{3})?)/gi, (_m, pre, val) => {
+      c.tax += 1; hit.add('Mã số thuế');
+      return `${pre}${put(`[MST_${c.tax}]`, val)}`;
+    });
+    text = text.replace(/(?:\+84|(?<![\d.])0)(?:3|5|7|8|9|2\d)(?:[.\s-]?\d){7,9}\b/g, m => {
+      c.phone += 1; hit.add('SĐT');
+      return put(`[SĐT_${c.phone}]`, m);
+    });
+    text = text.replace(/((?:sinh ngày|ngày sinh)\s*(?::)?\s*)(\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4})/gi, (_m, pre, val) => {
+      c.dob += 1; hit.add('Ngày sinh');
+      return `${pre}${put(`[NGÀY_SINH_${c.dob}]`, val)}`;
+    });
+    return text;
+  }
+
+  function restorePiiLocal(str, tokenMap) {
+    if (!str || !tokenMap) return str;
+    return String(str).replace(/\[(?:EMAIL|CCCD|STK|MST|SĐT|NGÀY_SINH)_\d+\]/g, k => (k in tokenMap ? tokenMap[k] : k));
+  }
+
+  function prepareRedactedPayload(payload) {
+    if (payload.redactPII === false) {
+      return { cleanPayload: { ...payload, redactPII: false }, tokenMap: {}, redactedCount: 0, redactedTypes: [] };
+    }
+    const state = {
+      counters: { email: 0, phone: 0, id: 0, bank: 0, tax: 0, dob: 0 },
+      hitTypes: new Set(),
+      tokenMap: {}
+    };
+    const mask = v => (v ? redactPiiLocal(v, state) : v);
+    const cd = payload.currentDraft || {};
+    const cleanPayload = {
+      ...payload,
+      redactPII: true,
+      rawInfo: mask(payload.rawInfo || ''),
+      userPrompt: mask(payload.userPrompt || ''),
+      currentDraft: {
+        ty: mask(cd.ty || ''),
+        cc: mask(cd.cc || ''),
+        nd: mask(cd.nd || '')
+      },
+      sources: Array.isArray(payload.sources)
+        ? payload.sources.map(s => ({ title: s.title, content: mask(s.content || '') }))
+        : []
+    };
+    const c = state.counters;
+    const redactedCount = c.email + c.phone + c.id + c.bank + c.tax + c.dob;
+    return { cleanPayload, tokenMap: state.tokenMap, redactedCount, redactedTypes: [...state.hitTypes] };
+  }
+
+  async function callAiPolish(payload, onStage) {
     const provider = payload.provider || 'auto';
+    const providerObj = AI_PROVIDERS.find(p => p.id === provider);
+    const providerLabel = providerObj ? providerObj.label : 'AI Tự động';
+    const prep = prepareRedactedPayload(payload);
+    const sendPayload = prep.cleanPayload;
+    const notify = typeof onStage === 'function' ? onStage : () => {};
+
+    if (sendPayload.redactPII) {
+      notify({ stage: 'redact', redactedCount: prep.redactedCount, redactedTypes: prep.redactedTypes });
+    }
+    notify({ stage: 'calling', providerLabel, redactedCount: prep.redactedCount, redactedTypes: prep.redactedTypes });
+
+    const finalize = res => {
+      const shouldRestore = payload.restorePII !== false && prep.redactedCount > 0;
+      const out = {
+        ...res,
+        ty: shouldRestore ? restorePiiLocal(res.ty || '', prep.tokenMap) : (res.ty || ''),
+        cc: Array.isArray(res.cc) ? res.cc.map(x => (shouldRestore ? restorePiiLocal(x, prep.tokenMap) : x)) : [],
+        nd: shouldRestore ? restorePiiLocal(res.nd || '', prep.tokenMap) : (res.nd || ''),
+        redactedCount: Math.max(prep.redactedCount, res.redactedCount || 0),
+        redactedTypes: prep.redactedTypes.length ? prep.redactedTypes : (res.redactedTypes || []),
+        restored: shouldRestore
+      };
+      notify({
+        stage: 'done',
+        provider: out.provider || providerLabel,
+        redactedCount: out.redactedCount,
+        redactedTypes: out.redactedTypes,
+        restored: shouldRestore
+      });
+      return out;
+    };
+
     if (provider === 'ollama') {
-      return callOllamaLocal(payload);
+      return finalize(await callOllamaLocal(sendPayload));
     }
     const isBrowserPuterTool = ['openai', 'gemini', 'claude', 'deepseek', 'grok'].includes(provider);
 
     if (isBrowserPuterTool && !availableProviders[provider]) {
-      return callPuterAi(provider, payload);
+      return finalize(await callPuterAi(provider, sendPayload));
     }
 
     try {
       const resp = await fetch('/api/ai/polish', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
+        body: JSON.stringify(sendPayload)
       });
       const ct = resp.headers.get('content-type') || '';
       if (resp.ok && ct.includes('application/json')) {
-        return await resp.json();
+        return finalize(await resp.json());
       }
       const errData = ct.includes('application/json') ? await resp.json().catch(() => null) : null;
       if (provider !== 'auto' && provider !== 'free_auto') {
-        throw new Error(errData?.error || ('Lỗi máy chủ AI (' + resp.status + ').'));
+        throw new Error(sanitizeAiErr(errData?.error || ('Lỗi máy chủ AI (' + resp.status + ').')));
       }
     } catch (err) {
       if (provider !== 'auto' && provider !== 'free_auto') throw err;
     }
 
     try {
-      return await callPollinationsBrowser(payload);
+      return finalize(await callPollinationsBrowser(sendPayload));
     } catch (browserErr) {
       const connectedTool = AI_PROVIDERS.find(p => !p.builtIn && !p.serverOnly && isToolConnected(p.id));
       if (connectedTool) {
-        return callPuterAi(connectedTool.id, payload);
+        return finalize(await callPuterAi(connectedTool.id, sendPayload));
       }
-      throw browserErr;
+      throw new Error(sanitizeAiErr(browserErr?.message || browserErr));
     }
   }
 
@@ -1767,7 +1925,7 @@
     box.className = 'ai-box';
     box.id = 'ai-box';
 
-    /* Lưu nguồn chỉ trong RAM phiên làm việc (kiểu NotebookLM, không ghi vào localStorage hay lịch sử) */
+    /* Lưu nguồn chỉ trong RAM phiên làm việc (mô hình khép kín, không ghi vào localStorage hay lịch sử) */
     const aiSources = [];
     let aiWorkMode = 'polish'; // 'polish' | 'notebook'
     let showPasteSource = false;
@@ -1841,9 +1999,20 @@
           <select id="ai-provider"></select>
         </div>
         <div id="ai-conn-panel"></div>
+        <div style="margin-top:8px;display:flex;flex-direction:column;gap:4px">
+          <label style="display:flex;align-items:center;gap:6px;margin:0;cursor:pointer;color:var(--tx);font-weight:600;font-size:12.5px">
+            <input type="checkbox" id="ai-redact-chk" checked style="width:auto;margin:0">
+            🛡 Ẩn thông tin định danh (CCCD, SĐT, email, STK, MST, ngày sinh) trước khi gửi AI
+          </label>
+          <label style="display:flex;align-items:center;gap:6px;margin:0;cursor:pointer;color:var(--mu);font-weight:500;font-size:12px">
+            <input type="checkbox" id="ai-restore-chk" checked style="width:auto;margin:0">
+            ↩ Tự khôi phục thông tin gốc về máy khi áp dụng kết quả AI
+          </label>
+        </div>
         <div style="margin-top:8px">
           <button type="button" class="btn p" id="ai-run" style="width:100%">✨ Biên tập với AI</button>
         </div>
+        <div id="ai-status-box"></div>
         <div id="ai-err"></div>
         <div id="ai-out" style="display:none"></div>
       </div>
@@ -1967,12 +2136,16 @@
 
     let lastAiResult = null;
     const runBtn = q('#ai-run');
+    const stEl = q('#ai-status-box');
     const errEl = q('#ai-err');
     const outEl = q('#ai-out');
 
     if (runBtn) runBtn.onclick = async () => {
       errEl.innerHTML = '';
+      if (stEl) stEl.innerHTML = '';
       const provider = q('#ai-provider')?.value || selectedAiProvider || 'auto';
+      const redactPII = q('#ai-redact-chk') ? q('#ai-redact-chk').checked : true;
+      const restorePII = q('#ai-restore-chk') ? q('#ai-restore-chk').checked : true;
       const isNotebook = aiWorkMode === 'notebook';
       let payload;
 
@@ -1995,6 +2168,8 @@
           orgName: mode === 'dang' ? C.dO : C.nO,
           editStyle: 'draft',
           provider,
+          redactPII,
+          restorePII,
           strictSources,
           sources: activeSrcs,
           userPrompt,
@@ -2015,6 +2190,8 @@
           orgName: mode === 'dang' ? C.dO : C.nO,
           editStyle,
           provider,
+          redactPII,
+          restorePII,
           rawInfo,
           currentDraft: {
             ty: S.ty || '',
@@ -2029,8 +2206,25 @@
       runBtn.textContent = isNotebook ? 'Đang đọc nguồn & soạn thảo...' : 'Đang biên tập...';
       outEl.style.display = 'none';
 
+      const onStage = st => {
+        if (!stEl || !st) return;
+        const piiTxt = st.redactedCount
+          ? `đã ẩn ${st.redactedCount} mục (${(st.redactedTypes || []).join(', ')})`
+          : (redactPII ? 'không thấy dữ liệu định danh nhạy cảm' : 'chưa bật ẩn định danh');
+        if (st.stage === 'redact') {
+          stEl.innerHTML = `<div class="ai-status-box">🛡 <b>Bước 1/3:</b> Đang rà soát &amp; khử thông tin định danh trên trình duyệt (${esc(piiTxt)})...</div>`;
+        } else if (st.stage === 'calling') {
+          stEl.innerHTML = `<div class="ai-status-box">⚡ <b>Bước 2/3:</b> Đang xử lý qua <b>${esc(st.providerLabel || 'AI')}</b> (${esc(piiTxt)})...</div>`;
+        } else if (st.stage === 'done') {
+          const restNote = st.redactedCount
+            ? (st.restored ? ' · Đã khôi phục nguyên bản về máy bạn.' : ' · Đang giữ dạng thẻ ẩn để kiểm tra.')
+            : '';
+          stEl.innerHTML = `<div class="ai-status-box ok">✓ <b>Bước 3/3 — Hoàn tất:</b> ${esc(st.provider || 'AI')} (${esc(piiTxt)})${esc(restNote)}</div>`;
+        }
+      };
+
       try {
-        const res = await callAiPolish(payload);
+        const res = await callAiPolish(payload, onStage);
         populateProviderSelect(q('#ai-provider'));
         populateProviderSelect(q('#opt-ai-provider'));
         renderAiConnections();
@@ -2041,7 +2235,10 @@
         outEl.innerHTML = `
           <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:6px;flex-wrap:wrap">
             <b>${isNotebook ? 'Nội dung tổng hợp từ nguồn tài liệu' : 'Đề xuất đã biên tập'}</b>
-            <span class="tag">${esc(res.provider || 'AI Tự động')}</span>
+            <span style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+              ${res.redactedCount ? `<span class="tag" style="background:rgba(21,128,61,.12);color:#15803d">🛡 Đã ẩn ${res.redactedCount} mục định danh</span>` : ''}
+              <span class="tag">${esc(res.provider || 'AI Tự động')}</span>
+            </span>
           </div>
           ${res.summary ? `<div class="it ok" style="margin:4px 0 8px">${esc(res.summary)}</div>` : ''}
           ${res.ty ? `<div><span class="mu">Trích yếu:</span> <b>${esc(res.ty)}</b></div>` : ''}
@@ -2071,7 +2268,8 @@
         };
         q('#ai-close').onclick = () => { outEl.style.display = 'none'; };
       } catch (e) {
-        errEl.innerHTML = `<div class="ai-err">${esc(e.message || 'Không thể kết nối công cụ AI lúc này.')}</div>`;
+        if (stEl) stEl.innerHTML = '';
+        errEl.innerHTML = `<div class="ai-err">${esc(sanitizeAiErr(e.message || 'Không thể kết nối công cụ AI lúc này.'))}</div>`;
       } finally {
         runBtn.disabled = false;
         runBtn.textContent = orig;
