@@ -39,8 +39,37 @@ export async function onRequestGet({ env }) {
   });
 }
 
-function buildPrompts({ mode = 'nn', docType = 'KH', docTypeName = 'Kế hoạch', orgName = '', editStyle = 'polish', rawInfo = '', currentDraft = {} }) {
+function buildPrompts({ mode = 'nn', docType = 'KH', docTypeName = 'Kế hoạch', orgName = '', editStyle = 'polish', rawInfo = '', currentDraft = {}, strictSources = false, sources = [], userPrompt = '' }) {
   const isState = mode !== 'dang';
+
+  if (strictSources && Array.isArray(sources) && sources.length > 0) {
+    const sourceBlocks = sources
+      .map((s, idx) => `--- [Nguồn ${idx + 1}: ${String(s.title || `Tài liệu ${idx + 1}`).trim()}] ---\n${String(s.content || '').trim()}`)
+      .join('\n\n');
+
+    const systemInstruction = [
+      'Bạn là chuyên gia văn thư - lưu trữ và tổng hợp báo cáo hành chính Việt Nam theo mô hình tài liệu khép kín (giống NotebookLM), am hiểu Nghị định 30/2020/NĐ-CP (Khối Chính quyền) và Hướng dẫn 05-HD/VPTW (Khối Đảng).',
+      `Chế độ hiện tại: ${isState ? "Khối Chính quyền (NĐ 30/2020/NĐ-CP) - BẮT BUỘC viết 'Ủy'/'ủy'." : "Khối Đảng (HD 05-HD/VPTW) - BẮT BUỘC viết 'Uỷ'/'uỷ', trích yếu viết thường chữ cái đầu."}`,
+      `Loại văn bản mục tiêu: ${docTypeName} (mã ${docType}).`,
+      orgName ? `Cơ quan ban hành: ${orgName}.` : '',
+      'NGUYÊN TẮC BẢO MẬT & BÁM SÁT NGUỒN TUYỆT ĐỐI:',
+      '1. CHỈ ĐƯỢC PHÉP đọc, tổng hợp, trích xuất dữ liệu từ CÁC NGUỒN TÀI LIỆU do người dùng cung cấp bên dưới.',
+      '2. TUYỆT ĐỐI KHÔNG tự bịa đặt số liệu, ngày tháng, tên đơn vị, văn bản quy phạm hoặc thông tin ngoài nguồn.',
+      "3. Nếu yêu cầu hỏi về chi tiết không có trong nguồn, ghi rõ '(Chưa có dữ liệu trong nguồn tài liệu đã cung cấp)' hoặc dùng '…'.",
+      "4. Phần 'nd': đúng bố cục thể thức văn bản đang chọn, không chứa Quốc hiệu/Số/Nơi nhận/Chữ ký, kết thúc bằng './.'. Gắn tham chiếu [Nguồn 1], [Nguồn 2] khi trích dẫn số liệu/nội dung.",
+      '5. Trả về duy nhất JSON hợp lệ gồm 4 khóa: ty (string), cc (string[]), nd (string), summary (string).'
+    ].filter(Boolean).join('\n');
+
+    const contents = [
+      '=== KHO NGUỒN TÀI LIỆU ĐƯỢC PHÉP SỬ DỤNG ===',
+      sourceBlocks,
+      '=== YÊU CẦU SOẠN THẢO / BÁO CÁO CỦA NGƯỜI DÙNG ===',
+      String(userPrompt || rawInfo || `Hãy tổng hợp và soạn thảo ${docTypeName} chỉ dựa trên các nguồn tài liệu trên.`).trim()
+    ].join('\n\n');
+
+    return { systemInstruction, contents };
+  }
+
   const styleDesc =
     editStyle === 'draft'
       ? 'Chuyển hóa các ghi chú thô / thông tin gốc thành văn bản hành chính hoàn chỉnh, chia mục hợp lý theo loại văn bản.'
@@ -86,7 +115,9 @@ function normalizeOut(parsed, provider) {
 function extractJson(text) {
   const s = String(text || '').trim();
   const fenced = s.match(/```(?:json)?\s*([\s\S]*?)```/i);
-  return JSON.parse((fenced ? fenced[1] : s).trim());
+  const candidate = (fenced ? fenced[1] : s).trim();
+  const slice = candidate.match(/\{[\s\S]*\}/);
+  return JSON.parse(slice ? slice[0] : candidate);
 }
 
 async function runGemini(env, { systemInstruction, contents }) {
@@ -257,11 +288,34 @@ export async function onRequestPost({ request, env }) {
     const body = await request.json();
     const rawInfo = typeof body?.rawInfo === 'string' ? body.rawInfo.slice(0, 15000) : '';
     const currentDraft = body?.currentDraft || {};
-    if (!rawInfo.trim() && !String(currentDraft.nd || '').trim() && !String(currentDraft.ty || '').trim()) {
+    const strictSources = Boolean(body?.strictSources);
+    const userPrompt = typeof body?.userPrompt === 'string' ? body.userPrompt.slice(0, 6000) : '';
+    const sources = [];
+    if (strictSources && Array.isArray(body?.sources)) {
+      let totalChars = 0;
+      for (const src of body.sources.slice(0, 12)) {
+        if (!src || typeof src !== 'object') continue;
+        const title = typeof src.title === 'string' ? src.title.trim().slice(0, 160) : 'Tài liệu';
+        const content = typeof src.content === 'string' ? src.content.trim().slice(0, 40000) : '';
+        if (!content) continue;
+        if (totalChars + content.length > 160000) break;
+        totalChars += content.length;
+        sources.push({ title, content });
+      }
+    }
+
+    if (strictSources) {
+      if (!sources.length) {
+        return json({ error: 'Vui lòng cung cấp ít nhất 1 nguồn tài liệu để AI soạn thảo.' }, 400);
+      }
+      if (!userPrompt.trim() && !rawInfo.trim()) {
+        return json({ error: 'Vui lòng nhập yêu cầu soạn thảo / báo cáo từ nguồn tài liệu.' }, 400);
+      }
+    } else if (!rawInfo.trim() && !String(currentDraft.nd || '').trim() && !String(currentDraft.ty || '').trim()) {
       return json({ error: 'Vui lòng nhập thông tin gốc hoặc nội dung nháp để AI biên tập.' }, 400);
     }
 
-    const prompts = buildPrompts({ ...body, rawInfo });
+    const prompts = buildPrompts({ ...body, rawInfo, strictSources, sources, userPrompt });
     const choice = body?.provider || 'auto';
 
     const map = {

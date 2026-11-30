@@ -19,6 +19,82 @@ const st=document.createElement('style');st.textContent=`#toast{top:50%!importan
 .dir-body{padding:10px;border-top:1px solid var(--bd)}
 .soan-org{border:1px solid var(--bd);border-radius:10px;padding:10px;margin:8px 0 4px;background:var(--bg);min-width:0;max-width:100%}
 .soan-org label:first-child{margin-top:0}
+/* Review Studio (2. Ra soat) */
+.ra-shell{display:flex;flex-direction:column;gap:12px;margin-top:4px}
+.ra-topbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;background:var(--bg);border:1px solid var(--bd);border-radius:12px}
+.ra-score-grp{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ra-score-num{font-size:22px;font-weight:800;color:#ea580c;line-height:1}.ra-score-num span{font-size:12px;color:var(--mu);font-weight:600}
+.ra-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid var(--bd);background:var(--cd)}
+.ra-pill.er{color:var(--er);border-color:rgba(185,28,28,.25);background:rgba(185,28,28,.07)}
+.ra-pill.wa{color:var(--pr);border-color:rgba(30,58,138,.25);background:rgba(30,58,138,.08)}
+.ra-pill.ok{color:var(--ok);border-color:rgba(21,128,61,.25);background:rgba(21,128,61,.08)}
+.ra-meta-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+@media(max-width:720px){.ra-meta-row{grid-template-columns:minmax(0,1fr)}}
+.ra-meta-box{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--bd);border-radius:12px;background:var(--cd)}
+.ra-grid{display:grid;grid-template-columns:255px minmax(0,1fr) 340px;gap:12px;align-items:start}
+@media(max-width:1180px){.ra-grid{grid-template-columns:minmax(0,1fr) 330px}.ra-col-outline{display:none}}
+@media(max-width:860px){.ra-grid{grid-template-columns:minmax(0,1fr)}.ra-col-outline{display:block}}
+.ra-panel{border:1px solid var(--bd);border-radius:12px;background:var(--cd);padding:12px;min-width:0}
+.ra-out-list{display:flex;flex-direction:column;gap:6px;max-height:600px;overflow-y:auto;margin-top:8px}
+.ra-out-item{display:flex;align-items:flex-start;gap:8px;padding:8px 9px;border:1px solid var(--bd);border-radius:9px;background:var(--bg);cursor:pointer;text-align:left;width:100%;font:inherit;color:var(--tx)}
+.ra-out-item:hover,.ra-out-item.on{border-color:var(--pr);background:rgba(30,58,138,.06)}
+.ra-out-idx{flex:none;width:22px;height:22px;border-radius:6px;background:var(--cd);border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
+.ra-out-item.warn .ra-out-idx{background:#fef3c7;color:#b45309;border-color:#f59e0b}
+.ra-out-item.err .ra-out-idx{background:#fee2e2;color:#b91c1c;border-color:#ef4444}
+.ra-paper-vp{background:#dfe4ed;border:1px solid var(--bd);border-radius:12px;padding:12px;overflow:auto;max-height:660px;min-height:360px}
+:root[data-theme="dark"] .ra-paper-vp{background:#0b101b}
+.ra-a4-frame{background:#fff;color:#000;width:210mm;min-height:260mm;padding:20mm 20mm 20mm 30mm;font:14pt/1.15 "Times New Roman",Times,serif;box-shadow:0 4px 18px rgba(0,0,0,.18);transform-origin:top left;margin:0 auto}
+.ra-ftabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}
+.ra-ftab{border:1px solid var(--bd);background:var(--bg);color:var(--tx);padding:6px 8px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;text-align:center}
+.ra-ftab.on{background:#fff7ed;border-color:#f97316;color:#c2410c}
+:root[data-theme="dark"] .ra-ftab.on{background:rgba(249,115,22,.16);color:#fdba74}
+.ra-iss-list{display:flex;flex-direction:column;gap:6px;max-height:175px;overflow-y:auto;margin-bottom:10px}
+.ra-iss-item{padding:8px 10px;border:1px solid var(--bd);border-radius:9px;background:var(--bg);cursor:pointer;font-size:12.5px}
+.ra-iss-item.on{border-color:#f97316;background:rgba(249,115,22,.07)}
+.ra-det-box{border:1px solid var(--bd);border-radius:10px;padding:11px;background:var(--bg);font-size:12.5px;line-height:1.5}
+.ra-det-box h4{margin:4px 0 8px;font-size:14.5px;color:var(--tx)}
+.ra-det-sec{margin-top:8px;padding-top:8px;border-top:1px dashed var(--bd)}
+.ra-exp-bar{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.ra-scan-card{display:grid;grid-template-columns:220px minmax(0,1fr);width:min(760px,95vw);border-radius:18px;overflow:hidden;background:#162032;color:#f1f5f9;box-shadow:0 24px 64px rgba(0,0,0,.5);border:1px solid rgba(148,163,184,.22)}
+@media(max-width:680px){.ra-scan-card{grid-template-columns:minmax(0,1fr)}}
+.ra-scan-vis{background:radial-gradient(circle at 50% 45%,#22324d 0%,#121a2a 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;gap:14px;position:relative}
+.ra-scan-doc{width:110px;height:142px;border-radius:10px;background:#fff;padding:14px 12px;position:relative;overflow:hidden;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+.ra-scan-line{height:8px;border-radius:4px;background:#cbd5e1;margin-bottom:9px}
+.ra-scan-beam{position:absolute;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,#f97316,transparent);box-shadow:0 0 12px #f97316;animation:raBeam 1.2s ease-in-out infinite}
+@keyframes raBeam{0%,100%{top:18%}50%{top:82%}}
+.ra-scan-steps{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+@media(max-width:540px){.ra-scan-steps{grid-template-columns:1fr}}
+.ra-scan-st{padding:9px 10px;border-radius:10px;border:1px solid rgba(148,163,184,.2);background:rgba(255,255,255,.04);font-size:12.5px;display:flex;align-items:center;gap:8px}
+.ra-scan-st.done{border-color:rgba(74,222,128,.45);background:rgba(21,128,61,.16);color:#bbf7d0}
+.ra-scan-st.act{border-color:#f97316;background:rgba(249,115,22,.16);color:#fed7aa}
+.ra-done-card{width:min(460px,94vw);border-radius:20px;overflow:hidden;background:var(--cd);color:var(--tx);box-shadow:0 24px 64px rgba(0,0,0,.45);text-align:center}
+.ra-done-hero{background:linear-gradient(155deg,#0d3b3e 0%,#0b2833 100%);color:#fff;padding:24px 20px 20px;position:relative}
+.ra-done-score{font-size:44px;font-weight:900;color:#fde047;line-height:1.05;margin-top:6px}
+.ra-done-bars{display:flex;gap:5px;justify-content:center;padding:8px 18px;background:var(--cd);border-radius:999px;margin:-14px auto 12px;width:fit-content;box-shadow:0 4px 12px rgba(0,0,0,.1)}
+.ra-done-bars span{width:24px;height:6px;border-radius:99px;background:#10b981}
+.kb-hero{position:relative;overflow:hidden;border-radius:16px;padding:20px 24px;border:1px solid #f0d7b4;background:linear-gradient(125deg,#fff8ef 0%,#fdecd5 62%,#f9e2c4 100%);color:#1e293b;display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:14px}
+:root[data-theme="dark"] .kb-hero{border-color:#42331f;background:linear-gradient(125deg,#1c2333 0%,#261f18 100%);color:#f1f5f9}
+.kb-filter-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.kb-seg{display:inline-flex;flex-wrap:wrap;gap:4px;background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:4px}
+.kb-seg button{border:0;background:transparent;color:var(--mu);padding:6px 11px;border-radius:7px;font-weight:600;font-size:12.5px;cursor:pointer}
+.kb-seg button.on{background:var(--cd);color:var(--pr);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.kb-layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,420px);gap:14px;align-items:start}
+@media(max-width:960px){.kb-layout{grid-template-columns:minmax(0,1fr)}}
+.kb-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kb-cards.list{grid-template-columns:minmax(0,1fr)}
+@media(max-width:640px){.kb-cards{grid-template-columns:minmax(0,1fr)}}
+.kb-card{border:1px solid var(--bd);border-radius:12px;padding:13px 14px;background:var(--bg);cursor:pointer;text-align:left;transition:border-color .15s,box-shadow .15s;display:flex;flex-direction:column;gap:6px}
+.kb-card:hover,.kb-card.on{border-color:#f97316;background:var(--cd);box-shadow:0 6px 18px rgba(15,23,42,.07)}
+.kb-card-hd{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.kb-card-title{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;color:var(--tx)}
+.kb-ico{width:28px;height:28px;border-radius:8px;background:rgba(249,115,22,.12);color:#c2410c;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex:none}
+.kb-detail{border:1px solid var(--bd);border-radius:14px;background:var(--cd);padding:16px;position:sticky;top:12px}
+.kb-sec{margin-top:12px;padding-top:10px;border-top:1px solid var(--bd)}
+.kb-sec-hd{font-size:13px;font-weight:700;color:var(--tx);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.kb-sec-num{color:#ea580c;font-weight:800}
+.kb-kv-table{display:flex;flex-direction:column;gap:4px}
+.kb-kv-row{display:grid;grid-template-columns:125px minmax(0,1fr);gap:8px;padding:6px 9px;border-radius:8px;background:var(--bg);font-size:12.5px}
+@media(max-width:480px){.kb-kv-row{grid-template-columns:minmax(0,1fr);gap:2px}}
 @media(max-width:640px){.lr,.lr2{grid-template-columns:minmax(0,1fr);gap:6px;padding:8px;border:1px solid var(--bd);border-radius:8px;margin:8px 0;background:var(--cd)}.lr button[data-x],.lr2 button[data-x]{justify-self:end;width:auto;padding:4px 12px}.hs-fbar{flex-direction:column;align-items:stretch}.soan-org{padding:8px}}`;
 document.head.appendChild(st);
 
@@ -611,11 +687,11 @@ function fillPtPickers(){
  setSel('#pt-pick-nt','— Chọn nhanh Người trình —',[
   ...groupByDept(spFilled,x=>`${x.name} (${x.role||'Chuyên viên'})`,x=>({name:x.name,role:x.role||'Chuyên viên',dept:x.dept})),
   ...(dpFilled.length?[{title:'Trưởng / Phó phòng',items:dpFilled.map(x=>({label:`${x.name} (${x.role} – ${x.dept})`,val:{name:x.name,role:x.role||'Trưởng phòng',dept:x.dept}}))}]:[])
- ],'Chưa có tên chuyên viên – nhập ở tab 5. Cấu hình đơn vị');
+ ],'Chưa có tên chuyên viên – nhập ở tab 4. Cấu hình đơn vị');
 
  setSel('#pt-pick-ldp','— Chọn nhanh Lãnh đạo phòng —',
   groupByDept(dpFilled,x=>`${x.role} – ${x.name}`,x=>({name:x.name,role:x.role,dept:x.dept})),
- 'Chưa có tên Trưởng/Phó phòng – nhập ở tab 5. Cấu hình đơn vị');
+ 'Chưa có tên Trưởng/Phó phòng – nhập ở tab 4. Cấu hình đơn vị');
 
  setSel('#pt-pick-dvn','— Chọn nhanh phòng trình —',[
   {title:'Các phòng thuộc Trung tâm',items:rooms.map(r=>({label:r,val:r}))}
@@ -627,11 +703,11 @@ function fillPtPickers(){
 
  setSel('#pt-pick-gd','— Chọn nhanh Giám đốc Trung tâm —',[
   {title:'Giám đốc Trung tâm',items:ttGd.map(x=>({label:`${x.role} – ${x.name}`,val:x.name}))}
- ],'Chưa có tên Giám đốc Trung tâm – nhập ở tab 5. Cấu hình đơn vị');
+ ],'Chưa có tên Giám đốc Trung tâm – nhập ở tab 4. Cấu hình đơn vị');
 
  setSel('#pt-pick-pgd','+ Chọn nhanh Phó Giám đốc Trung tâm',[
   {title:'Phó Giám đốc Trung tâm',items:ttPgd.map(x=>({label:`${x.role} – ${x.name}`,val:x.name}))}
- ],'Chưa có tên Phó Giám đốc Trung tâm – nhập ở tab 5. Cấu hình đơn vị');
+ ],'Chưa có tên Phó Giám đốc Trung tâm – nhập ở tab 4. Cấu hình đơn vị');
 
  setSel('#pt-pick-soph','+ Thêm phòng thuộc Sở',[
   {title:'Các phòng thuộc Sở KH&CN',items:soRooms.map(x=>({label:x.name+(x.head?' ('+x.head+')':''),val:x.name}))}
@@ -639,11 +715,11 @@ function fillPtPickers(){
 
  setSel('#pt-pick-sopgd','+ Chọn nhanh Phó Giám đốc Sở',[
   {title:'Phó Giám đốc Sở',items:soPgd.map(x=>({label:`${x.role} – ${x.name}`,val:x.name}))}
- ],'Chưa có tên Phó Giám đốc Sở – nhập ở tab 5. Cấu hình đơn vị');
+ ],'Chưa có tên Phó Giám đốc Sở – nhập ở tab 4. Cấu hình đơn vị');
 
  setSel('#pt-pick-sogd','— Chọn nhanh Giám đốc Sở —',[
   {title:'Giám đốc Sở',items:soGd.map(x=>({label:`${x.role} – ${x.name}`,val:x.name}))}
- ],'Chưa có tên Giám đốc Sở – nhập ở tab 5. Cấu hình đơn vị');
+ ],'Chưa có tên Giám đốc Sở – nhập ở tab 4. Cấu hình đơn vị');
 }
 
 const shortName=nm=>{const ps=String(nm||'').trim().split(/\s+/).filter(Boolean);return ps.length?ps[ps.length-1]:''};
@@ -716,16 +792,176 @@ const _usetplOrig=$('#usetpl')&&$('#usetpl').onclick;
 if(_usetplOrig)$('#usetpl').onclick=()=>{_usetplOrig();if(kind()=='pt'){ensureDir();const isP=r=>/(?:PHÓ|P\.?\s*GĐ|PGĐ)/i.test(String(r||''));const gd=C.dir.ttLead.find(x=>!isP(x.role)&&/GIÁM\s*ĐỐC|GĐ/i.test(x.role)&&x.name);const pgd=C.dir.ttLead.find(x=>isP(x.role)&&x.name);if(gd)S.gd=gd.name;if(pgd)S.pgd=pgd.name;sync();render()}};
 fillPtPickers();syncSoanOrg();
 
-/* ---------- Tra cứu và Lịch sử theo khối ---------- */
-let kbF='cq',hsF='cq',hsFolder='__all__';
+/* ---------- Quy chuẩn văn bản (Hình 14-15) và Lịch sử theo khối ---------- */
+let kbF='cq',kbKind='all',kbView='grid',kbSelId='kho-giay',hsF='cq',hsFolder='__all__';
 function seg(target,get,set,fn){const d=document.createElement('div');d.className='bar blk';
  d.innerHTML=[['','Tất cả'],['cq','Khối Chính quyền'],['dang','Khối Đảng']].map(x=>`<button class="btn" data-f="${x[0]}">${x[1]}</button>`).join('');
  const mark=()=>[...d.children].forEach(b=>b.classList.toggle('on',b.dataset.f==get()));
  d._mark=mark;
  d.onclick=e=>{const b=e.target.closest('button');if(!b)return;set(b.dataset.f);mark();fn()};mark();target.before(d);return d}
-kb=function(){const s=$('#q').value.toLowerCase();
- $('#kb').innerHTML=KB.filter(k=>{const dg=/Đảng/.test(k[0]),ch=/^(Ngày tháng|Văn bản liên quan|Cảnh báo tệp cài đặt)/.test(k[0]);return(!kbF||ch||(kbF=='dang')==dg)&&(k[0]+k[1]).toLowerCase().includes(s)}).map(k=>{const dg=/Đảng/.test(k[0]),ch=/^(Ngày tháng|Văn bản liên quan|Cảnh báo tệp cài đặt)/.test(k[0]);const tag=ch?'Chung 2 khối':(dg?'Khối Đảng':'Khối Chính quyền');return `<div class="it ok"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>${esc(k[0])}</b><span class="tag">${tag}</span></div>${esc(k[1])}</div>`}).join('')||'<p class="mu">Không có kết quả.</p>'};
-$('#q').oninput=()=>kb();
+
+const KB_RICH=[
+ {id:'kho-giay',ico:'📏',group:'cq',kind:'rule',title:'Khổ giấy, lề và phông chữ',short:'Chọn khổ giấy, đặt lề và dùng phông chữ đúng trước khi soạn thảo.',law:'Nghị định 30/2020/NĐ-CP',date:'05/03/2020',sections:[
+  {num:'01',title:'Thiết lập trang',rows:[['Khổ giấy','A4 · 210 × 297 mm'],['Hướng giấy','Theo chiều dài khổ A4'],['Lề trên / dưới','20–25 mm'],['Lề trái','30–35 mm'],['Lề phải','15–20 mm']],ref:'Phụ lục I · Phần I · Mục I.1–3'},
+  {num:'02',title:'Chữ và số trang',rows:[['Phông / mã','Times New Roman · Unicode TCVN 6909:2001'],['Màu chữ','Đen'],['Cỡ / kiểu chữ','13–14 pt (nội dung) · Theo từng thành phần thể thức'],['Số trang','Từ 1 · chữ số Ả Rập · 13–14 pt · chữ đứng'],['Vị trí số trang','Giữa phần lề trên; không hiện số trang thứ nhất']],ref:'Phụ lục I · Phần I · Mục I.4–7'}
+ ]},
+ {id:'quoc-hieu',ico:'AT',group:'cq',kind:'rule',title:'Quốc hiệu – Tiêu ngữ',short:'Ghi đúng Quốc hiệu, Tiêu ngữ và bố trí hai dòng ở phần đầu văn bản.',law:'Nghị định 30/2020/NĐ-CP',date:'05/03/2020',sections:[
+  {num:'01',title:'Quốc hiệu',rows:[['Nội dung','CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM'],['Kiểu chữ','In hoa · cỡ 12–13 pt · chữ đứng, đậm'],['Vị trí','Ô bên phải phần đầu văn bản']],ref:'Phụ lục I · Phần II · Mục 1a'},
+  {num:'02',title:'Tiêu ngữ',rows:[['Nội dung','Độc lập - Tự do - Hạnh phúc'],['Kiểu chữ','Chữ thường · cỡ 13–14 pt · chữ đứng, đậm'],['Đường kẻ dưới','Nét liền dài bằng độ dài dòng Tiêu ngữ']],ref:'Phụ lục I · Phần II · Mục 1b'}
+ ]},
+ {id:'co-quan',ico:'🏛',group:'cq',kind:'rule',title:'Tên cơ quan ban hành',short:'Ghi tên cơ quan đúng thẩm quyền; phân biệt kiểu chữ cơ quan chủ quản và ban hành.',law:'Nghị định 30/2020/NĐ-CP',date:'05/03/2020',sections:[
+  {num:'01',title:'Cơ quan chủ quản trực tiếp',rows:[['Kiểu chữ','In hoa · cỡ 12–13 pt · chữ đứng, không đậm'],['Ngắt dòng','Không tách cụm từ có nghĩa (VD: ĐỔI MỚI SÁNG TẠO)']],ref:'Phụ lục I · Phần II · Mục 2'},
+  {num:'02',title:'Cơ quan, tổ chức ban hành',rows:[['Kiểu chữ','In hoa · cỡ 12–13 pt · chữ đứng, đậm'],['Đường kẻ dưới','Nét liền dài bằng 1/3 đến 1/2 độ dài dòng chữ, đặt cân đối']],ref:'Phụ lục I · Phần II · Mục 2'}
+ ]},
+ {id:'so-ky-hieu',ico:'#',group:'cq',kind:'rule',title:'Số, ký hiệu',short:'Ghi đúng số văn bản, chọn ký hiệu theo tên loại và đặt dấu phân cách đúng vị trí.',law:'Nghị định 30/2020/NĐ-CP',date:'05/03/2020',sections:[
+  {num:'01',title:'Quy tắc đánh số',rows:[['Cấu trúc','Số: [số]/[Loại]-[Cơ quan] (VD: Số: 12/KH-TTĐMST)'],['Số nhỏ hơn 10','Phải ghi số 0 phía trước (01, 02… 09)'],['Công văn','Không ghi tên loại: Số: 15/TTĐMST-TTTK']],ref:'Phụ lục I · Phần II · Mục 3'},
+  {num:'02',title:'Văn bản không có số',rows:[['Quy chế, Quy định','Ban hành kèm theo Quyết định (không có số riêng)'],['Phiếu trình, Biên bản','Theo mẫu nội bộ/hội họp (không đánh số phát hành)']],ref:'Phụ lục III · Mẫu 1.3, 1.9'}
+ ]},
+ {id:'ngay-thang',ico:'📅',group:'both',kind:'rule',title:'Địa danh và ngày ban hành',short:'Xác định địa danh, ghi đủ ngày ban hành và trình bày đúng quy cách.',law:'NĐ 30/2020 & HD 05-HD/VPTW',date:'2020–2026',sections:[
+  {num:'01',title:'Định dạng chuẩn',rows:[['Mẫu trình bày','Đà Nẵng, ngày 05 tháng 01 năm 2026'],['Kiểu chữ','Cỡ 13–14 pt · chữ nghiêng (NĐ 30) / đứng hoặc nghiêng (Đảng)'],['Quy tắc thêm số 0','Ngày 01–09 và tháng 01, 02 bắt buộc ghi thêm số 0 phía trước']],ref:'Phụ lục I · Mục 4'}
+ ]},
+ {id:'ten-loai',ico:'📄',group:'cq',kind:'rule',title:'Tên loại và trích yếu',short:'Đặt tên loại và viết trích yếu rõ nội dung; phân biệt cách trình bày của Công văn.',law:'Nghị định 30/2020/NĐ-CP',date:'05/03/2020',sections:[
+  {num:'01',title:'Văn bản có tên loại (QĐ, KH, BC, TB, TTr…)',rows:[['Tên loại','In hoa · cỡ 13–14 pt · chữ đứng, đậm'],['Trích yếu','Chữ thường · cỡ 13–14 pt · đứng, đậm; không kết thúc dấu chấm'],['Đường kẻ dưới','Nét liền dài bằng 1/3 đến 1/2 độ dài dòng chữ']],ref:'Phụ lục I · Mục 5a'},
+  {num:'02',title:'Công văn',rows:[['Tên loại','Không ghi tên loại'],['Trích yếu','Đặt dưới Số, ký hiệu; bắt đầu bằng “V/v …” · cỡ 12–13 pt · chữ đứng']],ref:'Phụ lục I · Mục 5b'}
+ ]},
+ {id:'noi-dung',ico:'📝',group:'cq',kind:'rule',title:'Nội dung & Căn cứ ban hành',short:'Trình bày lời văn, phần căn cứ và nội dung viện dẫn đúng quy cách.',law:'Nghị định 30/2020/NĐ-CP',date:'05/03/2020',sections:[
+  {num:'01',title:'Đoạn văn & Căn cứ',rows:[['Thụt đầu dòng','1 cm hoặc 1,27 cm (thống nhất toàn văn bản)'],['Giãn đoạn & dòng','Khoảng cách đoạn tối thiểu 6 pt; giãn dòng đơn (1.0) – 1.5'],['Căn cứ (QĐ/NQ)','Chữ nghiêng; kết thúc bằng dấu chấm phẩy (;); dòng cuối dấu chấm (.)'],['Kết thúc nội dung','Phải kết thúc bằng ký hiệu “./.” trước phần ký']],ref:'Phụ lục I · Mục 6'}
+ ]},
+ {id:'cau-truc',ico:'📑',group:'cq',kind:'rule',title:'Cấu trúc văn bản',short:'Sắp xếp phần, chương, mục, điều, khoản, điểm theo thứ bậc dễ theo dõi.',law:'Nghị định 30/2020/NĐ-CP',date:'05/03/2020',sections:[
+  {num:'01',title:'Thứ bậc đề mục',rows:[['Phần / Chương','Chữ đứng đậm, căn giữa (VD: Chương I + Tên chương)'],['Điều (QĐ/NQ/QC)','“Điều 1.” in đậm; tên điều viết ngay sau hoặc cùng dòng'],['Khoản / Điểm','1., 2. rồi đến a), b), c) hoặc mục I., 1., 1.1.']],ref:'Phụ lục I · Mục 6b'}
+ ]},
+ {id:'ky-vb',ico:'✍',group:'cq',kind:'rule',title:'Ký văn bản',short:'Chọn đúng quyền hạn ký và trình bày chức vụ, họ tên, chữ ký người có thẩm quyền.',law:'Nghị định 30/2020/NĐ-CP',date:'05/03/2020',sections:[
+  {num:'01',title:'Quyền hạn & chức vụ',rows:[['Quyền hạn ký','TM. (thay mặt), KT. (ký thay), TL. (thừa lệnh), TUQ. (thừa ủy quyền)'],['Chức vụ','In hoa · cỡ 13–14 pt · đứng, đậm'],['Họ và tên','Chữ thường · cỡ 13–14 pt · đứng, đậm (cách chức vụ khoảng 4–5 dòng)']],ref:'Phụ lục I · Mục 7'}
+ ]},
+ {id:'dau-vb',ico:'🛡',group:'both',kind:'rule',title:'Dấu và thông tin bổ sung',short:'Đặt dấu cơ quan, dấu khẩn và các thông tin bổ sung đúng vị trí.',law:'NĐ 30/2020 & HD 05-HD/VPTW',date:'2020–2026',sections:[
+  {num:'01',title:'Đóng dấu & chỉ dẫn',rows:[['Vị trí dấu','Trùm lên 1/3 chữ ký về phía bên trái (bản giấy) hoặc chữ ký số theo quy định'],['Mức độ khẩn','HỎA TỐC / THƯỢNG KHẨN / KHẨN (in hoa đậm, đặt góc trên phải/trái tùy khối)'],['Chính tả tên cơ quan','Chính quyền viết “Ủy”; Văn bản Đảng viết “Uỷ”']],ref:'Điều 33 NĐ 30/2020'}
+ ]},
+ {id:'noi-nhan',ico:'✉',group:'cq',kind:'rule',title:'Nơi nhận',short:'Ghi rõ người nhận, trình bày phần Kính gửi và danh sách Nơi nhận cuối văn bản.',law:'Nghị định 30/2020/NĐ-CP',date:'05/03/2020',sections:[
+  {num:'01',title:'Kính gửi & Nơi nhận cuối trang',rows:[['Từ “Nơi nhận:”','Cỡ 12 pt · chữ nghiêng, đậm · lùi đầu dòng 1,27 cm'],['Danh sách nơi nhận','Cỡ 11 pt · gạch đầu dòng (-); kết thúc dấu chấm phẩy (;)'],['Dòng cuối','“- Lưu: VT, [Viết tắt phòng]. [Tên người soạn]” kết thúc dấu chấm (.)'],['Công văn','Bắt buộc có “Kính gửi:” và dòng đầu Nơi nhận ghi “- Như trên;”']],ref:'Phụ lục I · Mục 9'}
+ ]},
+ {id:'phu-luc',ico:'📎',group:'cq',kind:'rule',title:'Phụ lục và bản sao',short:'Trình bày phụ lục kèm theo và phân biệt yêu cầu của từng hình thức bản sao.',law:'Nghị định 30/2020/NĐ-CP',date:'05/03/2020',sections:[
+  {num:'01',title:'Phụ lục văn bản',rows:[['Tiêu đề','“Phụ lục I” căn giữa, cỡ 14 pt đậm'],['Chỉ dẫn kèm theo','“(Kèm theo … số … ngày … tháng … năm … của …)” in nghiêng, căn giữa']],ref:'Phụ lục I · Phần III'}
+ ]},
+ {id:'mau-nd30',ico:'📋',group:'cq',kind:'rule',title:'10 Mẫu trình bày theo Phụ lục III',short:'Đối chiếu nhanh các mẫu 1.1 Nghị quyết, 1.2/1.3 Quyết định, 1.4 Tên loại, 1.5 Công văn, 1.7 Giấy mời, 1.9 Biên bản.',law:'Nghị định 30/2020/NĐ-CP',date:'05/03/2020',sections:[
+  {num:'01',title:'Danh mục mẫu chính',rows:[['Mẫu 1.1 & 1.2/1.3','Nghị quyết, Quyết định cá biệt (trực tiếp / gián tiếp ban hành kèm theo)'],['Mẫu 1.4','Kế hoạch, Báo cáo, Thông báo, Tờ trình, Quy chế, Quy định, Đề án'],['Mẫu 1.5, 1.7, 1.9','Công văn (V/v), Giấy mời (Chủ trì/Thời gian/Địa điểm), Biên bản (Thư ký/Chủ tọa)']],ref:'Phụ lục III · NĐ 30/2020/NĐ-CP'}
+ ]},
+ {id:'phieu-trinh-dv',ico:'🗂',group:'cq',kind:'rule',title:'Quy ước đơn vị & Phiếu trình (TTĐMST)',short:'Chuẩn ký hiệu ban hành tại Trung tâm Đổi mới sáng tạo và các phòng chuyên môn.',law:'Quy chế văn thư đơn vị',date:'2026',sections:[
+  {num:'01',title:'Ký hiệu & lưu hồ sơ',rows:[['Công văn','Số:      /TTĐMST-[Phòng] (VD: /TTĐMST-TTTK)'],['Văn bản có tên loại','/KH-TTĐMST, /QĐ-TTĐMST, /TB-TTĐMST, /BC-TTĐMST, /GM-TTĐMST'],['Phiếu trình','Không đánh số; có đủ khung ký Người trình, Lãnh đạo phòng, Phòng liên quan, Giám đốc/PGĐ']],ref:'Quy ước TTĐMST Đà Nẵng'}
+ ]},
+ {id:'dang-the-thuc',ico:'🚩',group:'dang',kind:'rule',title:'Thể thức văn bản của Đảng',short:'Tiêu đề ĐẢNG CỘNG SẢN VIỆT NAM, tên cơ quan cấp trên, số gạch nối và trích yếu văn bản Đảng.',law:'Hướng dẫn 05-HD/VPTW',date:'27/05/2026',sections:[
+  {num:'01',title:'Phần đầu & Số ký hiệu',rows:[['Tiêu đề','ĐẢNG CỘNG SẢN VIỆT NAM · cỡ 15 pt in hoa đậm (có gạch chân)'],['Số, ký hiệu','Số 127-QĐ/TW (không có dấu hai chấm sau “Số”, gạch nối rồi gạch chéo)'],['Cơ quan ban hành','Cơ quan cấp trên 14 pt đứng; cơ quan ban hành 14 pt đứng đậm + dấu sao (*)']],ref:'HD 05-HD/VPTW · Phụ lục 2'},
+  {num:'02',title:'Tên loại, trích yếu & dấu gạch',rows:[['Tên loại','In hoa đậm cỡ 15–16 pt'],['Trích yếu','Chữ thường viết thường chữ đầu, đậm cỡ 14–15 pt; dưới có 05 dấu gạch nối (- - - - -)'],['Chính tả bắt buộc','Viết “Uỷ” / “uỷ” theo hướng dẫn Văn phòng Trung ương']],ref:'HD 05-HD/VPTW · Phụ lục 2'}
+ ]},
+ {id:'dang-ky-so',ico:'🔏',group:'dang',kind:'rule',title:'Ký văn bản, nơi nhận & chữ ký số Đảng',short:'Quyền hạn T/M, T/L, dòng Lưu VP. và quy chuẩn ảnh chữ ký số PNG nền trong suốt.',law:'HD 05-HD/VPTW & HD 09-HD/VPTW',date:'03/06/2026',sections:[
+  {num:'01',title:'Ký & Nơi nhận',rows:[['Quyền hạn ký','T/M ĐẢNG UỶ, T/L (thừa lệnh), KT. BÍ THƯ'],['Nơi nhận','Mỗi dòng ngăn cách dấu phẩy (,), dòng cuối “- Lưu VP.” kết thúc dấu chấm (.)'],['Chữ ký số điện tử','Màu xanh, định dạng PNG nền trong suốt đặt giữa chức vụ và họ tên']],ref:'HD 05-HD/VPTW & HD 09-HD/VPTW'}
+ ]},
+ {id:'can-cu-nd30',ico:'⚖',group:'cq',kind:'ref',title:'Nghị định 30/2020/NĐ-CP',short:'Nghị định của Chính phủ về công tác văn thư (ban hành ngày 05/03/2020).',law:'Chính phủ Việt Nam',date:'05/03/2020',sections:[
+  {num:'01',title:'Thông tin văn bản căn cứ',rows:[['Số hiệu','30/2020/NĐ-CP'],['Phạm vi','Thể thức, kỹ thuật trình bày văn bản hành chính & bản sao văn bản'],['Phụ lục trọng tâm','Phụ lục I (Thể thức), Phụ lục II (Viết hoa), Phụ lục III (10 mẫu văn bản)']],ref:'Hiệu lực từ 05/03/2020'}
+ ]},
+ {id:'can-cu-399',ico:'⚖',group:'dang',kind:'ref',title:'Quy định 399-QĐ/TW & HD 05-HD/VPTW',short:'Quy định về thể loại, thẩm quyền ban hành và hướng dẫn thể thức văn bản của Đảng.',law:'Ban Bí thư / Văn phòng TW Đảng',date:'2026',sections:[
+  {num:'01',title:'Căn cứ khối Đảng',rows:[['Quy định 399-QĐ/TW','Ban hành ngày 09/01/2026 về thể loại, thẩm quyền ban hành văn bản của Đảng'],['HD 05-HD/VPTW','Ban hành ngày 27/05/2026 hướng dẫn thể thức & kỹ thuật trình bày (thay HD 36-HD/VPTW)'],['HD 09-HD/VPTW','Ban hành ngày 03/06/2026 về xử lý văn bản điện tử và chữ ký số']],ref:'Áp dụng từ TW đến chi bộ'}
+ ]}
+];
+
+function renderKbRich(){
+ const traCard=q('#tra .card');if(!traCard)return;
+ if(!q('#kb-shell')){
+  traCard.innerHTML=`
+   <div id="kb-shell">
+    <div class="kb-hero">
+     <div style="flex:1;min-width:0">
+      <div style="font-size:11px;font-weight:800;letter-spacing:.05em;color:#b45309;text-transform:uppercase;margin-bottom:4px">— THƯ VIỆN QUY CHUẨN</div>
+      <h2 style="margin:0 0 6px;font-size:24px;font-weight:800">Quy chuẩn văn bản</h2>
+      <p class="mu" style="margin:0 0 10px;font-size:13.5px">Tra cứu thể thức, kỹ thuật trình bày và căn cứ áp dụng để thống nhất cách soạn thảo.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:6px">
+       <span class="tag">✓ Thể thức văn bản</span>
+       <span class="tag">✓ Kỹ thuật trình bày</span>
+       <span class="tag">✓ Căn cứ áp dụng</span>
+      </div>
+     </div>
+     <div class="vts-hero-art" style="width:140px;height:96px;flex-direction:column;gap:4px;font-weight:800;color:#1e3a8a">
+      <span style="font-size:11px;color:#b45309">Thể thức · Căn cứ</span>
+      <div style="display:flex;gap:10px;font-size:16px"><span>NĐ 30</span><span style="opacity:.35">|</span><span style="color:#a61b1b">HD 05</span></div>
+     </div>
+    </div>
+    <div class="kb-filter-bar">
+     <div class="kb-seg" id="kb-grp-seg">
+      <button type="button" data-kg="cq">Văn bản hành chính <span class="tag">NĐ 30</span></button>
+      <button type="button" data-kg="dang">Văn bản của Đảng <span class="tag">HD 05</span></button>
+      <button type="button" data-kg="">Tất cả</button>
+     </div>
+     <div class="kb-seg" id="kb-kind-seg">
+      <button type="button" data-kk="all">Tất cả</button>
+      <button type="button" data-kk="rule">Quy tắc</button>
+      <button type="button" data-kk="ref">Căn cứ</button>
+     </div>
+     <input id="q" placeholder="🔍 Tìm nội dung quy chuẩn (ký hiệu, cỡ chữ, lề, chữ ký số, nơi nhận…)" style="flex:1;min-width:210px">
+     <div class="kb-seg" id="kb-view-seg">
+      <button type="button" data-kv="grid" title="Dạng lưới">⊞ Lưới</button>
+      <button type="button" data-kv="list" title="Dạng danh sách">☰ Danh sách</button>
+     </div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:12.5px" class="mu">
+     <span id="kb-count"></span>
+    </div>
+    <div class="kb-layout">
+     <div id="kb" class="kb-cards"></div>
+     <div id="kb-det" class="kb-detail"></div>
+    </div>
+   </div>`;
+  q('#q').oninput=()=>kb();
+  q('#kb-grp-seg').onclick=e=>{const b=e.target.closest('button[data-kg]');if(!b)return;kbF=b.dataset.kg;kb()};
+  q('#kb-kind-seg').onclick=e=>{const b=e.target.closest('button[data-kk]');if(!b)return;kbKind=b.dataset.kk;kb()};
+  q('#kb-view-seg').onclick=e=>{const b=e.target.closest('button[data-kv]');if(!b)return;kbView=b.dataset.kv;kb()};
+ }
+ q('#kb-grp-seg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.kg===kbF));
+ q('#kb-kind-seg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.kk===kbKind));
+ q('#kb-view-seg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.kv===kbView));
+
+ const term=(q('#q')?.value||'').toLowerCase().trim();
+ const list=KB_RICH.filter(it=>{
+  if(kbF&&it.group!=='both'&&it.group!==kbF)return false;
+  if(kbKind!=='all'&&it.kind!==kbKind)return false;
+  if(!term)return true;
+  const hay=(it.title+' '+it.short+' '+it.law+' '+it.sections.map(s=>s.title+' '+s.rows.map(r=>r.join(' ')).join(' ')).join(' ')).toLowerCase();
+  return hay.includes(term);
+ });
+ if(list.length&&!list.some(x=>x.id===kbSelId))kbSelId=list[0].id;
+ const sel=list.find(x=>x.id===kbSelId)||list[0]||null;
+ const cntEl=q('#kb-count');
+ if(cntEl)cntEl.textContent=`Tổng ${list.length} nhóm nội dung`;
+ const kbBox=q('#kb');
+ kbBox.className='kb-cards'+(kbView==='list'?' list':'');
+ kbBox.innerHTML=list.length?list.map(it=>`
+  <button type="button" class="kb-card${sel&&sel.id===it.id?' on':''}" data-kbid="${it.id}">
+   <div class="kb-card-hd">
+    <span class="kb-card-title"><span class="kb-ico">${esc(it.ico)}</span><span>${esc(it.title)}</span></span>
+    <span class="mu" aria-hidden="true">›</span>
+   </div>
+   <div class="mu" style="font-size:12.5px;line-height:1.45">${esc(it.short)}</div>
+  </button>`).join(''):'<p class="mu">Không tìm thấy quy chuẩn phù hợp từ khóa.</p>';
+ kbBox.querySelectorAll('[data-kbid]').forEach(b=>b.onclick=()=>{kbSelId=b.dataset.kbid;kb();if(window.innerWidth<960)q('#kb-det')?.scrollIntoView({behavior:'smooth',block:'nearest'})});
+
+ const det=q('#kb-det');
+ if(det){
+  det.innerHTML=sel?`
+   <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+    <div>
+     <div style="font-size:11px;font-weight:800;color:var(--mu);letter-spacing:.04em">CHI TIẾT QUY CHUẨN</div>
+     <div style="display:flex;align-items:center;gap:8px;margin-top:6px"><span class="kb-ico">${esc(sel.ico)}</span><b style="font-size:15.5px">${esc(sel.title)}</b></div>
+     <div class="mu" style="font-size:12px;margin-top:4px;display:flex;justify-content:space-between;gap:8px"><span>${esc(sel.law)}</span><span>${esc(sel.date)}</span></div>
+    </div>
+   </div>
+   ${sel.sections.map(s=>`<div class="kb-sec">
+    <div class="kb-sec-hd"><span class="kb-sec-num">${esc(s.num)}</span><span>${esc(s.title)}</span></div>
+    <div class="kb-kv-table">${s.rows.map(r=>`<div class="kb-kv-row"><span class="mu" style="font-weight:600">${esc(r[0])}</span><span><b>${esc(r[1])}</b></span></div>`).join('')}</div>
+    ${s.ref?`<div class="mu" style="font-size:11.5px;margin-top:6px">📖 ${esc(s.ref)}</div>`:''}
+   </div>`).join('')}
+  `:'<p class="mu">Chọn một nhóm quy chuẩn bên trái để xem chi tiết.</p>';
+ }
+}
+kb=renderKbRich;
+
 hist=function(){const h=ls.g('vts-hs',[]),folders=hsFolders();
  if(hsFolder!=='__all__'&&hsFolder!=='__none__'&&!folders.includes(hsFolder))hsFolder='__all__';
  const byMode=h.map((x,i)=>[x,i]).filter(([x])=>!hsF||x.mode==(hsF=='dang'?'dang':'nn'));
@@ -744,9 +980,8 @@ hist=function(){const h=ls.g('vts-hs',[]),folders=hsFolders();
  $$('[data-rn]').forEach(b=>b.onclick=async()=>{const i=+b.dataset.rn,x=h[i];if(!x)return;const cur=x.name||x.S.ty||'';const nm=await uiPrompt('Đổi tên bản lưu',cur,'Nhập tên mới...','Cập nhật');if(nm===null)return;if(!nm){msg('Tên bản lưu không được để trống.');return}x.name=nm;ls.s('vts-hs',h);hist();msg('Đã đổi tên bản lưu.')});
  $$('[data-mv]').forEach(b=>b.onclick=async()=>{const i=+b.dataset.mv,x=h[i];if(!x)return;const r=await _folderDlg({title:'Chuyển vào thư mục',showName:false,defFolder:x.folder||'',okText:'Cập nhật'});if(!r)return;x.folder=r.folder||'';ls.s('vts-hs',h);hist();msg(x.folder?'Đã chuyển vào thư mục “'+x.folder+'”.':'Đã chuyển về mục Chưa phân loại.')});
  $$('[data-d]').forEach(b=>b.onclick=async()=>{const i=+b.dataset.d,x=h[i];if(!x)return;const title=x.name||x.S.ty||'(Bản lưu)';if(!(await uiConfirm('Bạn có chắc muốn xóa bản lưu “'+title+'” khỏi lịch sử?','Xác nhận xóa bản lưu')))return;h.splice(i,1);ls.s('vts-hs',h);hist();msg('Đã xóa bản lưu.')})};
-const kbSeg=seg(q('#kb'),()=>kbF,v=>kbF=v,()=>kb());
 const hsSeg=seg(q('#hs'),()=>hsF,v=>hsF=v,()=>hist());
-function syncModeFilters(m){const f=m==='dang'?'dang':'cq';kbF=f;hsF=f;if(kbSeg._mark)kbSeg._mark();if(hsSeg._mark)hsSeg._mark();kb();hist()}
+function syncModeFilters(m){const f=m==='dang'?'dang':'cq';kbF=f;hsF=f;if(hsSeg._mark)hsSeg._mark();kb();hist()}
 
 /* ---------- 2. Chế độ riêng tư & Xóa nhanh dữ liệu cục bộ ---------- */
 (function initPrivacyControls(){

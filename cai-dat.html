@@ -872,7 +872,8 @@ a{color:inherit}
       .replace(/https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/jszip\/3\.10\.1\/jszip\.min\.js/g, './libs/jszip.min.js')
       .replace(/https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/pdf\.js\/3\.11\.174\/pdf\.min\.js/g, './libs/pdf.min.js')
       .replace(/https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/pdf\.js\/3\.11\.174\/pdf\.worker\.min\.js/g, './libs/pdf.worker.min.js')
-      .replace(/https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/pdf-lib\/1\.17\.1\/pdf-lib\.min\.js/g, './libs/pdf-lib.min.js');
+      .replace(/https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/pdf-lib\/1\.17\.1\/pdf-lib\.min\.js/g, './libs/pdf-lib.min.js')
+      .replace(/https:\/\/cdn\.jsdelivr\.net\/npm\/@pdfsmaller\/pdf-encrypt@1\.2\.0\/dist\/pdf-encrypt\.umd\.js/g, './libs/pdf-encrypt.umd.js');
   }
 
   async function buildOfflineZip() {
@@ -914,7 +915,8 @@ a{color:inherit}
         ['libs/jszip.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'],
         ['libs/pdf.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js'],
         ['libs/pdf.worker.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'],
-        ['libs/pdf-lib.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js']
+        ['libs/pdf-lib.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js'],
+        ['libs/pdf-encrypt.umd.js', 'https://cdn.jsdelivr.net/npm/@pdfsmaller/pdf-encrypt@1.2.0/dist/pdf-encrypt.umd.js']
       ];
 
       st.textContent = 'Đang đóng gói mã nguồn Văn thư số...';

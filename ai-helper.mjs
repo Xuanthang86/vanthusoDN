@@ -36,8 +36,43 @@ export function buildPolishPromptPayload({
   editStyle = "polish",
   rawInfo = "",
   currentDraft = {},
+  strictSources = false,
+  sources = [],
+  userPrompt = "",
 }) {
   const isState = mode !== "dang";
+
+  if (strictSources && Array.isArray(sources) && sources.length > 0) {
+    const sourceBlocks = sources
+      .map((s, idx) => `--- [Nguồn ${idx + 1}: ${String(s.title || `Tài liệu ${idx + 1}`).trim()}] ---\n${String(s.content || "").trim()}`)
+      .join("\n\n");
+
+    const systemInstruction = [
+      "Bạn là chuyên gia văn thư - lưu trữ và tổng hợp báo cáo hành chính Việt Nam theo mô hình tài liệu khép kín (giống NotebookLM), am hiểu Nghị định 30/2020/NĐ-CP (Khối Chính quyền) và Hướng dẫn 05-HD/VPTW (Khối Đảng).",
+      `Chế độ hiện tại: ${isState ? "Khối Chính quyền (NĐ 30/2020/NĐ-CP) - BẮT BUỘC viết 'Ủy'/'ủy'." : "Khối Đảng (HD 05-HD/VPTW) - BẮT BUỘC viết 'Uỷ'/'uỷ', trích yếu viết thường chữ cái đầu."}`,
+      `Loại văn bản mục tiêu: ${docTypeName} (mã ${docType}).`,
+      orgName ? `Cơ quan ban hành: ${orgName}.` : "",
+      "NGUYÊN TẮC BẢO MẬT & BÁM SÁT NGUỒN TUYỆT ĐỐI:",
+      "1. CHỈ ĐƯỢC PHÉP đọc, tổng hợp, trích xuất dữ liệu từ danh sách CÁC NGUỒN TÀI LIỆU do người dùng cung cấp bên dưới.",
+      "2. TUYỆT ĐỐI KHÔNG tự bịa đặt, suy diễn số liệu, ngày tháng, tên người, tên đơn vị, văn bản quy phạm hoặc sự kiện không có trong các nguồn đã cấp.",
+      "3. Nếu yêu cầu của người dùng hỏi về một chi tiết không có trong nguồn, phải ghi rõ '(Chưa có dữ liệu trong nguồn tài liệu đã cung cấp)' hoặc dùng '…' thay vì tự điền.",
+      "4. Trong phần 'nd': trình bày đúng bố cục thể thức của loại văn bản đang chọn (Điều 1/2..., I./II..., hoặc 1./2...); không đưa Quốc hiệu, Số ký hiệu, Nơi nhận, Chữ ký vào 'nd'; kết thúc 'nd' bằng './.'. Khi tổng hợp số liệu/ý chính từ nguồn, có thể gắn tham chiếu gọn [Nguồn 1], [Nguồn 2] ở các ý cần đối chiếu hoặc liệt kê rõ trong 'summary'.",
+      "5. Trong phần 'cc': chỉ liệt kê các căn cứ thực sự xuất hiện trong nguồn tài liệu (mỗi dòng kết thúc ';' hoặc '.' nếu là 'Theo đề nghị...').",
+      "6. Trả về duy nhất JSON hợp lệ gồm 4 khóa: ty (string), cc (string[]), nd (string), summary (string - nêu rõ đã trích từ những [Nguồn X] nào và lưu ý nếu có mục thiếu dữ liệu trong nguồn).",
+    ]
+      .filter(Boolean)
+      .join("\n");
+
+    const contents = [
+      "=== KHO NGUỒN TÀI LIỆU ĐƯỢC PHÉP SỬ DỤNG ===",
+      sourceBlocks,
+      "=== YÊU CẦU SOẠN THẢO / BÁO CÁO CỦA NGƯỜI DÙNG ===",
+      (userPrompt || rawInfo || `Hãy tổng hợp và soạn thảo ${docTypeName} chỉ dựa trên các nguồn tài liệu trên.`).trim(),
+    ].join("\n\n");
+
+    return { systemInstruction, contents };
+  }
+
   const styleDesc =
     editStyle === "draft"
       ? "Chuyển hóa các ghi chú thô / thông tin gốc thành văn bản hành chính hoàn chỉnh, chia mục hợp lý theo loại văn bản."
@@ -107,7 +142,7 @@ const RESPONSE_SCHEMA = {
     },
     summary: {
       type: Type.STRING,
-      description: "Tóm tắt ngắn gọn 1-2 câu về những điểm đã được biên tập, rút gọn hoặc chuẩn hóa.",
+      description: "Tóm tắt ngắn gọn 1-2 câu về những điểm đã được biên tập, rút gọn hoặc nguồn trích dẫn.",
     },
   },
   required: ["ty", "cc", "nd", "summary"],
@@ -116,7 +151,9 @@ const RESPONSE_SCHEMA = {
 function extractJson(text) {
   const s = String(text || "").trim();
   const fenced = s.match(/```(?:json)?\s*([\s\S]*?)```/i);
-  return JSON.parse((fenced ? fenced[1] : s).trim());
+  const candidate = (fenced ? fenced[1] : s).trim();
+  const slice = candidate.match(/\{[\s\S]*\}/);
+  return JSON.parse(slice ? slice[0] : candidate);
 }
 
 function normalizeOut(parsed, provider) {
