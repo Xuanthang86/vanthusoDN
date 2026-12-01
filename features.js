@@ -1133,7 +1133,7 @@
     4: '4/5 – Tốt, dễ sử dụng',
     5: '5/5 – Rất hài lòng, chuẩn và hữu ích!'
   };
-  const SUGGESTIONS_POS = [
+  const DEFAULT_SUGGESTIONS_POS = [
     'Giao diện rõ ràng, dễ thao tác',
     'Đúng thể thức NĐ 30/2020 & HD 05-HD/VPTW',
     'Xuất file Word (.docx) nhanh, đúng chuẩn',
@@ -1142,7 +1142,7 @@
     'Cấu hình đơn vị & danh bạ lãnh đạo rất tiện',
     'Tối ưu hóa file tải lên rất hữu ích'
   ];
-  const SUGGESTIONS_IMP = [
+  const DEFAULT_SUGGESTIONS_IMP = [
     'Cần thêm mẫu văn bản chuyên ngành',
     'Cần tối ưu thêm căn lề khi xuất Word',
     'Cấu hình đơn vị cần trực quan hơn',
@@ -1150,6 +1150,19 @@
     'Rà soát cần bắt thêm lỗi chính tả',
     'Muốn đồng bộ dữ liệu giữa nhiều máy'
   ];
+  let SUGGESTIONS_POS = [...DEFAULT_SUGGESTIONS_POS];
+  let SUGGESTIONS_IMP = [...DEFAULT_SUGGESTIONS_IMP];
+  window.VTS_REVIEW_DEFAULTS = { pos: [...DEFAULT_SUGGESTIONS_POS], imp: [...DEFAULT_SUGGESTIONS_IMP] };
+  window._vtsApplyReviewTags = function (tags) {
+    if (tags && typeof tags === 'object') {
+      SUGGESTIONS_POS = Array.isArray(tags.pos) && tags.pos.length ? tags.pos : [...DEFAULT_SUGGESTIONS_POS];
+      SUGGESTIONS_IMP = Array.isArray(tags.imp) && tags.imp.length ? tags.imp : [...DEFAULT_SUGGESTIONS_IMP];
+    } else {
+      SUGGESTIONS_POS = [...DEFAULT_SUGGESTIONS_POS];
+      SUGGESTIONS_IMP = [...DEFAULT_SUGGESTIONS_IMP];
+    }
+    if (typeof renderDgTab === 'function') renderDgTab();
+  };
 
   const VS_KEY = 'vts-visits-v1';
   let visitCount = Number(ls.g(VS_KEY, 0)) || 0;
@@ -2311,10 +2324,69 @@
     openTab: renderOptTab
   };
 
+  function syncManualUpdateBadge(cfg) {
+    try {
+      const m = cfg && cfg.manual;
+      const serverVer = Number(m && m.version) || 1;
+      let appliedVer = 1;
+      try {
+        const v = Number(localStorage.getItem('vts-manual-applied-ver') || 1);
+        if (Number.isFinite(v) && v >= 1) appliedVer = v;
+      } catch (_) {}
+      const hasUpdate = serverVer > appliedVer && (Boolean(m && m.data) || serverVer > 1);
+      const manLink = document.getElementById('vts-app-manual');
+      const menuBtn = document.getElementById('vts-app-menu-btn');
+      if (manLink) {
+        manLink.textContent = hasUpdate
+          ? ('📖 Tài liệu hướng dẫn sử dụng · 🔄 Bản mới v' + serverVer)
+          : '📖 Tài liệu hướng dẫn sử dụng';
+        manLink.style.color = hasUpdate ? '#b45309' : '';
+        manLink.style.fontWeight = hasUpdate ? '700' : '';
+      }
+      if (menuBtn) {
+        if (hasUpdate) {
+          menuBtn.innerHTML = '⚙ Tiện ích &amp; App <span style="background:#f59e0b;color:#0f172a;padding:1px 6px;border-radius:6px;font-size:10.5px;font-weight:800">Mới</span> ▾';
+        } else {
+          menuBtn.textContent = '⚙ Tiện ích & App ▾';
+        }
+      }
+    } catch (_) {}
+  }
+
+  let _lastSiteSync = 0;
+  async function syncSiteConfig() {
+    _lastSiteSync = Date.now();
+    try {
+      const r = await fetch('/api/site-config', { cache: 'no-store', headers: { Accept: 'application/json' } });
+      const ct = r.headers.get('content-type') || '';
+      if (!r.ok || !ct.includes('application/json')) return;
+      const cfg = await r.json();
+      if (!cfg || typeof cfg !== 'object') return;
+      window.__VTS_SITE_CONFIG = cfg;
+      syncManualUpdateBadge(cfg);
+      if (cfg.reviewTags && typeof window._vtsApplyReviewTags === 'function') {
+        window._vtsApplyReviewTags(cfg.reviewTags);
+      }
+      if (Array.isArray(cfg.kbRules) && cfg.kbRules.length && typeof window._vtsApplyKbRules === 'function') {
+        window._vtsApplyKbRules(cfg.kbRules);
+      }
+      if (cfg.docTemplates && typeof window._vtsApplyDocTemplates === 'function') {
+        window._vtsApplyDocTemplates(cfg.docTemplates);
+      }
+    } catch (_) {}
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && Date.now() - _lastSiteSync > 15000) {
+      syncSiteConfig();
+    }
+  });
+
   refreshEditorProfileSelect();
   renderOptTab();
   renderDgTab();
   render();
   syncServerReviews();
   syncVisits();
+  syncSiteConfig();
 })();

@@ -862,7 +862,7 @@ function seg(target,get,set,fn){const d=document.createElement('div');d.classNam
  d._mark=mark;
  d.onclick=e=>{const b=e.target.closest('button');if(!b)return;set(b.dataset.f);mark();fn()};mark();target.before(d);return d}
 
-const KB_RICH=[
+const KB_RICH_DEFAULT=[
  {id:'kho-giay',ico:'📏',group:'cq',kind:'rule',title:'Khổ giấy, lề và phông chữ',short:'Chọn khổ giấy, đặt lề và dùng phông chữ đúng trước khi soạn thảo.',law:'Nghị định 30/2020/NĐ-CP',date:'05/03/2020',sections:[
   {num:'01',title:'Thiết lập trang',rows:[['Khổ giấy','A4 · 210 × 297 mm'],['Hướng giấy','Theo chiều dài khổ A4'],['Lề trên / dưới','20–25 mm'],['Lề trái','30–35 mm'],['Lề phải','15–20 mm']],ref:'Phụ lục I · Phần I · Mục I.1–3'},
   {num:'02',title:'Chữ và số trang',rows:[['Phông / mã','Times New Roman · Unicode TCVN 6909:2001'],['Màu chữ','Đen'],['Cỡ / kiểu chữ','13–14 pt (nội dung) · Theo từng thành phần thể thức'],['Số trang','Từ 1 · chữ số Ả Rập · 13–14 pt · chữ đứng'],['Vị trí số trang','Giữa phần lề trên; không hiện số trang thứ nhất']],ref:'Phụ lục I · Phần I · Mục I.4–7'}
@@ -936,6 +936,8 @@ const KB_RICH=[
   {num:'01',title:'Căn cứ khối Đảng',rows:[['Quy định 399-QĐ/TW','Ban hành ngày 09/01/2026 về thể loại, thẩm quyền ban hành văn bản của Đảng'],['HD 05-HD/VPTW','Ban hành ngày 27/05/2026 hướng dẫn thể thức & kỹ thuật trình bày (thay HD 36-HD/VPTW)'],['HD 09-HD/VPTW','Ban hành ngày 03/06/2026 về xử lý văn bản điện tử và chữ ký số']],ref:'Áp dụng từ TW đến chi bộ'}
  ]}
 ];
+let KB_RICH=[...KB_RICH_DEFAULT];
+window.VTS_KB_DEFAULT=KB_RICH_DEFAULT;
 
 function renderKbRich(){
  const traCard=q('#tra .card');if(!traCard)return;
@@ -1048,6 +1050,7 @@ function renderKbRich(){
  }
 }
 kb=renderKbRich;
+window._vtsApplyKbRules=function(rules){KB_RICH=(Array.isArray(rules)&&rules.length)?rules:[...KB_RICH_DEFAULT];kb()};
 
 const HS_STATUS_META={
  draft:{lbl:'Bản nháp',bg:'rgba(148,163,184,.18)',fg:'var(--mu)',bd:'rgba(148,163,184,.45)'},

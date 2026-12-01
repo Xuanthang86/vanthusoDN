@@ -8,6 +8,7 @@ const requiredPwaFiles = [
   'cai-dat.html',
   'huong-dan.html',
   'privacy.html',
+  'quan-tri.html',
   'manifest.webmanifest',
   'sw.js',
   'patch.js',
@@ -36,6 +37,7 @@ const manualDataHash = sha(fs.readFileSync('manual-data.js'));
 const manualHtmlHash = sha(fs.readFileSync('huong-dan.html'));
 const installHash = sha(fs.readFileSync('cai-dat.html'));
 const privacyHash = sha(fs.readFileSync('privacy.html'));
+const quanTriHash = sha(fs.readFileSync('quan-tri.html'));
 const manifestHash = sha(fs.readFileSync('manifest.webmanifest'));
 
 let html = fs.readFileSync('index.html', 'utf8');
@@ -46,7 +48,7 @@ html = html
 
 const htmlForHash = html.replace(/<meta name="app-version" content="[^"]*">/, '<meta name="app-version" content="">');
 const appVersion = sha(
-  [htmlForHash, patchHash, featuresHash, toolsHash, manualDataHash, manualHtmlHash, installHash, privacyHash, manifestHash].join(':')
+  [htmlForHash, patchHash, featuresHash, toolsHash, manualDataHash, manualHtmlHash, installHash, privacyHash, quanTriHash, manifestHash].join(':')
 );
 
 html = html.replace(

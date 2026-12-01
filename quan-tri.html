@@ -1,0 +1,2713 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#1e3a8a" />
+  <title>Cổng Quản trị Hệ thống - Văn thư số thành phố Đà Nẵng</title>
+  <link rel="icon" type="image/png" href="/icons/logo-danang.png" />
+  <script src="/manual-data.js"></script>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --cd: #ffffff;
+      --tx: #0f172a;
+      --mu: #475569;
+      --bd: #cbd5e1;
+      --pr: #1e3a8a;
+      --pr-2: #1d4ed8;
+      --pr-soft: rgba(30, 58, 138, 0.08);
+      --ok: #15803d;
+      --ok-bg: #ecfdf5;
+      --wa: #b45309;
+      --wa-bg: #fffbeb;
+      --er: #b91c1c;
+      --er-bg: #fef2f2;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0f1520;
+        --cd: #18212f;
+        --tx: #e2e8f0;
+        --mu: #94a3b8;
+        --bd: #2b3648;
+        --pr: #3b82f6;
+        --pr-2: #2563eb;
+        --pr-soft: rgba(59, 130, 246, 0.16);
+        --ok: #4ade80;
+        --ok-bg: rgba(21, 128, 61, 0.16);
+        --wa: #fbbf24;
+        --wa-bg: rgba(180, 83, 9, 0.18);
+        --er: #f87171;
+        --er-bg: rgba(185, 28, 28, 0.18);
+      }
+    }
+    :root[data-theme="dark"] {
+      --bg: #0f1520;
+      --cd: #18212f;
+      --tx: #e2e8f0;
+      --mu: #94a3b8;
+      --bd: #2b3648;
+      --pr: #3b82f6;
+      --pr-2: #2563eb;
+      --pr-soft: rgba(59, 130, 246, 0.16);
+      --ok: #4ade80;
+      --ok-bg: rgba(21, 128, 61, 0.16);
+      --wa: #fbbf24;
+      --wa-bg: rgba(180, 83, 9, 0.18);
+      --er: #f87171;
+      --er-bg: rgba(185, 28, 28, 0.18);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; max-width: 100%; overflow-x: clip; }
+    body {
+      background: var(--bg);
+      color: var(--tx);
+      font: 14px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    .adm-hdr {
+      position: sticky;
+      top: 0;
+      z-index: 80;
+      background: linear-gradient(135deg, #0b3c75 0%, #1e3a8a 100%);
+      color: #fff;
+      padding: calc(10px + env(safe-area-inset-top, 0px)) 18px 10px;
+      box-shadow: 0 4px 16px rgba(2, 18, 46, 0.22);
+    }
+    .adm-hdr-in {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .adm-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #fff;
+      text-decoration: none;
+      min-width: 0;
+    }
+    .adm-brand img {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.94);
+      padding: 2px;
+      flex: none;
+    }
+    .adm-brand-txt { min-width: 0; }
+    .adm-brand b {
+      display: block;
+      font-size: 15.5px;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .adm-brand span {
+      display: block;
+      font-size: 11.5px;
+      opacity: 0.86;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .adm-hdr-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .hbtn {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #fff;
+      padding: 7px 11px;
+      border-radius: 9px;
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: background 0.15s ease;
+    }
+    .hbtn:hover { background: rgba(255, 255, 255, 0.25); }
+
+    /* Account icon dropdown */
+    .acc-wrap { position: relative; }
+    .acc-btn {
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      color: #fff;
+      padding: 4px 10px 4px 5px;
+      border-radius: 999px;
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: background 0.15s ease;
+    }
+    .acc-btn:hover { background: rgba(255, 255, 255, 0.3); }
+    .acc-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #fff;
+      color: #1e3a8a;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 13px;
+      line-height: 1;
+      flex: none;
+    }
+    .acc-pop {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: calc(100% + 8px);
+      width: min(300px, calc(100vw - 20px));
+      background: var(--cd);
+      color: var(--tx);
+      border: 1px solid var(--bd);
+      border-radius: 14px;
+      padding: 10px;
+      box-shadow: 0 16px 36px rgba(2, 18, 46, 0.26);
+      z-index: 120;
+    }
+    .acc-pop.on { display: block; }
+    .acc-pop-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px;
+      border-radius: 10px;
+      background: var(--bg);
+      margin-bottom: 8px;
+    }
+    .acc-pop-head .acc-avatar {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      background: var(--pr);
+      color: #fff;
+      font-size: 15px;
+      line-height: 1;
+    }
+    .acc-pop-head b { display: block; font-size: 13.5px; word-break: break-word; }
+    .acc-pop-head > div span { display: block; font-size: 11.5px; color: var(--mu); }
+    .acc-item {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: var(--tx);
+      padding: 9px 10px;
+      border-radius: 9px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+    .acc-item:hover { background: var(--bg); color: var(--pr); }
+    .acc-item.danger { color: var(--er); }
+    .acc-item.danger:hover { background: var(--er-bg); color: var(--er); }
+    .acc-sep { border-top: 1px solid var(--bd); margin: 6px 0; }
+
+    /* Responsive Navigation Menu Bar */
+    .adm-menubar {
+      position: sticky;
+      top: 57px;
+      z-index: 70;
+      background: var(--cd);
+      border-bottom: 1px solid var(--bd);
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+      display: none;
+    }
+    .adm-menubar-in {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .adm-mob-bar {
+      display: none;
+      width: 100%;
+      padding: 8px 0;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .adm-mob-btn {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid var(--bd);
+      color: var(--tx);
+      padding: 9px 12px;
+      border-radius: 10px;
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .adm-mob-btn span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      flex: 1;
+      min-width: 0;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      border: 0;
+      border-bottom: 3px solid transparent;
+      background: transparent;
+      color: var(--mu);
+      padding: 12px 12px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: color 0.15s, border-color 0.15s, background 0.15s;
+    }
+    .tab-btn:hover { color: var(--pr); background: var(--pr-soft); }
+    .tab-btn.on {
+      color: var(--pr);
+      border-bottom-color: var(--pr);
+      background: var(--pr-soft);
+    }
+    .adm-menu-ai-sep {
+      width: 3px;
+      height: 28px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #2563eb 0%, #7c3aed 55%, #f59e0b 100%);
+      flex-shrink: 0;
+      margin: 0 2px;
+    }
+    .adm-ai-strip {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+      padding: 4px 10px;
+      border-radius: 10px;
+      background: var(--pr-soft);
+      border: 1px solid rgba(99, 102, 241, 0.28);
+    }
+    .adm-ai-strip label {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 800;
+      color: #4338ca;
+      white-space: nowrap;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .adm-ai-strip label { color: #a5b4fc; }
+    }
+    :root[data-theme="dark"] .adm-ai-strip label { color: #a5b4fc; }
+    .adm-ai-strip select {
+      width: auto;
+      min-width: 175px;
+      padding: 6px 10px;
+      font-size: 12.5px;
+      border-radius: 8px;
+    }
+    .pw-rules {
+      margin: 8px 0 4px;
+      padding: 9px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--bd);
+      background: var(--bg);
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 5px 10px;
+      font-size: 12px;
+    }
+    .pw-rule { color: var(--mu); display: flex; align-items: center; gap: 5px; }
+    .pw-rule.ok { color: var(--ok); font-weight: 600; }
+    .pw-rule.bad { color: var(--er); }
+    .pane-footer-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 11px;
+      border: 1px solid var(--bd);
+      background: var(--bg);
+    }
+
+    /* Main Workspace */
+    main {
+      width: 100%;
+      max-width: 1280px;
+      margin: 18px auto 40px;
+      padding: 0 16px;
+      flex: 1 0 auto;
+    }
+    .card {
+      background: var(--cd);
+      border: 1px solid var(--bd);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    }
+    .login-wrap {
+      max-width: 500px;
+      margin: 28px auto;
+    }
+    label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--mu);
+      margin: 10px 0 4px;
+    }
+    input[type="text"],
+    input[type="password"],
+    input[type="url"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--bd);
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--tx);
+      font: inherit;
+    }
+    textarea { min-height: 92px; resize: vertical; }
+    .pw-wrap { position: relative; display: flex; align-items: center; }
+    .pw-wrap input { padding-right: 42px; }
+    .pw-eye {
+      position: absolute;
+      right: 6px;
+      background: transparent;
+      border: 0;
+      color: var(--mu);
+      cursor: pointer;
+      padding: 5px 8px;
+      font-size: 15px;
+      border-radius: 6px;
+    }
+    .pw-eye:hover { background: var(--cd); color: var(--tx); }
+
+    .btn {
+      border: 1px solid var(--bd);
+      background: var(--cd);
+      color: var(--tx);
+      padding: 8px 13px;
+      border-radius: 8px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover { filter: brightness(0.97); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn.p { background: var(--pr); border-color: var(--pr); color: #fff; }
+    .btn.ok { background: #15803d; border-color: #15803d; color: #fff; }
+    .btn.ai { background: linear-gradient(135deg, #4338ca, #1d4ed8); border-color: #4338ca; color: #fff; }
+    .btn.wa { background: #d97706; border-color: #d97706; color: #fff; }
+    .btn.d { background: #b91c1c; border-color: #b91c1c; color: #fff; }
+    .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+
+    .status-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding: 9px 13px;
+      background: var(--cd);
+      border: 1px solid var(--bd);
+      border-radius: 11px;
+      font-size: 12.5px;
+      color: var(--mu);
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--pr-soft);
+      color: var(--pr);
+    }
+
+    .pane { display: none; }
+    .pane.on { display: block; }
+
+    .note {
+      padding: 10px 13px;
+      border-left: 4px solid var(--pr);
+      background: var(--bg);
+      border-radius: 8px;
+      font-size: 13px;
+      margin: 8px 0 14px;
+    }
+    .note.ok { border-left-color: var(--ok); background: var(--ok-bg); }
+    .note.wa { border-left-color: var(--wa); background: var(--wa-bg); }
+    .note.er { border-left-color: var(--er); background: var(--er-bg); }
+    .subcard {
+      border: 1px solid var(--bd);
+      border-radius: 10px;
+      padding: 13px;
+      background: var(--bg);
+      margin-bottom: 10px;
+    }
+    .subcard-hd {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .kpi-box {
+      border: 1px solid var(--bd);
+      border-radius: 10px;
+      padding: 12px;
+      background: var(--bg);
+    }
+    .kpi-box span { display: block; font-size: 12px; color: var(--mu); }
+    .kpi-box b { font-size: 20px; }
+
+    /* Modals */
+    .adm-modal-ov {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 160;
+      background: rgba(2, 12, 32, 0.56);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .adm-modal-ov.on { display: flex; }
+    .adm-modal {
+      width: min(560px, 100%);
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--cd);
+      color: var(--tx);
+      border: 1px solid var(--bd);
+      border-radius: 14px;
+      padding: 18px 20px;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.34);
+    }
+    .adm-modal.wide {
+      width: min(1140px, 100%);
+      height: min(90vh, 920px);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding: 14px 16px;
+    }
+    .adm-modal-hd {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--bd);
+      flex: none;
+    }
+    .adm-modal-hd h3 { margin: 0; font-size: 16px; }
+    .btn.icon-close {
+      min-width: 34px;
+      height: 34px;
+      padding: 0 10px;
+      justify-content: center;
+      font-size: 15px;
+      line-height: 1;
+    }
+    .adm-preview-frame {
+      flex: 1 1 auto;
+      width: 100%;
+      min-height: 0;
+      border: 1px solid var(--bd);
+      border-radius: 10px;
+      background: #fff;
+    }
+    .pw-match {
+      margin-top: 6px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .pw-match.ok { color: var(--ok); }
+    .pw-match.bad { color: var(--er); }
+    .info-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .info-table td {
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--bd);
+      vertical-align: top;
+    }
+    .info-table td:first-child { color: var(--mu); width: 42%; font-weight: 600; }
+    code.env-code {
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 12px;
+      background: var(--cd);
+      border: 1px solid var(--bd);
+      padding: 1px 5px;
+      border-radius: 5px;
+    }
+    details.cf-guide {
+      margin-top: 14px;
+      border: 1px solid var(--bd);
+      border-radius: 10px;
+      background: var(--bg);
+      padding: 9px 12px;
+      font-size: 12.5px;
+    }
+    details.cf-guide summary { cursor: pointer; font-weight: 700; color: var(--pr); }
+
+    .toast {
+      position: fixed;
+      right: 16px;
+      bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+      z-index: 220;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 15px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.25);
+      display: none;
+      max-width: min(92vw, 420px);
+    }
+
+    /* Tablet & Laptop Adjustments */
+    @media (max-width: 1040px) {
+      .adm-brand span { display: none; }
+      .hbtn-txt-lg { display: none; }
+      .adm-menubar-in {
+        flex-wrap: wrap;
+        padding: 4px 12px 6px;
+        gap: 6px;
+      }
+      .adm-menu-ai-sep {
+        width: 100%;
+        height: 2.5px;
+        background: linear-gradient(90deg, #2563eb 0%, #7c3aed 55%, #f59e0b 100%);
+        margin: 2px 0 4px;
+      }
+      .adm-ai-strip { width: 100%; justify-content: flex-end; margin-bottom: 2px; }
+    }
+
+    /* Mobile Adjustments */
+    @media (max-width: 720px) {
+      .adm-hdr { padding: calc(9px + env(safe-area-inset-top, 0px)) 12px 9px; }
+      .adm-brand b { font-size: 13.5px; white-space: normal; line-height: 1.25; }
+      .hbtn-label { display: none; }
+      .acc-btn-name { display: none; }
+      .adm-menubar { top: 54px; }
+      .adm-menubar-in { flex-direction: column; align-items: stretch; padding: 0 12px; gap: 0; }
+      .adm-mob-bar { display: flex; }
+      .tabs {
+        display: none;
+        flex-direction: column;
+        align-items: stretch;
+        padding: 4px 0 10px;
+        border-top: 1px solid var(--bd);
+      }
+      .tabs.mob-open { display: flex; }
+      .tab-btn {
+        border-bottom: 0;
+        border-left: 3px solid transparent;
+        border-radius: 8px;
+        padding: 11px 12px;
+        justify-content: flex-start;
+      }
+      .tab-btn.on { border-left-color: var(--pr); border-bottom-color: transparent; }
+      .adm-menu-ai-sep,
+      .adm-ai-strip {
+        display: none;
+      }
+      .tabs.mob-open ~ .adm-menu-ai-sep {
+        display: block;
+        width: 100%;
+        height: 2.5px;
+        margin: 0 0 8px;
+      }
+      .tabs.mob-open ~ .adm-ai-strip {
+        display: flex;
+        width: 100%;
+        margin-bottom: 10px;
+      }
+      .adm-ai-strip select { flex: 1; }
+      main { padding: 0 10px; margin: 12px auto 28px; }
+      .card { padding: 14px; }
+      .grid-2, .grid-3, .pw-rules { grid-template-columns: minmax(0, 1fr); }
+      input[type="text"], input[type="password"], input[type="url"], select, textarea { font-size: 16px; }
+    }
+  </style>
+  <script>
+    (function () {
+      try {
+        var th = localStorage.getItem('vts-theme');
+        if (th === 'dark' || th === 'light') document.documentElement.dataset.theme = th;
+      } catch (_) {}
+    })();
+  </script>
+</head>
+<body>
+  <header class="adm-hdr">
+    <div class="adm-hdr-in">
+      <a href="/" class="adm-brand">
+        <img src="/icons/logo-danang.png" alt="Logo thành phố Đà Nẵng" />
+        <div class="adm-brand-txt">
+          <b>Cổng Quản trị Hệ thống - Văn thư số thành phố Đà Nẵng</b>
+          <span>Quản lý Tài liệu hướng dẫn, Quy chuẩn, Mẫu văn bản, Gợi ý đánh giá, Chính sách &amp; Trợ lý AI</span>
+        </div>
+      </a>
+      <div class="adm-hdr-actions">
+        <a href="/" class="hbtn" title="Mở phần mềm chính">🏠 <span class="hbtn-label">Phần mềm</span></a>
+        <button type="button" class="hbtn" id="adm-open-manual" title="Xem Tài liệu hướng dẫn PDF ngay trong trang">📖 <span class="hbtn-label hbtn-txt-lg">Hướng dẫn PDF</span></button>
+        <button type="button" class="hbtn" id="adm-theme-btn" title="Chuyển chế độ Sáng / Tối">🌙</button>
+
+        <div class="acc-wrap" id="adm-account-wrap" style="display:none">
+          <button type="button" class="acc-btn" id="adm-account-btn" aria-expanded="false" aria-haspopup="true" title="Tài khoản quản trị">
+            <span class="acc-avatar" id="adm-avatar-char">A</span>
+            <span class="acc-btn-name" id="adm-hdr-username">admin</span>
+            <span>▾</span>
+          </button>
+          <div class="acc-pop" id="adm-account-pop">
+            <div class="acc-pop-head">
+              <span class="acc-avatar" id="adm-pop-avatar">A</span>
+              <div>
+                <b id="adm-pop-user">admin</b>
+                <span id="adm-pop-role">Quản trị viên hệ thống</span>
+              </div>
+            </div>
+            <button type="button" class="acc-item" id="adm-menu-info">👤 Thông tin tài khoản</button>
+            <button type="button" class="acc-item" id="adm-menu-pass">🔑 Đổi mật khẩu</button>
+            <button type="button" class="acc-item" id="adm-menu-cf">☁ Cấu hình trên Cloudflare</button>
+            <button type="button" class="acc-item" id="adm-open-privacy">🛡 Xem trang Chính sách</button>
+            <div class="acc-sep"></div>
+            <button type="button" class="acc-item danger" id="adm-logout-btn">🚪 Đăng xuất</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- THANH MENU CHỨC NĂNG CHỈNH SỬA (Laptop / Tablet / Mobile) -->
+  <nav class="adm-menubar" id="adm-menubar" aria-label="Menu chức năng quản trị">
+    <div class="adm-menubar-in">
+      <div class="adm-mob-bar">
+        <button type="button" class="adm-mob-btn" id="adm-mob-menu-btn" aria-expanded="false">
+          <span id="adm-mob-active-label">☰ 📖 Tài liệu hướng dẫn</span>
+          <span>▾</span>
+        </button>
+      </div>
+      <div class="tabs" id="adm-tabs">
+        <button type="button" class="tab-btn on" data-tab="manual">📖 Tài liệu hướng dẫn</button>
+        <button type="button" class="tab-btn" data-tab="reviews-ai">📊 Tổng hợp góp ý (AI)</button>
+        <button type="button" class="tab-btn" data-tab="review-tags">💬 Gợi ý Đánh giá</button>
+        <button type="button" class="tab-btn" data-tab="kb">⚖ Quy chuẩn văn bản</button>
+        <button type="button" class="tab-btn" data-tab="templates">📝 Mẫu soạn thảo</button>
+        <button type="button" class="tab-btn" data-tab="privacy">🛡 Chính sách riêng tư</button>
+        <button type="button" class="tab-btn" data-tab="feedback">🔗 Link &amp; QR Góp ý</button>
+      </div>
+      <div class="adm-menu-ai-sep" aria-hidden="true"></div>
+      <div class="adm-ai-strip">
+        <label for="adm-ai-provider">✨ AI:</label>
+        <select id="adm-ai-provider">
+          <option value="auto">Tự động (ưu tiên Gemini)</option>
+          <option value="gemini">Google Gemini (Máy chủ)</option>
+          <option value="openai">ChatGPT / OpenAI</option>
+          <option value="claude">Claude / Anthropic</option>
+          <option value="groq">Groq (Llama 3.3)</option>
+          <option value="free_auto">AI Miễn phí dự phòng</option>
+        </select>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <!-- ĐĂNG NHẬP QUẢN TRỊ -->
+    <section id="adm-login-view" class="login-wrap">
+      <div class="card">
+        <h2 style="margin:0 0 6px;font-size:19px">🔐 Đăng nhập tài khoản Quản trị</h2>
+        <p id="adm-login-hint" style="margin:0 0 10px;font-size:13px;color:var(--mu)">
+          Đang kiểm tra trạng thái tài khoản quản trị trên máy chủ...
+        </p>
+        <div id="adm-auth-mode-banner" class="note" style="display:none"></div>
+        <form id="adm-login-form">
+          <label for="adm-user">Tên tài khoản quản trị</label>
+          <input type="text" id="adm-user" autocomplete="username" value="admin" required />
+
+          <label for="adm-pass">Mật khẩu / Mã quản trị</label>
+          <div class="pw-wrap">
+            <input type="password" id="adm-pass" autocomplete="current-password" placeholder="Nhập mật khẩu quản trị..." required />
+            <button type="button" class="pw-eye" data-eye="adm-pass" title="Hiện / Ẩn mật khẩu">👁</button>
+          </div>
+          <div id="adm-pw-rules" class="pw-rules" style="display:none"></div>
+
+          <div id="adm-pass-confirm-wrap" style="display:none">
+            <label for="adm-pass-confirm">Xác nhận lại mật khẩu (lần đầu thiết lập)</label>
+            <div class="pw-wrap">
+              <input type="password" id="adm-pass-confirm" autocomplete="new-password" placeholder="Nhập lại đúng mật khẩu vừa tạo..." />
+              <button type="button" class="pw-eye" data-eye="adm-pass-confirm" title="Hiện / Ẩn mật khẩu">👁</button>
+            </div>
+            <div id="adm-pass-match" class="pw-match" style="display:none"></div>
+          </div>
+
+          <div class="bar">
+            <button type="submit" class="btn p" id="adm-login-submit" style="width:100%;justify-content:center">Đăng nhập Quản trị</button>
+          </div>
+        </form>
+        <div id="adm-login-msg" class="note er" style="display:none;margin-top:12px"></div>
+
+        <details class="cf-guide" id="adm-cf-details">
+          <summary>☁ Hướng dẫn cấu hình tài khoản Admin qua Cloudflare Pages</summary>
+          <div style="margin-top:8px;line-height:1.55;color:var(--tx)">
+            Trong <b>Cloudflare Dashboard → Workers &amp; Pages → dự án vanthusoDN → Settings</b>:
+            <ol style="margin:6px 0 6px 18px;padding:0">
+              <li><b>Environment variables (Production &amp; Preview):</b>
+                <br>• <code class="env-code">ADMIN_USERNAME</code> = Tên tài khoản (VD: <code class="env-code">adminvanthuso</code>)
+                <br>• <code class="env-code">ADMIN_PASSCODE</code> = Mật khẩu quản trị (nên bật Encrypt / Secret; tối thiểu 8 ký tự, gồm chữ hoa, chữ thường, số và ký tự đặc biệt)
+                <br>• <code class="env-code">ADMIN_TOKEN_SECRET</code> = Chuỗi khóa ký ngẫu nhiên dài để đồng bộ phiên đăng nhập
+                <br>• <code class="env-code">GEMINI_API_KEY</code> = Khóa API Gemini cho Trợ lý AI quản trị (tùy chọn)
+              </li>
+              <li style="margin-top:4px"><b>Functions → KV namespace bindings:</b>
+                <br>• Thêm binding tên <code class="env-code">REVIEWS_KV</code> trỏ tới KV Namespace của dự án để lưu bền vững Tài liệu hướng dẫn, Quy chuẩn, Mẫu văn bản, Chính sách &amp; QR góp ý.
+              </li>
+              <li style="margin-top:4px">Sau khi lưu biến môi trường trên Cloudflare, hãy bấm <b>Retry deployment / Redeploy</b> để Cloudflare áp dụng cấu hình mới.</li>
+            </ol>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- BẢNG ĐIỀU KHIỂN QUẢN TRỊ -->
+    <section id="adm-app-view" style="display:none">
+      <div class="status-strip">
+        <span id="adm-ver-summary">Đang đồng bộ cấu hình hệ thống...</span>
+        <span class="status-pill" id="adm-auth-pill">🔐 Đã xác thực</span>
+      </div>
+
+      <!-- TAB 1: TÀI LIỆU HƯỚNG DẪN SỬ DỤNG -->
+      <div class="pane on card" id="pane-manual">
+        <h3 style="margin:0 0 6px">Quản lý &amp; Phát hành Tài liệu Hướng dẫn sử dụng (PDF chỉ đọc cho người dùng)</h3>
+        <div class="note">
+          Người dùng truy cập <b>/huong-dan.html</b> chỉ được phép xem và tải file PDF, không thể tự chỉnh sửa. Bấm <b>💾 Lưu chỉnh sửa</b> để lưu bản đang sửa trên máy chủ (chưa thông báo bản mới), hoặc bấm <b>🚀 Đẩy bản mới để cập nhật website/app</b> để phát hành chính thức và hiển thị nút <b>"🔄 Cập nhật bản hướng dẫn"</b> cho người dùng.
+        </div>
+        <div class="grid-2">
+          <div><label>Cơ quan chủ quản (Header dòng 1)</label><input type="text" id="man-org-top" /></div>
+          <div><label>Đơn vị (Header dòng 2)</label><input type="text" id="man-org-name" /></div>
+          <div><label>Footer trái</label><input type="text" id="man-footer-left" /></div>
+          <div class="grid-2">
+            <div><label>Số hiệu phiên bản hiển thị</label><input type="text" id="man-version" /></div>
+            <div><label>Tháng/năm cập nhật</label><input type="text" id="man-updated" /></div>
+          </div>
+        </div>
+        <label>Ghi chú thay đổi khi phát hành bản mới (Changelog)</label>
+        <input type="text" id="man-changelog" placeholder="VD: Bổ sung hướng dẫn quy trình mới tháng 12/2026" />
+
+        <div class="subcard" style="margin-top:12px">
+          <b>✨ Trợ lý AI soạn / cập nhật nội dung trang hướng dẫn</b>
+          <label>Mô tả phần hướng dẫn mới cần viết hoặc chỉnh sửa</label>
+          <textarea id="man-ai-prompt" style="min-height:68px" placeholder="VD: Viết thêm một trang hướng dẫn về quy trình ký số ban hành văn bản điện tử theo quy định mới..."></textarea>
+          <div class="bar">
+            <button type="button" class="btn ai" id="man-ai-gen">✨ AI tạo trang hướng dẫn mới</button>
+          </div>
+        </div>
+
+        <div class="bar" style="justify-content:space-between;margin:14px 0 8px">
+          <b>Danh sách các trang tài liệu hướng dẫn (<span id="man-page-count">0</span> trang A4)</b>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="btn" id="man-add-page">+ Thêm trang mới</button>
+            <button type="button" class="btn wa" id="man-reset-default">↺ Khôi phục bản chuẩn mặc định</button>
+            <button type="button" class="btn p" id="man-save-draft">💾 Lưu chỉnh sửa</button>
+            <button type="button" class="btn ok" id="man-publish">🚀 Đẩy bản mới để cập nhật website/app</button>
+          </div>
+        </div>
+        <div id="man-pages-wrap"></div>
+        <div class="pane-footer-bar">
+          <span style="font-size:12.5px;color:var(--mu)">Sau khi chỉnh sửa các trang, bấm <b>Lưu chỉnh sửa</b> hoặc <b>Đẩy bản mới</b> để website &amp; app người dùng tiến hành cập nhật.</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="btn" id="man-add-page-btm">+ Thêm trang mới</button>
+            <button type="button" class="btn wa" id="man-reset-default-btm">↺ Khôi phục chuẩn</button>
+            <button type="button" class="btn p" id="man-save-draft-btm">💾 Lưu chỉnh sửa</button>
+            <button type="button" class="btn ok" id="man-publish-btm">🚀 Đẩy bản mới để cập nhật website/app</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: TỔNG HỢP GÓP Ý BẰNG AI -->
+      <div class="pane card" id="pane-reviews-ai">
+        <h3 style="margin:0 0 6px">Tổng hợp đánh giá &amp; Góp ý hoàn thiện website bằng AI</h3>
+        <p style="margin:0 0 12px;color:var(--mu)">Tự động đọc toàn bộ lượt đánh giá trong hệ thống, kết hợp góp ý từ biểu mẫu ngoài (nếu dán thêm) để AI tổng hợp lỗi cần sửa và đề xuất nâng cấp ưu tiên.</p>
+        <div class="grid-3" id="rev-kpis"></div>
+        <label>Góp ý bổ sung từ Google Forms / Microsoft Forms / Email (tùy chọn)</label>
+        <textarea id="rev-ext-input" placeholder="Dán thêm phản hồi từ cán bộ, văn thư nếu cần AI phân tích chung..."></textarea>
+        <label>Trọng tâm phân tích của quản trị viên</label>
+        <input type="text" id="rev-ai-goal" value="Tổng hợp các lỗi người dùng hay gặp, điểm chưa thuận tiện và đề xuất lộ trình nâng cấp website Văn thư số Đà Nẵng." />
+        <div class="bar">
+          <button type="button" class="btn" id="rev-reload">↻ Tải lại đánh giá từ máy chủ</button>
+          <button type="button" class="btn ai" id="rev-ai-run">✨ AI tổng hợp đề xuất hoàn thiện website</button>
+        </div>
+        <div id="rev-ai-output" style="margin-top:14px"></div>
+        <div style="margin-top:16px">
+          <b>Danh sách đánh giá gần đây trên hệ thống</b>
+          <div id="rev-raw-list" style="margin-top:8px"></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: THAY ĐỔI GỢI Ý NHẬN XÉT -->
+      <div class="pane card" id="pane-review-tags">
+        <h3 style="margin:0 0 6px">Quản lý Gợi ý nhận xét trong mục Đánh giá trải nghiệm người dùng</h3>
+        <div class="subcard">
+          <b>✨ Dùng AI đề xuất bộ gợi ý nhận xét mới phù hợp thực tế</b>
+          <label>Yêu cầu điều chỉnh gợi ý</label>
+          <input type="text" id="tag-ai-goal" value="Cập nhật các gợi ý nhận xét ngắn gọn, sát với nghiệp vụ soạn thảo, rà soát, công cụ PDF và cài đặt Microsoft Store." />
+          <div class="bar">
+            <button type="button" class="btn ai" id="tag-ai-gen">✨ AI đề xuất gợi ý nhận xét mới</button>
+          </div>
+          <div id="tag-ai-note" class="note ok" style="display:none;margin-top:10px"></div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label>Nhận xét tích cực (mỗi dòng 1 gợi ý)</label>
+            <textarea id="tag-pos-list" style="min-height:190px"></textarea>
+          </div>
+          <div>
+            <label>Nhận xét góp ý cải thiện (mỗi dòng 1 gợi ý)</label>
+            <textarea id="tag-imp-list" style="min-height:190px"></textarea>
+          </div>
+        </div>
+        <div class="bar">
+          <button type="button" class="btn ok" id="tag-save">💾 Lưu &amp; Áp dụng lên trang Đánh giá</button>
+          <button type="button" class="btn wa" id="tag-reset">↺ Khôi phục gợi ý mặc định</button>
+        </div>
+      </div>
+
+      <!-- TAB 4: QUY CHUẨN VĂN BẢN -->
+      <div class="pane card" id="pane-kb">
+        <h3 style="margin:0 0 6px">Cập nhật Quy chuẩn văn bản (hiển thị tại tab Quy chuẩn văn bản)</h3>
+        <div class="subcard">
+          <b>✨ AI hỗ trợ soạn thẻ Quy chuẩn văn bản khi có quy định mới</b>
+          <div class="grid-2">
+            <div>
+              <label>Khối áp dụng</label>
+              <select id="kb-ai-group">
+                <option value="cq">Văn bản hành chính (NĐ 30/2020)</option>
+                <option value="dang">Văn bản của Đảng (HD 05-HD/VPTW)</option>
+                <option value="both">Dùng chung cả hai khối</option>
+              </select>
+            </div>
+            <div>
+              <label>Phân loại thẻ</label>
+              <select id="kb-ai-kind">
+                <option value="rule">Quy tắc trình bày</option>
+                <option value="ref">Văn bản căn cứ pháp lý</option>
+              </select>
+            </div>
+          </div>
+          <label>Nội dung quy định mới / yêu cầu tạo thẻ quy chuẩn</label>
+          <textarea id="kb-ai-prompt" style="min-height:66px" placeholder="Dán trích yếu hoặc điểm mới của quy định cần cập nhật vào bảng Quy chuẩn..."></textarea>
+          <div class="bar">
+            <button type="button" class="btn ai" id="kb-ai-gen">✨ AI soạn thẻ quy chuẩn mới</button>
+          </div>
+        </div>
+
+        <div class="bar" style="justify-content:space-between;margin:12px 0">
+          <b>Danh sách thẻ Quy chuẩn văn bản (<span id="kb-count-lbl">0</span> thẻ)</b>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="btn" id="kb-add">+ Thêm thẻ quy chuẩn</button>
+            <button type="button" class="btn wa" id="kb-reset">↺ Khôi phục bộ chuẩn mặc định</button>
+            <button type="button" class="btn ok" id="kb-save">💾 Lưu &amp; Phát hành Quy chuẩn</button>
+          </div>
+        </div>
+        <div id="kb-list-wrap"></div>
+        <div class="pane-footer-bar">
+          <span style="font-size:12.5px;color:var(--mu)">Sau khi chỉnh sửa hoặc thêm thẻ quy chuẩn, bấm <b>Lưu &amp; Phát hành Quy chuẩn</b> để cập nhật ngay lên tab Quy chuẩn văn bản.</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="btn" id="kb-add-btm">+ Thêm thẻ quy chuẩn</button>
+            <button type="button" class="btn wa" id="kb-reset-btm">↺ Khôi phục bộ chuẩn mặc định</button>
+            <button type="button" class="btn ok" id="kb-save-btm">💾 Lưu &amp; Phát hành Quy chuẩn</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 5: THÔNG TIN VĂN BẢN TRONG SOẠN THẢO -->
+      <div class="pane card" id="pane-templates">
+        <h3 style="margin:0 0 6px">Cập nhật Thông tin &amp; Mẫu từng loại văn bản trong Soạn thảo</h3>
+        <p style="margin:0 0 12px;color:var(--mu)">Cho phép cập nhật Trích yếu gợi ý, Căn cứ mặc định, Khung nội dung mẫu, Nơi nhận gợi ý và Ghi chú quy định mới hiển thị ngay khi người dùng chọn loại văn bản đó.</p>
+        <div class="grid-2">
+          <div>
+            <label>Chọn Khối văn bản</label>
+            <select id="tpl-mode">
+              <option value="nn">Khối Chính quyền (NĐ 30/2020/NĐ-CP)</option>
+              <option value="dang">Khối Đảng (HD 05-HD/VPTW)</option>
+            </select>
+          </div>
+          <div>
+            <label>Chọn Loại văn bản cần cập nhật</label>
+            <select id="tpl-type"></select>
+          </div>
+        </div>
+
+        <div class="subcard" style="margin-top:10px">
+          <b>✨ AI cập nhật mẫu &amp; ghi chú theo quy định mới</b>
+          <label>Mô tả quy định mới hoặc thay đổi thể thức cho loại văn bản đang chọn</label>
+          <textarea id="tpl-ai-prompt" style="min-height:66px" placeholder="VD: Cập nhật căn cứ Luật mới năm 2026 và bố cục nội dung cho loại văn bản này..."></textarea>
+          <div class="bar">
+            <button type="button" class="btn ai" id="tpl-ai-gen">✨ AI soạn mẫu theo quy định mới</button>
+          </div>
+        </div>
+
+        <label>Ghi chú quy định mới (hiện hộp thông báo ngay dưới mục Loại văn bản ở tab Soạn thảo)</label>
+        <input type="text" id="tpl-guide-note" placeholder="VD: Áp dụng căn cứ mới theo quy định hiện hành kể từ 01/2026 (để trống nếu không cần hiện)" />
+        <label>Trích yếu gợi ý (khi bấm Dùng mẫu)</label>
+        <input type="text" id="tpl-ty" placeholder="VD: Về việc …" />
+        <label>Căn cứ ban hành mặc định (mỗi dòng 1 căn cứ)</label>
+        <textarea id="tpl-cc" style="min-height:80px" placeholder="Căn cứ …;&#10;Theo đề nghị của …."></textarea>
+        <label>Khung nội dung văn bản mẫu</label>
+        <textarea id="tpl-nd" style="min-height:170px"></textarea>
+        <label>Nơi nhận gợi ý mặc định (để trống để giữ mặc định theo cấu hình đơn vị)</label>
+        <textarea id="tpl-nn" style="min-height:68px"></textarea>
+        <div class="bar">
+          <button type="button" class="btn ok" id="tpl-save-one">💾 Lưu &amp; Áp dụng cho loại văn bản này</button>
+          <button type="button" class="btn wa" id="tpl-clear-one">↺ Xóa tùy biến riêng của loại này</button>
+        </div>
+      </div>
+
+      <!-- TAB 6: CHÍNH SÁCH QUYỀN RIÊNG TƯ -->
+      <div class="pane card" id="pane-privacy">
+        <h3 style="margin:0 0 6px">Chỉnh sửa / Cập nhật Chính sách quyền riêng tư (với hỗ trợ AI)</h3>
+        <div class="subcard">
+          <b>✨ AI hỗ trợ rà soát &amp; cập nhật Chính sách quyền riêng tư</b>
+          <label>Yêu cầu chỉnh sửa / bổ sung điều khoản</label>
+          <textarea id="pp-ai-prompt" style="min-height:68px" placeholder="VD: Bổ sung nội dung về lưu trữ phiên quản trị, cam kết không thu thập nội dung soạn thảo và chuẩn hóa đáp ứng Microsoft Store..."></textarea>
+          <div class="bar">
+            <button type="button" class="btn ai" id="pp-ai-gen">✨ AI soạn thảo cập nhật Chính sách</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div><label>Dòng huy hiệu đầu trang</label><input type="text" id="pp-badge" /></div>
+          <div><label>Ngày cập nhật hiển thị</label><input type="text" id="pp-date" placeholder="dd/mm/yyyy" /></div>
+        </div>
+        <label>Tóm tắt ngắn gọn</label>
+        <textarea id="pp-summary" style="min-height:74px"></textarea>
+        <div class="bar" style="justify-content:space-between;margin:10px 0 6px">
+          <b>Các mục nội dung Chính sách</b>
+          <button type="button" class="btn" id="pp-add-sec">+ Thêm mục mới</button>
+        </div>
+        <div id="pp-sections-wrap"></div>
+        <label>Lưu ý liên hệ cuối bài</label>
+        <textarea id="pp-contact" style="min-height:60px"></textarea>
+        <div class="bar">
+          <button type="button" class="btn ok" id="pp-save">💾 Phát hành lên trang Chính sách quyền riêng tư</button>
+          <button type="button" class="btn wa" id="pp-reset">↺ Khôi phục bản chuẩn gốc</button>
+        </div>
+      </div>
+
+      <!-- TAB 7: CẤU HÌNH LINK & QR GÓP Ý -->
+      <div class="pane card" id="pane-feedback">
+        <h3 style="margin:0 0 6px">Cấu hình Link biểu mẫu &amp; Mã QR Góp ý (đồng bộ với Cài đặt)</h3>
+        <label>Tiêu đề khu vực góp ý</label>
+        <input type="text" id="fb-title" maxlength="140" />
+        <label>Đường dẫn biểu mẫu góp ý (https://forms.gle/... hoặc Microsoft Forms)</label>
+        <input type="url" id="fb-url" maxlength="500" placeholder="https://..." />
+        <label>Đường dẫn ảnh QR tùy chọn (để trống sẽ tự sinh mã QR từ đường dẫn trên)</label>
+        <input type="text" id="fb-qr" placeholder="/icons/qr-gop-y.png hoặc https://..." />
+        <div class="bar" style="margin-top:6px">
+          <input type="file" id="fb-qr-file" accept="image/png,image/jpeg,image/webp" style="display:none" />
+          <button type="button" class="btn" id="fb-pick-qr">🖼 Tải ảnh QR từ máy</button>
+          <button type="button" class="btn" id="fb-clear-qr">↺ Xóa ảnh QR riêng</button>
+        </div>
+        <label>Ghi chú hướng dẫn ngắn</label>
+        <textarea id="fb-note" maxlength="300"></textarea>
+        <div class="bar">
+          <button type="button" class="btn ok" id="fb-save">💾 Lưu cấu hình Link &amp; QR Góp ý</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL: THÔNG TIN TÀI KHOẢN -->
+  <div class="adm-modal-ov" id="adm-info-modal" aria-hidden="true">
+    <div class="adm-modal">
+      <div class="adm-modal-hd">
+        <h3>👤 Thông tin tài khoản Quản trị</h3>
+        <button type="button" class="btn icon-close" data-close-modal="adm-info-modal" title="Đóng" aria-label="Đóng">✕</button>
+      </div>
+      <table class="info-table" id="adm-info-table"></table>
+      <div class="bar" style="justify-content:flex-end">
+        <button type="button" class="btn" id="info-open-cf">☁ Xem cấu hình Cloudflare</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ĐỔI MẬT KHẨU -->
+  <div class="adm-modal-ov" id="adm-pass-modal" aria-hidden="true">
+    <div class="adm-modal">
+      <div class="adm-modal-hd">
+        <h3>🔑 Đổi thông tin / Mật khẩu Quản trị</h3>
+        <button type="button" class="btn icon-close" data-close-modal="adm-pass-modal" title="Đóng" aria-label="Đóng">✕</button>
+      </div>
+      <div id="chg-env-lock-note" class="note wa" style="display:none">
+        Tài khoản quản trị hiện đang được khóa theo biến môi trường trên Cloudflare / Máy chủ (<code class="env-code">ADMIN_USERNAME</code>, <code class="env-code">ADMIN_PASSCODE</code>). Để đổi mật khẩu, vui lòng cập nhật trực tiếp trong <b>Cloudflare Pages → Settings → Environment variables</b> rồi Redeploy.
+      </div>
+      <div id="chg-form-fields">
+        <label for="chg-user">Tên tài khoản</label>
+        <input type="text" id="chg-user" />
+        <label for="chg-cur">Mật khẩu hiện tại</label>
+        <div class="pw-wrap">
+          <input type="password" id="chg-cur" autocomplete="current-password" />
+          <button type="button" class="pw-eye" data-eye="chg-cur" title="Hiện / Ẩn mật khẩu">👁</button>
+        </div>
+        <label for="chg-new">Mật khẩu mới (tối thiểu 8 ký tự, gồm chữ hoa, chữ thường, số và ký tự đặc biệt)</label>
+        <div class="pw-wrap">
+          <input type="password" id="chg-new" autocomplete="new-password" />
+          <button type="button" class="pw-eye" data-eye="chg-new" title="Hiện / Ẩn mật khẩu">👁</button>
+        </div>
+        <div id="chg-pw-rules" class="pw-rules"></div>
+        <label for="chg-new-confirm">Xác nhận lại mật khẩu mới</label>
+        <div class="pw-wrap">
+          <input type="password" id="chg-new-confirm" autocomplete="new-password" />
+          <button type="button" class="pw-eye" data-eye="chg-new-confirm" title="Hiện / Ẩn mật khẩu">👁</button>
+        </div>
+        <div id="chg-pass-match" class="pw-match" style="display:none"></div>
+        <div class="bar" style="justify-content:flex-end">
+          <button type="button" class="btn" data-close-modal="adm-pass-modal">Hủy</button>
+          <button type="button" class="btn p" id="chg-save">Cập nhật mật khẩu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CẤU HÌNH CLOUDFLARE -->
+  <div class="adm-modal-ov" id="adm-cf-modal" aria-hidden="true">
+    <div class="adm-modal">
+      <div class="adm-modal-hd">
+        <h3>☁ Cấu hình Tài khoản Admin trên Cloudflare Pages</h3>
+        <button type="button" class="btn icon-close" data-close-modal="adm-cf-modal" title="Đóng" aria-label="Đóng">✕</button>
+      </div>
+      <div class="note">
+        Để tài khoản Quản trị và toàn bộ dữ liệu (Hướng dẫn, Quy chuẩn, Mẫu văn bản, Chính sách, Góp ý) hoạt động ổn định vĩnh viễn trên Cloudflare Pages, cấu hình 2 bước sau trong <b>Cloudflare Dashboard → Pages → Settings</b>:
+      </div>
+      <div class="subcard">
+        <b>1. Environment variables (áp dụng cho cả Production &amp; Preview)</b>
+        <ul style="margin:6px 0 0 18px;padding:0;line-height:1.6">
+          <li><code class="env-code">ADMIN_USERNAME</code> — tên tài khoản đăng nhập (VD: <code class="env-code">admin</code> hoặc <code class="env-code">adminvanthuso</code>)</li>
+          <li><code class="env-code">ADMIN_PASSCODE</code> — mật khẩu quản trị (tối thiểu 8 ký tự, gồm chữ hoa, chữ thường, số và ký tự đặc biệt; khuyến nghị chọn <b>Encrypt</b>)</li>
+          <li><code class="env-code">ADMIN_TOKEN_SECRET</code> — chuỗi bí mật bất kỳ dài 32+ ký tự để giữ phiên đăng nhập ổn định</li>
+          <li><code class="env-code">GEMINI_API_KEY</code> — khóa Google Gemini API phục vụ Trợ lý AI (tùy chọn)</li>
+        </ul>
+      </div>
+      <div class="subcard">
+        <b>2. Functions → KV namespace bindings</b>
+        <p style="margin:6px 0 0">Tạo KV Namespace (VD: <code class="env-code">VANTHUSO_KV</code>) và gắn tên biến binding chính xác là <code class="env-code">REVIEWS_KV</code>.</p>
+      </div>
+      <div class="subcard">
+        <b>3. (Tùy chọn) Tạo mã băm SHA-256 cho biến <code class="env-code">ADMIN_PASSCODE_HASH</code></b>
+        <p style="margin:4px 0 6px;font-size:12.5px;color:var(--mu)">Nếu không muốn lưu mật khẩu thuần trong biến môi trường, nhập mật khẩu tại đây để tạo mã SHA-256 hex dán vào <code class="env-code">ADMIN_PASSCODE_HASH</code>:</p>
+        <div class="bar" style="margin-top:4px">
+          <input type="password" id="cf-hash-src" placeholder="Nhập mật khẩu muốn băm..." style="flex:1;min-width:180px" />
+          <button type="button" class="btn" id="cf-hash-btn">Tạo mã SHA-256</button>
+        </div>
+        <input type="text" id="cf-hash-out" readonly placeholder="Mã SHA-256 (64 ký tự hex) sẽ hiện ở đây..." style="margin-top:8px;font-family:ui-monospace,Consolas,monospace;font-size:12px" />
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: XEM TRƯỚC HƯỚNG DẪN PDF / CHÍNH SÁCH NGAY TRONG TRANG -->
+  <div class="adm-modal-ov" id="adm-preview-modal" aria-hidden="true">
+    <div class="adm-modal wide">
+      <div class="adm-modal-hd">
+        <h3 id="adm-preview-title">📄 Xem trước nội dung</h3>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button type="button" class="btn" id="adm-preview-reload" title="Tải lại nội dung mới nhất">↻ Tải lại</button>
+          <button type="button" class="btn icon-close" data-close-modal="adm-preview-modal" title="Đóng" aria-label="Đóng">✕</button>
+        </div>
+      </div>
+      <iframe id="adm-preview-frame" class="adm-preview-frame" title="Xem trước tài liệu ngay trong trang"></iframe>
+    </div>
+  </div>
+
+  <div id="adm-toast" class="toast"></div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    var $ = function (s) { return document.querySelector(s); };
+    var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+    var esc = function (s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    };
+    var clone = function (o) { return JSON.parse(JSON.stringify(o)); };
+
+    var authToken = '';
+    var currentUser = 'admin';
+    var hasEnvPass = false;
+    var authMeta = { authMode: '', hasKv: true, claimed: false, runtime: '', tokenExp: null };
+    var serverConfig = null;
+    var cachedReviews = [];
+    var userTouchedUsername = false;
+
+    var DOC_TYPES = {
+      nn: [
+        ['CV', 'Công văn'], ['KH', 'Kế hoạch'], ['BC', 'Báo cáo'], ['TTr', 'Tờ trình'],
+        ['QĐ', 'Quyết định'], ['NQ', 'Nghị quyết'], ['TB', 'Thông báo'], ['PT', 'Phiếu trình'],
+        ['QC', 'Quy chế'], ['QyĐ', 'Quy định'], ['ĐA', 'Đề án'], ['BB', 'Biên bản'], ['GM', 'Giấy mời']
+      ],
+      dang: [
+        ['CV', 'Công văn'], ['KH', 'Kế hoạch'], ['BC', 'Báo cáo'], ['TTr', 'Tờ trình'],
+        ['QĐ', 'Quyết định'], ['NQ', 'Nghị quyết'], ['CT', 'Chỉ thị'], ['KL', 'Kết luận'],
+        ['TT', 'Thông tri'], ['HD', 'Hướng dẫn'], ['CTr', 'Chương trình'], ['TB', 'Thông báo'],
+        ['QC', 'Quy chế'], ['QyĐ', 'Quy định'], ['ĐA', 'Đề án'], ['BB', 'Biên bản'], ['GM', 'Giấy mời']
+      ]
+    };
+
+    var DEFAULT_TAGS = {
+      pos: [
+        'Giao diện rõ ràng, dễ thao tác',
+        'Đúng thể thức NĐ 30/2020 & HD 05-HD/VPTW',
+        'Xuất file Word (.docx) nhanh, đúng chuẩn',
+        'Mẫu soạn sẵn đầy đủ, tiết kiệm thời gian',
+        'Rà soát lỗi thể thức chính xác',
+        'Cấu hình đơn vị & danh bạ lãnh đạo rất tiện',
+        'Tối ưu hóa file tải lên rất hữu ích'
+      ],
+      imp: [
+        'Cần thêm mẫu văn bản chuyên ngành',
+        'Cần tối ưu thêm căn lề khi xuất Word',
+        'Cấu hình đơn vị cần trực quan hơn',
+        'Cần hướng dẫn sử dụng chi tiết hơn',
+        'Rà soát cần bắt thêm lỗi chính tả',
+        'Muốn đồng bộ dữ liệu giữa nhiều máy'
+      ]
+    };
+
+    var DEFAULT_KB_SEED = [
+      { id: 'kho-giay', ico: '📏', group: 'cq', kind: 'rule', title: 'Khổ giấy, lề và phông chữ', short: 'Chọn khổ giấy, đặt lề và dùng phông chữ đúng trước khi soạn thảo.', law: 'Nghị định 30/2020/NĐ-CP', date: '05/03/2020', sections: [{ num: '01', title: 'Thiết lập trang', rows: [['Khổ giấy', 'A4 · 210 × 297 mm'], ['Lề trên / dưới', '20–25 mm'], ['Lề trái', '30–35 mm'], ['Lề phải', '15–20 mm']], ref: 'Phụ lục I · Phần I · Mục I.1–3' }] },
+      { id: 'quoc-hieu', ico: 'AT', group: 'cq', kind: 'rule', title: 'Quốc hiệu – Tiêu ngữ', short: 'Ghi đúng Quốc hiệu, Tiêu ngữ và bố trí hai dòng ở phần đầu văn bản.', law: 'Nghị định 30/2020/NĐ-CP', date: '05/03/2020', sections: [{ num: '01', title: 'Quốc hiệu & Tiêu ngữ', rows: [['Quốc hiệu', 'CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM (12–13 pt đậm)'], ['Tiêu ngữ', 'Độc lập - Tự do - Hạnh phúc (13–14 pt đậm, gạch chân)']], ref: 'Phụ lục I · Phần II · Mục 1' }] },
+      { id: 'ngay-thang', ico: '📅', group: 'both', kind: 'rule', title: 'Địa danh và ngày ban hành', short: 'Tháng 01, 02 ghi số 0 phía trước; tháng 3–9 không ghi số 0.', law: 'NĐ 30/2020 & HD 05-HD/VPTW', date: '2020–2026', sections: [{ num: '01', title: 'Định dạng chuẩn', rows: [['Quy tắc thêm số 0', 'Ngày 01–09 và tháng 01, 02 có số 0; tháng 3 đến 9 không ghi số 0']], ref: 'Phụ lục I · Mục 4' }] },
+      { id: 'dang-the-thuc', ico: '🚩', group: 'dang', kind: 'rule', title: 'Thể thức văn bản của Đảng', short: 'Tiêu đề ĐẢNG CỘNG SẢN VIỆT NAM, số gạch nối và trích yếu văn bản Đảng.', law: 'Hướng dẫn 05-HD/VPTW', date: '27/05/2026', sections: [{ num: '01', title: 'Phần đầu & Số ký hiệu', rows: [['Số, ký hiệu', 'Số 127-QĐ/TW (không có dấu hai chấm sau Số)'], ['Chính tả', 'Viết Uỷ / uỷ theo HD Văn phòng Trung ương']], ref: 'HD 05-HD/VPTW · Phụ lục 2' }] },
+      { id: 'can-cu-nd30', ico: '⚖', group: 'cq', kind: 'ref', title: 'Nghị định 30/2020/NĐ-CP', short: 'Nghị định của Chính phủ về công tác văn thư.', law: 'Chính phủ Việt Nam', date: '05/03/2020', sections: [{ num: '01', title: 'Thông tin căn cứ', rows: [['Số hiệu', '30/2020/NĐ-CP'], ['Phụ lục', 'Phụ lục I (Thể thức), II (Viết hoa), III (10 mẫu văn bản)']], ref: 'Hiệu lực từ 05/03/2020' }] },
+      { id: 'can-cu-399', ico: '⚖', group: 'dang', kind: 'ref', title: 'Quy định 399-QĐ/TW & HD 05-HD/VPTW', short: 'Thể loại, thẩm quyền và thể thức văn bản của Đảng.', law: 'Ban Bí thư / Văn phòng TW Đảng', date: '2026', sections: [{ num: '01', title: 'Căn cứ khối Đảng', rows: [['Quy định 399-QĐ/TW', 'Ban hành ngày 09/01/2026'], ['HD 05-HD/VPTW', 'Ban hành ngày 27/05/2026']], ref: 'Áp dụng từ TW đến chi bộ' }] }
+    ];
+
+    var DEFAULT_PRIVACY = {
+      badge: '🔒 Xử lý cục bộ trên thiết bị · Không thu thập trái phép nội dung văn bản',
+      updatedDate: '30/11/2026',
+      summaryNote: 'Toàn bộ nội dung văn bản soạn thảo, bản nháp, cấu hình đơn vị, danh bạ lãnh đạo, lịch sử văn bản và thao tác xử lý tệp .docx, .pdf, OCR đều được thực thi và lưu trữ cục bộ trên thiết bị của bạn. Ứng dụng không thu thập, không lưu trữ tập trung và không bán dữ liệu của người dùng.',
+      sections: [
+        {
+          heading: '1. Dữ liệu được xử lý và nơi lưu trữ',
+          paragraphs: [],
+          bullets: [
+            'Nội dung soạn thảo, cấu hình đơn vị & danh bạ lãnh đạo: Lưu trực tiếp trong bộ nhớ trình duyệt (localStorage) trên máy tính/thiết bị của bạn.',
+            'Xử lý tệp Word (.docx), PDF, Ảnh & Đổi tên hàng loạt: Chạy hoàn toàn trên RAM trình duyệt bằng mã nguồn phía khách, không tải tệp lên máy chủ lưu trữ.',
+            'Chế độ riêng tư: Khi bật trong mục Tiện ích & App, dữ liệu nháp và lịch sử chỉ tồn tại tạm thời trong phiên làm việc.'
+          ]
+        },
+        {
+          heading: '2. Quyền sử dụng Trợ lý AI (chỉ kích hoạt khi người dùng yêu cầu)',
+          paragraphs: [],
+          bullets: [
+            'Các tính năng AI không tự động chạy ngầm; chỉ gửi nội dung khi người dùng chủ động bấm nút thực thi.',
+            'Cung cấp tùy chọn Ẩn/khử thông tin định danh (CCCD, SĐT, email, STK...) và chế độ AI cục bộ Offline (Ollama).'
+          ]
+        },
+        {
+          heading: '3. Đánh giá ứng dụng & cấu hình góp ý',
+          paragraphs: [],
+          bullets: [
+            'Mục Đánh giá chỉ ghi nhận điểm sao và nhận xét tự nguyện do người dùng chủ động gửi (không kèm nội dung văn bản).',
+            'Kênh Góp ý qua biểu mẫu/QR mở biểu mẫu độc lập do quản trị viên cấu hình.'
+          ]
+        },
+        {
+          heading: '4. Quyền kiểm soát, sao lưu và xóa dữ liệu của người dùng',
+          paragraphs: [],
+          bullets: [
+            'Có thể xuất toàn bộ cấu hình, danh bạ và lịch sử ra tệp .json hoặc xóa nhanh dữ liệu cục bộ bất kỳ lúc nào.',
+            'Ứng dụng không sử dụng cookie quảng cáo và không yêu cầu quyền camera, micro hay vị trí GPS.'
+          ]
+        }
+      ],
+      contactNote: 'Khi có thay đổi về tính năng hoặc quy định bảo mật, nội dung chính sách này sẽ được cập nhật công khai tại địa chỉ /privacy.html.'
+    };
+
+    var manualDraft = null;
+    var kbDraft = [];
+    var docTemplatesDraft = {};
+    var privacyDraft = clone(DEFAULT_PRIVACY);
+    var previewBaseUrl = '';
+    var lastActivityAt = Date.now();
+    var keepAliveTimer = null;
+    var isRefreshingToken = false;
+
+    function markUserActivity() {
+      lastActivityAt = Date.now();
+    }
+    ['pointerdown', 'keydown', 'input', 'change', 'scroll'].forEach(function (evName) {
+      document.addEventListener(evName, markUserActivity, { passive: true });
+    });
+
+    function stopSessionKeepAlive() {
+      if (keepAliveTimer) {
+        clearInterval(keepAliveTimer);
+        keepAliveTimer = null;
+      }
+    }
+
+    function startSessionKeepAlive() {
+      stopSessionKeepAlive();
+      lastActivityAt = Date.now();
+      keepAliveTimer = setInterval(async function () {
+        if (!authToken || isRefreshingToken) return;
+        var idleMs = Date.now() - lastActivityAt;
+        if (idleMs > 30 * 60 * 1000) return;
+        var remainMs = authMeta.tokenExp ? (authMeta.tokenExp - Date.now()) : 0;
+        if (authMeta.tokenExp && remainMs > 3.5 * 60 * 60 * 1000) return;
+        isRefreshingToken = true;
+        try {
+          var res = await apiFetch('/api/admin/auth', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'refresh' })
+          });
+          if (res && res.token) {
+            authToken = res.token;
+            authMeta.tokenExp = res.expiresAt || (Date.now() + 4 * 60 * 60 * 1000);
+          }
+        } catch (_) {
+        } finally {
+          isRefreshingToken = false;
+        }
+      }, 60 * 1000);
+    }
+
+    function clearMemorySession() {
+      authToken = '';
+      authMeta.tokenExp = null;
+      stopSessionKeepAlive();
+    }
+
+    window.addEventListener('pagehide', function (e) {
+      clearMemorySession();
+      if (e.persisted) {
+        syncAccountUi();
+        checkAuthStatus();
+      }
+    });
+    window.addEventListener('beforeunload', clearMemorySession);
+    window.addEventListener('pageshow', function (e) {
+      if (e.persisted && !authToken) {
+        syncAccountUi();
+        checkAuthStatus();
+      }
+    });
+
+    var toastTimer = null;
+    function toast(msg) {
+      var el = $('#adm-toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { el.style.display = 'none'; }, 3800);
+    }
+
+    function openModal(id) {
+      var m = document.getElementById(id);
+      if (m) {
+        m.classList.add('on');
+        m.setAttribute('aria-hidden', 'false');
+      }
+    }
+    function closeModal(id) {
+      var m = document.getElementById(id);
+      if (m) {
+        m.classList.remove('on');
+        m.setAttribute('aria-hidden', 'true');
+      }
+      if (id === 'adm-preview-modal') {
+        var fr = $('#adm-preview-frame');
+        if (fr) fr.src = 'about:blank';
+      }
+    }
+    function openInPagePreview(title, baseUrl) {
+      previewBaseUrl = baseUrl;
+      $('#adm-preview-title').textContent = title;
+      openModal('adm-preview-modal');
+      var sep = baseUrl.indexOf('?') === -1 ? '?' : '&';
+      $('#adm-preview-frame').src = baseUrl + sep + '_ts=' + Date.now();
+    }
+    $$('[data-close-modal]').forEach(function (b) {
+      b.onclick = function () { closeModal(b.getAttribute('data-close-modal')); };
+    });
+    $$('.adm-modal-ov').forEach(function (ov) {
+      ov.addEventListener('click', function (e) {
+        if (e.target === ov) closeModal(ov.id);
+      });
+    });
+
+    /* Show/hide password toggle */
+    $$('[data-eye]').forEach(function (btn) {
+      btn.onclick = function () {
+        var inp = document.getElementById(btn.getAttribute('data-eye'));
+        if (!inp) return;
+        inp.type = inp.type === 'password' ? 'text' : 'password';
+        btn.textContent = inp.type === 'password' ? '👁' : '🙈';
+      };
+    });
+
+    function syncAccountUi() {
+      var loggedIn = Boolean(authToken);
+      $('#adm-account-wrap').style.display = loggedIn ? 'block' : 'none';
+      $('#adm-menubar').style.display = loggedIn ? 'block' : 'none';
+      $('#adm-login-view').style.display = loggedIn ? 'none' : 'block';
+      $('#adm-app-view').style.display = loggedIn ? 'block' : 'none';
+      if (!loggedIn) {
+        stopSessionKeepAlive();
+        $('#adm-account-pop').classList.remove('on');
+        $('#adm-account-btn').setAttribute('aria-expanded', 'false');
+        return;
+      }
+      startSessionKeepAlive();
+      var ch = (currentUser || 'A').charAt(0).toUpperCase();
+      $('#adm-avatar-char').textContent = ch;
+      $('#adm-pop-avatar').textContent = ch;
+      $('#adm-hdr-username').textContent = currentUser;
+      $('#adm-pop-user').textContent = currentUser;
+
+      var modeTxt = authMeta.authMode === 'cloudflare_env'
+        ? 'Cloudflare Environment Variables'
+        : (authMeta.authMode === 'cloudflare_kv'
+          ? 'Cloudflare KV (REVIEWS_KV)'
+          : (authMeta.authMode === 'env'
+            ? 'Biến môi trường máy chủ'
+            : (authMeta.authMode === 'ephemeral_warning'
+              ? 'Bộ nhớ tạm Cloudflare (Chưa gắn KV/Env)'
+              : 'Lưu trữ máy chủ cục bộ')));
+      $('#adm-pop-role').textContent = 'Quản trị viên · ' + modeTxt;
+      $('#adm-auth-pill').textContent = '🔐 ' + currentUser + ' (' + modeTxt + ')';
+    }
+
+    async function apiFetch(url, opts) {
+      var headers = Object.assign({ Accept: 'application/json' }, (opts && opts.headers) || {});
+      if (authToken) headers.Authorization = 'Bearer ' + authToken;
+      var resp = await fetch(url, Object.assign({}, opts || {}, { headers: headers, cache: 'no-store' }));
+      var data = null;
+      try { data = await resp.json(); } catch (_) {}
+      if (!resp.ok) {
+        if (resp.status === 401 && authToken) {
+          authToken = '';
+          syncAccountUi();
+        }
+        throw new Error((data && data.error) || ('Lỗi máy chủ (' + resp.status + ')'));
+      }
+      return data;
+    }
+
+    $('#adm-theme-btn').onclick = function () {
+      var r = document.documentElement;
+      var isDark = r.dataset.theme === 'dark' || (!r.dataset.theme && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      var nxt = isDark ? 'light' : 'dark';
+      r.dataset.theme = nxt;
+      try { localStorage.setItem('vts-theme', nxt); } catch (_) {}
+    };
+
+    /* Account Icon Dropdown */
+    $('#adm-account-btn').onclick = function (e) {
+      e.stopPropagation();
+      var pop = $('#adm-account-pop');
+      var on = pop.classList.toggle('on');
+      $('#adm-account-btn').setAttribute('aria-expanded', on ? 'true' : 'false');
+    };
+    document.addEventListener('click', function (e) {
+      var wrap = $('#adm-account-wrap');
+      if (wrap && !wrap.contains(e.target)) {
+        $('#adm-account-pop').classList.remove('on');
+        $('#adm-account-btn').setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    /* Mobile & Desktop Menu Bar */
+    $('#adm-mob-menu-btn').onclick = function () {
+      var tabs = $('#adm-tabs');
+      var open = tabs.classList.toggle('mob-open');
+      $('#adm-mob-menu-btn').setAttribute('aria-expanded', open ? 'true' : 'false');
+    };
+
+    $('#adm-tabs').onclick = function (e) {
+      var btn = e.target.closest('button[data-tab]');
+      if (!btn) return;
+      var t = btn.getAttribute('data-tab');
+      $$('#adm-tabs .tab-btn').forEach(function (b) { b.classList.toggle('on', b === btn); });
+      $$('.pane').forEach(function (p) { p.classList.toggle('on', p.id === 'pane-' + t); });
+      $('#adm-mob-active-label').textContent = '☰ ' + btn.textContent.trim();
+      $('#adm-tabs').classList.remove('mob-open');
+      $('#adm-mob-menu-btn').setAttribute('aria-expanded', 'false');
+    };
+
+    /* Account Info, Password, Cloudflare Modals */
+    function renderAccountInfoModal() {
+      var man = (serverConfig && serverConfig.manual) ? serverConfig.manual : { version: 1 };
+      var authSrc = authMeta.authMode === 'cloudflare_env'
+        ? 'Cloudflare Environment Variables (ADMIN_USERNAME / ADMIN_PASSCODE)'
+        : (authMeta.authMode === 'cloudflare_kv'
+          ? 'Cloudflare KV (REVIEWS_KV)'
+          : (authMeta.authMode === 'env'
+            ? 'Biến môi trường máy chủ (.env)'
+            : (authMeta.authMode === 'ephemeral_warning'
+              ? 'Bộ nhớ tạm Worker (cần gắn REVIEWS_KV hoặc Env trên Cloudflare)'
+              : 'Lưu trữ máy chủ Node (data/site-config.json)')));
+      var expText = authMeta.tokenExp ? new Date(authMeta.tokenExp).toLocaleString('vi-VN') : 'Trong phiên làm việc hiện tại (4 giờ)';
+      var rows = [
+        ['Tên tài khoản', esc(currentUser)],
+        ['Vai trò', 'Quản trị viên hệ thống'],
+        ['Cơ chế xác thực', esc(authSrc)],
+        ['Lưu trữ bền vững (KV / Disk)', authMeta.hasKv ? '✅ Sẵn sàng' : '⚠ Chưa gắn REVIEWS_KV trên Cloudflare'],
+        ['Hiệu lực phiên đăng nhập', esc(expText)],
+        ['Phiên bản Tài liệu hướng dẫn', 'v' + (man.version || 1)]
+      ];
+      $('#adm-info-table').innerHTML = rows.map(function (r) {
+        return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>';
+      }).join('');
+    }
+
+    $('#adm-open-manual').onclick = function () {
+      openInPagePreview('📖 Tài liệu Hướng dẫn sử dụng (PDF)', '/huong-dan.html?embed=1');
+    };
+    $('#adm-open-privacy').onclick = function () {
+      $('#adm-account-pop').classList.remove('on');
+      $('#adm-account-btn').setAttribute('aria-expanded', 'false');
+      openInPagePreview('🛡 Chính sách quyền riêng tư', '/privacy.html?embed=1');
+    };
+    $('#adm-preview-reload').onclick = function () {
+      if (!previewBaseUrl) return;
+      var sep = previewBaseUrl.indexOf('?') === -1 ? '?' : '&';
+      $('#adm-preview-frame').src = previewBaseUrl + sep + '_ts=' + Date.now();
+    };
+
+    $('#adm-menu-info').onclick = function () {
+      $('#adm-account-pop').classList.remove('on');
+      renderAccountInfoModal();
+      openModal('adm-info-modal');
+    };
+    $('#info-open-cf').onclick = function () {
+      closeModal('adm-info-modal');
+      openModal('adm-cf-modal');
+    };
+
+    function validateStrongPassword(pw) {
+      var s = String(pw || '');
+      if (
+        s.length < 8 ||
+        !/[A-Z]/.test(s) ||
+        !/[a-z]/.test(s) ||
+        !/[0-9]/.test(s) ||
+        !/[^A-Za-z0-9\s]/.test(s)
+      ) {
+        return 'Mật khẩu phải tối thiểu 8 ký tự, bao gồm chữ cái in hoa, chữ cái in thường, số và ký tự đặc biệt.';
+      }
+      return '';
+    }
+
+    function updatePwRulesUi(pw, el) {
+      if (!el) return;
+      var s = String(pw || '');
+      var checks = [
+        { ok: s.length >= 8, label: 'Tối thiểu 8 ký tự' },
+        { ok: /[A-Z]/.test(s), label: 'Chữ cái in hoa (A–Z)' },
+        { ok: /[a-z]/.test(s), label: 'Chữ cái in thường (a–z)' },
+        { ok: /[0-9]/.test(s), label: 'Chữ số (0–9)' },
+        { ok: /[^A-Za-z0-9\s]/.test(s), label: 'Ký tự đặc biệt (!@#$%...)' }
+      ];
+      el.innerHTML = checks.map(function (c) {
+        var cls = s ? (c.ok ? 'ok' : 'bad') : '';
+        var icon = s ? (c.ok ? '✓' : '✕') : '•';
+        return '<div class="pw-rule ' + cls + '">' + icon + ' ' + c.label + '</div>';
+      }).join('');
+    }
+
+    function updatePwMatchUi(pw1, pw2, el) {
+      if (!el) return;
+      var a = String(pw1 || '');
+      var b = String(pw2 || '');
+      if (!b) {
+        el.style.display = 'none';
+        el.textContent = '';
+        el.className = 'pw-match';
+        return;
+      }
+      el.style.display = 'block';
+      if (a === b) {
+        el.className = 'pw-match ok';
+        el.textContent = '✓ Mật khẩu xác nhận đã khớp.';
+      } else {
+        el.className = 'pw-match bad';
+        el.textContent = '✕ Mật khẩu xác nhận chưa khớp.';
+      }
+    }
+
+    function openPassModal() {
+      $('#chg-user').value = currentUser;
+      $('#chg-cur').value = '';
+      $('#chg-new').value = '';
+      $('#chg-new-confirm').value = '';
+      updatePwRulesUi('', $('#chg-pw-rules'));
+      updatePwMatchUi('', '', $('#chg-pass-match'));
+      $('#chg-env-lock-note').style.display = hasEnvPass ? 'block' : 'none';
+      $('#chg-form-fields').style.display = hasEnvPass ? 'none' : 'block';
+      openModal('adm-pass-modal');
+    }
+
+    $('#adm-menu-pass').onclick = function () {
+      $('#adm-account-pop').classList.remove('on');
+      openPassModal();
+    };
+    $('#adm-menu-cf').onclick = function () {
+      $('#adm-account-pop').classList.remove('on');
+      openModal('adm-cf-modal');
+    };
+
+    $('#adm-pass').addEventListener('input', function () {
+      if (!authMeta.claimed) {
+        updatePwRulesUi($('#adm-pass').value, $('#adm-pw-rules'));
+        updatePwMatchUi($('#adm-pass').value, $('#adm-pass-confirm').value, $('#adm-pass-match'));
+      }
+    });
+    $('#adm-pass-confirm').addEventListener('input', function () {
+      if (!authMeta.claimed) {
+        updatePwMatchUi($('#adm-pass').value, $('#adm-pass-confirm').value, $('#adm-pass-match'));
+      }
+    });
+    $('#chg-new').addEventListener('input', function () {
+      updatePwRulesUi($('#chg-new').value, $('#chg-pw-rules'));
+      updatePwMatchUi($('#chg-new').value, $('#chg-new-confirm').value, $('#chg-pass-match'));
+    });
+    $('#chg-new-confirm').addEventListener('input', function () {
+      updatePwMatchUi($('#chg-new').value, $('#chg-new-confirm').value, $('#chg-pass-match'));
+    });
+
+    $('#cf-hash-btn').onclick = async function () {
+      var src = $('#cf-hash-src').value;
+      var pwErr = validateStrongPassword(src);
+      if (pwErr) {
+        toast(pwErr);
+        return;
+      }
+      if (!window.crypto || !window.crypto.subtle) {
+        toast('Trình duyệt không hỗ trợ Web Crypto.');
+        return;
+      }
+      var buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(src));
+      var hex = Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+      $('#cf-hash-out').value = hex;
+      toast('Đã tạo mã SHA-256 cho ADMIN_PASSCODE_HASH.');
+    };
+
+    /* ---- Auth ---- */
+    $('#adm-user').addEventListener('input', function () {
+      userTouchedUsername = true;
+    });
+
+    async function checkAuthStatus() {
+      try {
+        var st = await apiFetch('/api/admin/auth');
+        hasEnvPass = Boolean(st.hasEnvPasscode);
+        authMeta = {
+          authMode: st.authMode || '',
+          hasKv: st.hasKv !== false,
+          claimed: Boolean(st.claimed),
+          runtime: st.runtime || '',
+          tokenExp: null
+        };
+        if (!userTouchedUsername) {
+          $('#adm-user').value = st.username || 'admin';
+        }
+        var banner = $('#adm-auth-mode-banner');
+        var confirmWrap = $('#adm-pass-confirm-wrap');
+        var rulesWrap = $('#adm-pw-rules');
+        var submitBtn = $('#adm-login-submit');
+
+        if (st.authMode === 'cloudflare_env' || st.authMode === 'env') {
+          $('#adm-login-hint').textContent = 'Nhập tên tài khoản và mật khẩu quản trị đã cấu hình trên Cloudflare / Máy chủ.';
+          banner.className = 'note ok';
+          banner.textContent = '☁ Đang bật xác thực qua biến môi trường (ADMIN_USERNAME / ADMIN_PASSCODE).';
+          banner.style.display = 'block';
+          confirmWrap.style.display = 'none';
+          rulesWrap.style.display = 'none';
+          submitBtn.textContent = 'Đăng nhập Quản trị';
+        } else if (st.claimed) {
+          $('#adm-login-hint').textContent = 'Nhập đúng tài khoản ("' + (st.username || 'admin') + '") và mật khẩu quản trị đã thiết lập để đăng nhập.';
+          if (st.authMode === 'ephemeral_warning') {
+            banner.className = 'note wa';
+            banner.textContent = '⚠ Cảnh báo Cloudflare: Chưa cấu hình ADMIN_PASSCODE hoặc REVIEWS_KV nên dữ liệu lưu tạm có thể mất khi máy chủ Cloudflare đổi phiên.';
+          } else {
+            banner.className = 'note';
+            banner.textContent = '🔐 Tài khoản quản trị đã được kích hoạt cho "' + (st.username || 'admin') + '". (Khuyến nghị cấu hình thêm ADMIN_USERNAME / ADMIN_PASSCODE trên Cloudflare Dashboard để cố định vĩnh viễn.)';
+          }
+          banner.style.display = 'block';
+          confirmWrap.style.display = 'none';
+          rulesWrap.style.display = 'none';
+          submitBtn.textContent = 'Đăng nhập Quản trị';
+        } else {
+          $('#adm-login-hint').textContent = 'Lần đầu truy cập: hãy đặt tên tài khoản và mật khẩu quản trị (tối thiểu 8 ký tự, gồm chữ hoa, chữ thường, số và ký tự đặc biệt) để kích hoạt.';
+          if (st.authMode === 'ephemeral_warning') {
+            banner.className = 'note wa';
+            banner.textContent = '⚠ Lưu ý khi chạy trên Cloudflare: Hãy cấu hình ADMIN_USERNAME, ADMIN_PASSCODE và gắn KV "REVIEWS_KV" trong Cloudflare Pages (xem hướng dẫn bên dưới) để không bị mất tài khoản sau khi tải lại trang.';
+            $('#adm-cf-details').open = true;
+          } else {
+            banner.className = 'note';
+            banner.textContent = '✨ Khởi tạo lần đầu: Vui lòng tạo mật khẩu đủ mạnh (8+ ký tự, chữ hoa, chữ thường, số, ký tự đặc biệt) và nhập 2 lần để xác nhận.';
+          }
+          banner.style.display = 'block';
+          confirmWrap.style.display = 'block';
+          rulesWrap.style.display = 'grid';
+          updatePwRulesUi($('#adm-pass').value, rulesWrap);
+          submitBtn.textContent = 'Kích hoạt & Đăng nhập Quản trị';
+        }
+      } catch (err) {
+        $('#adm-login-hint').textContent = 'Không kiểm tra được trạng thái máy chủ: ' + err.message;
+      }
+    }
+
+    $('#adm-login-form').onsubmit = async function (e) {
+      e.preventDefault();
+      var btn = $('#adm-login-submit');
+      var msgEl = $('#adm-login-msg');
+      msgEl.style.display = 'none';
+
+      var pass = $('#adm-pass').value;
+      if (!authMeta.claimed && $('#adm-pass-confirm-wrap').style.display !== 'none') {
+        var pwErr = validateStrongPassword(pass);
+        if (pwErr) {
+          msgEl.textContent = pwErr;
+          msgEl.style.display = 'block';
+          return;
+        }
+        var confirmPass = $('#adm-pass-confirm').value;
+        if (pass !== confirmPass) {
+          msgEl.textContent = 'Mật khẩu xác nhận không khớp với mật khẩu vừa nhập.';
+          msgEl.style.display = 'block';
+          return;
+        }
+      }
+
+      btn.disabled = true;
+      try {
+        var res = await apiFetch('/api/admin/auth', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'auth',
+            username: $('#adm-user').value.trim(),
+            passcode: pass
+          })
+        });
+        authToken = res.token;
+        currentUser = res.username || 'admin';
+        hasEnvPass = Boolean(res.hasEnvPasscode);
+        authMeta.authMode = res.authMode || authMeta.authMode;
+        authMeta.hasKv = res.hasKv !== false;
+        authMeta.claimed = true;
+        authMeta.tokenExp = res.expiresAt || null;
+
+        $('#adm-pass').value = '';
+        $('#adm-pass-confirm').value = '';
+        updatePwMatchUi('', '', $('#adm-pass-match'));
+        syncAccountUi();
+        await loadAllAdminData();
+        toast('Đăng nhập quản trị thành công.');
+      } catch (err) {
+        msgEl.textContent = err.message;
+        msgEl.style.display = 'block';
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    $('#adm-logout-btn').onclick = function () {
+      clearMemorySession();
+      syncAccountUi();
+      checkAuthStatus();
+      toast('Đã đăng xuất phiên quản trị.');
+    };
+
+    $('#chg-save').onclick = async function () {
+      var newP = $('#chg-new').value;
+      var newP2 = $('#chg-new-confirm').value;
+      var pwErr = validateStrongPassword(newP);
+      if (pwErr) {
+        toast(pwErr);
+        return;
+      }
+      if (newP !== newP2) {
+        toast('Mật khẩu mới xác nhận không khớp.');
+        return;
+      }
+      try {
+        var res = await apiFetch('/api/admin/auth', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'change_pass',
+            username: $('#chg-user').value.trim(),
+            currentPasscode: $('#chg-cur').value,
+            newPasscode: newP
+          })
+        });
+        authToken = res.token;
+        currentUser = res.username || currentUser;
+        authMeta.tokenExp = res.expiresAt || null;
+        $('#chg-cur').value = '';
+        $('#chg-new').value = '';
+        $('#chg-new-confirm').value = '';
+        syncAccountUi();
+        closeModal('adm-pass-modal');
+        toast('Đã cập nhật tài khoản/mật khẩu quản trị.');
+      } catch (err) {
+        toast('Lỗi: ' + err.message);
+      }
+    };
+
+    /* ---- Load Data ---- */
+    function updateManualVersionSummary() {
+      var man = (serverConfig && serverConfig.manual) ? serverConfig.manual : { version: 1, data: null };
+      var hasDraft = Boolean(serverConfig && serverConfig.manualDraft);
+      var txt = 'Bản hướng dẫn đang phát hành: v' + (man.version || 1) +
+        (man.updatedAt ? (' · Cập nhật: ' + new Date(man.updatedAt).toLocaleString('vi-VN')) : ' (Đang dùng bản chuẩn mặc định)');
+      if (hasDraft) {
+        txt += ' · 📝 Có bản chỉnh sửa đã lưu chưa đẩy mới';
+      }
+      $('#adm-ver-summary').textContent = txt;
+    }
+
+    async function loadAllAdminData() {
+      serverConfig = await apiFetch('/api/site-config');
+      var man = serverConfig.manual || { version: 1, data: null };
+      updateManualVersionSummary();
+
+      manualDraft = serverConfig.manualDraft
+        ? clone(serverConfig.manualDraft)
+        : (man.data ? clone(man.data) : clone(window.VTS_MANUAL_DEFAULT));
+      renderManualEditor();
+
+      var tags = serverConfig.reviewTags || DEFAULT_TAGS;
+      $('#tag-pos-list').value = (tags.pos || []).join('\n');
+      $('#tag-imp-list').value = (tags.imp || []).join('\n');
+
+      kbDraft = Array.isArray(serverConfig.kbRules) && serverConfig.kbRules.length
+        ? clone(serverConfig.kbRules)
+        : clone(DEFAULT_KB_SEED);
+      renderKbList();
+
+      docTemplatesDraft = serverConfig.docTemplates && typeof serverConfig.docTemplates === 'object'
+        ? clone(serverConfig.docTemplates)
+        : {};
+      populateTplTypes();
+      loadSelectedTpl();
+
+      privacyDraft = serverConfig.privacyPolicy ? clone(serverConfig.privacyPolicy) : clone(DEFAULT_PRIVACY);
+      renderPrivacyEditor();
+
+      var fb = serverConfig.feedbackConfig || {};
+      $('#fb-title').value = fb.title || 'Góp ý & Báo lỗi Văn thư số Đà Nẵng';
+      $('#fb-url').value = fb.formUrl || '';
+      $('#fb-qr').value = fb.qrImageUrl || '';
+      $('#fb-note').value = fb.note || '';
+
+      await loadReviews();
+    }
+
+    /* ---- Tab 1: Manual Editor ---- */
+    function stripInline(s) {
+      return String(s || '').replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '');
+    }
+
+    function renderManualEditor() {
+      var meta = manualDraft.meta || {};
+      $('#man-org-top').value = meta.orgTop || '';
+      $('#man-org-name').value = meta.orgName || '';
+      $('#man-footer-left').value = meta.docFooterLeft || '';
+      $('#man-version').value = meta.version || '';
+      $('#man-updated').value = meta.updatedDate || '';
+      $('#man-page-count').textContent = String((manualDraft.pages || []).length);
+
+      var wrap = $('#man-pages-wrap');
+      wrap.innerHTML = (manualDraft.pages || []).map(function (pg, idx) {
+        var firstP = '';
+        var callout = null;
+        var stepsBlk = null;
+        (pg.blocks || []).forEach(function (b) {
+          if (!firstP && b.type === 'p') firstP = stripInline(b.html || b.text || '');
+          if (!callout && b.type === 'callout') callout = b;
+          if (!stepsBlk && b.type === 'steps') stepsBlk = b;
+        });
+        var stepsTxt = stepsBlk && Array.isArray(stepsBlk.items)
+          ? stepsBlk.items.map(function (st) { return st.title + ' | ' + stripInline(st.desc); }).join('\n')
+          : '';
+        return '<div class="subcard" data-pg-idx="' + idx + '">' +
+          '<div class="subcard-hd">' +
+            '<b>Trang ' + (idx + 1) + ': ' + esc(pg.sectionCode || '') + '</b>' +
+            '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
+              (idx > 0 ? '<button type="button" class="btn" data-mact="up" data-idx="' + idx + '">↑ Lên</button>' : '') +
+              (idx < manualDraft.pages.length - 1 ? '<button type="button" class="btn" data-mact="down" data-idx="' + idx + '">↓ Xuống</button>' : '') +
+              '<button type="button" class="btn ai" data-mact="ai-page" data-idx="' + idx + '">✨ AI viết lại trang này</button>' +
+              '<button type="button" class="btn p" data-mact="save-draft" data-idx="' + idx + '">💾 Lưu</button>' +
+              (manualDraft.pages.length > 1 ? '<button type="button" class="btn d" data-mact="del" data-idx="' + idx + '">Xóa trang</button>' : '') +
+            '</div>' +
+          '</div>' +
+          '<div class="grid-2">' +
+            '<div><label>Mã phần</label><input type="text" data-mk="sectionCode" data-idx="' + idx + '" value="' + esc(pg.sectionCode || '') + '" /></div>' +
+            '<div><label>Tiêu đề trang</label><input type="text" data-mk="title" data-idx="' + idx + '" value="' + esc(pg.title || '') + '" /></div>' +
+          '</div>' +
+          '<label>Đoạn giới thiệu chính</label>' +
+          '<textarea data-mk="firstP" data-idx="' + idx + '" style="min-height:68px">' + esc(firstP) + '</textarea>' +
+          '<label>Các bước hướng dẫn (mỗi dòng: Tiêu đề bước | Nội dung mô tả)</label>' +
+          '<textarea data-mk="steps" data-idx="' + idx + '" style="min-height:76px">' + esc(stepsTxt) + '</textarea>' +
+          '<div class="grid-2">' +
+            '<div><label>Tiêu đề khung lưu ý (nếu có)</label><input type="text" data-mk="calloutTitle" data-idx="' + idx + '" value="' + esc(callout ? callout.title : '') + '" /></div>' +
+            '<div><label>Nội dung khung lưu ý</label><input type="text" data-mk="calloutBody" data-idx="' + idx + '" value="' + esc(callout ? stripInline(callout.body) : '') + '" /></div>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+
+      wrap.querySelectorAll('[data-mk]').forEach(function (el) {
+        el.oninput = function () {
+          var i = Number(el.getAttribute('data-idx'));
+          var k = el.getAttribute('data-mk');
+          var pg = manualDraft.pages[i];
+          if (!pg) return;
+          if (k === 'sectionCode' || k === 'title') {
+            pg[k] = el.value;
+          } else if (k === 'firstP') {
+            var pb = pg.blocks.find(function (b) { return b.type === 'p'; });
+            if (pb) pb.html = esc(el.value);
+            else pg.blocks.unshift({ type: 'p', html: esc(el.value) });
+          } else if (k === 'steps') {
+            var items = el.value.split('\n').map(function (line) {
+              var parts = line.split('|');
+              var t = (parts[0] || '').trim();
+              var d = parts.slice(1).join('|').trim();
+              return (t || d) ? { title: t || 'Bước', desc: esc(d) } : null;
+            }).filter(Boolean);
+            var sb = pg.blocks.find(function (b) { return b.type === 'steps'; });
+            if (sb) sb.items = items;
+            else if (items.length) pg.blocks.push({ type: 'steps', items: items });
+          } else if (k === 'calloutTitle' || k === 'calloutBody') {
+            var cb = pg.blocks.find(function (b) { return b.type === 'callout'; });
+            if (!cb && el.value.trim()) {
+              cb = { type: 'callout', tone: 'warn', title: 'LƯU Ý QUAN TRỌNG', body: '' };
+              pg.blocks.push(cb);
+            }
+            if (cb) {
+              if (k === 'calloutTitle') cb.title = el.value;
+              else cb.body = esc(el.value);
+            }
+          }
+        };
+      });
+
+      wrap.querySelectorAll('[data-mact]').forEach(function (b) {
+        b.onclick = async function () {
+          var act = b.getAttribute('data-mact');
+          var i = Number(b.getAttribute('data-idx'));
+          if (act === 'del') {
+            manualDraft.pages.splice(i, 1);
+            renderManualEditor();
+          } else if (act === 'up' && i > 0) {
+            var tmp = manualDraft.pages[i - 1];
+            manualDraft.pages[i - 1] = manualDraft.pages[i];
+            manualDraft.pages[i] = tmp;
+            renderManualEditor();
+          } else if (act === 'down' && i < manualDraft.pages.length - 1) {
+            var tmp2 = manualDraft.pages[i + 1];
+            manualDraft.pages[i + 1] = manualDraft.pages[i];
+            manualDraft.pages[i] = tmp2;
+            renderManualEditor();
+          } else if (act === 'save-draft') {
+            await saveManualConfig(false, b);
+          } else if (act === 'ai-page') {
+            b.disabled = true;
+            try {
+              var aiRes = await apiFetch('/api/admin/ai', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  task: 'draft_manual_page',
+                  provider: $('#adm-ai-provider').value,
+                  input: {
+                    instruction: $('#man-ai-prompt').value.trim() || ('Biên tập rõ ràng, chuẩn tiếng Việt cho trang: ' + manualDraft.pages[i].title),
+                    existingPage: manualDraft.pages[i]
+                  }
+                })
+              });
+              var cur = manualDraft.pages[i];
+              cur.sectionCode = aiRes.sectionCode || cur.sectionCode;
+              cur.title = aiRes.title || cur.title;
+              var figBlocks = (cur.blocks || []).filter(function (x) { return x.type === 'figure' || x.type === 'cover' || x.type === 'toc'; });
+              var newBlocks = [];
+              if (aiRes.pText) newBlocks.push({ type: 'p', html: esc(aiRes.pText) });
+              if (Array.isArray(aiRes.steps) && aiRes.steps.length) {
+                newBlocks.push({
+                  type: 'steps',
+                  items: aiRes.steps.map(function (st) { return { title: st.title || 'Bước', desc: esc(st.desc || '') }; })
+                });
+              }
+              if (aiRes.calloutBody) {
+                newBlocks.push({
+                  type: 'callout',
+                  tone: ['tip', 'warn', 'law'].includes(aiRes.calloutTone) ? aiRes.calloutTone : 'warn',
+                  title: aiRes.calloutTitle || 'LƯU Ý QUAN TRỌNG',
+                  body: esc(aiRes.calloutBody)
+                });
+              }
+              cur.blocks = figBlocks.concat(newBlocks);
+              renderManualEditor();
+              toast('AI đã cập nhật nội dung trang (' + (aiRes.provider || 'AI') + ').');
+            } catch (err) {
+              toast('Lỗi AI: ' + err.message);
+            } finally {
+              b.disabled = false;
+            }
+          }
+        };
+      });
+    }
+
+    function addManualPage() {
+      manualDraft.pages.push({
+        id: 'page-custom-' + Date.now(),
+        sectionCode: 'PHỤ LỤC',
+        title: 'HƯỚNG DẪN NGHIỆP VỤ MỚI CẬP NHẬT',
+        blocks: [
+          { type: 'p', html: 'Mô tả quy trình thực hiện nghiệp vụ mới trên phần mềm Văn thư số.' },
+          { type: 'steps', items: [{ title: 'Bước 1', desc: 'Chọn chức năng tương ứng trên thanh công cụ.' }, { title: 'Bước 2', desc: 'Kiểm tra kết quả và xuất tệp.' }] },
+          { type: 'callout', tone: 'warn', title: 'LƯU Ý', body: 'Đối chiếu kỹ nội dung trước khi phát hành.' }
+        ]
+      });
+      renderManualEditor();
+    }
+    $('#man-add-page').onclick = addManualPage;
+    $('#man-add-page-btm').onclick = addManualPage;
+
+    $('#man-ai-gen').onclick = async function () {
+      var btn = $('#man-ai-gen');
+      btn.disabled = true;
+      try {
+        var res = await apiFetch('/api/admin/ai', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            task: 'draft_manual_page',
+            provider: $('#adm-ai-provider').value,
+            input: { instruction: $('#man-ai-prompt').value.trim() || 'Viết trang hướng dẫn bổ sung về kiểm tra chữ ký số và phát hành văn bản điện tử.' }
+          })
+        });
+        var blocks = [];
+        if (res.pText) blocks.push({ type: 'p', html: esc(res.pText) });
+        if (Array.isArray(res.steps) && res.steps.length) {
+          blocks.push({ type: 'steps', items: res.steps.map(function (st) { return { title: st.title || 'Bước', desc: esc(st.desc || '') }; }) });
+        }
+        if (res.calloutBody) {
+          blocks.push({ type: 'callout', tone: ['tip', 'warn', 'law'].includes(res.calloutTone) ? res.calloutTone : 'warn', title: res.calloutTitle || 'LƯU Ý', body: esc(res.calloutBody) });
+        }
+        manualDraft.pages.push({
+          id: 'page-ai-' + Date.now(),
+          sectionCode: res.sectionCode || 'PHẦN MỚI',
+          title: res.title || 'HƯỚNG DẪN MỚI',
+          blocks: blocks
+        });
+        renderManualEditor();
+        toast('AI đã thêm 1 trang hướng dẫn mới — bấm Lưu chỉnh sửa hoặc Đẩy bản mới.');
+      } catch (err) {
+        toast('Lỗi AI: ' + err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    async function saveManualConfig(isPublish, triggerBtn) {
+      manualDraft.meta.orgTop = $('#man-org-top').value.trim() || window.VTS_MANUAL_DEFAULT.meta.orgTop;
+      manualDraft.meta.orgName = $('#man-org-name').value.trim() || window.VTS_MANUAL_DEFAULT.meta.orgName;
+      manualDraft.meta.docFooterLeft = $('#man-footer-left').value.trim() || 'Tài liệu hướng dẫn sử dụng';
+      manualDraft.meta.version = $('#man-version').value.trim() || 'Phiên bản 2.0';
+      manualDraft.meta.updatedDate = $('#man-updated').value.trim() || '12/2026';
+
+      var btns = ['#man-save-draft', '#man-save-draft-btm', '#man-publish', '#man-publish-btm']
+        .map(function (sel) { return $(sel); })
+        .filter(Boolean);
+      if (triggerBtn && btns.indexOf(triggerBtn) === -1) btns.push(triggerBtn);
+      btns.forEach(function (b) { b.disabled = true; });
+      try {
+        var res = await apiFetch('/api/admin/site-config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            section: 'manual',
+            publish: Boolean(isPublish),
+            changelog: $('#man-changelog').value.trim() || manualDraft.meta.version,
+            payload: manualDraft
+          })
+        });
+        if (!serverConfig) serverConfig = {};
+        serverConfig.manual = res.manual;
+        serverConfig.manualDraft = res.manualDraft || null;
+        updateManualVersionSummary();
+        if (isPublish) {
+          toast('Đã đẩy bản hướng dẫn mới (v' + res.manual.version + ') để website & app người dùng cập nhật.');
+        } else {
+          toast('Đã lưu bản chỉnh sửa hướng dẫn trên máy chủ (bấm "Đẩy bản mới" khi sẵn sàng phát hành).');
+        }
+      } catch (err) {
+        toast('Lỗi lưu/phát hành: ' + err.message);
+      } finally {
+        btns.forEach(function (b) { b.disabled = false; });
+      }
+    }
+
+    $('#man-save-draft').onclick = function () { saveManualConfig(false, this); };
+    $('#man-save-draft-btm').onclick = function () { saveManualConfig(false, this); };
+    $('#man-publish').onclick = function () { saveManualConfig(true, this); };
+    $('#man-publish-btm').onclick = function () { saveManualConfig(true, this); };
+
+    async function resetManualDefault() {
+      try {
+        var res = await apiFetch('/api/admin/site-config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ section: 'reset_manual' })
+        });
+        if (!serverConfig) serverConfig = {};
+        serverConfig.manual = res.manual;
+        serverConfig.manualDraft = null;
+        manualDraft = clone(window.VTS_MANUAL_DEFAULT);
+        renderManualEditor();
+        updateManualVersionSummary();
+        toast('Đã khôi phục & đẩy bản hướng dẫn chuẩn mặc định (v' + res.manual.version + ').');
+      } catch (err) {
+        toast('Lỗi: ' + err.message);
+      }
+    }
+    $('#man-reset-default').onclick = resetManualDefault;
+    $('#man-reset-default-btm').onclick = resetManualDefault;
+
+    /* ---- Tab 2: Reviews AI ---- */
+    async function loadReviews() {
+      try {
+        cachedReviews = await apiFetch('/api/reviews');
+      } catch (_) {
+        cachedReviews = [];
+      }
+      var total = cachedReviews.length;
+      var avg = total ? (cachedReviews.reduce(function (s, r) { return s + (Number(r.stars) || 0); }, 0) / total).toFixed(1) : '—';
+      var low = cachedReviews.filter(function (r) { return Number(r.stars) <= 3; }).length;
+      $('#rev-kpis').innerHTML =
+        '<div class="kpi-box"><span>Điểm trung bình</span><b>' + esc(avg) + ' / 5 ★</b></div>' +
+        '<div class="kpi-box"><span>Tổng lượt đánh giá trên server</span><b>' + total + ' lượt</b></div>' +
+        '<div class="kpi-box"><span>Đánh giá cần chú ý (≤ 3★)</span><b>' + low + ' lượt</b></div>';
+
+      $('#rev-raw-list').innerHTML = total
+        ? cachedReviews.slice(0, 25).map(function (r) {
+          return '<div class="subcard">' +
+            '<b>' + '★'.repeat(Number(r.stars) || 0) + '</b> <span style="font-size:12px;color:var(--mu)">' + new Date(r.ts).toLocaleString('vi-VN') + '</span>' +
+            (Array.isArray(r.tags) && r.tags.length ? '<div style="margin:4px 0;font-size:12.5px"><b>Nhãn:</b> ' + esc(r.tags.join(' · ')) + '</div>' : '') +
+            (r.note ? '<div>' + esc(r.note) + '</div>' : '') +
+          '</div>';
+        }).join('')
+        : '<div class="note">Chưa có đánh giá nào gửi lên máy chủ trong phiên này. Anh/chị vẫn có thể dán góp ý từ biểu mẫu ngoài vào ô trên để AI tổng hợp.</div>';
+    }
+
+    $('#rev-reload').onclick = loadReviews;
+    $('#rev-ai-run').onclick = async function () {
+      var btn = $('#rev-ai-run');
+      var out = $('#rev-ai-output');
+      btn.disabled = true;
+      out.innerHTML = '<div class="note">Đang gửi dữ liệu đánh giá & góp ý để AI phân tích tổng hợp...</div>';
+      try {
+        var res = await apiFetch('/api/admin/ai', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            task: 'summarize_reviews',
+            provider: $('#adm-ai-provider').value,
+            input: {
+              reviews: cachedReviews,
+              externalFeedback: $('#rev-ext-input').value.trim(),
+              goal: $('#rev-ai-goal').value.trim()
+            }
+          })
+        });
+        var mkList = function (arr) {
+          return Array.isArray(arr) && arr.length
+            ? '<ul style="margin:6px 0 0;padding-left:18px">' + arr.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>'
+            : '<div style="color:var(--mu)">Không có mục nào.</div>';
+        };
+        out.innerHTML =
+          '<div class="note ok"><b>Báo cáo tổng hợp (' + esc(res.provider || 'AI') + '):</b> ' + esc(res.summary || res.overallScoreNote || '') + '</div>' +
+          '<div class="grid-2">' +
+            '<div class="subcard"><b>✅ Điểm mạnh được ghi nhận</b>' + mkList(res.keyStrengths) + '</div>' +
+            '<div class="subcard"><b>⚠ Vấn đề / Lỗi cần khắc phục</b>' + mkList(res.topIssues) + '</div>' +
+          '</div>' +
+          '<div class="subcard"><b>🛠 Đề xuất kế hoạch hoàn thiện website</b>' + mkList(res.actionPlan) + '</div>';
+      } catch (err) {
+        out.innerHTML = '<div class="note er">' + esc(err.message) + '</div>';
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    /* ---- Tab 3: Review Tags ---- */
+    $('#tag-ai-gen').onclick = async function () {
+      var btn = $('#tag-ai-gen');
+      btn.disabled = true;
+      try {
+        var res = await apiFetch('/api/admin/ai', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            task: 'suggest_review_tags',
+            provider: $('#adm-ai-provider').value,
+            input: {
+              goal: $('#tag-ai-goal').value.trim(),
+              currentPos: $('#tag-pos-list').value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean),
+              currentImp: $('#tag-imp-list').value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean),
+              reviews: cachedReviews
+            }
+          })
+        });
+        if (Array.isArray(res.positiveTags) && res.positiveTags.length) $('#tag-pos-list').value = res.positiveTags.join('\n');
+        if (Array.isArray(res.improvementTags) && res.improvementTags.length) $('#tag-imp-list').value = res.improvementTags.join('\n');
+        var note = $('#tag-ai-note');
+        note.textContent = '✨ ' + (res.summary || 'AI đã đề xuất bộ gợi ý nhận xét mới.') + ' (' + (res.provider || 'AI') + ')';
+        note.style.display = 'block';
+      } catch (err) {
+        toast('Lỗi AI: ' + err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    $('#tag-save').onclick = async function () {
+      var pos = $('#tag-pos-list').value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
+      var imp = $('#tag-imp-list').value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
+      try {
+        await apiFetch('/api/admin/site-config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ section: 'reviewTags', payload: { pos: pos, imp: imp } })
+        });
+        toast('Đã lưu gợi ý nhận xét mới lên trang Đánh giá.');
+      } catch (err) {
+        toast('Lỗi: ' + err.message);
+      }
+    };
+
+    $('#tag-reset').onclick = async function () {
+      try {
+        await apiFetch('/api/admin/site-config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ section: 'reviewTags', payload: null })
+        });
+        $('#tag-pos-list').value = DEFAULT_TAGS.pos.join('\n');
+        $('#tag-imp-list').value = DEFAULT_TAGS.imp.join('\n');
+        toast('Đã khôi phục bộ gợi ý mặc định.');
+      } catch (err) {
+        toast('Lỗi: ' + err.message);
+      }
+    };
+
+    /* ---- Tab 4: KB Rules ---- */
+    function renderKbList() {
+      $('#kb-count-lbl').textContent = String(kbDraft.length);
+      var wrap = $('#kb-list-wrap');
+      wrap.innerHTML = kbDraft.map(function (it, idx) {
+        var rowsTxt = (it.sections || []).map(function (s) {
+          return '[' + (s.num || '01') + '] ' + (s.title || '') + (s.ref ? ' (' + s.ref + ')' : '') + '\n' +
+            (s.rows || []).map(function (r) { return r[0] + ' | ' + r[1]; }).join('\n');
+        }).join('\n---\n');
+        return '<div class="subcard" data-kb-idx="' + idx + '">' +
+          '<div class="subcard-hd">' +
+            '<b>' + esc(it.ico || '📋') + ' ' + esc(it.title || 'Quy chuẩn mới') + '</b>' +
+            '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
+              '<button type="button" class="btn ok" data-kb-save="' + idx + '">💾 Lưu</button>' +
+              '<button type="button" class="btn d" data-kb-del="' + idx + '">Xóa thẻ</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="grid-3">' +
+            '<div><label>Biểu tượng</label><input type="text" data-kbf="ico" data-idx="' + idx + '" value="' + esc(it.ico || '') + '" /></div>' +
+            '<div><label>Khối</label><select data-kbf="group" data-idx="' + idx + '"><option value="cq"' + (it.group === 'cq' ? ' selected' : '') + '>Hành chính (cq)</option><option value="dang"' + (it.group === 'dang' ? ' selected' : '') + '>Đảng (dang)</option><option value="both"' + (it.group === 'both' ? ' selected' : '') + '>Cả hai (both)</option></select></div>' +
+            '<div><label>Loại</label><select data-kbf="kind" data-idx="' + idx + '"><option value="rule"' + (it.kind === 'rule' ? ' selected' : '') + '>Quy tắc</option><option value="ref"' + (it.kind === 'ref' ? ' selected' : '') + '>Căn cứ</option></select></div>' +
+          '</div>' +
+          '<div class="grid-2">' +
+            '<div><label>Tiêu đề quy chuẩn</label><input type="text" data-kbf="title" data-idx="' + idx + '" value="' + esc(it.title || '') + '" /></div>' +
+            '<div><label>Văn bản căn cứ &amp; Ngày</label><div class="grid-2"><input type="text" data-kbf="law" data-idx="' + idx + '" value="' + esc(it.law || '') + '" /><input type="text" data-kbf="date" data-idx="' + idx + '" value="' + esc(it.date || '') + '" /></div></div>' +
+          '</div>' +
+          '<label>Mô tả ngắn</label><input type="text" data-kbf="short" data-idx="' + idx + '" value="' + esc(it.short || '') + '" />' +
+          '<label>Chi tiết mục &amp; bảng thông số (dùng "---" tách mục, "Mục | Giá trị" cho từng dòng)</label>' +
+          '<textarea data-kbf="sectionsTxt" data-idx="' + idx + '" style="min-height:92px">' + esc(rowsTxt) + '</textarea>' +
+        '</div>';
+      }).join('');
+
+      wrap.querySelectorAll('[data-kbf]').forEach(function (el) {
+        var ev = el.tagName === 'SELECT' ? 'onchange' : 'oninput';
+        el[ev] = function () {
+          var i = Number(el.getAttribute('data-idx'));
+          var f = el.getAttribute('data-kbf');
+          var it = kbDraft[i];
+          if (!it) return;
+          if (f === 'sectionsTxt') {
+            var chunks = el.value.split(/\n---\n/);
+            it.sections = chunks.map(function (ch, ci) {
+              var lines = ch.split('\n').map(function (l) { return l.trim(); }).filter(Boolean);
+              var head = lines[0] || '';
+              var num = String(ci + 1).padStart(2, '0');
+              var title = head;
+              var ref = '';
+              var hm = head.match(/^\[([^\]]+)\]\s*(.+)$/);
+              if (hm) { num = hm[1]; title = hm[2]; }
+              var rm = title.match(/^(.*)\(([^)]+)\)$/);
+              if (rm) { title = rm[1].trim(); ref = rm[2].trim(); }
+              var rows = lines.slice(1).map(function (l) {
+                var p = l.split('|');
+                return [String(p[0] || '').trim(), p.slice(1).join('|').trim()];
+              }).filter(function (r) { return r[0] || r[1]; });
+              return { num: num, title: title || 'Chi tiết', rows: rows, ref: ref };
+            }).filter(function (s) { return s.title || s.rows.length; });
+          } else {
+            it[f] = el.value;
+          }
+        };
+      });
+
+      wrap.querySelectorAll('[data-kb-del]').forEach(function (b) {
+        b.onclick = function () {
+          kbDraft.splice(Number(b.getAttribute('data-kb-del')), 1);
+          renderKbList();
+        };
+      });
+      wrap.querySelectorAll('[data-kb-save]').forEach(function (b) {
+        b.onclick = function () { saveKbConfig(b); };
+      });
+    }
+
+    function addKbCard() {
+      kbDraft.unshift({
+        id: 'kb-' + Date.now(),
+        ico: '📋',
+        group: 'cq',
+        kind: 'rule',
+        title: 'Quy chuẩn mới',
+        short: 'Mô tả ngắn quy định mới.',
+        law: 'Văn bản quy định mới',
+        date: new Date().toLocaleDateString('vi-VN'),
+        sections: [{ num: '01', title: 'Nội dung quy chuẩn', rows: [['Thông số', 'Giá trị chuẩn']], ref: 'Căn cứ' }]
+      });
+      renderKbList();
+    }
+    $('#kb-add').onclick = addKbCard;
+    $('#kb-add-btm').onclick = addKbCard;
+
+    $('#kb-ai-gen').onclick = async function () {
+      var btn = $('#kb-ai-gen');
+      btn.disabled = true;
+      try {
+        var res = await apiFetch('/api/admin/ai', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            task: 'draft_kb_rule',
+            provider: $('#adm-ai-provider').value,
+            input: {
+              group: $('#kb-ai-group').value,
+              kind: $('#kb-ai-kind').value,
+              instruction: $('#kb-ai-prompt').value.trim()
+            }
+          })
+        });
+        kbDraft.unshift({
+          id: res.id || ('kb-' + Date.now()),
+          ico: res.ico || '📋',
+          group: ['cq', 'dang', 'both'].includes(res.group) ? res.group : $('#kb-ai-group').value,
+          kind: res.kind === 'ref' ? 'ref' : $('#kb-ai-kind').value,
+          title: res.title || 'Quy chuẩn mới',
+          short: res.short || '',
+          law: res.law || '',
+          date: res.date || '',
+          sections: Array.isArray(res.sections) ? res.sections : []
+        });
+        renderKbList();
+        toast('AI đã thêm 1 thẻ quy chuẩn mới — kiểm tra và bấm Lưu.');
+      } catch (err) {
+        toast('Lỗi AI: ' + err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    async function saveKbConfig(triggerBtn) {
+      var btns = ['#kb-save', '#kb-save-btm']
+        .map(function (sel) { return $(sel); })
+        .filter(Boolean);
+      if (triggerBtn && btns.indexOf(triggerBtn) === -1) btns.push(triggerBtn);
+      btns.forEach(function (b) { b.disabled = true; });
+      try {
+        await apiFetch('/api/admin/site-config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ section: 'kbRules', payload: kbDraft })
+        });
+        toast('Đã lưu & phát hành Quy chuẩn văn bản.');
+      } catch (err) {
+        toast('Lỗi: ' + err.message);
+      } finally {
+        btns.forEach(function (b) { b.disabled = false; });
+      }
+    }
+    $('#kb-save').onclick = function () { saveKbConfig(this); };
+    $('#kb-save-btm').onclick = function () { saveKbConfig(this); };
+
+    async function resetKbConfig() {
+      try {
+        await apiFetch('/api/admin/site-config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ section: 'kbRules', payload: null })
+        });
+        kbDraft = clone(DEFAULT_KB_SEED);
+        renderKbList();
+        toast('Đã khôi phục bộ Quy chuẩn mặc định.');
+      } catch (err) {
+        toast('Lỗi: ' + err.message);
+      }
+    }
+    $('#kb-reset').onclick = resetKbConfig;
+    $('#kb-reset-btm').onclick = resetKbConfig;
+
+    /* ---- Tab 5: Doc Templates ---- */
+    function populateTplTypes() {
+      var m = $('#tpl-mode').value || 'nn';
+      var list = DOC_TYPES[m] || DOC_TYPES.nn;
+      $('#tpl-type').innerHTML = list.map(function (t) {
+        var key = m + ':' + t[0];
+        var mark = docTemplatesDraft[key] ? ' ★ (Đã tùy chỉnh)' : '';
+        return '<option value="' + esc(t[0]) + '">' + esc(t[1] + ' (' + t[0] + ')' + mark) + '</option>';
+      }).join('');
+    }
+
+    function loadSelectedTpl() {
+      var key = ($('#tpl-mode').value || 'nn') + ':' + ($('#tpl-type').value || 'CV');
+      var cur = docTemplatesDraft[key] || {};
+      $('#tpl-guide-note').value = cur.guideNote || '';
+      $('#tpl-ty').value = cur.ty || '';
+      $('#tpl-cc').value = cur.ccDefault || '';
+      $('#tpl-nd').value = cur.nd || '';
+      $('#tpl-nn').value = cur.nnDefault || '';
+    }
+
+    $('#tpl-mode').onchange = function () { populateTplTypes(); loadSelectedTpl(); };
+    $('#tpl-type').onchange = loadSelectedTpl;
+
+    $('#tpl-ai-gen').onclick = async function () {
+      var btn = $('#tpl-ai-gen');
+      btn.disabled = true;
+      var m = $('#tpl-mode').value || 'nn';
+      var tp = $('#tpl-type').value || 'CV';
+      var tpName = ((DOC_TYPES[m] || []).find(function (x) { return x[0] === tp; }) || [tp, tp])[1];
+      try {
+        var res = await apiFetch('/api/admin/ai', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            task: 'draft_doc_template',
+            provider: $('#adm-ai-provider').value,
+            input: {
+              mode: m,
+              docType: tp,
+              docTypeName: tpName,
+              instruction: $('#tpl-ai-prompt').value.trim(),
+              currentTemplate: {
+                ty: $('#tpl-ty').value,
+                ccDefault: $('#tpl-cc').value,
+                nd: $('#tpl-nd').value,
+                nnDefault: $('#tpl-nn').value,
+                guideNote: $('#tpl-guide-note').value
+              }
+            }
+          })
+        });
+        if (res.ty) $('#tpl-ty').value = res.ty;
+        if (res.ccDefault != null) $('#tpl-cc').value = res.ccDefault;
+        if (res.nd) $('#tpl-nd').value = res.nd;
+        if (res.nnDefault != null) $('#tpl-nn').value = res.nnDefault;
+        if (res.guideNote) $('#tpl-guide-note').value = res.guideNote;
+        toast('AI đã gợi ý cập nhật thông tin văn bản (' + (res.provider || 'AI') + ').');
+      } catch (err) {
+        toast('Lỗi AI: ' + err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    $('#tpl-save-one').onclick = async function () {
+      var m = $('#tpl-mode').value || 'nn';
+      var tp = $('#tpl-type').value || 'CV';
+      var key = m + ':' + tp;
+      var entry = {
+        guideNote: $('#tpl-guide-note').value.trim(),
+        ty: $('#tpl-ty').value.trim(),
+        ccDefault: $('#tpl-cc').value.trim(),
+        nd: $('#tpl-nd').value.trim(),
+        nnDefault: $('#tpl-nn').value.trim()
+      };
+      if (!entry.guideNote && !entry.ty && !entry.ccDefault && !entry.nd && !entry.nnDefault) {
+        delete docTemplatesDraft[key];
+      } else {
+        docTemplatesDraft[key] = entry;
+      }
+      try {
+        await apiFetch('/api/admin/site-config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ section: 'docTemplates', payload: docTemplatesDraft })
+        });
+        populateTplTypes();
+        $('#tpl-type').value = tp;
+        toast('Đã lưu thông tin mẫu cho ' + tp + '.');
+      } catch (err) {
+        toast('Lỗi: ' + err.message);
+      }
+    };
+
+    $('#tpl-clear-one').onclick = async function () {
+      var m = $('#tpl-mode').value || 'nn';
+      var tp = $('#tpl-type').value || 'CV';
+      delete docTemplatesDraft[m + ':' + tp];
+      try {
+        await apiFetch('/api/admin/site-config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ section: 'docTemplates', payload: docTemplatesDraft })
+        });
+        populateTplTypes();
+        $('#tpl-type').value = tp;
+        loadSelectedTpl();
+        toast('Đã khôi phục mặc định cho loại văn bản ' + tp + '.');
+      } catch (err) {
+        toast('Lỗi: ' + err.message);
+      }
+    };
+
+    /* ---- Tab 6: Privacy Policy ---- */
+    function renderPrivacyEditor() {
+      $('#pp-badge').value = privacyDraft.badge || '';
+      $('#pp-date').value = privacyDraft.updatedDate || '';
+      $('#pp-summary').value = privacyDraft.summaryNote || '';
+      $('#pp-contact').value = privacyDraft.contactNote || '';
+      var wrap = $('#pp-sections-wrap');
+      wrap.innerHTML = (privacyDraft.sections || []).map(function (s, idx) {
+        return '<div class="subcard">' +
+          '<div class="subcard-hd"><b>Mục ' + (idx + 1) + '</b><button type="button" class="btn d" data-pp-del="' + idx + '">Xóa mục</button></div>' +
+          '<label>Tiêu đề mục</label><input type="text" data-ppf="heading" data-idx="' + idx + '" value="' + esc(s.heading || '') + '" />' +
+          '<label>Đoạn văn (mỗi dòng 1 đoạn)</label><textarea data-ppf="paragraphs" data-idx="' + idx + '" style="min-height:60px">' + esc((s.paragraphs || []).join('\n')) + '</textarea>' +
+          '<label>Các ý gạch đầu dòng (mỗi dòng 1 ý)</label><textarea data-ppf="bullets" data-idx="' + idx + '" style="min-height:84px">' + esc((s.bullets || []).join('\n')) + '</textarea>' +
+        '</div>';
+      }).join('');
+
+      wrap.querySelectorAll('[data-ppf]').forEach(function (el) {
+        el.oninput = function () {
+          var i = Number(el.getAttribute('data-idx'));
+          var f = el.getAttribute('data-ppf');
+          var sec = privacyDraft.sections[i];
+          if (!sec) return;
+          if (f === 'heading') sec.heading = el.value;
+          else sec[f] = el.value.split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
+        };
+      });
+      wrap.querySelectorAll('[data-pp-del]').forEach(function (b) {
+        b.onclick = function () {
+          privacyDraft.sections.splice(Number(b.getAttribute('data-pp-del')), 1);
+          renderPrivacyEditor();
+        };
+      });
+    }
+
+    $('#pp-add-sec').onclick = function () {
+      privacyDraft.sections.push({ heading: 'Mục bổ sung mới', paragraphs: [], bullets: ['Nội dung điều khoản mới...'] });
+      renderPrivacyEditor();
+    };
+
+    $('#pp-ai-gen').onclick = async function () {
+      var btn = $('#pp-ai-gen');
+      btn.disabled = true;
+      try {
+        var res = await apiFetch('/api/admin/ai', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            task: 'draft_privacy',
+            provider: $('#adm-ai-provider').value,
+            input: {
+              instruction: $('#pp-ai-prompt').value.trim(),
+              currentPolicy: {
+                badge: $('#pp-badge').value,
+                updatedDate: $('#pp-date').value,
+                summaryNote: $('#pp-summary').value,
+                sections: privacyDraft.sections,
+                contactNote: $('#pp-contact').value
+              }
+            }
+          })
+        });
+        privacyDraft = {
+          badge: res.badge || privacyDraft.badge,
+          updatedDate: res.updatedDate || new Date().toLocaleDateString('vi-VN'),
+          summaryNote: res.summaryNote || privacyDraft.summaryNote,
+          sections: Array.isArray(res.sections) && res.sections.length ? res.sections : privacyDraft.sections,
+          contactNote: res.contactNote || privacyDraft.contactNote
+        };
+        renderPrivacyEditor();
+        toast('AI đã soạn bản cập nhật Chính sách quyền riêng tư (' + (res.provider || 'AI') + ').');
+      } catch (err) {
+        toast('Lỗi AI: ' + err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    $('#pp-save').onclick = async function () {
+      privacyDraft.badge = $('#pp-badge').value.trim();
+      privacyDraft.updatedDate = $('#pp-date').value.trim() || new Date().toLocaleDateString('vi-VN');
+      privacyDraft.summaryNote = $('#pp-summary').value.trim();
+      privacyDraft.contactNote = $('#pp-contact').value.trim();
+      try {
+        await apiFetch('/api/admin/site-config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ section: 'privacyPolicy', payload: privacyDraft })
+        });
+        toast('Đã phát hành Chính sách quyền riêng tư mới lên /privacy.html.');
+      } catch (err) {
+        toast('Lỗi: ' + err.message);
+      }
+    };
+
+    $('#pp-reset').onclick = async function () {
+      try {
+        await apiFetch('/api/admin/site-config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ section: 'privacyPolicy', payload: null })
+        });
+        privacyDraft = clone(DEFAULT_PRIVACY);
+        renderPrivacyEditor();
+        toast('Đã khôi phục Chính sách quyền riêng tư mặc định.');
+      } catch (err) {
+        toast('Lỗi: ' + err.message);
+      }
+    };
+
+    /* ---- Tab 7: Feedback Link & QR ---- */
+    $('#fb-pick-qr').onclick = function () { $('#fb-qr-file').click(); };
+    $('#fb-clear-qr').onclick = function () { $('#fb-qr').value = ''; };
+    $('#fb-qr-file').onchange = function (e) {
+      var f = e.target.files && e.target.files[0];
+      if (!f) return;
+      if (f.size > 150000) { toast('Ảnh QR nên nhỏ hơn 150 KB.'); return; }
+      var reader = new FileReader();
+      reader.onload = function () { $('#fb-qr').value = reader.result; };
+      reader.readAsDataURL(f);
+    };
+    $('#fb-save').onclick = async function () {
+      try {
+        await apiFetch('/api/admin/site-config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            section: 'feedbackConfig',
+            payload: {
+              title: $('#fb-title').value.trim(),
+              formUrl: $('#fb-url').value.trim(),
+              qrImageUrl: $('#fb-qr').value.trim(),
+              note: $('#fb-note').value.trim()
+            }
+          })
+        });
+        toast('Đã lưu cấu hình Link & QR Góp ý.');
+      } catch (err) {
+        toast('Lỗi: ' + err.message);
+      }
+    };
+
+    checkAuthStatus();
+  })();
+  </script>
+</body>
+</html>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tài liệu hướng dẫn sử dụng — Văn thư số thành phố Đà Nẵng</title>
+  <title>Tài liệu Hướng dẫn sử dụng - Văn thư số thành phố Đà Nẵng</title>
   <link rel="icon" type="image/png" href="/icons/icon-192.png" />
   <script src="/manual-data.js"></script>
   <style>
@@ -42,12 +42,13 @@
       z-index: 100;
       background: linear-gradient(135deg, #0b3c75 0%, #0f4c8f 100%);
       color: #fff;
-      padding: 10px 16px;
+      padding: 10px 12px;
       box-shadow: 0 4px 16px rgba(2, 18, 46, 0.22);
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     }
     .vts-toolbar-inner {
-      max-width: 1120px;
+      width: min(210mm, 100%);
+      max-width: 210mm;
       margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
@@ -118,9 +119,10 @@
     .vts-btn:disabled { opacity: 0.65; cursor: wait; }
 
     .vts-status-bar {
-      max-width: 1120px;
+      width: min(210mm, calc(100% - 24px));
+      max-width: 210mm;
       margin: 12px auto 0;
-      padding: 0 14px;
+      padding: 0;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     }
     .vts-status-pill {
@@ -655,12 +657,12 @@
       <div class="vts-tb-brand">
         <img src="/icons/logo-dnic.png" alt="Logo Trung tâm Đổi mới sáng tạo" />
         <div>
-          <div class="vts-tb-title">Tài liệu Hướng dẫn sử dụng — Văn thư số thành phố Đà Nẵng</div>
+          <div class="vts-tb-title">Tài liệu Hướng dẫn sử dụng - Văn thư số thành phố Đà Nẵng</div>
         </div>
       </div>
       <div class="vts-tb-actions">
-        <a href="/" class="vts-btn">← Quay lại phần mềm</a>
-        <button type="button" id="btn-edit-manual" class="vts-btn">✏ Cập nhật nội dung hướng dẫn</button>
+        <a href="/" id="btn-back-home" class="vts-btn">← Quay lại phần mềm</a>
+        <button type="button" id="btn-update-manual" class="vts-btn" style="display:none;background:#f59e0b;color:#0f172a;border-color:#fbbf24;">🔄 Cập nhật bản hướng dẫn</button>
         <button type="button" id="btn-export-pdf" class="vts-btn vts-btn-primary">⬇ Tải file PDF (.pdf)</button>
         <button type="button" id="btn-print-pdf" class="vts-btn vts-btn-print">🖨 In / Lưu file PDF</button>
       </div>
@@ -676,70 +678,29 @@
 
   <main id="manual-pages-stage" class="vts-pages-stage"></main>
 
-  <!-- Hộp thoại cập nhật nội dung hướng dẫn -->
-  <div id="manual-editor-modal" class="vts-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="ed-title">
-    <div class="vts-modal">
-      <div class="vts-modal-hd">
-        <h2 id="ed-title">Cập nhật &amp; Biên tập Tài liệu hướng dẫn sử dụng</h2>
-        <button type="button" id="ed-close-x" class="vts-btn" style="padding:4px 10px;">✕</button>
-      </div>
-      <div class="vts-modal-bd">
-        <div class="vts-field-grid">
-          <div class="vts-field">
-            <label>Cơ quan chủ quản (Header dòng 1)</label>
-            <input type="text" id="ed-org-top" />
-          </div>
-          <div class="vts-field">
-            <label>Đơn vị (Header dòng 2)</label>
-            <input type="text" id="ed-org-name" />
-          </div>
-          <div class="vts-field">
-            <label>Chữ Footer bên trái</label>
-            <input type="text" id="ed-footer-left" />
-          </div>
-          <div class="vts-field">
-            <label>Phiên bản &amp; Ngày cập nhật</label>
-            <div style="display:flex;gap:6px;">
-              <input type="text" id="ed-version" placeholder="Phiên bản 2.0" />
-              <input type="text" id="ed-updated" placeholder="12/2026" />
-            </div>
-          </div>
-        </div>
-
-        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
-          <strong style="font-size:14px;">Danh sách các trang / mục hướng dẫn (bổ sung hoặc sửa trực tiếp)</strong>
-          <button type="button" id="ed-add-page" class="vts-ed-btn success">+ Thêm trang hướng dẫn mới</button>
-        </div>
-
-        <div id="ed-pages-list" style="display:flex;flex-direction:column;gap:10px;"></div>
-      </div>
-      <div class="vts-modal-ft">
-        <div style="display:flex;flex-wrap:wrap;gap:8px;">
-          <button type="button" id="ed-export-json" class="vts-ed-btn">📤 Xuất JSON cấu trúc</button>
-          <label class="vts-ed-btn" style="display:inline-flex;align-items:center;cursor:pointer;">
-            📥 Nhập JSON
-            <input type="file" id="ed-import-json" accept=".json,application/json" style="display:none;" />
-          </label>
-          <button type="button" id="ed-reset-default" class="vts-ed-btn danger">↺ Khôi phục bản chuẩn</button>
-        </div>
-        <div style="display:flex;gap:8px;">
-          <button type="button" id="ed-cancel" class="vts-ed-btn">Đóng</button>
-          <button type="button" id="ed-save" class="vts-ed-btn primary">💾 Lưu &amp; Cập nhật tài liệu</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <script>
   (function () {
     'use strict';
 
-    var STORAGE_KEY = 'vts-manual-v2';
+    try {
+      if (new URLSearchParams(location.search).get('embed') === '1') {
+        var backBtn = document.getElementById('btn-back-home');
+        if (backBtn) backBtn.style.display = 'none';
+      }
+    } catch (_) {}
+
+    var APPLIED_VER_KEY = 'vts-manual-applied-ver';
+    var CACHED_MANUAL_KEY = 'vts-manual-cached-data';
+    var LEGACY_EDIT_KEY = 'vts-manual-v2';
     var logoDnicSrc = '/icons/logo-dnic.png';
     var logoDanangSrc = '/icons/logo-danang.png';
     var dataUriCache = {};
+    var pendingUpdate = null;
+
+    try { localStorage.removeItem(LEGACY_EDIT_KEY); } catch (e) {}
 
     function clone(obj) {
+      if (obj === undefined || obj === null) return null;
       return JSON.parse(JSON.stringify(obj));
     }
 
@@ -751,40 +712,108 @@
         .replace(/"/g, '&quot;');
     }
 
-    function loadManualData() {
-      var def = clone(window.VTS_MANUAL_DEFAULT);
-      try {
-        var raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return def;
-        var parsed = JSON.parse(raw);
-        if (parsed && parsed.meta && Array.isArray(parsed.pages) && parsed.pages.length) {
-          return parsed;
-        }
-      } catch (e) {}
-      return def;
+    function sanitizeInlineHtml(str) {
+      var s = String(str == null ? '' : str);
+      var tokens = [];
+      s = s.replace(/<(\/?)(strong|b|em|i|code|br)\s*\/?>/gi, function (_m, sl, tag) {
+        var idx = tokens.length;
+        var t = tag.toLowerCase();
+        tokens.push(t === 'br' ? '<br/>' : '<' + (sl ? '/' : '') + t + '>');
+        return '\u0001T' + idx + '\u0002';
+      });
+      s = s.replace(/<mark(?:\s+class=["']vts-mark["'])?\s*>/gi, function () {
+        var idx = tokens.length;
+        tokens.push('<mark class="vts-mark">');
+        return '\u0001T' + idx + '\u0002';
+      });
+      s = s.replace(/<\/mark\s*>/gi, function () {
+        var idx = tokens.length;
+        tokens.push('</mark>');
+        return '\u0001T' + idx + '\u0002';
+      });
+      s = esc(s);
+      s = s.replace(/\u0001T(\d+)\u0002/g, function (_m, i) {
+        return tokens[Number(i)] || '';
+      });
+      return s;
     }
 
-    function saveManualData(data) {
+    function getAppliedVersion() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        var v = Number(localStorage.getItem(APPLIED_VER_KEY) || 1);
+        return Number.isFinite(v) && v >= 1 ? v : 1;
+      } catch (e) {
+        return 1;
+      }
+    }
+
+    function isValidManualObj(obj) {
+      return Boolean(obj && typeof obj === 'object' && obj.meta && Array.isArray(obj.pages) && obj.pages.length);
+    }
+
+    function loadManualData() {
+      try {
+        var ver = getAppliedVersion();
+        if (ver > 1) {
+          var raw = localStorage.getItem(CACHED_MANUAL_KEY);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (isValidManualObj(parsed)) {
+              return parsed;
+            }
+          }
+        }
+      } catch (e) {}
+      if (isValidManualObj(window.VTS_MANUAL_DEFAULT)) {
+        return clone(window.VTS_MANUAL_DEFAULT);
+      }
+      return null;
+    }
+
+    function saveAppliedManual(version, dataOrNull) {
+      try {
+        localStorage.setItem(APPLIED_VER_KEY, String(version));
+        if (dataOrNull) {
+          localStorage.setItem(CACHED_MANUAL_KEY, JSON.stringify(dataOrNull));
+        } else {
+          localStorage.removeItem(CACHED_MANUAL_KEY);
+        }
       } catch (e) {}
     }
 
     async function getImageDataUri(url) {
       if (dataUriCache[url]) return dataUriCache[url];
+      var timerId = null;
       try {
-        var resp = await fetch(url, { cache: 'force-cache' });
-        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        var fetchPromise = fetch(url, ctrl ? { signal: ctrl.signal } : {});
+        var timeoutPromise = new Promise(function (_resolve, reject) {
+          timerId = setTimeout(function () {
+            if (ctrl) try { ctrl.abort(); } catch (_) {}
+            reject(new Error('Image fetch timeout'));
+          }, 4000);
+        });
+        var resp = await Promise.race([fetchPromise, timeoutPromise]);
+        if (timerId) { clearTimeout(timerId); timerId = null; }
+        if (!resp || !resp.ok) throw new Error('HTTP ' + (resp ? resp.status : 'err'));
         var blob = await resp.blob();
         var dataUri = await new Promise(function (resolve, reject) {
           var reader = new FileReader();
-          reader.onloadend = function () { resolve(reader.result); };
-          reader.onerror = reject;
+          var frTimer = setTimeout(function () { reject(new Error('FileReader timeout')); }, 3000);
+          reader.onloadend = function () {
+            clearTimeout(frTimer);
+            resolve(reader.result || url);
+          };
+          reader.onerror = function (err) {
+            clearTimeout(frTimer);
+            reject(err);
+          };
           reader.readAsDataURL(blob);
         });
         dataUriCache[url] = dataUri;
         return dataUri;
       } catch (e) {
+        if (timerId) clearTimeout(timerId);
         return url;
       }
     }
@@ -1177,54 +1206,63 @@
     }
 
     function renderBlock(blk) {
-      if (!blk) return '';
+      if (!blk || typeof blk !== 'object') return '';
       if (blk.type === 'cover') {
         return '<div class="vts-cover-box">' +
-          '<div class="vts-cover-badge">' + esc(blk.badge) + '</div>' +
-          '<div class="vts-cover-title">' + esc(blk.heading) + '</div>' +
-          '<p class="vts-cover-sub">' + esc(blk.sub) + '</p>' +
-          '<p class="vts-cover-aud">Đối tượng áp dụng: ' + esc(blk.audience) + '</p>' +
+          '<div class="vts-cover-badge">' + esc(blk.badge || '') + '</div>' +
+          '<div class="vts-cover-title">' + esc(blk.heading || '') + '</div>' +
+          '<p class="vts-cover-sub">' + esc(blk.sub || '') + '</p>' +
+          '<p class="vts-cover-aud">Đối tượng áp dụng: ' + esc(blk.audience || '') + '</p>' +
         '</div>';
       }
       if (blk.type === 'toc') {
-        var rows = (blk.items || []).map(function (it) {
-          return '<li><span class="vts-toc-pg">' + esc(it.code) + '</span><span>' + esc(it.name) + '</span></li>';
+        var tocItems = Array.isArray(blk.items) ? blk.items : [];
+        var rows = tocItems.map(function (it) {
+          if (!it || typeof it !== 'object') return '';
+          return '<li><span class="vts-toc-pg">' + esc(it.code || '') + '</span><span>' + esc(it.name || '') + '</span></li>';
         }).join('');
         return '<div class="vts-toc-box"><div class="vts-toc-title">Mục lục nội dung hướng dẫn</div><ul class="vts-toc-list">' + rows + '</ul></div>';
       }
       if (blk.type === 'h3') {
-        return '<h3 class="vts-h3">' + esc(blk.text) + '</h3>';
+        return '<h3 class="vts-h3">' + esc(blk.text || '') + '</h3>';
       }
       if (blk.type === 'p') {
-        return '<p class="vts-p">' + (blk.html || esc(blk.text || '')) + '</p>';
+        return '<p class="vts-p">' + sanitizeInlineHtml(blk.html != null ? blk.html : (blk.text || '')) + '</p>';
       }
       if (blk.type === 'steps') {
-        var lis = (blk.items || []).map(function (st, idx) {
-          return '<li><span class="vts-step-num">' + (idx + 1) + '</span><strong>' + esc(st.title) + ':</strong> ' + st.desc + '</li>';
+        var stepItems = Array.isArray(blk.items) ? blk.items : [];
+        var lis = stepItems.map(function (st, idx) {
+          if (!st || typeof st !== 'object') return '';
+          return '<li><span class="vts-step-num">' + (idx + 1) + '</span><strong>' + esc(st.title || '') + ':</strong> ' + sanitizeInlineHtml(st.desc || '') + '</li>';
         }).join('');
         return '<ul class="vts-steps">' + lis + '</ul>';
       }
       if (blk.type === 'callout') {
         var tone = blk.tone ? 'tone-' + blk.tone : 'tone-warn';
         return '<div class="vts-callout ' + tone + '">' +
-          '<div class="vts-callout-t">★ ' + esc(blk.title) + '</div>' +
-          '<div>' + blk.body + '</div>' +
+          '<div class="vts-callout-t">★ ' + esc(blk.title || 'LƯU Ý') + '</div>' +
+          '<div>' + sanitizeInlineHtml(blk.body || '') + '</div>' +
         '</div>';
       }
       if (blk.type === 'figure') {
-        var legs = (blk.legends || []).map(function (l) {
-          return '<div class="vts-fig-leg-item"><span class="vts-leg-badge">' + esc(l.n) + '</span><strong>' + esc(l.label) + ':</strong> ' + esc(l.detail) + '</div>';
+        var figLegends = Array.isArray(blk.legends) ? blk.legends : [];
+        var legs = figLegends.map(function (l) {
+          if (!l || typeof l !== 'object') return '';
+          return '<div class="vts-fig-leg-item"><span class="vts-leg-badge">' + esc(l.n) + '</span><strong>' + esc(l.label || '') + ':</strong> ' + esc(l.detail || '') + '</div>';
         }).join('');
         return '<div class="vts-figure">' +
           '<div class="vts-fig-canvas">' + renderFigureSvg(blk.figId) + '</div>' +
-          '<div class="vts-fig-cap">' + esc(blk.caption) + '</div>' +
+          '<div class="vts-fig-cap">' + esc(blk.caption || '') + '</div>' +
           (legs ? '<div class="vts-fig-legends">' + legs + '</div>' : '') +
         '</div>';
       }
       if (blk.type === 'table') {
-        var ths = (blk.headers || []).map(function (h) { return '<th>' + esc(h) + '</th>'; }).join('');
-        var trs = (blk.rows || []).map(function (r) {
-          return '<tr>' + r.map(function (c) { return '<td>' + esc(c) + '</td>'; }).join('') + '</tr>';
+        var hdrs = Array.isArray(blk.headers) ? blk.headers : [];
+        var tblRows = Array.isArray(blk.rows) ? blk.rows : [];
+        var ths = hdrs.map(function (h) { return '<th>' + esc(h) + '</th>'; }).join('');
+        var trs = tblRows.map(function (r) {
+          var cells = Array.isArray(r) ? r : [];
+          return '<tr>' + cells.map(function (c) { return '<td>' + esc(c) + '</td>'; }).join('') + '</tr>';
         }).join('');
         return '<table class="vts-table"><thead><tr>' + ths + '</tr></thead><tbody>' + trs + '</tbody></table>';
       }
@@ -1232,52 +1270,85 @@
     }
 
     var currentData = loadManualData();
+    var isEmbedMode = false;
+    try {
+      isEmbedMode = new URLSearchParams(location.search).get('embed') === '1';
+    } catch (_) {}
 
     function renderManual() {
+      var summaryEl = document.getElementById('manual-meta-summary');
       var stage = document.getElementById('manual-pages-stage');
-      var meta = currentData.meta || {};
-      var pages = currentData.pages || [];
-      var total = pages.length;
-      var logoUri = dataUriCache[logoDnicSrc] || logoDnicSrc;
+      if (!isValidManualObj(currentData)) {
+        if (isValidManualObj(window.VTS_MANUAL_DEFAULT)) {
+          currentData = clone(window.VTS_MANUAL_DEFAULT);
+        } else {
+          if (summaryEl) {
+            summaryEl.textContent = 'Đang nạp dữ liệu tài liệu hướng dẫn từ máy chủ...';
+          }
+          return false;
+        }
+      }
+      try {
+        var meta = currentData.meta || {};
+        var pages = currentData.pages || [];
+        var total = pages.length;
+        var logoUri = dataUriCache[logoDnicSrc] || logoDnicSrc;
 
-      document.getElementById('manual-meta-summary').innerHTML =
-        '<strong>' + esc(meta.orgName) + '</strong> · ' + esc(meta.version) +
-        ' (Cập nhật: ' + esc(meta.updatedDate) + ') · Tổng cộng <strong>' + total + ' trang A4</strong>';
+        if (summaryEl) {
+          summaryEl.innerHTML =
+            '<strong>' + esc(meta.orgName || 'TRUNG TÂM ĐỔI MỚI SÁNG TẠO') + '</strong> · ' + esc(meta.version || 'Phiên bản 2.0') +
+            ' (Cập nhật: ' + esc(meta.updatedDate || '12/2026') + ') · Tổng cộng <strong>' + total + ' trang A4</strong>';
+        }
 
-      stage.innerHTML = pages.map(function (pg, idx) {
-        var blocksHtml = (pg.blocks || []).map(renderBlock).join('');
-        return '<div class="vts-sheet-wrap">' +
-          '<article class="vts-a4-page" data-page-index="' + idx + '">' +
-            '<div class="vts-watermark"><img src="' + logoUri + '" alt="Logo chìm Trung tâm" /></div>' +
-            '<header class="vts-page-header">' +
-              '<div class="vts-hdr-left">' +
-                '<img class="vts-hdr-logo" src="' + logoUri + '" alt="Logo Trung tâm" />' +
-                '<div>' +
-                  '<div class="vts-hdr-org-top">' + esc(meta.orgTop) + '</div>' +
-                  '<div class="vts-hdr-org-main">' + esc(meta.orgName) + '</div>' +
+        if (stage) {
+          stage.innerHTML = pages.map(function (pg, idx) {
+            var blocks = Array.isArray(pg && pg.blocks) ? pg.blocks : [];
+            var blocksHtml = blocks.map(renderBlock).join('');
+            return '<div class="vts-sheet-wrap">' +
+              '<article class="vts-a4-page" data-page-index="' + idx + '">' +
+                '<div class="vts-watermark"><img src="' + logoUri + '" alt="Logo chìm Trung tâm" /></div>' +
+                '<header class="vts-page-header">' +
+                  '<div class="vts-hdr-left">' +
+                    '<img class="vts-hdr-logo" src="' + logoUri + '" alt="Logo Trung tâm" />' +
+                    '<div>' +
+                      '<div class="vts-hdr-org-top">' + esc(meta.orgTop || '') + '</div>' +
+                      '<div class="vts-hdr-org-main">' + esc(meta.orgName || '') + '</div>' +
+                    '</div>' +
+                  '</div>' +
+                  '<div class="vts-hdr-right">' +
+                    '<div><strong>Phần mềm Văn thư số TP Đà Nẵng</strong></div>' +
+                    '<div>' + esc(meta.version || '') + ' · ' + esc(meta.updatedDate || '') + '</div>' +
+                  '</div>' +
+                '</header>' +
+                '<div class="vts-page-body">' +
+                  '<h2 class="vts-sec-head">' +
+                    '<span class="vts-sec-code">' + esc((pg && pg.sectionCode) || '') + '</span>' +
+                    esc((pg && pg.title) || '') +
+                  '</h2>' +
+                  blocksHtml +
                 '</div>' +
-              '</div>' +
-              '<div class="vts-hdr-right">' +
-                '<div><strong>Phần mềm Văn thư số TP Đà Nẵng</strong></div>' +
-                '<div>' + esc(meta.version) + ' · ' + esc(meta.updatedDate) + '</div>' +
-              '</div>' +
-            '</header>' +
-            '<div class="vts-page-body">' +
-              '<h2 class="vts-sec-head">' +
-                '<span class="vts-sec-code">' + esc(pg.sectionCode) + '</span>' +
-                esc(pg.title) +
-              '</h2>' +
-              blocksHtml +
-            '</div>' +
-            '<footer class="vts-page-footer">' +
-              '<div class="vts-ftr-left">' + esc(meta.docFooterLeft || 'Tài liệu hướng dẫn sử dụng') + '</div>' +
-              '<div class="vts-ftr-right">Trang ' + (idx + 1) + ' / ' + total + '</div>' +
-            '</footer>' +
-          '</article>' +
-        '</div>';
-      }).join('');
+                '<footer class="vts-page-footer">' +
+                  '<div class="vts-ftr-left">' + esc(meta.docFooterLeft || 'Tài liệu hướng dẫn sử dụng') + '</div>' +
+                  '<div class="vts-ftr-right">Trang ' + (idx + 1) + ' / ' + total + '</div>' +
+                '</footer>' +
+              '</article>' +
+            '</div>';
+          }).join('');
+        }
 
-      fitSheets();
+        fitSheets();
+        return true;
+      } catch (err) {
+        if (isValidManualObj(window.VTS_MANUAL_DEFAULT) && currentData !== window.VTS_MANUAL_DEFAULT) {
+          try { localStorage.removeItem(CACHED_MANUAL_KEY); } catch (_) {}
+          currentData = clone(window.VTS_MANUAL_DEFAULT);
+          return renderManual();
+        }
+        if (summaryEl) {
+          summaryEl.textContent = 'Không thể hiển thị tài liệu hướng dẫn: ' + ((err && err.message) || 'Lỗi dữ liệu');
+        }
+        return false;
+      }
     }
 
     function fitSheets() {
@@ -1432,92 +1503,62 @@
       }
     }
 
-    /* Trình biên tập cập nhật nội dung hướng dẫn */
-    var draftData = null;
-    function openEditorModal() {
-      draftData = clone(currentData);
-      document.getElementById('ed-org-top').value = draftData.meta.orgTop || '';
-      document.getElementById('ed-org-name').value = draftData.meta.orgName || '';
-      document.getElementById('ed-footer-left').value = draftData.meta.docFooterLeft || 'Tài liệu hướng dẫn sử dụng';
-      document.getElementById('ed-version').value = draftData.meta.version || '';
-      document.getElementById('ed-updated').value = draftData.meta.updatedDate || '';
-      renderEditorPages();
-      document.getElementById('manual-editor-modal').classList.add('open');
+    /* Kiểm tra bản hướng dẫn mới do Quản trị viên phát hành (người dùng chỉ xem/tải PDF, không được sửa) */
+    async function checkRemoteManualUpdate() {
+      var btnUpdate = document.getElementById('btn-update-manual');
+      var statusEl = document.getElementById('pdf-progress-text');
+      try {
+        var resp = await fetch('/api/site-config', { cache: 'no-store' });
+        if (!resp.ok) return;
+        var ct = resp.headers.get('content-type') || '';
+        if (!ct.includes('application/json')) return;
+        var cfg = await resp.json();
+        var m = cfg && cfg.manual;
+        if (!m || !Number.isFinite(Number(m.version))) return;
+        var serverVer = Number(m.version);
+        var appliedVer = getAppliedVersion();
+        if (!isValidManualObj(currentData) && isValidManualObj(m.data)) {
+          currentData = clone(m.data);
+          renderManual();
+        }
+        if (isEmbedMode && isValidManualObj(m.data) && serverVer >= appliedVer) {
+          currentData = clone(m.data);
+          saveAppliedManual(serverVer, m.data);
+          renderManual();
+          if (btnUpdate) btnUpdate.style.display = 'none';
+          return;
+        }
+        if (serverVer > appliedVer && (m.data || serverVer > 1)) {
+          pendingUpdate = {
+            version: serverVer,
+            data: m.data || null,
+            changelog: m.changelog || ''
+          };
+          if (btnUpdate) {
+            btnUpdate.style.display = 'inline-flex';
+            btnUpdate.title = m.changelog || ('Có bản hướng dẫn mới (v' + serverVer + ')');
+          }
+          if (statusEl) {
+            statusEl.textContent = '🔔 Có bản hướng dẫn mới — bấm "Cập nhật bản hướng dẫn" để cập nhật.';
+          }
+        }
+      } catch (e) {}
     }
 
-    function closeEditorModal() {
-      document.getElementById('manual-editor-modal').classList.remove('open');
-    }
-
-    function renderEditorPages() {
-      var list = document.getElementById('ed-pages-list');
-      list.innerHTML = draftData.pages.map(function (pg, idx) {
-        var firstP = '';
-        var calloutText = '';
-        (pg.blocks || []).forEach(function (b) {
-          if (!firstP && b.type === 'p') firstP = (b.html || b.text || '').replace(/<[^>]+>/g, '');
-          if (!calloutText && b.type === 'callout') calloutText = (b.body || '').replace(/<[^>]+>/g, '');
-        });
-        return '<div class="vts-page-card" data-ed-idx="' + idx + '">' +
-          '<div class="vts-page-card-hd">' +
-            '<strong>Trang ' + (idx + 1) + ': ' + esc(pg.sectionCode) + '</strong>' +
-            '<div style="display:flex;gap:6px;">' +
-              '<button type="button" class="vts-ed-btn" data-act="add-note" data-idx="' + idx + '">+ Thêm ghi chú nổi bật</button>' +
-              (draftData.pages.length > 1 ? '<button type="button" class="vts-ed-btn danger" data-act="del-page" data-idx="' + idx + '">Xóa trang</button>' : '') +
-            '</div>' +
-          '</div>' +
-          '<div class="vts-field-grid">' +
-            '<div class="vts-field"><label>Mã phần</label><input type="text" data-k="sectionCode" data-idx="' + idx + '" value="' + esc(pg.sectionCode) + '"/></div>' +
-            '<div class="vts-field"><label>Tiêu đề trang / mục</label><input type="text" data-k="title" data-idx="' + idx + '" value="' + esc(pg.title) + '"/></div>' +
-          '</div>' +
-          '<div class="vts-field" style="margin-top:8px;">' +
-            '<label>Đoạn mô tả chính (14pt Times New Roman)</label>' +
-            '<textarea data-k="firstP" data-idx="' + idx + '">' + esc(firstP) + '</textarea>' +
-          '</div>' +
-          '<div class="vts-field" style="margin-top:8px;">' +
-            '<label>Nội dung khung Chú ý nổi bật (nếu có)</label>' +
-            '<textarea data-k="calloutText" data-idx="' + idx + '">' + esc(calloutText) + '</textarea>' +
-          '</div>' +
-        '</div>';
-      }).join('');
-
-      list.querySelectorAll('input, textarea').forEach(function (el) {
-        el.addEventListener('input', function () {
-          var i = Number(el.getAttribute('data-idx'));
-          var k = el.getAttribute('data-k');
-          var pg = draftData.pages[i];
-          if (!pg) return;
-          if (k === 'sectionCode' || k === 'title') {
-            pg[k] = el.value;
-          } else if (k === 'firstP') {
-            var pb = pg.blocks.find(function (b) { return b.type === 'p'; });
-            if (pb) pb.html = esc(el.value);
-            else pg.blocks.unshift({ type: 'p', html: esc(el.value) });
-          } else if (k === 'calloutText') {
-            var cb = pg.blocks.find(function (b) { return b.type === 'callout'; });
-            if (cb) cb.body = esc(el.value);
-            else if (el.value.trim()) pg.blocks.push({ type: 'callout', tone: 'warn', title: 'CHÚ Ý QUAN TRỌNG', body: esc(el.value) });
+    function ensureManualDataFallback() {
+      if (isValidManualObj(currentData)) return Promise.resolve();
+      return new Promise(function (resolve) {
+        var s = document.createElement('script');
+        s.src = '/manual-data.js?_ts=' + Date.now();
+        s.onload = function () {
+          if (!isValidManualObj(currentData) && isValidManualObj(window.VTS_MANUAL_DEFAULT)) {
+            currentData = clone(window.VTS_MANUAL_DEFAULT);
           }
-        });
-      });
-
-      list.querySelectorAll('button[data-act]').forEach(function (b) {
-        b.addEventListener('click', function () {
-          var act = b.getAttribute('data-act');
-          var i = Number(b.getAttribute('data-idx'));
-          if (act === 'del-page') {
-            draftData.pages.splice(i, 1);
-            renderEditorPages();
-          } else if (act === 'add-note') {
-            draftData.pages[i].blocks.push({
-              type: 'callout',
-              tone: 'tip',
-              title: 'NỘI DUNG BỔ SUNG TẬP HUẤN',
-              body: 'Nhập nội dung hướng dẫn hoặc quy định mới cần lưu ý tại đây.'
-            });
-            renderEditorPages();
-          }
-        });
+          renderManual();
+          resolve();
+        };
+        s.onerror = function () { resolve(); };
+        document.head.appendChild(s);
       });
     }
 
@@ -1525,83 +1566,56 @@
       window.print();
     });
     document.getElementById('btn-export-pdf').addEventListener('click', exportOneClickPdf);
-    document.getElementById('btn-edit-manual').addEventListener('click', openEditorModal);
-    document.getElementById('ed-close-x').addEventListener('click', closeEditorModal);
-    document.getElementById('ed-cancel').addEventListener('click', closeEditorModal);
 
-    document.getElementById('ed-add-page').addEventListener('click', function () {
-      draftData.pages.push({
-        id: 'page-custom-' + Date.now(),
-        sectionCode: 'PHỤ LỤC BỔ SUNG',
-        title: 'HƯỚNG DẪN NGHIỆP VỤ MỚI CẬP NHẬT',
-        blocks: [
-          { type: 'p', html: 'Mô tả chi tiết quy trình thao tác mới bổ sung cho cán bộ sử dụng phần mềm.' },
-          { type: 'steps', items: [
-            { title: 'Bước 1', desc: 'Mô tả thao tác mở chức năng và lựa chọn thông tin đầu vào.' },
-            { title: 'Bước 2', desc: 'Kiểm tra kết quả và xuất tệp hoặc lưu trữ.' }
-          ]},
-          { type: 'callout', tone: 'warn', title: 'CHÚ Ý QUAN TRỌNG', body: '<mark class="vts-mark">Ghi rõ các điểm cần lưu ý để cán bộ không thao tác sai.</mark>' }
-        ]
+    var updateBtnEl = document.getElementById('btn-update-manual');
+    if (updateBtnEl) {
+      updateBtnEl.addEventListener('click', function () {
+        if (!pendingUpdate) return;
+        var nextData = pendingUpdate.data ? clone(pendingUpdate.data) : clone(window.VTS_MANUAL_DEFAULT);
+        currentData = nextData;
+        saveAppliedManual(pendingUpdate.version, pendingUpdate.data || null);
+        renderManual();
+        updateBtnEl.style.display = 'none';
+        var statusEl = document.getElementById('pdf-progress-text');
+        if (statusEl) {
+          statusEl.textContent = '✓ Đã cập nhật lên bản hướng dẫn mới nhất.';
+        }
+        pendingUpdate = null;
       });
-      renderEditorPages();
-    });
+    }
 
-    document.getElementById('ed-save').addEventListener('click', function () {
-      draftData.meta.orgTop = document.getElementById('ed-org-top').value.trim() || window.VTS_MANUAL_DEFAULT.meta.orgTop;
-      draftData.meta.orgName = document.getElementById('ed-org-name').value.trim() || window.VTS_MANUAL_DEFAULT.meta.orgName;
-      draftData.meta.docFooterLeft = document.getElementById('ed-footer-left').value.trim() || 'Tài liệu hướng dẫn sử dụng';
-      draftData.meta.version = document.getElementById('ed-version').value.trim() || 'Phiên bản 2.0';
-      draftData.meta.updatedDate = document.getElementById('ed-updated').value.trim() || '12/2026';
-      currentData = clone(draftData);
-      saveManualData(currentData);
-      renderManual();
-      closeEditorModal();
-      document.getElementById('pdf-progress-text').textContent = '✓ Đã cập nhật nội dung hướng dẫn mới.';
-    });
-
-    document.getElementById('ed-reset-default').addEventListener('click', function () {
-      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
-      currentData = clone(window.VTS_MANUAL_DEFAULT);
-      draftData = clone(currentData);
-      renderEditorPages();
-      renderManual();
-      document.getElementById('pdf-progress-text').textContent = '↺ Đã khôi phục bản hướng dẫn chuẩn mặc định.';
-    });
-
-    document.getElementById('ed-export-json').addEventListener('click', function () {
-      var blob = new Blob([JSON.stringify(draftData, null, 2)], { type: 'application/json;charset=utf-8' });
-      var u = URL.createObjectURL(blob);
-      var a = document.createElement('a');
-      a.href = u;
-      a.download = 'huong-dan-su-dung-van-thu-so.json';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
-    });
-
-    document.getElementById('ed-import-json').addEventListener('change', function (e) {
-      var f = e.target.files && e.target.files[0];
-      if (!f) return;
-      var reader = new FileReader();
-      reader.onload = function () {
-        try {
-          var obj = JSON.parse(reader.result);
-          if (obj && obj.meta && Array.isArray(obj.pages)) {
-            draftData = obj;
-            renderEditorPages();
-            document.getElementById('pdf-progress-text').textContent = 'Đã nạp tệp JSON — bấm "Lưu & Cập nhật tài liệu" để áp dụng.';
-          }
-        } catch (err) {}
-      };
-      reader.readAsText(f, 'utf-8');
+    var lastUpdateCheckAt = 0;
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden && !pendingUpdate && Date.now() - lastUpdateCheckAt > 15000) {
+        lastUpdateCheckAt = Date.now();
+        checkRemoteManualUpdate();
+      }
     });
 
     window.addEventListener('resize', fitSheets);
+    window.addEventListener('load', fitSheets);
 
-    Promise.all([getImageDataUri(logoDnicSrc), getImageDataUri(logoDanangSrc)]).finally(function () {
-      renderManual();
-    });
+    // Hiển thị tài liệu ngay lập tức không chờ tải/mã hóa ảnh nền
+    var rendered = renderManual();
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(fitSheets);
+    }
+    if (!rendered) {
+      ensureManualDataFallback().then(function () {
+        checkRemoteManualUpdate();
+      });
+    } else {
+      lastUpdateCheckAt = Date.now();
+      checkRemoteManualUpdate();
+    }
+    Promise.all([getImageDataUri(logoDnicSrc), getImageDataUri(logoDanangSrc)]).catch(function () {});
+    try {
+      if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistration) {
+        navigator.serviceWorker.getRegistration().then(function (reg) {
+          if (reg && reg.update) reg.update().catch(function () {});
+        }).catch(function () {});
+      }
+    } catch (_) {}
   })();
   </script>
 </body>

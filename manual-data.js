@@ -1,5 +1,5 @@
-/* Dữ liệu chuẩn Tài liệu Hướng dẫn sử dụng Văn thư số thành phố Đà Nẵng
- * Có thể cập nhật trực tiếp trong tệp này hoặc qua giao diện "Cập nhật nội dung hướng dẫn" trên trang /huong-dan.html
+/* Dữ liệu chuẩn Tài liệu Hướng dẫn sử dụng - Văn thư số thành phố Đà Nẵng
+ * Người dùng xem và tải file PDF trên /huong-dan.html; Quản trị viên cập nhật và phát hành bản mới qua /quan-tri.html
  */
 (function () {
   'use strict';
@@ -346,7 +346,7 @@
               ['Nén PDF chưa giảm dung lượng như mong muốn', 'Đang chọn mức Nhẹ hoặc Trung bình (giữ nguyên vector/chữ gốc)', 'Chuyển sang mức "Mạnh" hoặc "Siêu nén" trong hộp thoại Nén PDF để phần mềm tự động hạ thang xám và ép giảm dung lượng sâu hơn.'],
               ['Tải về tệp .docx mở lên thấy sai lề hoặc phông', 'Mở bằng trình xem nhanh không hỗ trợ chuẩn Word', 'Mở bằng Microsoft Word / LibreOffice Writer; bật chế độ Editing để hiển thị đúng phông Times New Roman.'],
               ['Tháng 1, 2 bị thiếu số 0 hoặc tháng 3–9 có số 0', 'Dữ liệu cũ nhập tay trước khi cập nhật', 'Chọn lại ngày từ lịch hoặc bấm "Áp dụng định dạng" / "Chuẩn hóa thể thức" để phần mềm sửa tự động.'],
-              ['Cần cập nhật thêm nội dung hướng dẫn mới', 'Đơn vị bổ sung quy trình nội bộ mới', 'Bấm nút "✏ Cập nhật nội dung hướng dẫn" trên thanh công cụ trang Tài liệu hướng dẫn để sửa và xuất lại file PDF mới.']
+              ['Cần cập nhật bản hướng dẫn mới', 'Quản trị viên phát hành phiên bản tài liệu mới', 'Khi có bản mới, nút "🔄 Cập nhật bản hướng dẫn" sẽ xuất hiện trên thanh công cụ trang Tài liệu hướng dẫn — bấm vào để cập nhật và tải file PDF mới.']
             ]
           }
         ]

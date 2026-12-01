@@ -18,6 +18,20 @@ const cleanText = (val, maxLen) =>
     .trim()
     .slice(0, maxLen);
 
+function validateStrongPassword(pw) {
+  const s = String(pw || '');
+  if (
+    s.length < 8 ||
+    !/[A-Z]/.test(s) ||
+    !/[a-z]/.test(s) ||
+    !/[0-9]/.test(s) ||
+    !/[^A-Za-z0-9\s]/.test(s)
+  ) {
+    return 'Mật khẩu phải tối thiểu 8 ký tự, bao gồm chữ cái in hoa, chữ cái in thường, số và ký tự đặc biệt.';
+  }
+  return '';
+}
+
 function validateHttpUrl(u) {
   const s = cleanText(u, 500);
   if (!s) return '';
@@ -138,7 +152,8 @@ export async function onRequestPost({ request, env }) {
         const h = await pbkdf2Hex(pass, ownerHash.salt);
         if (!safeEqual(h, ownerHash.hash)) return json({ error: 'Mã chủ sở hữu không chính xác.' }, 401);
       } else {
-        if (pass.length < 8) return json({ error: 'Mã chủ sở hữu thiết lập lần đầu phải tối thiểu 8 ký tự.' }, 400);
+        const pwErr = validateStrongPassword(pass);
+        if (pwErr) return json({ error: pwErr }, 400);
         const sArr = new Uint8Array(16);
         crypto.getRandomValues(sArr);
         const salt = [...sArr].map(b => b.toString(16).padStart(2, '0')).join('');

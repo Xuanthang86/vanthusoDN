@@ -104,5 +104,64 @@ footer a:hover{text-decoration:underline}
     </footer>
   </article>
 </main>
+<script>
+(function () {
+  'use strict';
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = String(text);
+    return n;
+  }
+  async function loadPublishedPrivacy() {
+    try {
+      var r = await fetch('/api/site-config', { cache: 'no-store', headers: { Accept: 'application/json' } });
+      if (!r.ok) return;
+      var ct = r.headers.get('content-type') || '';
+      if (!ct.includes('application/json')) return;
+      var cfg = await r.json();
+      var pp = cfg && cfg.privacyPolicy;
+      if (!pp || !Array.isArray(pp.sections) || !pp.sections.length) return;
+      var card = document.querySelector('main > article.card');
+      if (!card) return;
+      var footer = card.querySelector('footer');
+      card.textContent = '';
+      if (pp.badge) card.appendChild(el('div', 'badge', pp.badge));
+      card.appendChild(el('h1', '', 'Chính sách quyền riêng tư'));
+      card.appendChild(el('p', 'meta', 'Áp dụng cho ứng dụng Web, PWA và gói cài đặt Windows/Microsoft Store của Văn thư số thành phố Đà Nẵng · Cập nhật lần cuối: ' + (pp.updatedDate || 'mới nhất') + '.'));
+      if (pp.summaryNote) {
+        var noteBox = el('div', 'note');
+        noteBox.appendChild(el('b', '', 'Tóm tắt ngắn gọn: '));
+        noteBox.appendChild(document.createTextNode(pp.summaryNote));
+        card.appendChild(noteBox);
+      }
+      pp.sections.forEach(function (sec) {
+        if (sec.heading) card.appendChild(el('h2', '', sec.heading));
+        (sec.paragraphs || []).forEach(function (p) {
+          card.appendChild(el('p', '', p));
+        });
+        if (Array.isArray(sec.bullets) && sec.bullets.length) {
+          var ul = el('ul');
+          sec.bullets.forEach(function (b) { ul.appendChild(el('li', '', b)); });
+          card.appendChild(ul);
+        }
+      });
+      if (pp.contactNote) card.appendChild(el('p', '', pp.contactNote));
+      if (footer) card.appendChild(footer);
+    } catch (_) {}
+  }
+  try {
+    if (new URLSearchParams(location.search).get('embed') === '1') {
+      var hdrNav = document.querySelector('header .nav');
+      if (hdrNav) hdrNav.style.display = 'none';
+      var brandLink = document.querySelector('header a.brand');
+      if (brandLink) { brandLink.removeAttribute('href'); brandLink.style.cursor = 'default'; }
+      var footerLinks = document.querySelectorAll('footer a, article p a');
+      footerLinks.forEach(function (a) { a.style.display = 'none'; });
+    }
+  } catch (_) {}
+  loadPublishedPrivacy();
+})();
+</script>
 </body>
 </html>

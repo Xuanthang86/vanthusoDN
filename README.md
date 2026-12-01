@@ -36,10 +36,11 @@ Hệ thống sử dụng kiến trúc **Vanilla JS + HTML5 nguyên bản** (khô
 ## 2. Yêu cầu môi trường & Cấu hình
 
 - **Node.js**: `>= 18`
-- Sao chép `.env.example` thành `.env` (không đưa `.env` lên Git):
+- Sao chép `.env.example` thành `.env` (không đưa `.env` lên Git), hoặc cấu hình tương ứng trên **Cloudflare Pages (Settings → Environment variables & KV Binding `REVIEWS_KV`)**:
   - `GEMINI_API_KEY`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GROQ_API_KEY`: khóa API cho Trợ lý AI phía máy chủ (tùy chọn).
-  - `OWNER_PASSCODE`: mã quản trị để cấu hình Link/QR góp ý trên `/cai-dat.html`.
-  - `OWNER_TOKEN_SECRET`: chuỗi ký token phiên quản trị (tự sinh ngẫu nhiên nếu bỏ trống).
+  - `ADMIN_USERNAME`, `ADMIN_PASSCODE` (hoặc `ADMIN_PASSCODE_HASH`): tài khoản đăng nhập Cổng Quản trị (`/quan-tri.html`).
+  - `ADMIN_TOKEN_SECRET`, `OWNER_TOKEN_SECRET`: chuỗi ký token phiên quản trị (tự sinh/lưu KV nếu bỏ trống).
+  - `OWNER_PASSCODE`: mã quản trị dự phòng cho Link/QR góp ý trên `/cai-dat.html`.
 
 ---
 
