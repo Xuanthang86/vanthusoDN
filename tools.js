@@ -1242,12 +1242,23 @@
 
     const outDoc = await lib.PDFDocument.create();
     const total = pagesToBuild.length;
+    const groupedIndices = new Map();
+    for (const pMeta of pagesToBuild) {
+      if (!groupedIndices.has(pMeta.sourceId)) groupedIndices.set(pMeta.sourceId, []);
+      groupedIndices.get(pMeta.sourceId).push(pMeta.sourcePageIndex);
+    }
+    const copiedQueues = new Map();
+    for (const [srcId, idxList] of groupedIndices.entries()) {
+      const srcDoc = srcDocs.get(srcId);
+      if (!srcDoc || !idxList.length) continue;
+      copiedQueues.set(srcId, await outDoc.copyPages(srcDoc, idxList));
+    }
 
     for (let i = 0; i < total; i++) {
       const pMeta = pagesToBuild[i];
-      const srcDoc = srcDocs.get(pMeta.sourceId);
-      if (!srcDoc) continue;
-      const [copied] = await outDoc.copyPages(srcDoc, [pMeta.sourcePageIndex]);
+      const qPages = copiedQueues.get(pMeta.sourceId);
+      const copied = qPages && qPages.length ? qPages.shift() : null;
+      if (!copied) continue;
       if (pMeta.rotate) {
         const cur = copied.getRotation().angle || 0;
         copied.setRotation(lib.degrees((cur + pMeta.rotate) % 360));
@@ -1258,7 +1269,8 @@
       }
     }
 
-    let bytes = await outDoc.save({ useObjectStreams: true, addDefaultPage: false });
+    dedupePdfStreams(outDoc, lib);
+    let bytes = await outDoc.save({ useObjectStreams: true, addDefaultPage: false, updateFieldAppearances: false });
 
     if (applySecurityAndWatermark && pdfToolState.secConfig && pdfToolState.secConfig.password) {
       const enc = await ensurePdfEncrypt();
@@ -1932,17 +1944,33 @@
     draw();
   }
 
-  /* ----- Nén PDF thông minh (Tối ưu cấu trúc + nén ảnh nhúng + chống phình dung lượng) ----- */
+  /* ----- Nén PDF thông minh (Cấu trúc + Gộp luồng trùng + Tối ưu ảnh nhúng & scan) ----- */
   async function deflateRawBytes(u8) {
     if (typeof CompressionStream === 'undefined' || !u8 || !u8.length) return null;
     try {
       const cs = new CompressionStream('deflate');
       const w = cs.writable.getWriter();
-      w.write(u8);
-      w.close();
-      const ab = await new Response(cs.readable).arrayBuffer();
+      const [, ab] = await Promise.all([
+        w.write(u8).then(() => w.close()),
+        new Response(cs.readable).arrayBuffer()
+      ]);
       const out = new Uint8Array(ab);
       return out.length < u8.length ? out : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  async function inflateRawBytes(u8) {
+    if (typeof DecompressionStream === 'undefined' || !u8 || !u8.length) return null;
+    try {
+      const ds = new DecompressionStream('deflate');
+      const w = ds.writable.getWriter();
+      const [, ab] = await Promise.all([
+        w.write(u8).then(() => w.close()),
+        new Response(ds.readable).arrayBuffer()
+      ]);
+      return new Uint8Array(ab);
     } catch (_) {
       return null;
     }
@@ -1979,6 +2007,158 @@
     }
   }
 
+  async function recompressFlateImage(raw, sw, sh, channels, maxDim, quality, grayscale) {
+    if (sw < 24 || sh < 24 || (channels !== 1 && channels !== 3)) return null;
+    const rawPx = await inflateRawBytes(raw);
+    if (!rawPx || rawPx.length !== sw * sh * channels) return null;
+    const cvSrc = document.createElement('canvas');
+    cvSrc.width = sw; cvSrc.height = sh;
+    const ctxSrc = cvSrc.getContext('2d');
+    const imgData = ctxSrc.createImageData(sw, sh);
+    const d = imgData.data;
+    if (channels === 3) {
+      for (let i = 0, j = 0; i < rawPx.length; i += 3, j += 4) {
+        d[j] = rawPx[i];
+        d[j + 1] = rawPx[i + 1];
+        d[j + 2] = rawPx[i + 2];
+        d[j + 3] = 255;
+      }
+    } else {
+      for (let i = 0, j = 0; i < rawPx.length; i++, j += 4) {
+        const v = rawPx[i];
+        d[j] = v; d[j + 1] = v; d[j + 2] = v; d[j + 3] = 255;
+      }
+    }
+    ctxSrc.putImageData(imgData, 0, 0);
+
+    const sc = Math.min(1, maxDim / Math.max(sw, sh));
+    const dw = Math.max(8, Math.round(sw * sc));
+    const dh = Math.max(8, Math.round(sh * sc));
+    const cvOut = document.createElement('canvas');
+    cvOut.width = dw; cvOut.height = dh;
+    const ctxOut = cvOut.getContext('2d');
+    if (grayscale) ctxOut.filter = 'grayscale(100%)';
+    ctxOut.fillStyle = '#ffffff';
+    ctxOut.fillRect(0, 0, dw, dh);
+    ctxOut.drawImage(cvSrc, 0, 0, dw, dh);
+    const outBlob = await new Promise(r => cvOut.toBlob(r, 'image/jpeg', quality));
+    if (!outBlob) return null;
+    const outU8 = new Uint8Array(await outBlob.arrayBuffer());
+    if (outU8.length < raw.length * 0.90) {
+      return { bytes: outU8, width: dw, height: dh };
+    }
+    return null;
+  }
+
+  function stripSourceBeforeCopy(srcDoc, pageIndices, lib) {
+    const { PDFName } = lib;
+    let stripped = 0;
+    const cat = srcDoc.catalog;
+    if (cat && cat.dict) {
+      for (const k of ['Metadata', 'PieceInfo', 'StructTreeRoot', 'MarkInfo', 'OCProperties', 'AF', 'Outlines']) {
+        const kn = PDFName.of(k);
+        if (cat.dict.has(kn)) { cat.dict.delete(kn); stripped++; }
+      }
+    }
+    const pages = srcDoc.getPages();
+    const seenIdx = new Set(pageIndices || []);
+    for (const idx of seenIdx) {
+      const pg = pages[idx];
+      if (!pg || !pg.node || !pg.node.dict) continue;
+      for (const k of ['Metadata', 'PieceInfo', 'Thumb', 'StructParents', 'Tabs', 'AA']) {
+        const kn = PDFName.of(k);
+        if (pg.node.dict.has(kn)) { pg.node.dict.delete(kn); stripped++; }
+      }
+    }
+    return stripped;
+  }
+
+  function dedupePdfStreams(pdfDoc, lib) {
+    const { PDFDict, PDFArray, PDFRawStream, PDFRef } = lib;
+    const buckets = new Map();
+    const replaceMap = new Map();
+
+    const hashBytes = u8 => {
+      let h1 = 2166136261, h2 = 5381;
+      for (let i = 0; i < u8.length; i++) {
+        h1 = Math.imul(h1 ^ u8[i], 16777619) >>> 0;
+        h2 = ((h2 << 5) + h2 + u8[i]) >>> 0;
+      }
+      return `${u8.length}:${h1}:${h2}`;
+    };
+    const dictSig = dict => {
+      const items = [];
+      for (const [k, v] of dict.entries()) {
+        const ks = k.toString();
+        if (ks === '/Length') continue;
+        items.push(`${ks}=${v.toString()}`);
+      }
+      items.sort();
+      return items.join('|');
+    };
+    const sameBytes = (a, b) => {
+      if (a.length !== b.length) return false;
+      for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+      return true;
+    };
+
+    for (const [ref, obj] of pdfDoc.context.enumerateIndirectObjects()) {
+      if (!(obj instanceof PDFRawStream) || !obj.dict || !obj.contents || obj.contents.length < 64) continue;
+      const key = `${hashBytes(obj.contents)}::${dictSig(obj.dict)}`;
+      const list = buckets.get(key);
+      if (!list) {
+        buckets.set(key, [{ ref, bytes: obj.contents }]);
+      } else {
+        const match = list.find(item => sameBytes(item.bytes, obj.contents));
+        if (match) {
+          replaceMap.set(ref.toString(), match.ref);
+        } else {
+          list.push({ ref, bytes: obj.contents });
+        }
+      }
+    }
+
+    if (!replaceMap.size) return 0;
+
+    const rewriteVal = val => {
+      if (val instanceof PDFRef) {
+        return replaceMap.get(val.toString()) || val;
+      }
+      if (val instanceof PDFDict) {
+        for (const [k, v] of val.entries()) {
+          const nv = rewriteVal(v);
+          if (nv !== v) val.set(k, nv);
+        }
+        return val;
+      }
+      if (val instanceof PDFArray) {
+        for (let i = 0; i < val.size(); i++) {
+          const v = val.get(i);
+          const nv = rewriteVal(v);
+          if (nv !== v) val.set(i, nv);
+        }
+        return val;
+      }
+      if (val instanceof PDFRawStream && val.dict) {
+        rewriteVal(val.dict);
+        return val;
+      }
+      return val;
+    };
+
+    for (const [, obj] of pdfDoc.context.enumerateIndirectObjects()) {
+      rewriteVal(obj);
+    }
+    const toDelete = [];
+    for (const [ref] of pdfDoc.context.enumerateIndirectObjects()) {
+      if (replaceMap.has(ref.toString())) toDelete.push(ref);
+    }
+    if (typeof pdfDoc.context.delete === 'function') {
+      toDelete.forEach(ref => pdfDoc.context.delete(ref));
+    }
+    return replaceMap.size;
+  }
+
   async function optimizePdfStructureAndImages(pdfDoc, lib, opts) {
     const { recompressImages, maxDim, jpegQuality, grayscale } = opts || {};
     const stats = { strippedMeta: 0, deflatedStreams: 0, recompressedImages: 0 };
@@ -1995,14 +2175,14 @@
 
     const cat = pdfDoc.catalog;
     if (cat && cat.dict) {
-      for (const k of ['Metadata', 'PieceInfo', 'StructTreeRoot', 'MarkInfo', 'OCProperties', 'AF']) {
+      for (const k of ['Metadata', 'PieceInfo', 'StructTreeRoot', 'MarkInfo', 'OCProperties', 'AF', 'Outlines']) {
         const kn = PDFName.of(k);
         if (cat.dict.has(kn)) { cat.dict.delete(kn); stats.strippedMeta++; }
       }
     }
     for (const pg of pdfDoc.getPages()) {
       if (pg.node && pg.node.dict) {
-        for (const k of ['Metadata', 'PieceInfo', 'Thumb', 'StructParents']) {
+        for (const k of ['Metadata', 'PieceInfo', 'Thumb', 'StructParents', 'Tabs', 'AA']) {
           const kn = PDFName.of(k);
           if (pg.node.dict.has(kn)) { pg.node.dict.delete(kn); stats.strippedMeta++; }
         }
@@ -2015,20 +2195,49 @@
       const sub = obj.dict.lookup(PDFName.of('Subtype'));
       const flt = obj.dict.lookup(PDFName.of('Filter'));
       const raw = obj.contents;
-      if (!raw || raw.length < 256) continue;
+      if (!raw || raw.length < 128) continue;
 
-      if (recompressImages && sub && sub.toString() === '/Image' && flt && flt.toString() === '/DCTDecode' && raw.length >= 6144 && !obj.dict.has(PDFName.of('SMask'))) {
-        const better = await recompressEmbeddedJpeg(raw, maxDim || 1400, jpegQuality || 0.72, !!grayscale);
-        if (better) {
-          const nd = obj.dict.clone(pdfDoc.context);
-          nd.set(PDFName.of('Width'), lib.PDFNumber.of(better.width));
-          nd.set(PDFName.of('Height'), lib.PDFNumber.of(better.height));
-          nd.set(PDFName.of('Length'), lib.PDFNumber.of(better.bytes.length));
-          if (grayscale) nd.set(PDFName.of('ColorSpace'), PDFName.of('DeviceGray'));
-          pdfDoc.context.assign(ref, PDFRawStream.of(nd, better.bytes));
-          stats.recompressedImages++;
+      if (recompressImages && sub && sub.toString() === '/Image' && !obj.dict.has(PDFName.of('SMask')) && !obj.dict.has(PDFName.of('Mask')) && !obj.dict.get(PDFName.of('ImageMask'))) {
+        const fltStr = flt ? flt.toString() : '';
+        if (fltStr === '/DCTDecode' && raw.length >= 2048) {
+          const better = await recompressEmbeddedJpeg(raw, maxDim || 1400, jpegQuality || 0.72, !!grayscale);
+          if (better) {
+            const nd = obj.dict.clone(pdfDoc.context);
+            nd.set(PDFName.of('Width'), lib.PDFNumber.of(better.width));
+            nd.set(PDFName.of('Height'), lib.PDFNumber.of(better.height));
+            nd.set(PDFName.of('Length'), lib.PDFNumber.of(better.bytes.length));
+            if (grayscale) nd.set(PDFName.of('ColorSpace'), PDFName.of('DeviceGray'));
+            pdfDoc.context.assign(ref, PDFRawStream.of(nd, better.bytes));
+            stats.recompressedImages++;
+          }
+          continue;
         }
-        continue;
+        if (fltStr === '/FlateDecode' && raw.length >= 4096 && !obj.dict.has(PDFName.of('DecodeParms'))) {
+          const wObj = obj.dict.lookup(PDFName.of('Width'));
+          const hObj = obj.dict.lookup(PDFName.of('Height'));
+          const bpcObj = obj.dict.lookup(PDFName.of('BitsPerComponent'));
+          const csObj = obj.dict.lookup(PDFName.of('ColorSpace'));
+          const sw = wObj && typeof wObj.asNumber === 'function' ? wObj.asNumber() : 0;
+          const sh = hObj && typeof hObj.asNumber === 'function' ? hObj.asNumber() : 0;
+          const bpc = bpcObj && typeof bpcObj.asNumber === 'function' ? bpcObj.asNumber() : 0;
+          const csStr = csObj ? csObj.toString() : '';
+          const channels = csStr === '/DeviceRGB' ? 3 : (csStr === '/DeviceGray' ? 1 : 0);
+          if (sw && sh && bpc === 8 && channels) {
+            const better = await recompressFlateImage(raw, sw, sh, channels, maxDim || 1400, jpegQuality || 0.72, !!grayscale);
+            if (better) {
+              const nd = obj.dict.clone(pdfDoc.context);
+              nd.set(PDFName.of('Filter'), PDFName.of('DCTDecode'));
+              nd.set(PDFName.of('ColorSpace'), PDFName.of((grayscale || channels === 1) ? 'DeviceGray' : 'DeviceRGB'));
+              nd.set(PDFName.of('Width'), lib.PDFNumber.of(better.width));
+              nd.set(PDFName.of('Height'), lib.PDFNumber.of(better.height));
+              nd.set(PDFName.of('Length'), lib.PDFNumber.of(better.bytes.length));
+              nd.delete(PDFName.of('DecodeParms'));
+              pdfDoc.context.assign(ref, PDFRawStream.of(nd, better.bytes));
+              stats.recompressedImages++;
+            }
+            continue;
+          }
+        }
       }
 
       if (!flt && (!sub || sub.toString() !== '/Image')) {
@@ -2039,6 +2248,17 @@
           nd.set(PDFName.of('Length'), lib.PDFNumber.of(def.length));
           pdfDoc.context.assign(ref, PDFRawStream.of(nd, def));
           stats.deflatedStreams++;
+        }
+      } else if (flt && flt.toString() === '/FlateDecode' && (!sub || sub.toString() !== '/Image') && !obj.dict.has(PDFName.of('DecodeParms'))) {
+        const plain = await inflateRawBytes(raw);
+        if (plain && plain.length) {
+          const redef = await deflateRawBytes(plain);
+          if (redef && redef.length < raw.length - 8) {
+            const nd = obj.dict.clone(pdfDoc.context);
+            nd.set(PDFName.of('Length'), lib.PDFNumber.of(redef.length));
+            pdfDoc.context.assign(ref, PDFRawStream.of(nd, redef));
+            stats.deflatedStreams++;
+          }
         }
       }
     }
@@ -2066,12 +2286,12 @@
           </div>
           <button type="button" class="btn" id="cmp-x">×</button>
         </div>
-        <p class="mu" style="margin:6px 0 12px;font-size:13px">Tối ưu cấu trúc không mất dữ liệu (xóa metadata thừa, nén luồng chưa nén, nén lại ảnh JPEG nhúng trong văn bản) &amp; tối ưu trang scan. Nếu bản nén lớn hơn bản gốc, hệ thống tự giữ tệp nhẹ hơn.</p>
+        <p class="mu" style="margin:6px 0 12px;font-size:13px">Loại bỏ cấu trúc thừa &amp; metadata, gộp luồng/font trùng lặp, tối ưu luồng nén &amp; ảnh nhúng trong văn bản, đồng thời giữ nguyên bản nhẹ nhất nếu tệp gốc đã nén tối đa.</p>
         <label>Mức độ nén</label>
         <select id="cmp-lvl"${busy ? ' disabled' : ''}>
-          <option value="light"${level === 'light' ? ' selected' : ''}>Nhẹ – Giữ nguyên chữ &amp; ảnh gốc, xóa metadata &amp; tối ưu luồng đối tượng</option>
-          <option value="medium"${level === 'medium' ? ' selected' : ''}>Trung bình – Giữ nguyên chữ vector; nén ảnh nhúng &amp; trang scan (145 DPI)</option>
-          <option value="strong"${level === 'strong' ? ' selected' : ''}>Mạnh – Nén sâu ảnh nhúng &amp; bản scan nặng (100 DPI)</option>
+          <option value="light"${level === 'light' ? ' selected' : ''}>Nhẹ – Giữ nguyên chữ &amp; ảnh gốc, xóa cấu trúc/metadata thừa &amp; gộp trùng lặp</option>
+          <option value="medium"${level === 'medium' ? ' selected' : ''}>Trung bình – Giữ nguyên chữ vector; tối ưu cấu trúc + nén ảnh nhúng &amp; trang scan (145 DPI)</option>
+          <option value="strong"${level === 'strong' ? ' selected' : ''}>Mạnh – Nén sâu cấu trúc, ảnh nhúng &amp; bản scan nặng (100 DPI)</option>
         </select>
         ${level === 'strong' ? `<label style="display:flex;align-items:center;gap:8px;margin-top:8px;cursor:pointer;color:var(--tx)"><input type="checkbox" id="cmp-gray" style="width:auto;margin:0"${grayscale ? ' checked' : ''}${busy ? ' disabled' : ''}> Chuyển ảnh/trang scan sang thang xám để giảm thêm dung lượng</label>` : ''}
         <div id="cmp-prog" class="mu" style="margin-top:10px;font-size:12.5px">Tổng dung lượng gốc: <b>${fmtBytes(origTotal)}</b> (${pdfToolState.pages.length} trang · ~${avgPerPage} KB/trang · ${vectorPages} trang chữ vector, ${scanPages} trang ảnh scan)</div>
@@ -2100,53 +2320,101 @@
         try {
           const lib = await ensurePdfLib();
           const baselineBytes = await buildWorkspacePdfBytes(pdfToolState.pages, false);
-          const origSize = pdfToolState.sources.length === 1 && pdfToolState.pages.length === pdfToolState.sources[0].pageCount && pdfToolState.pages.every((p, i) => p.sourcePageIndex === i && p.rotate === 0)
-            ? pdfToolState.sources[0].size
-            : baselineBytes.length;
-          const origBytes = pdfToolState.sources.length === 1 && origSize === pdfToolState.sources[0].size
-            ? pdfToolState.sources[0].bytes
-            : baselineBytes;
+          const isSingleOriginal = pdfToolState.sources.length === 1 &&
+            pdfToolState.pages.length === pdfToolState.sources[0].pageCount &&
+            pdfToolState.pages.every((p, i) => p.sourcePageIndex === i && p.rotate === 0);
+          const origSize = isSingleOriginal ? pdfToolState.sources[0].size : baselineBytes.length;
+          const origBytes = isSingleOriginal ? pdfToolState.sources[0].bytes : baselineBytes;
 
           let bestBytes = baselineBytes.length < origBytes.length ? baselineBytes : origBytes;
-          const detailNotes = [];
+          let detailNotes = [];
 
-          // Bước 1: Tối ưu cấu trúc không mất dữ liệu + nén ảnh JPEG nhúng bên trong PDF chữ/scan
-          if (q('#cmp-prog')) q('#cmp-prog').textContent = 'Đang tối ưu cấu trúc PDF, metadata & ảnh nhúng...';
-          const structDoc = await lib.PDFDocument.load(baselineBytes, { ignoreEncryption: true });
-          const st1 = await optimizePdfStructureAndImages(structDoc, lib, {
+          // Bước 1: Dựng lại bản sạch (chia sẻ font theo từng tệp nguồn, cắt bỏ StructTreeRoot/Metadata/Outlines, gộp luồng trùng & nén ảnh nhúng)
+          if (q('#cmp-prog')) q('#cmp-prog').textContent = 'Đang làm sạch cấu trúc PDF, gộp luồng trùng & nén ảnh nhúng...';
+          const cleanDoc = await lib.PDFDocument.create();
+          const srcLoaded = new Map();
+          const groupedIndices = new Map();
+          for (const pMeta of pdfToolState.pages) {
+            if (!groupedIndices.has(pMeta.sourceId)) groupedIndices.set(pMeta.sourceId, []);
+            groupedIndices.get(pMeta.sourceId).push(pMeta.sourcePageIndex);
+          }
+          let strippedSrc = 0;
+          for (const s of pdfToolState.sources) {
+            const idxList = groupedIndices.get(s.id);
+            if (!idxList || !idxList.length) continue;
+            const sd = await lib.PDFDocument.load(s.bytes, { ignoreEncryption: true });
+            strippedSrc += stripSourceBeforeCopy(sd, idxList, lib);
+            srcLoaded.set(s.id, sd);
+          }
+          const copiedQueues = new Map();
+          for (const [srcId, idxList] of groupedIndices.entries()) {
+            const sd = srcLoaded.get(srcId);
+            if (sd && idxList.length) copiedQueues.set(srcId, await cleanDoc.copyPages(sd, idxList));
+          }
+          for (const pMeta of pdfToolState.pages) {
+            const qPages = copiedQueues.get(pMeta.sourceId);
+            const cp = qPages && qPages.length ? qPages.shift() : null;
+            if (!cp) continue;
+            if (pMeta.rotate) cp.setRotation(lib.degrees(((cp.getRotation().angle || 0) + pMeta.rotate) % 360));
+            cleanDoc.addPage(cp);
+          }
+          const deduped1 = dedupePdfStreams(cleanDoc, lib);
+          const st1 = await optimizePdfStructureAndImages(cleanDoc, lib, {
             recompressImages: level !== 'light',
             maxDim: level === 'strong' ? 1000 : 1400,
             jpegQuality: level === 'strong' ? 0.50 : 0.72,
             grayscale: level === 'strong' && grayscale
           });
-          const structBytes = await structDoc.save({ useObjectStreams: true, addDefaultPage: false, updateFieldAppearances: false });
+          const structBytes = await cleanDoc.save({ useObjectStreams: true, addDefaultPage: false, updateFieldAppearances: false });
           if (structBytes.length < bestBytes.length) {
             bestBytes = structBytes;
-            if (st1.recompressedImages) detailNotes.push(`nén ${st1.recompressedImages} ảnh nhúng`);
-            if (st1.deflatedStreams) detailNotes.push(`nén ${st1.deflatedStreams} luồng dữ liệu`);
-            if (st1.strippedMeta) detailNotes.push('cắt bỏ metadata thừa');
+            const notes1 = [];
+            if (strippedSrc || st1.strippedMeta) notes1.push('cắt bỏ cấu trúc & metadata thừa');
+            if (deduped1) notes1.push(`gộp ${deduped1} luồng trùng lặp`);
+            if (st1.recompressedImages) notes1.push(`nén ${st1.recompressedImages} ảnh nhúng`);
+            if (st1.deflatedStreams) notes1.push(`tối ưu ${st1.deflatedStreams} luồng dữ liệu`);
+            detailNotes = notes1;
           }
 
-          // Bước 2: Nếu có trang scan (hoặc chế độ Mạnh), thử nén ảnh từng trang scan
+          // Bước 2: Nếu có trang scan (hoặc chế độ Mạnh), thử tối ưu thêm các trang ảnh scan
           const hasScan = pdfToolState.pages.some(p => !p.hasText);
           if (level !== 'light' && (hasScan || level === 'strong')) {
             const pdfjs = await ensurePdfJs();
             const dpiScale = level === 'strong' ? 100 / 72 : 145 / 72;
             const quality = level === 'strong' ? 0.48 : 0.70;
             const outDoc = await lib.PDFDocument.create();
-            const srcLoaded = new Map();
             const srcJs = new Map();
             for (const s of pdfToolState.sources) {
-              srcLoaded.set(s.id, await lib.PDFDocument.load(s.bytes, { ignoreEncryption: true }));
+              if (!srcLoaded.has(s.id)) {
+                const sd = await lib.PDFDocument.load(s.bytes, { ignoreEncryption: true });
+                stripSourceBeforeCopy(sd, groupedIndices.get(s.id) || [], lib);
+                srcLoaded.set(s.id, sd);
+              }
               srcJs.set(s.id, await pdfjs.getDocument({ data: s.bytes.slice() }).promise);
+            }
+            const vecGrouped = new Map();
+            if (level === 'medium') {
+              for (const pMeta of pdfToolState.pages) {
+                if (!pMeta.hasText) continue;
+                if (!vecGrouped.has(pMeta.sourceId)) vecGrouped.set(pMeta.sourceId, []);
+                vecGrouped.get(pMeta.sourceId).push(pMeta.sourcePageIndex);
+              }
+            }
+            const vecQueues = new Map();
+            for (const [srcId, idxList] of vecGrouped.entries()) {
+              const sd = srcLoaded.get(srcId);
+              if (sd && idxList.length) vecQueues.set(srcId, await outDoc.copyPages(sd, idxList));
             }
             for (let i = 0; i < pdfToolState.pages.length; i++) {
               const pMeta = pdfToolState.pages[i];
               if (q('#cmp-prog')) q('#cmp-prog').textContent = `Đang tối ưu trang ${i + 1}/${pdfToolState.pages.length}...`;
               if (pMeta.hasText && level === 'medium') {
-                const [cp] = await outDoc.copyPages(srcLoaded.get(pMeta.sourceId), [pMeta.sourcePageIndex]);
-                if (pMeta.rotate) cp.setRotation(lib.degrees(((cp.getRotation().angle || 0) + pMeta.rotate) % 360));
-                outDoc.addPage(cp);
+                const vq = vecQueues.get(pMeta.sourceId);
+                const cp = vq && vq.length ? vq.shift() : null;
+                if (cp) {
+                  if (pMeta.rotate) cp.setRotation(lib.degrees(((cp.getRotation().angle || 0) + pMeta.rotate) % 360));
+                  outDoc.addPage(cp);
+                }
               } else {
                 const jsPage = await srcJs.get(pMeta.sourceId).getPage(pMeta.sourcePageIndex + 1);
                 const origVp = jsPage.getViewport({ scale: 1 });
@@ -2165,6 +2433,7 @@
                 if (pMeta.rotate) np.setRotation(lib.degrees(pMeta.rotate % 360));
               }
             }
+            dedupePdfStreams(outDoc, lib);
             await optimizePdfStructureAndImages(outDoc, lib, { recompressImages: false });
             const candBytes = await outDoc.save({ useObjectStreams: true, addDefaultPage: false, updateFieldAppearances: false });
             if (candBytes.length < bestBytes.length) {
@@ -2177,7 +2446,7 @@
           const pct = origSize > 0 && savedBytes > 0 ? Math.max(1, Math.round((savedBytes / origSize) * 100)) : 0;
           const stem = (pdfToolState.sources[0]?.name || 'tai-lieu').replace(/\.pdf$/i, '');
           const noGainDetail = vectorPages === pdfToolState.pages.length
-            ? `Tệp văn bản thuần chữ/vector (~${avgPerPage} KB/trang) đã được nén Flate ở mức tối ưu từ khi xuất và không có ảnh thừa để cắt giảm thêm. Hệ thống giữ nguyên bản ${fmtBytes(origSize)} để tránh chuyển sang ảnh gây mờ chữ hoặc tăng dung lượng.`
+            ? `Tệp văn bản thuần chữ/vector (~${avgPerPage} KB/trang) đã được nén Flate tối đa từ lúc xuất và không có cấu trúc hay ảnh thừa để giảm thêm. Hệ thống giữ nguyên bản ${fmtBytes(origSize)} để đảm bảo nét chữ sắc nét và không phình dung lượng.`
             : `Các trang đã ở mức nén tối ưu nhất (${fmtBytes(origSize)}), bản thử nghiệm tạo kích thước lớn hơn nên giữ nguyên bản gốc nhẹ nhất.`;
           result = pdfToolState.compressResult = {
             bytes: bestBytes,
@@ -2186,7 +2455,7 @@
             pct,
             note: pct === 0 ? 'Tệp gốc đã tối ưu sẵn — giữ nguyên bản nhẹ nhất' : '',
             detail: pct > 0
-              ? `Đã ${detailNotes.length ? detailNotes.join(', ') : 'tối ưu luồng dữ liệu'} (tiết kiệm ${fmtBytes(savedBytes)}).`
+              ? `Đã ${detailNotes.length ? detailNotes.join(', ') : 'tối ưu luồng dữ liệu PDF'} (tiết kiệm ${fmtBytes(savedBytes)}).`
               : noGainDetail,
             fileName: `${stem}-da-nen.pdf`
           };
@@ -2852,7 +3121,7 @@
     (location.hostname === '127.0.0.1' && location.port === '8787') ||
     location.protocol === 'file:';
 
-  const MICROSOFT_STORE_URL = ''; // Điền link Microsoft Store (https://apps.microsoft.com/...) sau khi được duyệt
+  const MICROSOFT_STORE_URL = 'https://apps.microsoft.com/detail/9P71RD3SH71Q';
 
   function updateNetworkAndInstallUI() {
     const netBadge = q('#vts-net-badge');

@@ -507,7 +507,7 @@ a{color:inherit}
         <span style="font-size:21px">🪟</span>
         <span>
           <b id="ms-store-btn-title">Cài đặt qua Microsoft Store</b>
-          <small id="ms-store-btn-sub">Ứng dụng Windows chính thức (MSIX) · Tự động cập nhật</small>
+          <small id="ms-store-btn-sub">Ứng dụng Windows (MSIX / PWA) trên Microsoft Store · Mã 9P71RD3SH71Q</small>
         </span>
       </a>
       <button type="button" class="vts-btn-sec" id="install-pwa-btn" style="background:rgba(56,189,248,.16);border-color:rgba(56,189,248,.45)">
@@ -723,8 +723,8 @@ a{color:inherit}
     });
   });
 
-  /* ---- 0A. Cấu hình link Microsoft Store (CHỦ SỞ HỮU ĐIỀN SAU KHI ĐƯỢC DUYỆT TRÊN STORE) ---- */
-  const MICROSOFT_STORE_URL = ''; // VD: 'https://apps.microsoft.com/detail/9NXXXXXXXXXX'
+  /* ---- 0A. Cấu hình link Microsoft Store (Product ID: 9P71RD3SH71Q) ---- */
+  const MICROSOFT_STORE_URL = 'https://apps.microsoft.com/detail/9P71RD3SH71Q';
 
   /* ---- 0B. Cấu hình mặc định Link / QR Góp ý (CHỦ SỞ HỮU ĐIỀN TẠI ĐÂY NẾU HOST TĨNH) ---- */
   const FEEDBACK_OWNER_CONFIG = {
@@ -844,7 +844,7 @@ a{color:inherit}
         {
           tag: 'CÁCH A · MICROSOFT STORE / EDGE',
           title: 'Cài từ Microsoft Store hoặc bấm "Cài nhanh từ Edge / Chrome"',
-          desc: 'Trên Windows 10/11: bấm nút <b>🪟 Cài đặt qua Microsoft Store</b> (khi phát hành Store) hoặc bấm <b>⚡ Cài nhanh từ Edge / Chrome</b> / biểu tượng <b>(⊕)</b> góc phải thanh địa chỉ.',
+          desc: 'Trên Windows 10/11: bấm nút <b>🪟 Cài đặt qua Microsoft Store</b> (mã <code>9P71RD3SH71Q</code>) hoặc bấm <b>⚡ Cài nhanh từ Edge / Chrome</b> / biểu tượng <b>(⊕)</b> góc phải thanh địa chỉ.',
           mock: `<div class="vts-mock-win">
             <div style="font-size:11.5px;color:#64748b;margin-bottom:4px">Thanh địa chỉ Edge / Chrome:</div>
             <div style="padding:7px 10px;border-radius:8px;background:#f1f5f9;display:flex;justify-content:space-between;align-items:center">
