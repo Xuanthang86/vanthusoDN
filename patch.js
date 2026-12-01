@@ -698,7 +698,7 @@ fillLead=function(){
   ttItems.push({label:`TRƯỞNG PHÒNG ${dClean}`,data:{cv:`TRƯỞNG PHÒNG ${dClean.toUpperCase()}`,ten:'',quyen:'TL. GIÁM ĐỐC'}});
  });
  const g4=grp('Các phòng thuộc Trung tâm',ttItems);
- sel.innerHTML='<option value="">— chọn từ danh bạ —</option>'+g1+g2+g3+g4;
+ sel.innerHTML='<option value="">Chọn từ danh bạ</option>'+g1+g2+g3+g4;
 };
 $('#lead').onchange=()=>{const v=$('#lead').value;if(v==='')return;const it=_leadMap[+v];if(!it)return;S.cv=it.cv;S.ten=it.ten||'';S.quyen=it.quyen||'';sync();render()};
 
