@@ -788,7 +788,7 @@
 
   <main>
     <!-- ĐĂNG NHẬP QUẢN TRỊ -->
-    <section id="adm-login-view" class="login-wrap">
+    <section id="adm-login-view" class="login-wrap" style="display:none">
       <div class="card">
         <h2 style="margin:0 0 6px;font-size:19px">🔐 Đăng nhập tài khoản Quản trị</h2>
         <p id="adm-login-hint" style="margin:0 0 10px;font-size:13px;color:var(--mu)">
@@ -1209,12 +1209,17 @@
     var clone = function (o) { return JSON.parse(JSON.stringify(o)); };
 
     var authToken = '';
+    var isAuthenticated = false;
     var currentUser = 'admin';
     var hasEnvPass = false;
     var authMeta = { authMode: '', hasKv: true, claimed: false, runtime: '', tokenExp: null };
     var serverConfig = null;
     var cachedReviews = [];
     var userTouchedUsername = false;
+
+    function isLoggedIn() {
+      return Boolean(authToken || isAuthenticated);
+    }
 
     var DOC_TYPES = {
       nn: [
@@ -1328,7 +1333,7 @@
       stopSessionKeepAlive();
       lastActivityAt = Date.now();
       keepAliveTimer = setInterval(async function () {
-        if (!authToken || isRefreshingToken) return;
+        if (!isLoggedIn() || isRefreshingToken) return;
         var idleMs = Date.now() - lastActivityAt;
         if (idleMs > 30 * 60 * 1000) return;
         var remainMs = authMeta.tokenExp ? (authMeta.tokenExp - Date.now()) : 0;
@@ -1340,8 +1345,9 @@
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ action: 'refresh' })
           });
-          if (res && res.token) {
-            authToken = res.token;
+          if (res && res.ok) {
+            if (res.token) authToken = res.token;
+            isAuthenticated = true;
             authMeta.tokenExp = res.expiresAt || (Date.now() + 4 * 60 * 60 * 1000);
           }
         } catch (_) {
@@ -1353,21 +1359,13 @@
 
     function clearMemorySession() {
       authToken = '';
+      isAuthenticated = false;
       authMeta.tokenExp = null;
       stopSessionKeepAlive();
     }
 
-    window.addEventListener('pagehide', function (e) {
-      clearMemorySession();
-      if (e.persisted) {
-        syncAccountUi();
-        checkAuthStatus();
-      }
-    });
-    window.addEventListener('beforeunload', clearMemorySession);
     window.addEventListener('pageshow', function (e) {
-      if (e.persisted && !authToken) {
-        syncAccountUi();
+      if (e.persisted) {
         checkAuthStatus();
       }
     });
@@ -1426,7 +1424,7 @@
     });
 
     function syncAccountUi() {
-      var loggedIn = Boolean(authToken);
+      var loggedIn = isLoggedIn();
       $('#adm-account-wrap').style.display = loggedIn ? 'block' : 'none';
       $('#adm-menubar').style.display = loggedIn ? 'block' : 'none';
       $('#adm-login-view').style.display = loggedIn ? 'none' : 'block';
@@ -1458,14 +1456,20 @@
     }
 
     async function apiFetch(url, opts) {
-      var headers = Object.assign({ Accept: 'application/json' }, (opts && opts.headers) || {});
+      var headers = Object.assign(
+        { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+        (opts && opts.headers) || {}
+      );
       if (authToken) headers.Authorization = 'Bearer ' + authToken;
-      var resp = await fetch(url, Object.assign({}, opts || {}, { headers: headers, cache: 'no-store' }));
+      var resp = await fetch(
+        url,
+        Object.assign({}, opts || {}, { headers: headers, cache: 'no-store', credentials: 'same-origin' })
+      );
       var data = null;
       try { data = await resp.json(); } catch (_) {}
       if (!resp.ok) {
-        if (resp.status === 401 && authToken) {
-          authToken = '';
+        if (resp.status === 401 && isLoggedIn()) {
+          clearMemorySession();
           syncAccountUi();
         }
         throw new Error((data && data.error) || ('Lỗi máy chủ (' + resp.status + ')'));
@@ -1686,11 +1690,24 @@
           hasKv: st.hasKv !== false,
           claimed: Boolean(st.claimed),
           runtime: st.runtime || '',
-          tokenExp: null
+          tokenExp: st.tokenExp || null
         };
         if (!userTouchedUsername) {
           $('#adm-user').value = st.username || 'admin';
         }
+        if (st.authenticated) {
+          isAuthenticated = true;
+          currentUser = st.user || st.username || 'admin';
+          syncAccountUi();
+          if (!serverConfig) {
+            try {
+              await loadAllAdminData();
+            } catch (_) {}
+          }
+          return;
+        }
+        clearMemorySession();
+        syncAccountUi();
         var banner = $('#adm-auth-mode-banner');
         var confirmWrap = $('#adm-pass-confirm-wrap');
         var rulesWrap = $('#adm-pw-rules');
@@ -1734,6 +1751,8 @@
           submitBtn.textContent = 'Kích hoạt & Đăng nhập Quản trị';
         }
       } catch (err) {
+        clearMemorySession();
+        syncAccountUi();
         $('#adm-login-hint').textContent = 'Không kiểm tra được trạng thái máy chủ: ' + err.message;
       }
     }
@@ -1771,7 +1790,8 @@
             passcode: pass
           })
         });
-        authToken = res.token;
+        authToken = res.token || '';
+        isAuthenticated = true;
         currentUser = res.username || 'admin';
         hasEnvPass = Boolean(res.hasEnvPasscode);
         authMeta.authMode = res.authMode || authMeta.authMode;
@@ -1793,10 +1813,18 @@
       }
     };
 
-    $('#adm-logout-btn').onclick = function () {
+    $('#adm-logout-btn').onclick = async function () {
+      try {
+        await apiFetch('/api/admin/auth', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'logout' })
+        });
+      } catch (_) {}
       clearMemorySession();
+      serverConfig = null;
       syncAccountUi();
-      checkAuthStatus();
+      await checkAuthStatus();
       toast('Đã đăng xuất phiên quản trị.');
     };
 
@@ -1823,7 +1851,8 @@
             newPasscode: newP
           })
         });
-        authToken = res.token;
+        authToken = res.token || '';
+        isAuthenticated = true;
         currentUser = res.username || currentUser;
         authMeta.tokenExp = res.expiresAt || null;
         $('#chg-cur').value = '';

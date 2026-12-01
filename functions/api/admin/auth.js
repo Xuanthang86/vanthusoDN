@@ -2,15 +2,17 @@
  * Hỗ trợ cấu hình Admin trực tiếp qua Cloudflare Environment Variables (ADMIN_USERNAME, ADMIN_PASSCODE / ADMIN_PASSCODE_HASH, ADMIN_TOKEN_SECRET)
  * hoặc thiết lập lưu trữ bền vững trong Cloudflare KV (REVIEWS_KV).
  */
-const json = (data, status = 200) =>
-  new Response(JSON.stringify(data), {
-    status,
-    headers: {
-      'content-type': 'application/json; charset=utf-8',
-      'cache-control': 'no-store',
-      'x-content-type-options': 'nosniff'
-    }
-  });
+const ADMIN_COOKIE_NAME = 'vts_admin_session';
+
+const json = (data, status = 200, setCookieHeader = '') => {
+  const headers = {
+    'content-type': 'application/json; charset=utf-8',
+    'cache-control': 'no-store',
+    'x-content-type-options': 'nosniff'
+  };
+  if (setCookieHeader) headers['set-cookie'] = setCookieHeader;
+  return new Response(JSON.stringify(data), { status, headers });
+};
 
 const cleanText = (val, maxLen) =>
   String(val || '')
@@ -120,6 +122,59 @@ async function signAdminToken(env, username, exp) {
   return `${payload}.${sig}`;
 }
 
+function parseCookies(cookieHeader) {
+  const out = {};
+  const raw = String(cookieHeader || '');
+  if (!raw) return out;
+  for (const part of raw.split(';')) {
+    const idx = part.indexOf('=');
+    if (idx <= 0) continue;
+    const k = part.slice(0, idx).trim();
+    const v = part.slice(idx + 1).trim();
+    if (!k) continue;
+    try {
+      out[k] = decodeURIComponent(v);
+    } catch (_) {
+      out[k] = v;
+    }
+  }
+  return out;
+}
+
+function getAdminCookieToken(request) {
+  const cookies = parseCookies(request.headers.get('cookie'));
+  const tok = cookies[ADMIN_COOKIE_NAME] || '';
+  return tok ? `Bearer ${tok}` : '';
+}
+
+function buildAdminCookieHeader(token, maxAgeSec = 4 * 60 * 60) {
+  if (!token || maxAgeSec <= 0) {
+    return `${ADMIN_COOKIE_NAME}=; Path=/; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; HttpOnly; Secure; SameSite=None; Partitioned`;
+  }
+  return `${ADMIN_COOKIE_NAME}=${encodeURIComponent(String(token))}; Path=/; Max-Age=${maxAgeSec}; HttpOnly; Secure; SameSite=None; Partitioned`;
+}
+
+function isCookieAuthenticatedPost(request) {
+  return !request.headers.get('authorization') && Boolean(getAdminCookieToken(request));
+}
+
+function verifyCookieCsrf(request) {
+  const expectedHost = String(
+    request.headers.get('x-forwarded-host') || request.headers.get('host') || new URL(request.url).host || ''
+  ).split(',')[0].trim().toLowerCase();
+  const origin = String(request.headers.get('origin') || '').trim();
+  const hasCustomHeader = Boolean(cleanText(request.headers.get('x-requested-with') || '', 64));
+  if (origin) {
+    try {
+      const originHost = new URL(origin).host.toLowerCase();
+      return Boolean(expectedHost && originHost === expectedHost);
+    } catch (_) {
+      return false;
+    }
+  }
+  return hasCustomHeader;
+}
+
 async function verifyAdminToken(env, authHeader) {
   const m = String(authHeader || '').match(/^Bearer\s+([A-Za-z0-9_-]+)\.([a-f0-9]{64})$/i);
   if (!m) return null;
@@ -134,6 +189,12 @@ async function verifyAdminToken(env, authHeader) {
   } catch (_) {
     return null;
   }
+}
+
+async function verifyAdminRequest(env, request) {
+  const authHeader = request.headers.get('authorization');
+  if (authHeader) return verifyAdminToken(env, authHeader);
+  return verifyAdminToken(env, getAdminCookieToken(request));
 }
 
 async function loadCred(env) {
@@ -171,7 +232,7 @@ function getEnvConfig(env, cred) {
 export async function onRequestGet({ request, env }) {
   const cred = await loadCred(env);
   const cfg = getEnvConfig(env, cred);
-  const tokenInfo = await verifyAdminToken(env, request.headers.get('authorization'));
+  const tokenInfo = await verifyAdminRequest(env, request);
   return json({
     ok: true,
     runtime: 'cloudflare',
@@ -194,6 +255,14 @@ export async function onRequestPost({ request, env }) {
     if (!body || typeof body !== 'object' || Array.isArray(body)) {
       return json({ error: 'Dữ liệu không hợp lệ.' }, 400);
     }
+
+    if (body.action === 'logout') {
+      if (isCookieAuthenticatedPost(request) && !verifyCookieCsrf(request)) {
+        return json({ error: 'Yêu cầu không hợp lệ (CSRF).' }, 403);
+      }
+      return json({ ok: true }, 200, buildAdminCookieHeader('', 0));
+    }
+
     const cred = await loadCred(env);
     const cfg = getEnvConfig(env, cred);
 
@@ -204,8 +273,11 @@ export async function onRequestPost({ request, env }) {
     }
 
     if (body.action === 'refresh') {
-      const auth = await verifyAdminToken(env, request.headers.get('authorization'));
-      if (!auth) return json({ error: 'Phiên đăng nhập quản trị đã hết hạn hoặc không hợp lệ.' }, 401);
+      if (isCookieAuthenticatedPost(request) && !verifyCookieCsrf(request)) {
+        return json({ error: 'Yêu cầu không hợp lệ (CSRF).' }, 403);
+      }
+      const auth = await verifyAdminRequest(env, request);
+      if (!auth) return json({ error: 'Phiên đăng nhập quản trị đã hết hạn hoặc không hợp lệ.' }, 401, buildAdminCookieHeader('', 0));
       const finalUser = cfg.expectedUser || auth.u || 'admin';
       const exp = Date.now() + 4 * 60 * 60 * 1000;
       const token = await signAdminToken(env, finalUser, exp);
@@ -218,11 +290,14 @@ export async function onRequestPost({ request, env }) {
         hasKv: cfg.hasKv,
         authMode: cfg.authMode,
         authSource: cfg.authSource
-      });
+      }, 200, buildAdminCookieHeader(token));
     }
 
     if (body.action === 'change_pass') {
-      const auth = await verifyAdminToken(env, request.headers.get('authorization'));
+      if (isCookieAuthenticatedPost(request) && !verifyCookieCsrf(request)) {
+        return json({ error: 'Yêu cầu không hợp lệ (CSRF).' }, 403);
+      }
+      const auth = await verifyAdminRequest(env, request);
       if (!auth) return json({ error: 'Cần đăng nhập quản trị để đổi mật khẩu.' }, 401);
       if (cfg.hasEnvPasscode) {
         return json({ error: 'Tài khoản quản trị đang được cấu hình trực tiếp trên Cloudflare (ADMIN_USERNAME / ADMIN_PASSCODE). Hãy thay đổi trong Cloudflare Pages → Settings → Variables and Secrets.' }, 400);
@@ -258,7 +333,7 @@ export async function onRequestPost({ request, env }) {
         authSource: cfg.authSource,
         hasEnvPasscode: cfg.hasEnvPasscode,
         hasKv: cfg.hasKv
-      });
+      }, 200, buildAdminCookieHeader(token));
     }
 
     const inputUser = cleanText(body.username || 'admin', 40).toLowerCase();
@@ -313,7 +388,7 @@ export async function onRequestPost({ request, env }) {
       hasKv: cfg.hasKv,
       authMode: cfg.authMode,
       authSource: cfg.authSource
-    });
+    }, 200, buildAdminCookieHeader(token));
   } catch {
     return json({ error: 'Yêu cầu xác thực không hợp lệ.' }, 400);
   }

@@ -169,6 +169,58 @@ function signOwnerToken(exp) {
   return `${payload}.${sig}`;
 }
 
+const ADMIN_COOKIE_NAME = 'vts_admin_session';
+
+function parseCookies(cookieHeader) {
+  const out = {};
+  const raw = String(cookieHeader || '');
+  if (!raw) return out;
+  for (const part of raw.split(';')) {
+    const idx = part.indexOf('=');
+    if (idx <= 0) continue;
+    const k = part.slice(0, idx).trim();
+    const v = part.slice(idx + 1).trim();
+    if (!k) continue;
+    try {
+      out[k] = decodeURIComponent(v);
+    } catch (_) {
+      out[k] = v;
+    }
+  }
+  return out;
+}
+
+function getAdminCookieToken(req) {
+  const cookies = parseCookies(req && req.headers ? req.headers.cookie : '');
+  const tok = cookies[ADMIN_COOKIE_NAME] || '';
+  return tok ? `Bearer ${tok}` : '';
+}
+
+function buildAdminCookieHeader(token, maxAgeSec = 4 * 60 * 60) {
+  if (!token || maxAgeSec <= 0) {
+    return `${ADMIN_COOKIE_NAME}=; Path=/; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; HttpOnly; Secure; SameSite=None; Partitioned`;
+  }
+  return `${ADMIN_COOKIE_NAME}=${encodeURIComponent(String(token))}; Path=/; Max-Age=${maxAgeSec}; HttpOnly; Secure; SameSite=None; Partitioned`;
+}
+
+function verifyCookieCsrf(req) {
+  const expectedHost = String((req && req.headers && (req.headers['x-forwarded-host'] || req.headers.host)) || '')
+    .split(',')[0]
+    .trim()
+    .toLowerCase();
+  const origin = String((req && req.headers && req.headers.origin) || '').trim();
+  const hasCustomHeader = Boolean(cleanCtrl(req && req.headers ? req.headers['x-requested-with'] : '', 64));
+  if (origin) {
+    try {
+      const originHost = new URL(origin).host.toLowerCase();
+      return Boolean(expectedHost && originHost === expectedHost);
+    } catch (_) {
+      return false;
+    }
+  }
+  return hasCustomHeader;
+}
+
 function signAdminToken(username, exp) {
   const payloadObj = { u: cleanCtrl(username || 'admin', 40), role: 'admin', exp };
   const payload = Buffer.from(JSON.stringify(payloadObj), 'utf8').toString('base64url');
@@ -189,6 +241,17 @@ function verifyAdminToken(authHeader) {
   } catch (_) {
     return null;
   }
+}
+
+function verifyAdminRequest(req) {
+  const authHeader = req && req.headers ? req.headers.authorization : '';
+  if (authHeader) return verifyAdminToken(authHeader);
+  return verifyAdminToken(getAdminCookieToken(req));
+}
+
+function isCookieAuthenticatedPost(req) {
+  const authHeader = req && req.headers ? req.headers.authorization : '';
+  return !authHeader && Boolean(getAdminCookieToken(req));
 }
 
 function verifyOwnerToken(authHeader) {
@@ -573,7 +636,7 @@ app.get('/api/admin/auth', (req, res) => {
   const envPass = getEnvAdminPasscode();
   const envPassHash = getEnvAdminPasscodeHash();
   const hasEnvPasscode = Boolean(envPass || envPassHash);
-  const tokenInfo = verifyAdminToken(req.headers.authorization);
+  const tokenInfo = verifyAdminRequest(req);
   const claimed = Boolean(hasEnvPasscode || (adminCred && adminCred.hash));
   return res.json({
     ok: true,
@@ -599,17 +662,31 @@ app.post('/api/admin/auth', (req, res) => {
     return res.status(400).json({ error: 'Dữ liệu không hợp lệ.' });
   }
 
+  if (b.action === 'logout') {
+    if (isCookieAuthenticatedPost(req) && !verifyCookieCsrf(req)) {
+      return res.status(403).json({ error: 'Yêu cầu không hợp lệ (CSRF).' });
+    }
+    res.setHeader('Set-Cookie', buildAdminCookieHeader('', 0));
+    return res.json({ ok: true });
+  }
+
   const envPass = getEnvAdminPasscode();
   const envPassHash = getEnvAdminPasscodeHash();
   const hasEnvPasscode = Boolean(envPass || envPassHash);
 
   if (b.action === 'refresh') {
-    const authUser = verifyAdminToken(req.headers.authorization);
+    if (isCookieAuthenticatedPost(req) && !verifyCookieCsrf(req)) {
+      return res.status(403).json({ error: 'Yêu cầu không hợp lệ (CSRF).' });
+    }
+    const authUser = verifyAdminRequest(req);
     if (!authUser) {
+      res.setHeader('Set-Cookie', buildAdminCookieHeader('', 0));
       return res.status(401).json({ error: 'Phiên đăng nhập quản trị đã hết hạn hoặc không hợp lệ.' });
     }
     const finalUser = getExpectedAdminUsername();
     const exp = Date.now() + 4 * 60 * 60 * 1000;
+    const token = signAdminToken(finalUser, exp);
+    res.setHeader('Set-Cookie', buildAdminCookieHeader(token));
     return res.json({
       ok: true,
       username: finalUser,
@@ -617,7 +694,7 @@ app.post('/api/admin/auth', (req, res) => {
       authMode: hasEnvPasscode ? 'env' : 'local_file',
       hasEnvPasscode,
       hasKv: true,
-      token: signAdminToken(finalUser, exp),
+      token,
       expiresAt: exp
     });
   }
@@ -633,7 +710,10 @@ app.post('/api/admin/auth', (req, res) => {
   if (ownerAuthHits.size > 1000) ownerAuthHits.clear();
 
   if (b.action === 'change_pass') {
-    const authUser = verifyAdminToken(req.headers.authorization);
+    if (isCookieAuthenticatedPost(req) && !verifyCookieCsrf(req)) {
+      return res.status(403).json({ error: 'Yêu cầu không hợp lệ (CSRF).' });
+    }
+    const authUser = verifyAdminRequest(req);
     if (!authUser) {
       return res.status(401).json({ error: 'Cần đăng nhập quản trị để đổi mật khẩu.' });
     }
@@ -661,6 +741,8 @@ app.post('/api/admin/auth', (req, res) => {
     adminCred = { username: nextUser, salt, hash };
     savePersistedState();
     const exp = Date.now() + 4 * 60 * 60 * 1000;
+    const token = signAdminToken(nextUser, exp);
+    res.setHeader('Set-Cookie', buildAdminCookieHeader(token));
     return res.json({
       ok: true,
       username: nextUser,
@@ -668,7 +750,7 @@ app.post('/api/admin/auth', (req, res) => {
       authMode: 'local_file',
       hasEnvPasscode: false,
       hasKv: true,
-      token: signAdminToken(nextUser, exp),
+      token,
       expiresAt: exp
     });
   }
@@ -710,6 +792,8 @@ app.post('/api/admin/auth', (req, res) => {
 
   const finalUser = getExpectedAdminUsername();
   const exp = Date.now() + 4 * 60 * 60 * 1000;
+  const token = signAdminToken(finalUser, exp);
+  res.setHeader('Set-Cookie', buildAdminCookieHeader(token));
   return res.json({
     ok: true,
     username: finalUser,
@@ -717,14 +801,14 @@ app.post('/api/admin/auth', (req, res) => {
     authMode: hasEnvPasscode ? 'env' : 'local_file',
     hasEnvPasscode,
     hasKv: true,
-    token: signAdminToken(finalUser, exp),
+    token,
     expiresAt: exp
   });
 });
 
 app.get('/api/site-config', (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
-  const isAdmin = Boolean(verifyAdminToken(req.headers.authorization));
+  const isAdmin = Boolean(verifyAdminRequest(req));
   const m = siteConfigState.manual || { version: 1, updatedAt: null, changelog: '', data: null };
   const payload = {
     manual: {
@@ -753,7 +837,10 @@ app.get('/api/site-config', (req, res) => {
 
 app.post('/api/admin/site-config', (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
-  if (!verifyAdminToken(req.headers.authorization)) {
+  if (isCookieAuthenticatedPost(req) && !verifyCookieCsrf(req)) {
+    return res.status(403).json({ error: 'Yêu cầu không hợp lệ (CSRF).' });
+  }
+  if (!verifyAdminRequest(req)) {
     return res.status(401).json({ error: 'Phiên đăng nhập quản trị đã hết hạn hoặc không hợp lệ.' });
   }
   const b = req.body;
@@ -895,7 +982,10 @@ app.post('/api/admin/site-config', (req, res) => {
 
 app.post('/api/admin/ai', async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
-  if (!verifyAdminToken(req.headers.authorization)) {
+  if (isCookieAuthenticatedPost(req) && !verifyCookieCsrf(req)) {
+    return res.status(403).json({ error: 'Yêu cầu không hợp lệ (CSRF).' });
+  }
+  if (!verifyAdminRequest(req)) {
     return res.status(401).json({ error: 'Cần đăng nhập quản trị để sử dụng Trợ lý AI quản trị.' });
   }
   const ip = req.ip || 'unknown';

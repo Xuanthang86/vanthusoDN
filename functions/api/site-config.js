@@ -50,6 +50,33 @@ function fromBase64Url(b64) {
   return new TextDecoder().decode(bytes);
 }
 
+const ADMIN_COOKIE_NAME = 'vts_admin_session';
+
+function parseCookies(cookieHeader) {
+  const out = {};
+  const raw = String(cookieHeader || '');
+  if (!raw) return out;
+  for (const part of raw.split(';')) {
+    const idx = part.indexOf('=');
+    if (idx <= 0) continue;
+    const k = part.slice(0, idx).trim();
+    const v = part.slice(idx + 1).trim();
+    if (!k) continue;
+    try {
+      out[k] = decodeURIComponent(v);
+    } catch (_) {
+      out[k] = v;
+    }
+  }
+  return out;
+}
+
+function getAdminCookieToken(request) {
+  const cookies = parseCookies(request.headers.get('cookie'));
+  const tok = cookies[ADMIN_COOKIE_NAME] || '';
+  return tok ? `Bearer ${tok}` : '';
+}
+
 async function verifyAdminToken(env, authHeader) {
   const m = String(authHeader || '').match(/^Bearer\s+([A-Za-z0-9_-]+)\.([a-f0-9]{64})$/i);
   if (!m) return null;
@@ -65,6 +92,12 @@ async function verifyAdminToken(env, authHeader) {
   } catch (_) {
     return null;
   }
+}
+
+async function verifyAdminRequest(env, request) {
+  const authHeader = request.headers.get('authorization');
+  if (authHeader) return verifyAdminToken(env, authHeader);
+  return verifyAdminToken(env, getAdminCookieToken(request));
 }
 
 export async function onRequestGet({ request, env }) {
@@ -107,7 +140,7 @@ export async function onRequestGet({ request, env }) {
   }
 
   const m = siteConfig.manual || { version: 1, updatedAt: null, changelog: '', data: null };
-  const isAdmin = Boolean(await verifyAdminToken(env, request.headers.get('authorization')));
+  const isAdmin = Boolean(await verifyAdminRequest(env, request));
   const out = {
     manual: {
       version: Number(m.version) || 1,
