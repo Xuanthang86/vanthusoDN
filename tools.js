@@ -134,7 +134,10 @@
   .pdf-rbtn:disabled{opacity:.48;cursor:not-allowed}
   .pdf-rbtn.cta{background:#ea580c;border-color:#ea580c;color:#fff}
   .pdf-rbtn.cta:hover:not(:disabled){background:#c2410c;color:#fff}
+  .pdf-tools-wrap{max-width:none;width:100%;margin:0}
+  #pdf-tools.pdf-fs{position:fixed;inset:0;z-index:85;background:var(--bg);padding:16px;overflow:auto}
   .pdf-ws-grid{display:grid;grid-template-columns:220px minmax(0,1fr) 265px;gap:12px;align-items:start}
+  @media(min-width:1440px){.pdf-ws-grid{grid-template-columns:clamp(230px,15vw,290px) minmax(0,1fr) clamp(275px,18vw,340px)}}
   @media(max-width:1040px){.pdf-ws-grid{grid-template-columns:minmax(0,1fr) 250px}.pdf-ws-sources{grid-column:1 / -1}}
   @media(max-width:760px){.pdf-ws-grid{grid-template-columns:minmax(0,1fr)}}
   .pdf-ws-panel{background:var(--cd);color:var(--tx);border:1px solid var(--bd);border-radius:12px;padding:12px;min-width:0}
@@ -1063,6 +1066,7 @@
     pages: [],   // { id, sourceId, sourcePageIndex, sourceName, thumbDataUrl, width, height, rotate, blank, hasText, inkRatio, ocrText, selected }
     undoStack: [],
     viewMode: 'grid',
+    fullscreen: false,
     busyMsg: '',
     lastSelectedIdx: -1,
     compressResult: null,
@@ -1465,7 +1469,8 @@
     const blankCount = pages.filter(p => p.blank).length;
     const hasFiles = pages.length > 0;
 
-    el.innerHTML = `<div class="vts-home-wrap" style="max-width:1360px">
+    el.classList.toggle('pdf-fs', !!pdfToolState.fullscreen);
+    el.innerHTML = `<div class="vts-home-wrap pdf-tools-wrap">
       <div class="pdf-hero">
         <div style="flex:1;min-width:0">
           <h2 style="margin:0 0 6px;font-size:25px;font-weight:800">Công cụ xử lý PDF</h2>
@@ -1541,6 +1546,7 @@
               <button type="button" class="btn${pdfToolState.viewMode === 'list' ? ' on' : ''}" id="pdf-v-list" style="padding:5px 9px;font-size:12px">☰ Danh sách</button>
               <button type="button" class="btn" id="pdf-sel-all" style="padding:5px 9px;font-size:12px"${!hasFiles ? ' disabled' : ''}>Chọn tất cả</button>
               <button type="button" class="btn" id="pdf-sel-none" style="padding:5px 9px;font-size:12px"${!selCount ? ' disabled' : ''}>Bỏ chọn</button>
+              <button type="button" class="btn${pdfToolState.fullscreen ? ' p' : ''}" id="pdf-fullscreen" style="padding:5px 9px;font-size:12px">${pdfToolState.fullscreen ? '✕ Thu gọn' : '⛶ Toàn màn hình'}</button>
             </div>
           </div>
 
@@ -1641,6 +1647,16 @@
     q('#pdf-v-list').onclick = () => { pdfToolState.viewMode = 'list'; renderPdfTab(); };
     q('#pdf-sel-all').onclick = () => { pdfToolState.pages.forEach(p => { p.selected = true; }); renderPdfTab(); };
     q('#pdf-sel-none').onclick = () => { pdfToolState.pages.forEach(p => { p.selected = false; }); renderPdfTab(); };
+    if (q('#pdf-fullscreen')) q('#pdf-fullscreen').onclick = () => { pdfToolState.fullscreen = !pdfToolState.fullscreen; renderPdfTab(); };
+    if (!window._vtsPdfFsEscBound) {
+      window._vtsPdfFsEscBound = true;
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && pdfToolState.fullscreen && !document.querySelector('.vts-ov.on')) {
+          pdfToolState.fullscreen = false;
+          renderPdfTab();
+        }
+      });
+    }
     if (q('#pdf-goto-btn')) {
       q('#pdf-goto-btn').onclick = () => {
         const idx = Math.max(0, Math.min(pages.length - 1, (parseInt(q('#pdf-goto-inp').value, 10) || 1) - 1));
