@@ -1,0 +1,1606 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tài liệu hướng dẫn sử dụng — Văn thư số thành phố Đà Nẵng</title>
+  <link rel="icon" type="image/png" href="/icons/icon-192.png" />
+  <script src="/manual-data.js"></script>
+  <style>
+    :root {
+      --bg-ui: #e2e8f0;
+      --ink: #0f172a;
+      --navy: #0b4a8b;
+      --navy-dark: #073260;
+      --border: #cbd5e1;
+      --warn-bg: #fffbeb;
+      --warn-bd: #d97706;
+      --warn-tx: #92400e;
+      --law-bg: #eff6ff;
+      --law-bd: #1d4ed8;
+      --law-tx: #1e3a8a;
+      --tip-bg: #ecfdf5;
+      --tip-bd: #059669;
+      --tip-tx: #065f46;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg-ui);
+      color: var(--ink);
+      font-family: "Times New Roman", Times, serif;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* Thanh công cụ điều khiển (ẩn khi in PDF) */
+    .vts-toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: linear-gradient(135deg, #0b3c75 0%, #0f4c8f 100%);
+      color: #fff;
+      padding: 10px 16px;
+      box-shadow: 0 4px 16px rgba(2, 18, 46, 0.22);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    .vts-toolbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .vts-tb-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .vts-tb-brand img {
+      width: 34px;
+      height: 34px;
+      border-radius: 6px;
+      background: #fff;
+      padding: 2px;
+      object-fit: contain;
+    }
+    .vts-tb-title {
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+    .vts-tb-sub {
+      font-size: 11.5px;
+      opacity: 0.88;
+      line-height: 1.25;
+    }
+    .vts-tb-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .vts-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border-radius: 8px;
+      padding: 8px 13px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+    .vts-btn:hover { background: rgba(255, 255, 255, 0.24); }
+    .vts-btn:active { transform: translateY(1px); }
+    .vts-btn-primary {
+      background: #f59e0b;
+      color: #1e293b;
+      border-color: #fbbf24;
+    }
+    .vts-btn-primary:hover { background: #fbbf24; }
+    .vts-btn-print {
+      background: #10b981;
+      color: #fff;
+      border-color: #34d399;
+    }
+    .vts-btn-print:hover { background: #059669; }
+    .vts-btn:disabled { opacity: 0.65; cursor: wait; }
+
+    .vts-status-bar {
+      max-width: 1120px;
+      margin: 12px auto 0;
+      padding: 0 14px;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    .vts-status-pill {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid var(--navy);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13px;
+      color: #1e293b;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Khung chứa các tờ A4 tự co giãn trên Tablet/Mobile */
+    .vts-pages-stage {
+      width: 100%;
+      padding: 18px 12px 44px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+    .vts-sheet-wrap {
+      width: 210mm;
+      max-width: none;
+      transform-origin: top center;
+    }
+
+    /* Mỗi trang A4: kích thước chuẩn 210mm x 297mm, Times New Roman 14pt */
+    .vts-a4-page {
+      position: relative;
+      width: 210mm;
+      min-height: 297mm;
+      background: #ffffff;
+      color: #0f172a;
+      font-family: "Times New Roman", Times, serif;
+      font-size: 14pt;
+      line-height: 1.38;
+      padding: 13mm 16mm 14mm 18mm;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.16);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      page-break-after: always;
+      break-after: page;
+    }
+    .vts-a4-page:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
+
+    /* Logo chìm Trung tâm ở giữa mỗi trang */
+    .vts-watermark {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .vts-watermark img {
+      width: 310px;
+      height: auto;
+      opacity: 0.065;
+      filter: grayscale(10%);
+    }
+
+    /* Header bên trái: Logo + Tên Trung tâm */
+    .vts-page-header {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      border-bottom: 1.5px solid var(--navy);
+    }
+    .vts-hdr-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .vts-hdr-logo {
+      width: 38px;
+      height: 38px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+    .vts-hdr-org-top {
+      font-size: 9.5pt;
+      font-weight: 700;
+      color: #334155;
+      line-height: 1.15;
+      text-transform: uppercase;
+    }
+    .vts-hdr-org-main {
+      font-size: 11pt;
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.2;
+      text-transform: uppercase;
+    }
+    .vts-hdr-right {
+      text-align: right;
+      font-size: 9.5pt;
+      color: #475569;
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+
+    /* Phần nội dung trang 14pt */
+    .vts-page-body {
+      position: relative;
+      z-index: 2;
+      flex: 1 1 auto;
+      font-family: "Times New Roman", Times, serif;
+      font-size: 14pt;
+      line-height: 1.38;
+    }
+
+    .vts-sec-head {
+      margin: 0 0 8px;
+      padding: 4px 10px;
+      background: #eff6ff;
+      border-left: 4.5px solid var(--navy);
+      color: var(--navy-dark);
+      font-size: 14pt;
+      font-weight: 700;
+      line-height: 1.28;
+    }
+    .vts-sec-code {
+      font-size: 11pt;
+      color: #b45309;
+      display: block;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .vts-p {
+      margin: 0 0 7px;
+      text-align: justify;
+      font-size: 14pt;
+      line-height: 1.38;
+    }
+    .vts-h3 {
+      margin: 8px 0 4px;
+      font-size: 14pt;
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.3;
+    }
+
+    .vts-mark {
+      background: #fef08a;
+      color: #0f172a;
+      font-weight: 700;
+      padding: 0 3px;
+      border-radius: 2px;
+    }
+
+    /* Khối bìa trang 1 */
+    .vts-cover-box {
+      border: 2px solid var(--navy);
+      background: linear-gradient(180deg, #f8fbff 0%, #ffffff 100%);
+      border-radius: 6px;
+      padding: 10px 14px;
+      text-align: center;
+      margin-bottom: 9px;
+    }
+    .vts-cover-badge {
+      display: inline-block;
+      background: var(--navy);
+      color: #fff;
+      font-size: 10.5pt;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 3px;
+      margin-bottom: 5px;
+      letter-spacing: 0.3px;
+    }
+    .vts-cover-title {
+      font-size: 16.5pt;
+      font-weight: 700;
+      color: var(--navy-dark);
+      margin: 2px 0 5px;
+      line-height: 1.24;
+    }
+    .vts-cover-sub {
+      font-size: 14pt;
+      margin: 0 0 4px;
+      color: #1e293b;
+      line-height: 1.3;
+    }
+    .vts-cover-aud {
+      font-size: 12.5pt;
+      color: #334155;
+      font-style: italic;
+      margin: 0;
+    }
+
+    /* Mục lục */
+    .vts-toc-box {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      border-radius: 5px;
+      padding: 7px 11px;
+      margin-bottom: 9px;
+    }
+    .vts-toc-title {
+      font-size: 14pt;
+      font-weight: 700;
+      color: var(--navy);
+      margin: 0 0 4px;
+      text-transform: uppercase;
+    }
+    .vts-toc-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .vts-toc-list li {
+      display: flex;
+      gap: 8px;
+      font-size: 12.5pt;
+      line-height: 1.32;
+      padding: 1.5px 0;
+      border-bottom: 1px dotted #cbd5e1;
+    }
+    .vts-toc-list li:last-child { border-bottom: none; }
+    .vts-toc-pg {
+      font-weight: 700;
+      color: var(--navy);
+      min-width: 58px;
+      flex-shrink: 0;
+    }
+
+    /* Các bước thực hiện */
+    .vts-steps {
+      margin: 4px 0 7px;
+      padding: 0;
+      list-style: none;
+    }
+    .vts-steps li {
+      position: relative;
+      padding: 3px 0 3px 26px;
+      font-size: 14pt;
+      line-height: 1.35;
+      text-align: justify;
+    }
+    .vts-step-num {
+      position: absolute;
+      left: 0;
+      top: 4px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--navy);
+      color: #fff;
+      font-size: 11pt;
+      font-weight: 700;
+      text-align: center;
+      line-height: 20px;
+    }
+
+    /* Hộp nổi bật nội dung cần chú ý */
+    .vts-callout {
+      margin: 7px 0;
+      padding: 7px 11px;
+      border-radius: 4px;
+      border-left: 5px solid var(--warn-bd);
+      background: var(--warn-bg);
+      font-size: 14pt;
+      line-height: 1.34;
+      text-align: justify;
+    }
+    .vts-callout.tone-warn { border-left-color: #dc2626; background: #fef2f2; }
+    .vts-callout.tone-warn .vts-callout-t { color: #991b1b; }
+    .vts-callout.tone-law { border-left-color: var(--law-bd); background: var(--law-bg); }
+    .vts-callout.tone-law .vts-callout-t { color: var(--law-tx); }
+    .vts-callout.tone-tip { border-left-color: var(--tip-bd); background: var(--tip-bg); }
+    .vts-callout.tone-tip .vts-callout-t { color: var(--tip-tx); }
+    .vts-callout-t {
+      font-size: 13pt;
+      font-weight: 700;
+      color: var(--warn-tx);
+      margin-bottom: 2px;
+      text-transform: uppercase;
+    }
+
+    /* Khối hình ảnh minh họa thực tế có khoanh vùng */
+    .vts-figure {
+      margin: 7px 0;
+      border: 1px solid #94a3b8;
+      border-radius: 6px;
+      background: #f8fafc;
+      padding: 6px 8px;
+    }
+    .vts-fig-canvas {
+      width: 100%;
+      display: block;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .vts-fig-canvas svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .vts-fig-cap {
+      margin: 5px 0 3px;
+      font-size: 12.5pt;
+      font-weight: 700;
+      font-style: italic;
+      color: #1e293b;
+      text-align: center;
+      line-height: 1.25;
+    }
+    .vts-fig-legends {
+      margin: 3px 0 0;
+      padding: 4px 6px 0;
+      border-top: 1px dashed #cbd5e1;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2px;
+    }
+    .vts-fig-leg-item {
+      font-size: 12.5pt;
+      line-height: 1.28;
+      text-align: justify;
+    }
+    .vts-leg-badge {
+      display: inline-block;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: #dc2626;
+      color: #fff;
+      font-size: 10.5pt;
+      font-weight: 700;
+      text-align: center;
+      line-height: 17px;
+      margin-right: 5px;
+      font-family: system-ui, sans-serif;
+    }
+
+    /* Bảng xử lý sự cố */
+    .vts-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 6px 0;
+      font-size: 12.5pt;
+      line-height: 1.28;
+    }
+    .vts-table th, .vts-table td {
+      border: 1px solid #64748b;
+      padding: 5px 7px;
+      vertical-align: top;
+      text-align: left;
+    }
+    .vts-table th {
+      background: #eff6ff;
+      color: var(--navy-dark);
+      font-weight: 700;
+    }
+
+    /* Footer: Trái = Tài liệu hướng dẫn sử dụng, Phải = Trang X / Y */
+    .vts-page-footer {
+      position: relative;
+      z-index: 2;
+      margin-top: 8px;
+      padding-top: 5px;
+      border-top: 1px solid #94a3b8;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5pt;
+      color: #334155;
+      line-height: 1.2;
+    }
+    .vts-ftr-left { font-style: italic; }
+    .vts-ftr-right { font-weight: 700; color: #0f172a; }
+
+    /* Hộp thoại chỉnh sửa cập nhật nội dung hướng dẫn */
+    .vts-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(15, 23, 42, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    .vts-modal-backdrop.open { display: flex; }
+    .vts-modal {
+      background: #fff;
+      color: #0f172a;
+      width: 100%;
+      max-width: 860px;
+      max-height: 90vh;
+      border-radius: 14px;
+      box-shadow: 0 24px 60px rgba(2, 6, 23, 0.35);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .vts-modal-hd {
+      padding: 14px 18px;
+      background: #0b4a8b;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .vts-modal-hd h2 { margin: 0; font-size: 16px; font-weight: 800; }
+    .vts-modal-bd {
+      padding: 16px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .vts-modal-ft {
+      padding: 12px 18px;
+      border-top: 1px solid #e2e8f0;
+      background: #f8fafc;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .vts-field-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+    .vts-field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 4px;
+    }
+    .vts-field input, .vts-field select, .vts-field textarea {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+    .vts-field textarea { min-height: 76px; resize: vertical; }
+    .vts-ed-btn {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #0f172a;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .vts-ed-btn.primary { background: #0b4a8b; color: #fff; border-color: #0b4a8b; }
+    .vts-ed-btn.danger { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+    .vts-ed-btn.success { background: #ecfdf5; color: #065f46; border-color: #a7f3d0; }
+
+    .vts-page-card {
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 12px;
+      background: #f8fafc;
+    }
+    .vts-page-card-hd {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    @media (max-width: 760px) {
+      .vts-toolbar-inner { flex-direction: column; align-items: stretch; }
+      .vts-tb-actions { justify-content: flex-start; }
+      .vts-btn { font-size: 12.5px; padding: 7px 10px; }
+    }
+
+    @media print {
+      @page { size: A4 portrait; margin: 0; }
+      html, body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .vts-toolbar, .vts-status-bar, .vts-modal-backdrop { display: none !important; }
+      .vts-pages-stage {
+        padding: 0 !important;
+        gap: 0 !important;
+        display: block !important;
+      }
+      .vts-sheet-wrap {
+        width: 210mm !important;
+        height: auto !important;
+        transform: none !important;
+        margin: 0 !important;
+      }
+      .vts-a4-page {
+        box-shadow: none !important;
+        margin: 0 !important;
+        width: 210mm !important;
+        height: 297mm !important;
+        min-height: 297mm !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="vts-toolbar">
+    <div class="vts-toolbar-inner">
+      <div class="vts-tb-brand">
+        <img src="/icons/logo-dnic.png" alt="Logo Trung tâm Đổi mới sáng tạo" />
+        <div>
+          <div class="vts-tb-title">Tài liệu Hướng dẫn sử dụng — Văn thư số thành phố Đà Nẵng</div>
+        </div>
+      </div>
+      <div class="vts-tb-actions">
+        <a href="/" class="vts-btn">← Quay lại phần mềm</a>
+        <button type="button" id="btn-edit-manual" class="vts-btn">✏ Cập nhật nội dung hướng dẫn</button>
+        <button type="button" id="btn-export-pdf" class="vts-btn vts-btn-primary">⬇ Tải file PDF (.pdf)</button>
+        <button type="button" id="btn-print-pdf" class="vts-btn vts-btn-print">🖨 In / Lưu file PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="vts-status-bar">
+    <div class="vts-status-pill">
+      <span id="manual-meta-summary">Đang tải tài liệu hướng dẫn...</span>
+      <span id="pdf-progress-text" style="font-weight:700;color:#0b4a8b;"></span>
+    </div>
+  </div>
+
+  <main id="manual-pages-stage" class="vts-pages-stage"></main>
+
+  <!-- Hộp thoại cập nhật nội dung hướng dẫn -->
+  <div id="manual-editor-modal" class="vts-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="ed-title">
+    <div class="vts-modal">
+      <div class="vts-modal-hd">
+        <h2 id="ed-title">Cập nhật &amp; Biên tập Tài liệu hướng dẫn sử dụng</h2>
+        <button type="button" id="ed-close-x" class="vts-btn" style="padding:4px 10px;">✕</button>
+      </div>
+      <div class="vts-modal-bd">
+        <div class="vts-field-grid">
+          <div class="vts-field">
+            <label>Cơ quan chủ quản (Header dòng 1)</label>
+            <input type="text" id="ed-org-top" />
+          </div>
+          <div class="vts-field">
+            <label>Đơn vị (Header dòng 2)</label>
+            <input type="text" id="ed-org-name" />
+          </div>
+          <div class="vts-field">
+            <label>Chữ Footer bên trái</label>
+            <input type="text" id="ed-footer-left" />
+          </div>
+          <div class="vts-field">
+            <label>Phiên bản &amp; Ngày cập nhật</label>
+            <div style="display:flex;gap:6px;">
+              <input type="text" id="ed-version" placeholder="Phiên bản 2.0" />
+              <input type="text" id="ed-updated" placeholder="12/2026" />
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+          <strong style="font-size:14px;">Danh sách các trang / mục hướng dẫn (bổ sung hoặc sửa trực tiếp)</strong>
+          <button type="button" id="ed-add-page" class="vts-ed-btn success">+ Thêm trang hướng dẫn mới</button>
+        </div>
+
+        <div id="ed-pages-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </div>
+      <div class="vts-modal-ft">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button type="button" id="ed-export-json" class="vts-ed-btn">📤 Xuất JSON cấu trúc</button>
+          <label class="vts-ed-btn" style="display:inline-flex;align-items:center;cursor:pointer;">
+            📥 Nhập JSON
+            <input type="file" id="ed-import-json" accept=".json,application/json" style="display:none;" />
+          </label>
+          <button type="button" id="ed-reset-default" class="vts-ed-btn danger">↺ Khôi phục bản chuẩn</button>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button type="button" id="ed-cancel" class="vts-ed-btn">Đóng</button>
+          <button type="button" id="ed-save" class="vts-ed-btn primary">💾 Lưu &amp; Cập nhật tài liệu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    var STORAGE_KEY = 'vts-manual-v1';
+    var logoDnicSrc = '/icons/logo-dnic.png';
+    var logoDanangSrc = '/icons/logo-danang.png';
+    var dataUriCache = {};
+
+    function clone(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function esc(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function loadManualData() {
+      var def = clone(window.VTS_MANUAL_DEFAULT);
+      try {
+        var raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return def;
+        var parsed = JSON.parse(raw);
+        if (parsed && parsed.meta && Array.isArray(parsed.pages) && parsed.pages.length) {
+          return parsed;
+        }
+      } catch (e) {}
+      return def;
+    }
+
+    function saveManualData(data) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (e) {}
+    }
+
+    async function getImageDataUri(url) {
+      if (dataUriCache[url]) return dataUriCache[url];
+      try {
+        var resp = await fetch(url, { cache: 'force-cache' });
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        var blob = await resp.blob();
+        var dataUri = await new Promise(function (resolve, reject) {
+          var reader = new FileReader();
+          reader.onloadend = function () { resolve(reader.result); };
+          reader.onerror = reject;
+          reader.readAsDataURL(blob);
+        });
+        dataUriCache[url] = dataUri;
+        return dataUri;
+      } catch (e) {
+        return url;
+      }
+    }
+
+    function calloutBadge(x, y, num) {
+      return '<g>' +
+        '<circle cx="' + x + '" cy="' + y + '" r="11" fill="#dc2626" stroke="#ffffff" stroke-width="2"/>' +
+        '<text x="' + x + '" y="' + (y + 4) + '" text-anchor="middle" font-family="Arial,sans-serif" font-size="11.5" font-weight="700" fill="#ffffff">' + num + '</text>' +
+      '</g>';
+    }
+
+    function highlightBox(x, y, w, h, num, bx, by) {
+      return '<g>' +
+        '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="5" fill="rgba(220,38,38,0.06)" stroke="#dc2626" stroke-width="2.2" stroke-dasharray="5,3"/>' +
+        calloutBadge(bx != null ? bx : x + w - 4, by != null ? by : y + 4, num) +
+      '</g>';
+    }
+
+    function renderFigureSvg(figId) {
+      var W = 640, H = 228;
+      var dn = dataUriCache[logoDanangSrc] || logoDanangSrc;
+      var dnic = dataUriCache[logoDnicSrc] || logoDnicSrc;
+
+      if (figId === 'fig-header') {
+        return '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect width="' + W + '" height="' + H + '" fill="#f8fafc"/>' +
+          '<rect x="0" y="0" width="' + W + '" height="48" fill="#0b3d75"/>' +
+          '<image href="' + dn + '" x="12" y="8" width="30" height="30"/>' +
+          '<text x="48" y="23" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#ffffff">Văn thư số thành phố Đà Nẵng</text>' +
+          '<text x="48" y="38" font-family="Arial,sans-serif" font-size="9" fill="#bfdbfe">Chuẩn chính quyền, đúng văn bản Đảng — soạn thảo và rà soát thể thức</text>' +
+          '<rect x="275" y="11" width="142" height="24" rx="5" fill="#ffffff"/>' +
+          '<text x="346" y="26" text-anchor="middle" font-family="Arial,sans-serif" font-size="8.5" font-weight="700" fill="#0b3d75">Khối Chính quyền – NĐ 30/2020/NĐ-CP</text>' +
+          '<rect x="421" y="11" width="115" height="24" rx="5" fill="rgba(255,255,255,0.16)"/>' +
+          '<text x="478" y="26" text-anchor="middle" font-family="Arial,sans-serif" font-size="8.5" font-weight="700" fill="#ffffff">Khối Đảng – HD 05-HD/VPTW</text>' +
+          '<rect x="542" y="11" width="88" height="24" rx="5" fill="#f59e0b"/>' +
+          '<text x="586" y="26" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" font-weight="700" fill="#0f172a">⚙ Tiện ích &amp; App</text>' +
+          '<rect x="0" y="48" width="' + W + '" height="34" fill="#ffffff" stroke="#e2e8f0"/>' +
+          '<rect x="20" y="54" width="60" height="22" rx="4" fill="#eff6ff" stroke="#0b4a8b"/>' +
+          '<text x="50" y="68" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" font-weight="700" fill="#0b4a8b">Soạn thảo</text>' +
+          '<text x="110" y="68" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" fill="#334155">Rà soát</text>' +
+          '<text x="160" y="68" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" fill="#334155">Lịch sử</text>' +
+          '<text x="225" y="68" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" fill="#334155">Cấu hình đơn vị</text>' +
+          '<text x="295" y="68" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" fill="#334155">Tối ưu file</text>' +
+          '<text x="368" y="68" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" fill="#334155">Đổi tên hàng loạt</text>' +
+          '<text x="442" y="68" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" fill="#334155">Công cụ PDF</text>' +
+          '<text x="520" y="68" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" fill="#334155">Quy chuẩn văn bản</text>' +
+          '<text x="595" y="68" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" fill="#334155">Đánh giá</text>' +
+          '<rect x="18" y="96" width="380" height="118" rx="8" fill="#ffffff" stroke="#cbd5e1"/>' +
+          '<text x="32" y="118" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#0b3d75">KHU VỰC LÀM VIỆC CHÍNH (Xử lý 100% cục bộ trên máy)</text>' +
+          '<rect x="32" y="128" width="168" height="72" rx="6" fill="#f1f5f9" stroke="#cbd5e1"/>' +
+          '<text x="42" y="148" font-family="Arial,sans-serif" font-size="9.5" font-weight="700" fill="#0f172a">Nhập liệu &amp; Công cụ</text>' +
+          '<text x="42" y="165" font-family="Arial,sans-serif" font-size="8.5" fill="#475569">• Cơ quan, Mẫu soạn sẵn</text>' +
+          '<text x="42" y="180" font-family="Arial,sans-serif" font-size="8.5" fill="#475569">• Danh bạ, AI theo nguồn</text>' +
+          '<rect x="212" y="128" width="172" height="72" rx="6" fill="#ffffff" stroke="#94a3b8"/>' +
+          '<text x="298" y="152" text-anchor="middle" font-family="Times New Roman,serif" font-size="10" font-weight="700" fill="#0f172a">BẢN XEM TRƯỚC A4</text>' +
+          '<text x="298" y="168" text-anchor="middle" font-family="Times New Roman,serif" font-size="9" fill="#334155">Times New Roman · Chuẩn NĐ 30</text>' +
+          '<text x="298" y="184" text-anchor="middle" font-family="Times New Roman,serif" font-size="9" fill="#0b4a8b">Xuất .docx / In PDF ngay</text>' +
+          '<rect x="412" y="88" width="214" height="126" rx="8" fill="#ffffff" stroke="#0b3d75" stroke-width="1.5"/>' +
+          '<text x="424" y="106" font-family="Arial,sans-serif" font-size="10" font-weight="700" fill="#0b3d75">Menu Tiện ích &amp; App:</text>' +
+          '<text x="424" y="124" font-family="Arial,sans-serif" font-size="9" fill="#0f172a">💻 Tải &amp; Cài đặt App trên máy</text>' +
+          '<text x="424" y="142" font-family="Arial,sans-serif" font-size="9" font-weight="700" fill="#b45309">📖 Tài liệu hướng dẫn sử dụng</text>' +
+          '<text x="424" y="160" font-family="Arial,sans-serif" font-size="9" fill="#0f172a">🔄 Cập nhật phần mềm (bản App)</text>' +
+          '<text x="424" y="178" font-family="Arial,sans-serif" font-size="9" fill="#0f172a">💬 Góp ý &amp; Chính sách bảo mật</text>' +
+          '<text x="424" y="198" font-family="Arial,sans-serif" font-size="8.5" fill="#059669">✓ Đồng bộ Web &amp; App Windows</text>' +
+          highlightBox(273, 9, 265, 28, 1, 276, 12) +
+          highlightBox(540, 9, 92, 28, 2, 628, 12) +
+          highlightBox(14, 51, 612, 28, 3, 616, 65) +
+        '</svg>';
+      }
+
+      if (figId === 'fig-config') {
+        return '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect width="' + W + '" height="' + H + '" fill="#f8fafc"/>' +
+          '<rect x="14" y="12" width="296" height="145" rx="8" fill="#ffffff" stroke="#cbd5e1"/>' +
+          '<text x="26" y="32" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#0b3d75">THÔNG TIN ĐƠN VỊ MẶC ĐỊNH</text>' +
+          '<rect x="26" y="42" width="272" height="24" rx="4" fill="#f1f5f9" stroke="#cbd5e1"/>' +
+          '<text x="34" y="58" font-family="Arial,sans-serif" font-size="9.5" fill="#0f172a">Chủ quản: SỞ KHOA HỌC VÀ CÔNG NGHỆ TP ĐÀ NẴNG</text>' +
+          '<rect x="26" y="72" width="272" height="24" rx="4" fill="#f1f5f9" stroke="#cbd5e1"/>' +
+          '<text x="34" y="88" font-family="Arial,sans-serif" font-size="9.5" fill="#0f172a">Ban hành: TRUNG TÂM ĐỔI MỚI SÁNG TẠO (TTĐMST)</text>' +
+          '<rect x="26" y="102" width="272" height="24" rx="4" fill="#f1f5f9" stroke="#cbd5e1"/>' +
+          '<text x="34" y="118" font-family="Arial,sans-serif" font-size="9.5" fill="#0f172a">Địa danh: Đà Nẵng · Nơi nhận: Như trên; Lưu VT...</text>' +
+          '<rect x="14" y="165" width="296" height="50" rx="8" fill="#eff6ff" stroke="#93c5fd"/>' +
+          '<text x="26" y="184" font-family="Arial,sans-serif" font-size="10" font-weight="700" fill="#1e3a8a">SAO LƯU &amp; KHÔI PHỤC MÃ HÓA AES-256</text>' +
+          '<rect x="26" y="191" width="128" height="18" rx="4" fill="#0b4a8b"/>' +
+          '<text x="90" y="203" text-anchor="middle" font-family="Arial,sans-serif" font-size="8.5" font-weight="700" fill="#fff">Xuất gói cấu hình (.enc)</text>' +
+          '<rect x="164" y="191" width="128" height="18" rx="4" fill="#ffffff" stroke="#0b4a8b"/>' +
+          '<text x="228" y="203" text-anchor="middle" font-family="Arial,sans-serif" font-size="8.5" font-weight="700" fill="#0b4a8b">Khôi phục từ tệp</text>' +
+          '<rect x="324" y="12" width="302" height="203" rx="8" fill="#ffffff" stroke="#cbd5e1"/>' +
+          '<text x="336" y="32" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#0b3d75">DANH BẠ PHÂN LOẠI (Tự đóng/mở nhóm)</text>' +
+          '<rect x="336" y="42" width="278" height="24" rx="4" fill="#f1f5f9" stroke="#cbd5e1"/>' +
+          '<text x="346" y="58" font-family="Arial,sans-serif" font-size="9.5" font-weight="700" fill="#334155">▶ 1. Lãnh đạo Sở (Thu gọn)</text>' +
+          '<rect x="336" y="70" width="278" height="72" rx="4" fill="#eff6ff" stroke="#3b82f6"/>' +
+          '<text x="346" y="86" font-family="Arial,sans-serif" font-size="9.5" font-weight="700" fill="#0b3d75">▼ 2. Lãnh đạo Trung tâm (Mặc định mở)</text>' +
+          '<text x="356" y="103" font-family="Arial,sans-serif" font-size="9" fill="#0f172a">• Giám đốc Trung tâm (lọc riêng mục Giám đốc)</text>' +
+          '<text x="356" y="119" font-family="Arial,sans-serif" font-size="9" fill="#0f172a">• Phó Giám đốc Trung tâm (lọc riêng mục PGĐ)</text>' +
+          '<text x="356" y="134" font-family="Arial,sans-serif" font-size="8.5" fill="#059669">✓ Nhấp nhóm khác sẽ tự thu gọn nhóm hiện tại</text>' +
+          '<rect x="336" y="148" width="278" height="24" rx="4" fill="#f1f5f9" stroke="#cbd5e1"/>' +
+          '<text x="346" y="164" font-family="Arial,sans-serif" font-size="9.5" font-weight="700" fill="#334155">▶ 3. Phòng thuộc Sở (Thu gọn)</text>' +
+          '<rect x="336" y="176" width="278" height="24" rx="4" fill="#f1f5f9" stroke="#cbd5e1"/>' +
+          '<text x="346" y="192" font-family="Arial,sans-serif" font-size="9.5" font-weight="700" fill="#334155">▶ 4. Phòng thuộc Trung tâm</text>' +
+          highlightBox(12, 10, 300, 148, 1, 305, 22) +
+          highlightBox(322, 10, 306, 206, 2, 620, 22) +
+          highlightBox(12, 163, 300, 54, 3, 305, 175) +
+        '</svg>';
+      }
+
+      if (figId === 'fig-editor') {
+        return '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect width="' + W + '" height="' + H + '" fill="#f8fafc"/>' +
+          '<rect x="12" y="10" width="286" height="208" rx="8" fill="#ffffff" stroke="#cbd5e1"/>' +
+          '<text x="22" y="28" font-family="Arial,sans-serif" font-size="10.5" font-weight="700" fill="#0b3d75">THÔNG TIN SOẠN THẢO VĂN BẢN</text>' +
+          '<rect x="22" y="36" width="128" height="28" rx="4" fill="#f8fafc" stroke="#94a3b8"/>' +
+          '<text x="28" y="48" font-family="Arial,sans-serif" font-size="7.5" fill="#64748b">Chọn cơ quan ban hành</text>' +
+          '<text x="28" y="59" font-family="Arial,sans-serif" font-size="8.5" font-weight="700" fill="#0f172a">TT Đổi mới sáng tạo</text>' +
+          '<rect x="156" y="36" width="132" height="28" rx="4" fill="#f8fafc" stroke="#94a3b8"/>' +
+          '<text x="162" y="48" font-family="Arial,sans-serif" font-size="7.5" fill="#64748b">Chọn phòng soạn văn bản</text>' +
+          '<text x="162" y="59" font-family="Arial,sans-serif" font-size="8.5" font-weight="700" fill="#0f172a">Phòng chuyên môn...</text>' +
+          '<rect x="22" y="72" width="188" height="26" rx="4" fill="#ffffff" stroke="#cbd5e1"/>' +
+          '<text x="30" y="89" font-family="Arial,sans-serif" font-size="9" fill="#0f172a">Mẫu: Kế hoạch / Công văn / Báo cáo</text>' +
+          '<rect x="216" y="72" width="72" height="26" rx="4" fill="#0b4a8b"/>' +
+          '<text x="252" y="89" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" font-weight="700" fill="#fff">Dùng mẫu</text>' +
+          '<rect x="22" y="104" width="266" height="28" rx="4" fill="#fffbeb" stroke="#f59e0b"/>' +
+          '<text x="30" y="117" font-family="Arial,sans-serif" font-size="8.5" font-weight="700" fill="#92400e">Ngày ban hành: 01, 02 (có số 0) · Tháng 3–9 (không số 0)</text>' +
+          '<text x="30" y="128" font-family="Arial,sans-serif" font-size="8" fill="#78350f">VD: ngày 05 tháng 02 năm 2026 | ngày 15 tháng 4 năm 2026</text>' +
+          '<rect x="22" y="138" width="266" height="34" rx="4" fill="#f8fafc" stroke="#cbd5e1"/>' +
+          '<text x="30" y="153" font-family="Arial,sans-serif" font-size="8.5" fill="#334155">Trích yếu, Căn cứ, Nơi nhận, Người ký</text>' +
+          '<text x="30" y="166" font-family="Arial,sans-serif" font-size="8.5" fill="#0b4a8b">✨ Bấm Trợ lý AI để soạn nhanh từ nguồn tài liệu</text>' +
+          '<rect x="308" y="10" width="320" height="36" rx="6" fill="#ffffff" stroke="#cbd5e1"/>' +
+          '<rect x="314" y="16" width="76" height="24" rx="4" fill="#0b3d75"/>' +
+          '<text x="352" y="31" text-anchor="middle" font-family="Arial,sans-serif" font-size="8.5" font-weight="700" fill="#fff">Lưu lịch sử</text>' +
+          '<rect x="395" y="16" width="84" height="24" rx="4" fill="#eff6ff" stroke="#3b82f6"/>' +
+          '<text x="437" y="31" text-anchor="middle" font-family="Arial,sans-serif" font-size="8.5" font-weight="700" fill="#0b4a8b">Xuất Word (.docx)</text>' +
+          '<rect x="484" y="16" width="62" height="24" rx="4" fill="#f8fafc" stroke="#94a3b8"/>' +
+          '<text x="515" y="31" text-anchor="middle" font-family="Arial,sans-serif" font-size="8.5" fill="#0f172a">In PDF</text>' +
+          '<rect x="551" y="16" width="72" height="24" rx="4" fill="#ecfdf5" stroke="#10b981"/>' +
+          '<text x="587" y="31" text-anchor="middle" font-family="Arial,sans-serif" font-size="8.5" font-weight="700" fill="#065f46">Sang Rà soát</text>' +
+          '<rect x="308" y="52" width="320" height="166" rx="6" fill="#ffffff" stroke="#94a3b8"/>' +
+          '<text x="385" y="72" text-anchor="middle" font-family="Times New Roman,serif" font-size="8.5" fill="#0f172a">SỞ KHOA HỌC VÀ CÔNG NGHỆ</text>' +
+          '<text x="385" y="83" text-anchor="middle" font-family="Times New Roman,serif" font-size="8.5" font-weight="700" fill="#0f172a">TRUNG TÂM ĐỔI MỚI SÁNG TẠO</text>' +
+          '<line x1="355" y1="86" x2="415" y2="86" stroke="#0f172a" stroke-width="0.8"/>' +
+          '<text x="535" y="72" text-anchor="middle" font-family="Times New Roman,serif" font-size="8.5" font-weight="700" fill="#0f172a">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</text>' +
+          '<text x="535" y="83" text-anchor="middle" font-family="Times New Roman,serif" font-size="8.5" font-weight="700" fill="#0f172a">Độc lập - Tự do - Hạnh phúc</text>' +
+          '<line x1="490" y1="86" x2="580" y2="86" stroke="#0f172a" stroke-width="0.8"/>' +
+          '<text x="385" y="100" text-anchor="middle" font-family="Times New Roman,serif" font-size="8.5" fill="#0f172a">Số:    /KH-TTĐMST</text>' +
+          '<text x="535" y="100" text-anchor="middle" font-family="Times New Roman,serif" font-size="8.5" font-style="italic" fill="#0f172a">Đà Nẵng, ngày 05 tháng 02 năm 2026</text>' +
+          '<text x="468" y="122" text-anchor="middle" font-family="Times New Roman,serif" font-size="11" font-weight="700" fill="#0f172a">KẾ HOẠCH</text>' +
+          '<text x="468" y="137" text-anchor="middle" font-family="Times New Roman,serif" font-size="9" fill="#334155">Triển khai hoạt động hỗ trợ đổi mới sáng tạo...</text>' +
+          '<text x="342" y="182" font-family="Times New Roman,serif" font-size="8.5" font-weight="700" font-style="italic" fill="#0f172a">Nơi nhận:</text>' +
+          '<text x="342" y="194" font-family="Times New Roman,serif" font-size="8" fill="#334155">- Như trên; - Lưu: VT...</text>' +
+          '<text x="550" y="182" text-anchor="middle" font-family="Times New Roman,serif" font-size="9" font-weight="700" fill="#0f172a">GIÁM ĐỐC</text>' +
+          highlightBox(18, 33, 274, 34, 1, 286, 36) +
+          highlightBox(18, 69, 274, 65, 2, 286, 76) +
+          highlightBox(306, 8, 324, 40, 3, 622, 16) +
+          highlightBox(306, 51, 324, 168, 4, 622, 62) +
+        '</svg>';
+      }
+
+      if (figId === 'fig-phieutrinh') {
+        return '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect width="' + W + '" height="' + H + '" fill="#f8fafc"/>' +
+          '<rect x="14" y="12" width="265" height="202" rx="8" fill="#ffffff" stroke="#cbd5e1"/>' +
+          '<text x="24" y="32" font-family="Arial,sans-serif" font-size="10.5" font-weight="700" fill="#0b3d75">CHỌN NGƯỜI TRÌNH &amp; LÃNH ĐẠO</text>' +
+          '<rect x="24" y="42" width="244" height="32" rx="4" fill="#eff6ff" stroke="#3b82f6"/>' +
+          '<text x="32" y="55" font-family="Arial,sans-serif" font-size="8" fill="#1e3a8a">Phòng đã chọn: Phòng Đổi mới sáng tạo</text>' +
+          '<text x="32" y="68" font-family="Arial,sans-serif" font-size="9" font-weight="700" fill="#0f172a">Người trình: Nguyễn Văn A - Chuyên viên...</text>' +
+          '<rect x="24" y="82" width="244" height="44" rx="4" fill="#f8fafc" stroke="#cbd5e1"/>' +
+          '<text x="32" y="98" font-family="Arial,sans-serif" font-size="8.5" font-weight="700" fill="#0f172a">Mục Giám đốc Trung tâm (họ tên):</text>' +
+          '<text x="32" y="114" font-family="Arial,sans-serif" font-size="8.5" fill="#059669">✓ Chỉ hiển thị Giám đốc (ẩn Phó GĐ)</text>' +
+          '<rect x="24" y="134" width="244" height="44" rx="4" fill="#f8fafc" stroke="#cbd5e1"/>' +
+          '<text x="32" y="150" font-family="Arial,sans-serif" font-size="8.5" font-weight="700" fill="#0f172a">Mục Phó Giám đốc Trung tâm:</text>' +
+          '<text x="32" y="166" font-family="Arial,sans-serif" font-size="8.5" fill="#059669">✓ Chỉ hiển thị các Phó Giám đốc</text>' +
+          '<rect x="292" y="12" width="334" height="202" rx="6" fill="#ffffff" stroke="#64748b"/>' +
+          '<text x="459" y="34" text-anchor="middle" font-family="Times New Roman,serif" font-size="12" font-weight="700" fill="#0f172a">PHIẾU TRÌNH GIẢI QUYẾT CÔNG VIỆC</text>' +
+          '<rect x="312" y="45" width="294" height="22" fill="#fffbeb" stroke="#f59e0b"/>' +
+          '<text x="459" y="60" text-anchor="middle" font-family="Times New Roman,serif" font-size="11" fill="#0f172a">Kính gửi: Lãnh đạo Trung tâm</text>' +
+          '<text x="314" y="82" font-family="Times New Roman,serif" font-size="10.5" fill="#0f172a">1. Vấn đề trình: Về việc ban hành kế hoạch tập huấn...</text>' +
+          '<text x="314" y="99" font-family="Times New Roman,serif" font-size="10.5" font-weight="700" fill="#0b3d75">2. Người trình: Nguyễn Văn A - Chuyên viên phòng ĐMST</text>' +
+          '<rect x="312" y="112" width="294" height="86" fill="#ffffff" stroke="#94a3b8"/>' +
+          '<line x1="459" y1="112" x2="459" y2="198" stroke="#94a3b8"/>' +
+          '<text x="385" y="129" text-anchor="middle" font-family="Times New Roman,serif" font-size="9.5" font-weight="700" fill="#0f172a">Ý KIẾN CỦA PHÒNG / ĐƠN VỊ</text>' +
+          '<text x="532" y="129" text-anchor="middle" font-family="Times New Roman,serif" font-size="9.5" font-weight="700" fill="#0f172a">PHÊ DUYỆT CỦA LÃNH ĐẠO</text>' +
+          '<text x="532" y="186" text-anchor="middle" font-family="Times New Roman,serif" font-size="9" font-weight="700" fill="#0f172a">(Ký, ghi rõ họ tên)</text>' +
+          highlightBox(20, 39, 252, 38, 1, 266, 42) +
+          highlightBox(309, 43, 300, 26, 2, 604, 48) +
+          highlightBox(309, 110, 300, 90, 3, 604, 122) +
+        '</svg>';
+      }
+
+      if (figId === 'fig-ai') {
+        return '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect width="' + W + '" height="' + H + '" fill="#f8fafc"/>' +
+          '<rect x="12" y="10" width="206" height="206" rx="8" fill="#ffffff" stroke="#cbd5e1"/>' +
+          '<text x="22" y="29" font-family="Arial,sans-serif" font-size="10.5" font-weight="700" fill="#0b3d75">1. NGUỒN TÀI LIỆU (NotebookLM)</text>' +
+          '<rect x="22" y="38" width="186" height="24" rx="4" fill="#eff6ff" stroke="#3b82f6"/>' +
+          '<text x="115" y="54" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" font-weight="700" fill="#0b4a8b">+ Thêm tệp (.docx, .pdf, .txt)</text>' +
+          '<rect x="22" y="68" width="186" height="26" rx="4" fill="#f1f5f9"/>' +
+          '<text x="28" y="85" font-family="Arial,sans-serif" font-size="8.5" fill="#0f172a">☑ Bao_cao_quy_IV_2026.docx</text>' +
+          '<rect x="22" y="98" width="186" height="26" rx="4" fill="#f1f5f9"/>' +
+          '<text x="28" y="115" font-family="Arial,sans-serif" font-size="8.5" fill="#0f172a">☑ Ke_hoach_chuyen_doi_so.pdf</text>' +
+          '<rect x="22" y="132" width="186" height="72" rx="4" fill="#ecfdf5" stroke="#10b981"/>' +
+          '<text x="30" y="149" font-family="Arial,sans-serif" font-size="8.5" font-weight="700" fill="#065f46">🔒 CHẾ ĐỘ BẢO MẬT NGUỒN:</text>' +
+          '<text x="30" y="165" font-family="Arial,sans-serif" font-size="8" fill="#065f46">☑ Chỉ đọc nội dung trong nguồn</text>' +
+          '<text x="30" y="180" font-family="Arial,sans-serif" font-size="8" fill="#065f46">☑ Che CCCD, SĐT, Email, STK, MST</text>' +
+          '<text x="30" y="195" font-family="Arial,sans-serif" font-size="8" fill="#065f46">○ Dùng Ollama Offline nội bộ</text>' +
+          '<rect x="228" y="10" width="400" height="206" rx="8" fill="#ffffff" stroke="#cbd5e1"/>' +
+          '<text x="240" y="29" font-family="Arial,sans-serif" font-size="10.5" font-weight="700" fill="#0b3d75">2. YÊU CẦU &amp; KẾT QUẢ TRẢ VỀ THEO NGUỒN</text>' +
+          '<rect x="240" y="38" width="376" height="38" rx="5" fill="#f8fafc" stroke="#94a3b8"/>' +
+          '<text x="248" y="54" font-family="Arial,sans-serif" font-size="9" fill="#0f172a">Lệnh: "Tổng hợp số liệu chuyển đổi số và 3 kiến nghị từ 2 tài liệu nguồn..."</text>' +
+          '<text x="248" y="68" font-family="Arial,sans-serif" font-size="8" fill="#0b4a8b">→ AI trích dẫn chính xác đoạn nguồn [Nguồn 1], [Nguồn 2]</text>' +
+          '<rect x="240" y="84" width="376" height="90" rx="5" fill="#fffbeb" stroke="#f59e0b"/>' +
+          '<text x="248" y="101" font-family="Times New Roman,serif" font-size="10" font-weight="700" fill="#0f172a">Kết quả AI (Bám sát 100% nguồn cung cấp):</text>' +
+          '<text x="248" y="117" font-family="Times New Roman,serif" font-size="9.5" fill="#1e293b">- Trong quý IV, Trung tâm đã tổ chức 05 lớp tập huấn... [Nguồn 1]</text>' +
+          '<text x="248" y="133" font-family="Times New Roman,serif" font-size="9.5" fill="#1e293b">- Kiến nghị 1: Tiếp tục chuẩn hóa quy trình hồ sơ số... [Nguồn 2]</text>' +
+          '<text x="248" y="152" font-family="Arial,sans-serif" font-size="8" fill="#b45309">✓ Thông tin cá nhân đã tự động ẩn trước khi xử lý: [SĐT ĐÃ CHE], [CCCD ĐÃ CHE]</text>' +
+          '<rect x="466" y="182" width="150" height="24" rx="5" fill="#0b4a8b"/>' +
+          '<text x="541" y="198" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" font-weight="700" fill="#fff">Chèn vào bản soạn</text>' +
+          highlightBox(18, 35, 194, 92, 1, 206, 40) +
+          highlightBox(18, 129, 194, 77, 2, 206, 136) +
+          highlightBox(236, 138, 384, 38, 3, 610, 146) +
+          highlightBox(462, 180, 158, 28, 4, 612, 185) +
+        '</svg>';
+      }
+
+      if (figId === 'fig-review') {
+        return '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect width="' + W + '" height="' + H + '" fill="#f8fafc"/>' +
+          '<rect x="12" y="10" width="616" height="40" rx="7" fill="#ffffff" stroke="#cbd5e1"/>' +
+          '<rect x="20" y="17" width="84" height="26" rx="4" fill="#0b3d75"/>' +
+          '<text x="62" y="33" text-anchor="middle" font-family="Arial,sans-serif" font-size="8.5" font-weight="700" fill="#fff">Lấy từ bản soạn</text>' +
+          '<rect x="110" y="17" width="114" height="26" rx="4" fill="#eff6ff" stroke="#3b82f6"/>' +
+          '<text x="167" y="33" text-anchor="middle" font-family="Arial,sans-serif" font-size="8.5" font-weight="700" fill="#0b4a8b">Mở văn bản (.docx)</text>' +
+          '<rect x="230" y="17" width="128" height="26" rx="4" fill="#fffbeb" stroke="#d97706"/>' +
+          '<text x="294" y="33" text-anchor="middle" font-family="Arial,sans-serif" font-size="8.5" font-weight="700" fill="#92400e">Chuẩn hóa hàng loạt</text>' +
+          '<circle cx="515" cy="30" r="16" fill="#ecfdf5" stroke="#10b981" stroke-width="2.5"/>' +
+          '<text x="515" y="33" text-anchor="middle" font-family="Arial,sans-serif" font-size="9.5" font-weight="700" fill="#065f46">100</text>' +
+          '<text x="572" y="27" text-anchor="middle" font-family="Arial,sans-serif" font-size="8.5" font-weight="700" fill="#065f46">ĐIỂM CHUẨN</text>' +
+          '<text x="572" y="39" text-anchor="middle" font-family="Arial,sans-serif" font-size="7.5" fill="#059669">Đủ điều kiện</text>' +
+          '<rect x="12" y="56" width="146" height="160" rx="7" fill="#ffffff" stroke="#cbd5e1"/>' +
+          '<text x="20" y="74" font-family="Arial,sans-serif" font-size="9.5" font-weight="700" fill="#0b3d75">CẤU TRÚC (7 mục)</text>' +
+          '<rect x="20" y="82" width="130" height="22" rx="4" fill="#f1f5f9"/>' +
+          '<text x="26" y="96" font-family="Arial,sans-serif" font-size="8" fill="#0f172a">1. Cơ quan chủ quản</text>' +
+          '<rect x="20" y="108" width="130" height="22" rx="4" fill="#f1f5f9"/>' +
+          '<text x="26" y="122" font-family="Arial,sans-serif" font-size="8" fill="#0f172a">2. Cơ quan ban hành</text>' +
+          '<rect x="20" y="134" width="130" height="22" rx="4" fill="#f1f5f9"/>' +
+          '<text x="26" y="148" font-family="Arial,sans-serif" font-size="8" fill="#0f172a">3. Quốc hiệu &amp; Tiêu ngữ</text>' +
+          '<rect x="20" y="160" width="130" height="22" rx="4" fill="#fef3c7"/>' +
+          '<text x="26" y="174" font-family="Arial,sans-serif" font-size="8" fill="#92400e">4. Số, ký hiệu văn bản</text>' +
+          '<rect x="20" y="186" width="130" height="22" rx="4" fill="#f1f5f9"/>' +
+          '<text x="26" y="200" font-family="Arial,sans-serif" font-size="8" fill="#0f172a">5. Địa danh, ngày tháng</text>' +
+          '<rect x="166" y="56" width="256" height="160" rx="7" fill="#ffffff" stroke="#94a3b8"/>' +
+          '<text x="294" y="76" text-anchor="middle" font-family="Times New Roman,serif" font-size="9" font-weight="700" fill="#0f172a">BẢN XEM TRƯỚC &amp; ĐÁNH DẤU ĐOẠN LỖI</text>' +
+          '<rect x="184" y="86" width="220" height="114" fill="#f8fafc" stroke="#cbd5e1"/>' +
+          '<text x="294" y="112" text-anchor="middle" font-family="Times New Roman,serif" font-size="8.5" font-weight="700" fill="#0f172a">SỞ KHOA HỌC VÀ CÔNG NGHỆ TP ĐÀ NẴNG</text>' +
+          '<text x="294" y="126" text-anchor="middle" font-family="Times New Roman,serif" font-size="8.5" font-weight="700" fill="#0f172a">TRUNG TÂM ĐỔI MỚI SÁNG TẠO</text>' +
+          '<text x="294" y="146" text-anchor="middle" font-family="Times New Roman,serif" font-size="8.5" fill="#059669">✓ Thể thức đồng bộ 100% với mục Soạn thảo</text>' +
+          '<rect x="430" y="56" width="198" height="160" rx="7" fill="#ffffff" stroke="#cbd5e1"/>' +
+          '<text x="440" y="74" font-family="Arial,sans-serif" font-size="9.5" font-weight="700" fill="#0b3d75">VẤN ĐỀ PHÁT HIỆN</text>' +
+          '<rect x="440" y="82" width="84" height="20" rx="4" fill="#fef2f2" stroke="#fca5a5"/>' +
+          '<text x="482" y="95" text-anchor="middle" font-family="Arial,sans-serif" font-size="8" font-weight="700" fill="#b91c1c">Lỗi cần sửa</text>' +
+          '<rect x="530" y="82" width="88" height="20" rx="4" fill="#eff6ff" stroke="#93c5fd"/>' +
+          '<text x="574" y="95" text-anchor="middle" font-family="Arial,sans-serif" font-size="8" font-weight="700" fill="#1e40af">Cần kiểm tra</text>' +
+          '<rect x="440" y="108" width="178" height="58" rx="4" fill="#fff7ed" stroke="#fdba74"/>' +
+          '<text x="448" y="123" font-family="Arial,sans-serif" font-size="8" font-weight="700" fill="#9a3412">01. Kiểm tra phông/cỡ chữ</text>' +
+          '<text x="448" y="137" font-family="Arial,sans-serif" font-size="7.5" fill="#7c2d12">Căn cứ: Khoản 1 Điều 8 NĐ 30</text>' +
+          '<rect x="448" y="144" width="90" height="16" rx="3" fill="#0b4a8b"/>' +
+          '<text x="493" y="155" text-anchor="middle" font-family="Arial,sans-serif" font-size="7.5" font-weight="700" fill="#fff">Sửa thông minh</text>' +
+          '<rect x="440" y="174" width="178" height="32" rx="5" fill="#059669"/>' +
+          '<text x="529" y="194" text-anchor="middle" font-family="Arial,sans-serif" font-size="8.5" font-weight="700" fill="#fff">Xuất .docx sạch / Báo cáo</text>' +
+          highlightBox(16, 14, 210, 32, 1, 218, 17) +
+          highlightBox(492, 12, 130, 36, 2, 616, 17) +
+          highlightBox(428, 54, 202, 116, 3, 622, 66) +
+          highlightBox(436, 171, 186, 38, 4, 616, 176) +
+        '</svg>';
+      }
+
+      if (figId === 'fig-batch') {
+        return '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect width="' + W + '" height="' + H + '" fill="#f8fafc"/>' +
+          '<rect x="12" y="12" width="290" height="202" rx="8" fill="#ffffff" stroke="#cbd5e1"/>' +
+          '<text x="22" y="32" font-family="Arial,sans-serif" font-size="10.5" font-weight="700" fill="#0b3d75">LỊCH SỬ &amp; TỐI ƯU FILE VĂN BẢN</text>' +
+          '<rect x="22" y="42" width="270" height="58" rx="5" fill="#f1f5f9" stroke="#cbd5e1"/>' +
+          '<text x="30" y="58" font-family="Arial,sans-serif" font-size="9" font-weight="700" fill="#0f172a">📁 Thư mục: Văn bản năm 2026</text>' +
+          '<text x="30" y="74" font-family="Arial,sans-serif" font-size="8.5" fill="#0b4a8b">• KH-12/TTĐMST [Đã ban hành] · Mở lại</text>' +
+          '<text x="30" y="90" font-family="Arial,sans-serif" font-size="8.5" fill="#b45309">• BC-04/TTĐMST [Đang trình] · Rà soát</text>' +
+          '<rect x="22" y="108" width="270" height="94" rx="5" fill="#ecfdf5" stroke="#10b981"/>' +
+          '<text x="30" y="126" font-family="Arial,sans-serif" font-size="9.5" font-weight="700" fill="#065f46">TỐI ƯU FILE (.DOCX / PDF)</text>' +
+          '<text x="30" y="144" font-family="Arial,sans-serif" font-size="8.5" fill="#0f172a">✓ Sửa lỗi khoảng trắng thừa, xuống dòng</text>' +
+          '<text x="30" y="160" font-family="Arial,sans-serif" font-size="8.5" fill="#0f172a">✓ Kiểm tra lỗi chính tả tiếng Việt</text>' +
+          '<text x="30" y="176" font-family="Arial,sans-serif" font-size="8.5" fill="#0f172a">✓ Giữ nguyên tệp nhẹ nhất khi đã tối ưu</text>' +
+          '<rect x="314" y="12" width="314" height="202" rx="8" fill="#ffffff" stroke="#cbd5e1"/>' +
+          '<text x="324" y="32" font-family="Arial,sans-serif" font-size="10.5" font-weight="700" fill="#0b3d75">ĐỔI TÊN HÀNG LOẠT &amp; XUẤT .ZIP</text>' +
+          '<rect x="324" y="42" width="294" height="36" rx="5" fill="#eff6ff" stroke="#3b82f6"/>' +
+          '<text x="332" y="57" font-family="Arial,sans-serif" font-size="8.5" font-weight="700" fill="#1e3a8a">Mẫu quy chuẩn: [STT]_[Ngay]_[So]_[TrichYeu]</text>' +
+          '<text x="332" y="71" font-family="Arial,sans-serif" font-size="8" fill="#334155">Tùy chọn: Bỏ dấu tiếng Việt · Thay khoảng trắng bằng _</text>' +
+          '<rect x="324" y="84" width="294" height="86" rx="5" fill="#f8fafc" stroke="#cbd5e1"/>' +
+          '<text x="332" y="100" font-family="Arial,sans-serif" font-size="8" font-weight="700" fill="#475569">TÊN CŨ  →  TÊN MỚI CHUẨN HÓA</text>' +
+          '<text x="332" y="118" font-family="Arial,sans-serif" font-size="8" fill="#0f172a">Scan001.pdf → 01_2026-12-01_CV-12_MoiHop.pdf</text>' +
+          '<text x="332" y="136" font-family="Arial,sans-serif" font-size="8" fill="#0f172a">BaoCao(1).docx → 02_2026-12-01_BC-08_TongKet.docx</text>' +
+          '<text x="332" y="154" font-family="Arial,sans-serif" font-size="8" fill="#0f172a">PhuLuc.pdf → 03_2026-12-01_PL-01_DanhSach.pdf</text>' +
+          '<rect x="440" y="178" width="178" height="28" rx="5" fill="#0b4a8b"/>' +
+          '<text x="529" y="196" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" font-weight="700" fill="#fff">⬇ Tải xuống bộ tệp (.ZIP)</text>' +
+          highlightBox(18, 40, 278, 62, 1, 290, 48) +
+          highlightBox(18, 106, 278, 98, 2, 290, 114) +
+          highlightBox(320, 40, 302, 168, 3, 616, 48) +
+        '</svg>';
+      }
+
+      if (figId === 'fig-pdf') {
+        return '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect width="' + W + '" height="' + H + '" fill="#f8fafc"/>' +
+          '<rect x="10" y="10" width="620" height="48" rx="7" fill="#ffffff" stroke="#cbd5e1"/>' +
+          '<text x="20" y="24" font-family="Arial,sans-serif" font-size="7.5" font-weight="700" fill="#64748b">ĐẦU VÀO</text>' +
+          '<rect x="18" y="28" width="54" height="24" rx="4" fill="#eff6ff" stroke="#3b82f6"/>' +
+          '<text x="45" y="43" text-anchor="middle" font-family="Arial,sans-serif" font-size="8" font-weight="700" fill="#0b4a8b">Thêm File</text>' +
+          '<rect x="76" y="28" width="54" height="24" rx="4" fill="#f5f3ff" stroke="#8b5cf6"/>' +
+          '<text x="103" y="43" text-anchor="middle" font-family="Arial,sans-serif" font-size="8" font-weight="700" fill="#5b21b6">Chèn File</text>' +
+          '<rect x="134" y="28" width="56" height="24" rx="4" fill="#fff7ed" stroke="#f97316"/>' +
+          '<text x="162" y="43" text-anchor="middle" font-family="Arial,sans-serif" font-size="8" font-weight="700" fill="#9a3412">Ảnh→PDF</text>' +
+          '<text x="204" y="24" font-family="Arial,sans-serif" font-size="7.5" font-weight="700" fill="#64748b">TỐI ƯU &amp; BẢO MẬT</text>' +
+          '<rect x="202" y="28" width="60" height="24" rx="4" fill="#ecfdf5" stroke="#10b981"/>' +
+          '<text x="232" y="43" text-anchor="middle" font-family="Arial,sans-serif" font-size="8" font-weight="700" fill="#065f46">Nén PDF</text>' +
+          '<rect x="266" y="28" width="66" height="24" rx="4" fill="#eff6ff" stroke="#3b82f6"/>' +
+          '<text x="299" y="43" text-anchor="middle" font-family="Arial,sans-serif" font-size="8" font-weight="700" fill="#1e40af">OCR chữ</text>' +
+          '<rect x="336" y="28" width="76" height="24" rx="4" fill="#fef3c7" stroke="#d97706"/>' +
+          '<text x="374" y="43" text-anchor="middle" font-family="Arial,sans-serif" font-size="8" font-weight="700" fill="#92400e">Đặt mật khẩu</text>' +
+          '<rect x="416" y="28" width="84" height="24" rx="4" fill="#f3e8ff" stroke="#9333ea"/>' +
+          '<text x="458" y="43" text-anchor="middle" font-family="Arial,sans-serif" font-size="8" font-weight="700" fill="#6b21a8">Gắn nhận diện</text>' +
+          '<text x="512" y="24" font-family="Arial,sans-serif" font-size="7.5" font-weight="700" fill="#64748b">ĐẦU RA</text>' +
+          '<rect x="508" y="28" width="56" height="24" rx="4" fill="#eff6ff" stroke="#3b82f6"/>' +
+          '<text x="536" y="43" text-anchor="middle" font-family="Arial,sans-serif" font-size="8" font-weight="700" fill="#0b4a8b">Trích xuất</text>' +
+          '<rect x="568" y="28" width="54" height="24" rx="4" fill="#fef2f2" stroke="#ef4444"/>' +
+          '<text x="595" y="43" text-anchor="middle" font-family="Arial,sans-serif" font-size="8" font-weight="700" fill="#991b1b">Tách PDF</text>' +
+          '<rect x="10" y="66" width="356" height="150" rx="8" fill="#ffffff" stroke="#cbd5e1"/>' +
+          '<text x="22" y="84" font-family="Arial,sans-serif" font-size="10" font-weight="700" fill="#0f172a">BÀN XỬ LÝ PDF (Chọn từng trang hoặc Shift + Click)</text>' +
+          '<rect x="22" y="94" width="96" height="110" rx="5" fill="#f8fafc" stroke="#3b82f6" stroke-width="1.5"/>' +
+          '<text x="70" y="138" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" font-weight="700" fill="#0b4a8b">Trang 1</text>' +
+          '<text x="70" y="192" text-anchor="middle" font-family="Arial,sans-serif" font-size="8" fill="#475569">🔍 ↺ ↻ 🗑</text>' +
+          '<rect x="132" y="94" width="96" height="110" rx="5" fill="#f8fafc" stroke="#cbd5e1"/>' +
+          '<text x="180" y="138" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" font-weight="700" fill="#334155">Trang 2</text>' +
+          '<text x="180" y="192" text-anchor="middle" font-family="Arial,sans-serif" font-size="8" fill="#475569">🔍 ↺ ↻ 🗑</text>' +
+          '<rect x="242" y="94" width="110" height="110" rx="5" fill="#ecfdf5" stroke="#10b981"/>' +
+          '<text x="297" y="122" text-anchor="middle" font-family="Arial,sans-serif" font-size="8.5" font-weight="700" fill="#065f46">KẾT QUẢ NÉN</text>' +
+          '<text x="297" y="140" text-anchor="middle" font-family="Arial,sans-serif" font-size="8" fill="#0f172a">77.9 KB → ≤77.9 KB</text>' +
+          '<text x="297" y="156" text-anchor="middle" font-family="Arial,sans-serif" font-size="7.5" fill="#059669">Không tăng dung lượng</text>' +
+          '<text x="297" y="172" text-anchor="middle" font-family="Arial,sans-serif" font-size="7.5" fill="#059669">nếu tệp đã tối ưu</text>' +
+          '<rect x="376" y="66" width="254" height="150" rx="8" fill="#ffffff" stroke="#0b3d75"/>' +
+          '<image href="' + dnic + '" x="386" y="75" width="20" height="20"/>' +
+          '<text x="412" y="88" font-family="Arial,sans-serif" font-size="9.5" font-weight="700" fill="#0b3d75">CẤU HÌNH GẮN NHẬN DIỆN</text>' +
+          '<text x="386" y="110" font-family="Arial,sans-serif" font-size="8.5" fill="#0f172a">• Logo DDIF / Logo Trung tâm (chọn/tải lên)</text>' +
+          '<text x="386" y="126" font-family="Arial,sans-serif" font-size="8.5" fill="#0f172a">• Nội dung Đầu trang &amp; Footer tùy chỉnh</text>' +
+          '<text x="386" y="142" font-family="Arial,sans-serif" font-size="8.5" fill="#0f172a">• Logo chìm giữa trang &amp; Tiêu đề tài liệu</text>' +
+          '<text x="386" y="158" font-family="Arial,sans-serif" font-size="8.5" fill="#0f172a">• Dấu trạng thái (Dự thảo / Chính thức)</text>' +
+          '<text x="386" y="174" font-family="Arial,sans-serif" font-size="8.5" font-weight="700" fill="#059669">✓ Trang x/y được cấu hình sẵn tự động</text>' +
+          '<rect x="386" y="184" width="232" height="22" rx="4" fill="#0b4a8b"/>' +
+          '<text x="502" y="198" text-anchor="middle" font-family="Arial,sans-serif" font-size="8.5" font-weight="700" fill="#fff">Áp dụng &amp; Xuất tệp PDF mới</text>' +
+          highlightBox(14, 24, 180, 32, 1, 188, 20) +
+          highlightBox(198, 24, 136, 32, 2, 328, 20) +
+          highlightBox(334, 24, 168, 32, 3, 496, 20) +
+          highlightBox(505, 24, 120, 32, 4, 618, 20) +
+        '</svg>';
+      }
+
+      /* fig-law */
+      return '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg">' +
+        '<rect width="' + W + '" height="' + H + '" fill="#f8fafc"/>' +
+        '<rect x="12" y="12" width="616" height="84" rx="8" fill="#ffffff" stroke="#cbd5e1"/>' +
+        '<text x="24" y="34" font-family="Arial,sans-serif" font-size="11.5" font-weight="700" fill="#0b3d75">QUY CHUẨN THỂ THỨC VĂN BẢN HÀNH CHÍNH &amp; VĂN BẢN ĐẢNG</text>' +
+        '<rect x="24" y="46" width="235" height="36" rx="6" fill="#eff6ff" stroke="#1d4ed8"/>' +
+        '<text x="141" y="68" text-anchor="middle" font-family="Arial,sans-serif" font-size="10.5" font-weight="700" fill="#1e3a8a">Nghị định NĐ 30/2020/NĐ-CP</text>' +
+        '<rect x="268" y="46" width="235" height="36" rx="6" fill="#fef2f2" stroke="#dc2626"/>' +
+        '<text x="385" y="68" text-anchor="middle" font-family="Arial,sans-serif" font-size="10.5" font-weight="700" fill="#991b1b">Hướng dẫn HD 05-HD/VPTW</text>' +
+        '<rect x="12" y="106" width="380" height="108" rx="8" fill="#ffffff" stroke="#cbd5e1"/>' +
+        '<text x="24" y="126" font-family="Arial,sans-serif" font-size="10" font-weight="700" fill="#0b3d75">THÔNG SỐ TRÌNH BÀY TRANG A4 CHUẨN</text>' +
+        '<text x="24" y="146" font-family="Arial,sans-serif" font-size="9" fill="#0f172a">• Khổ giấy: A4 (210 × 297 mm) · Phông chữ: Times New Roman</text>' +
+        '<text x="24" y="164" font-family="Arial,sans-serif" font-size="9" fill="#0f172a">• Lề trên/dưới: 20–25 mm · Lề trái: 30–35 mm · Lề phải: 15–20 mm</text>' +
+        '<text x="24" y="182" font-family="Arial,sans-serif" font-size="9" fill="#0f172a">• Cỡ chữ nội dung: 13–14 pt · Quốc hiệu: 12–13 pt in hoa đậm</text>' +
+        '<text x="24" y="200" font-family="Arial,sans-serif" font-size="9" fill="#059669">✓ Đối chiếu tự động khi Rà soát &amp; Chấm điểm 100</text>' +
+        '<rect x="404" y="106" width="224" height="108" rx="8" fill="#eff6ff" stroke="#0b4a8b"/>' +
+        '<text x="416" y="128" font-family="Arial,sans-serif" font-size="10" font-weight="700" fill="#0b3d75">TIỆN ÍCH &amp; APP ĐÀO TẠO</text>' +
+        '<rect x="416" y="138" width="200" height="24" rx="5" fill="#f59e0b"/>' +
+        '<text x="516" y="154" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" font-weight="700" fill="#0f172a">📖 Tài liệu hướng dẫn sử dụng</text>' +
+        '<rect x="416" y="170" width="200" height="24" rx="5" fill="#0b4a8b"/>' +
+        '<text x="516" y="186" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" font-weight="700" fill="#fff">🔄 Cập nhật phần mềm (bản App)</text>' +
+        highlightBox(20, 42, 488, 44, 1, 502, 46) +
+        highlightBox(16, 108, 372, 102, 2, 380, 118) +
+        highlightBox(410, 134, 212, 66, 3, 616, 140) +
+      '</svg>';
+    }
+
+    function renderBlock(blk) {
+      if (!blk) return '';
+      if (blk.type === 'cover') {
+        return '<div class="vts-cover-box">' +
+          '<div class="vts-cover-badge">' + esc(blk.badge) + '</div>' +
+          '<div class="vts-cover-title">' + esc(blk.heading) + '</div>' +
+          '<p class="vts-cover-sub">' + esc(blk.sub) + '</p>' +
+          '<p class="vts-cover-aud">Đối tượng áp dụng: ' + esc(blk.audience) + '</p>' +
+        '</div>';
+      }
+      if (blk.type === 'toc') {
+        var rows = (blk.items || []).map(function (it) {
+          return '<li><span class="vts-toc-pg">' + esc(it.code) + '</span><span>' + esc(it.name) + '</span></li>';
+        }).join('');
+        return '<div class="vts-toc-box"><div class="vts-toc-title">Mục lục nội dung hướng dẫn</div><ul class="vts-toc-list">' + rows + '</ul></div>';
+      }
+      if (blk.type === 'h3') {
+        return '<h3 class="vts-h3">' + esc(blk.text) + '</h3>';
+      }
+      if (blk.type === 'p') {
+        return '<p class="vts-p">' + (blk.html || esc(blk.text || '')) + '</p>';
+      }
+      if (blk.type === 'steps') {
+        var lis = (blk.items || []).map(function (st, idx) {
+          return '<li><span class="vts-step-num">' + (idx + 1) + '</span><strong>' + esc(st.title) + ':</strong> ' + st.desc + '</li>';
+        }).join('');
+        return '<ul class="vts-steps">' + lis + '</ul>';
+      }
+      if (blk.type === 'callout') {
+        var tone = blk.tone ? 'tone-' + blk.tone : 'tone-warn';
+        return '<div class="vts-callout ' + tone + '">' +
+          '<div class="vts-callout-t">★ ' + esc(blk.title) + '</div>' +
+          '<div>' + blk.body + '</div>' +
+        '</div>';
+      }
+      if (blk.type === 'figure') {
+        var legs = (blk.legends || []).map(function (l) {
+          return '<div class="vts-fig-leg-item"><span class="vts-leg-badge">' + esc(l.n) + '</span><strong>' + esc(l.label) + ':</strong> ' + esc(l.detail) + '</div>';
+        }).join('');
+        return '<div class="vts-figure">' +
+          '<div class="vts-fig-canvas">' + renderFigureSvg(blk.figId) + '</div>' +
+          '<div class="vts-fig-cap">' + esc(blk.caption) + '</div>' +
+          (legs ? '<div class="vts-fig-legends">' + legs + '</div>' : '') +
+        '</div>';
+      }
+      if (blk.type === 'table') {
+        var ths = (blk.headers || []).map(function (h) { return '<th>' + esc(h) + '</th>'; }).join('');
+        var trs = (blk.rows || []).map(function (r) {
+          return '<tr>' + r.map(function (c) { return '<td>' + esc(c) + '</td>'; }).join('') + '</tr>';
+        }).join('');
+        return '<table class="vts-table"><thead><tr>' + ths + '</tr></thead><tbody>' + trs + '</tbody></table>';
+      }
+      return '';
+    }
+
+    var currentData = loadManualData();
+
+    function renderManual() {
+      var stage = document.getElementById('manual-pages-stage');
+      var meta = currentData.meta || {};
+      var pages = currentData.pages || [];
+      var total = pages.length;
+      var logoUri = dataUriCache[logoDnicSrc] || logoDnicSrc;
+
+      document.getElementById('manual-meta-summary').innerHTML =
+        '<strong>' + esc(meta.orgName) + '</strong> · ' + esc(meta.version) +
+        ' (Cập nhật: ' + esc(meta.updatedDate) + ') · Tổng cộng <strong>' + total + ' trang A4</strong>';
+
+      stage.innerHTML = pages.map(function (pg, idx) {
+        var blocksHtml = (pg.blocks || []).map(renderBlock).join('');
+        return '<div class="vts-sheet-wrap">' +
+          '<article class="vts-a4-page" data-page-index="' + idx + '">' +
+            '<div class="vts-watermark"><img src="' + logoUri + '" alt="Logo chìm Trung tâm" /></div>' +
+            '<header class="vts-page-header">' +
+              '<div class="vts-hdr-left">' +
+                '<img class="vts-hdr-logo" src="' + logoUri + '" alt="Logo Trung tâm" />' +
+                '<div>' +
+                  '<div class="vts-hdr-org-top">' + esc(meta.orgTop) + '</div>' +
+                  '<div class="vts-hdr-org-main">' + esc(meta.orgName) + '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="vts-hdr-right">' +
+                '<div><strong>Phần mềm Văn thư số TP Đà Nẵng</strong></div>' +
+                '<div>' + esc(meta.version) + ' · ' + esc(meta.updatedDate) + '</div>' +
+              '</div>' +
+            '</header>' +
+            '<div class="vts-page-body">' +
+              '<h2 class="vts-sec-head">' +
+                '<span class="vts-sec-code">' + esc(pg.sectionCode) + '</span>' +
+                esc(pg.title) +
+              '</h2>' +
+              blocksHtml +
+            '</div>' +
+            '<footer class="vts-page-footer">' +
+              '<div class="vts-ftr-left">' + esc(meta.docFooterLeft || 'Tài liệu hướng dẫn sử dụng') + '</div>' +
+              '<div class="vts-ftr-right">Trang ' + (idx + 1) + ' / ' + total + '</div>' +
+            '</footer>' +
+          '</article>' +
+        '</div>';
+      }).join('');
+
+      fitSheets();
+    }
+
+    function fitSheets() {
+      var wraps = document.querySelectorAll('.vts-sheet-wrap');
+      if (!wraps.length) return;
+      var avail = Math.max(280, window.innerWidth - 24);
+      wraps.forEach(function (wrap) {
+        var page = wrap.querySelector('.vts-a4-page');
+        if (!page) return;
+        wrap.style.transform = '';
+        wrap.style.height = '';
+        wrap.style.marginBottom = '';
+        var pw = page.offsetWidth || 794;
+        var ph = page.offsetHeight || 1123;
+        if (avail < pw) {
+          var scale = avail / pw;
+          wrap.style.transform = 'scale(' + scale.toFixed(4) + ')';
+          wrap.style.height = Math.ceil(ph * scale) + 'px';
+        } else {
+          wrap.style.height = ph + 'px';
+        }
+      });
+    }
+
+    async function loadPdfLib() {
+      if (window.PDFLib) return window.PDFLib;
+      await new Promise(function (resolve, reject) {
+        var s = document.createElement('script');
+        s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js';
+        s.onload = resolve;
+        s.onerror = function () { reject(new Error('Không tải được thư viện pdf-lib.')); };
+        document.head.appendChild(s);
+      });
+      return window.PDFLib;
+    }
+
+    function collectInlineStyles() {
+      var css = '';
+      Array.prototype.forEach.call(document.styleSheets, function (sheet) {
+        try {
+          Array.prototype.forEach.call(sheet.cssRules, function (rule) {
+            css += rule.cssText + '\n';
+          });
+        } catch (e) {}
+      });
+      return css;
+    }
+
+    async function renderPageElementToCanvas(pageEl, cssText) {
+      var w = pageEl.offsetWidth || 794;
+      var h = Math.max(pageEl.scrollHeight || 1123, 1123);
+      var cloneEl = pageEl.cloneNode(true);
+      cloneEl.style.boxShadow = 'none';
+      cloneEl.style.margin = '0';
+      cloneEl.style.width = w + 'px';
+      cloneEl.style.minHeight = h + 'px';
+
+      var htmlStr = new XMLSerializer().serializeToString(cloneEl);
+      var svgMarkup =
+        '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '">' +
+        '<foreignObject x="0" y="0" width="' + w + '" height="' + h + '">' +
+        '<div xmlns="http://www.w3.org/1999/xhtml">' +
+        '<style>' + cssText + '</style>' +
+        htmlStr +
+        '</div>' +
+        '</foreignObject>' +
+        '</svg>';
+
+      var svgBlob = new Blob([svgMarkup], { type: 'image/svg+xml;charset=utf-8' });
+      var url = URL.createObjectURL(svgBlob);
+      try {
+        var img = await new Promise(function (resolve, reject) {
+          var i = new Image();
+          i.onload = function () { resolve(i); };
+          i.onerror = reject;
+          i.src = url;
+        });
+        var scale = 2;
+        var canvas = document.createElement('canvas');
+        canvas.width = w * scale;
+        canvas.height = h * scale;
+        var ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.scale(scale, scale);
+        ctx.drawImage(img, 0, 0, w, h);
+        return canvas;
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    async function exportOneClickPdf() {
+      var btn = document.getElementById('btn-export-pdf');
+      var status = document.getElementById('pdf-progress-text');
+      btn.disabled = true;
+      try {
+        status.textContent = 'Đang nạp thư viện PDF và nhúng hình ảnh...';
+        await Promise.all([getImageDataUri(logoDnicSrc), getImageDataUri(logoDanangSrc)]);
+        renderManual();
+        var PDFLib = await loadPdfLib();
+        var pdfDoc = await PDFLib.PDFDocument.create();
+        var cssText = collectInlineStyles();
+        var pages = document.querySelectorAll('.vts-a4-page');
+        var A4_W = 595.28;
+        var A4_H = 841.89;
+        var stdPageH = 1123;
+
+        for (var i = 0; i < pages.length; i++) {
+          status.textContent = 'Đang xuất trang ' + (i + 1) + ' / ' + pages.length + '...';
+          var canvas = await renderPageElementToCanvas(pages[i], cssText);
+          var totalSlices = Math.max(1, Math.ceil(canvas.height / (stdPageH * 2 + 12)));
+          if (totalSlices === 1) {
+            var jpgBytes = await (await fetch(canvas.toDataURL('image/jpeg', 0.94))).arrayBuffer();
+            var jpgImg = await pdfDoc.embedJpg(jpgBytes);
+            var pdfPage = pdfDoc.addPage([A4_W, A4_H]);
+            pdfPage.drawImage(jpgImg, { x: 0, y: 0, width: A4_W, height: A4_H });
+          } else {
+            var sliceH = Math.ceil(canvas.height / totalSlices);
+            for (var s = 0; s < totalSlices; s++) {
+              var sc = document.createElement('canvas');
+              sc.width = canvas.width;
+              sc.height = sliceH;
+              var sctx = sc.getContext('2d');
+              sctx.fillStyle = '#ffffff';
+              sctx.fillRect(0, 0, sc.width, sc.height);
+              sctx.drawImage(canvas, 0, s * sliceH, canvas.width, sliceH, 0, 0, sc.width, sliceH);
+              var sBytes = await (await fetch(sc.toDataURL('image/jpeg', 0.94))).arrayBuffer();
+              var sImg = await pdfDoc.embedJpg(sBytes);
+              var sp = pdfDoc.addPage([A4_W, A4_H]);
+              sp.drawImage(sImg, { x: 0, y: 0, width: A4_W, height: A4_H });
+            }
+          }
+        }
+
+        var outBytes = await pdfDoc.save();
+        var blob = new Blob([outBytes], { type: 'application/pdf' });
+        var dlUrl = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = dlUrl;
+        a.download = 'Tai_Lieu_Huong_Dan_Su_Dung_Van_Thu_So.pdf';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(dlUrl); }, 5000);
+        status.textContent = '✓ Đã tải xong file PDF (' + pages.length + ' trang A4).';
+      } catch (err) {
+        status.textContent = 'Đang chuyển sang hộp thoại Lưu PDF trình duyệt...';
+        window.print();
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    /* Trình biên tập cập nhật nội dung hướng dẫn */
+    var draftData = null;
+    function openEditorModal() {
+      draftData = clone(currentData);
+      document.getElementById('ed-org-top').value = draftData.meta.orgTop || '';
+      document.getElementById('ed-org-name').value = draftData.meta.orgName || '';
+      document.getElementById('ed-footer-left').value = draftData.meta.docFooterLeft || 'Tài liệu hướng dẫn sử dụng';
+      document.getElementById('ed-version').value = draftData.meta.version || '';
+      document.getElementById('ed-updated').value = draftData.meta.updatedDate || '';
+      renderEditorPages();
+      document.getElementById('manual-editor-modal').classList.add('open');
+    }
+
+    function closeEditorModal() {
+      document.getElementById('manual-editor-modal').classList.remove('open');
+    }
+
+    function renderEditorPages() {
+      var list = document.getElementById('ed-pages-list');
+      list.innerHTML = draftData.pages.map(function (pg, idx) {
+        var firstP = '';
+        var calloutText = '';
+        (pg.blocks || []).forEach(function (b) {
+          if (!firstP && b.type === 'p') firstP = (b.html || b.text || '').replace(/<[^>]+>/g, '');
+          if (!calloutText && b.type === 'callout') calloutText = (b.body || '').replace(/<[^>]+>/g, '');
+        });
+        return '<div class="vts-page-card" data-ed-idx="' + idx + '">' +
+          '<div class="vts-page-card-hd">' +
+            '<strong>Trang ' + (idx + 1) + ': ' + esc(pg.sectionCode) + '</strong>' +
+            '<div style="display:flex;gap:6px;">' +
+              '<button type="button" class="vts-ed-btn" data-act="add-note" data-idx="' + idx + '">+ Thêm ghi chú nổi bật</button>' +
+              (draftData.pages.length > 1 ? '<button type="button" class="vts-ed-btn danger" data-act="del-page" data-idx="' + idx + '">Xóa trang</button>' : '') +
+            '</div>' +
+          '</div>' +
+          '<div class="vts-field-grid">' +
+            '<div class="vts-field"><label>Mã phần</label><input type="text" data-k="sectionCode" data-idx="' + idx + '" value="' + esc(pg.sectionCode) + '"/></div>' +
+            '<div class="vts-field"><label>Tiêu đề trang / mục</label><input type="text" data-k="title" data-idx="' + idx + '" value="' + esc(pg.title) + '"/></div>' +
+          '</div>' +
+          '<div class="vts-field" style="margin-top:8px;">' +
+            '<label>Đoạn mô tả chính (14pt Times New Roman)</label>' +
+            '<textarea data-k="firstP" data-idx="' + idx + '">' + esc(firstP) + '</textarea>' +
+          '</div>' +
+          '<div class="vts-field" style="margin-top:8px;">' +
+            '<label>Nội dung khung Chú ý nổi bật (nếu có)</label>' +
+            '<textarea data-k="calloutText" data-idx="' + idx + '">' + esc(calloutText) + '</textarea>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+
+      list.querySelectorAll('input, textarea').forEach(function (el) {
+        el.addEventListener('input', function () {
+          var i = Number(el.getAttribute('data-idx'));
+          var k = el.getAttribute('data-k');
+          var pg = draftData.pages[i];
+          if (!pg) return;
+          if (k === 'sectionCode' || k === 'title') {
+            pg[k] = el.value;
+          } else if (k === 'firstP') {
+            var pb = pg.blocks.find(function (b) { return b.type === 'p'; });
+            if (pb) pb.html = esc(el.value);
+            else pg.blocks.unshift({ type: 'p', html: esc(el.value) });
+          } else if (k === 'calloutText') {
+            var cb = pg.blocks.find(function (b) { return b.type === 'callout'; });
+            if (cb) cb.body = esc(el.value);
+            else if (el.value.trim()) pg.blocks.push({ type: 'callout', tone: 'warn', title: 'CHÚ Ý QUAN TRỌNG', body: esc(el.value) });
+          }
+        });
+      });
+
+      list.querySelectorAll('button[data-act]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var act = b.getAttribute('data-act');
+          var i = Number(b.getAttribute('data-idx'));
+          if (act === 'del-page') {
+            draftData.pages.splice(i, 1);
+            renderEditorPages();
+          } else if (act === 'add-note') {
+            draftData.pages[i].blocks.push({
+              type: 'callout',
+              tone: 'tip',
+              title: 'NỘI DUNG BỔ SUNG TẬP HUẤN',
+              body: 'Nhập nội dung hướng dẫn hoặc quy định mới cần lưu ý tại đây.'
+            });
+            renderEditorPages();
+          }
+        });
+      });
+    }
+
+    document.getElementById('btn-print-pdf').addEventListener('click', function () {
+      window.print();
+    });
+    document.getElementById('btn-export-pdf').addEventListener('click', exportOneClickPdf);
+    document.getElementById('btn-edit-manual').addEventListener('click', openEditorModal);
+    document.getElementById('ed-close-x').addEventListener('click', closeEditorModal);
+    document.getElementById('ed-cancel').addEventListener('click', closeEditorModal);
+
+    document.getElementById('ed-add-page').addEventListener('click', function () {
+      draftData.pages.push({
+        id: 'page-custom-' + Date.now(),
+        sectionCode: 'PHỤ LỤC BỔ SUNG',
+        title: 'HƯỚNG DẪN NGHIỆP VỤ MỚI CẬP NHẬT',
+        blocks: [
+          { type: 'p', html: 'Mô tả chi tiết quy trình thao tác mới bổ sung cho cán bộ sử dụng phần mềm.' },
+          { type: 'steps', items: [
+            { title: 'Bước 1', desc: 'Mô tả thao tác mở chức năng và lựa chọn thông tin đầu vào.' },
+            { title: 'Bước 2', desc: 'Kiểm tra kết quả và xuất tệp hoặc lưu trữ.' }
+          ]},
+          { type: 'callout', tone: 'warn', title: 'CHÚ Ý QUAN TRỌNG', body: '<mark class="vts-mark">Ghi rõ các điểm cần lưu ý để cán bộ không thao tác sai.</mark>' }
+        ]
+      });
+      renderEditorPages();
+    });
+
+    document.getElementById('ed-save').addEventListener('click', function () {
+      draftData.meta.orgTop = document.getElementById('ed-org-top').value.trim() || window.VTS_MANUAL_DEFAULT.meta.orgTop;
+      draftData.meta.orgName = document.getElementById('ed-org-name').value.trim() || window.VTS_MANUAL_DEFAULT.meta.orgName;
+      draftData.meta.docFooterLeft = document.getElementById('ed-footer-left').value.trim() || 'Tài liệu hướng dẫn sử dụng';
+      draftData.meta.version = document.getElementById('ed-version').value.trim() || 'Phiên bản 2.0';
+      draftData.meta.updatedDate = document.getElementById('ed-updated').value.trim() || '12/2026';
+      currentData = clone(draftData);
+      saveManualData(currentData);
+      renderManual();
+      closeEditorModal();
+      document.getElementById('pdf-progress-text').textContent = '✓ Đã cập nhật nội dung hướng dẫn mới.';
+    });
+
+    document.getElementById('ed-reset-default').addEventListener('click', function () {
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      currentData = clone(window.VTS_MANUAL_DEFAULT);
+      draftData = clone(currentData);
+      renderEditorPages();
+      renderManual();
+      document.getElementById('pdf-progress-text').textContent = '↺ Đã khôi phục bản hướng dẫn chuẩn mặc định.';
+    });
+
+    document.getElementById('ed-export-json').addEventListener('click', function () {
+      var blob = new Blob([JSON.stringify(draftData, null, 2)], { type: 'application/json;charset=utf-8' });
+      var u = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = u;
+      a.download = 'huong-dan-su-dung-van-thu-so.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
+    });
+
+    document.getElementById('ed-import-json').addEventListener('change', function (e) {
+      var f = e.target.files && e.target.files[0];
+      if (!f) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        try {
+          var obj = JSON.parse(reader.result);
+          if (obj && obj.meta && Array.isArray(obj.pages)) {
+            draftData = obj;
+            renderEditorPages();
+            document.getElementById('pdf-progress-text').textContent = 'Đã nạp tệp JSON — bấm "Lưu & Cập nhật tài liệu" để áp dụng.';
+          }
+        } catch (err) {}
+      };
+      reader.readAsText(f, 'utf-8');
+    });
+
+    window.addEventListener('resize', fitSheets);
+
+    Promise.all([getImageDataUri(logoDnicSrc), getImageDataUri(logoDanangSrc)]).finally(function () {
+      renderManual();
+    });
+  })();
+  </script>
+</body>
+</html>

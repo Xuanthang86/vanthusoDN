@@ -34,6 +34,13 @@
   CDN-Cache-Control: no-store
   Cloudflare-CDN-Cache-Control: no-store
 
+/huong-dan.html
+  Cache-Control: no-cache, no-store, must-revalidate
+  Pragma: no-cache
+  Expires: 0
+  CDN-Cache-Control: no-store
+  Cloudflare-CDN-Cache-Control: no-store
+
 /privacy.html
   Cache-Control: no-cache, no-store, must-revalidate
   Pragma: no-cache

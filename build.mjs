@@ -6,12 +6,14 @@ const sha = (buf) => crypto.createHash('sha256').update(buf).digest('hex').slice
 const requiredPwaFiles = [
   'index.html',
   'cai-dat.html',
+  'huong-dan.html',
   'privacy.html',
   'manifest.webmanifest',
   'sw.js',
   'patch.js',
   'features.js',
-  'tools.js'
+  'tools.js',
+  'manual-data.js'
 ];
 for (const file of requiredPwaFiles) {
   if (!fs.existsSync(file)) {
@@ -30,6 +32,8 @@ for (const entry of [...(manifest.icons || []), ...(manifest.screenshots || [])]
 const patchHash = sha(fs.readFileSync('patch.js'));
 const featuresHash = sha(fs.readFileSync('features.js'));
 const toolsHash = sha(fs.readFileSync('tools.js'));
+const manualDataHash = sha(fs.readFileSync('manual-data.js'));
+const manualHtmlHash = sha(fs.readFileSync('huong-dan.html'));
 const installHash = sha(fs.readFileSync('cai-dat.html'));
 const privacyHash = sha(fs.readFileSync('privacy.html'));
 const manifestHash = sha(fs.readFileSync('manifest.webmanifest'));
@@ -42,7 +46,7 @@ html = html
 
 const htmlForHash = html.replace(/<meta name="app-version" content="[^"]*">/, '<meta name="app-version" content="">');
 const appVersion = sha(
-  [htmlForHash, patchHash, featuresHash, toolsHash, installHash, privacyHash, manifestHash].join(':')
+  [htmlForHash, patchHash, featuresHash, toolsHash, manualDataHash, manualHtmlHash, installHash, privacyHash, manifestHash].join(':')
 );
 
 html = html.replace(

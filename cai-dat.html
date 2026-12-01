@@ -61,7 +61,7 @@ a{color:inherit}
   box-shadow:0 12px 32px rgba(0,0,0,.35);
 }
 .vts-brand{display:flex;align-items:center;gap:10px;text-decoration:none}
-.vts-brand img{width:34px;height:34px;border-radius:9px}
+.vts-brand img{width:36px;height:36px;border-radius:50%;object-fit:contain;background:#fff;padding:1.5px;flex:none;box-shadow:0 2px 8px rgba(0,0,0,.28)}
 .vts-brand-txt b{display:block;font-size:15px;color:#fff}
 .vts-brand-txt span{display:block;font-size:11.5px;color:#94a3b8}
 .vts-nav-pills{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -106,13 +106,13 @@ a{color:inherit}
   width:96px;
   height:96px;
   margin:0 auto 18px;
-  border-radius:26px;
-  padding:10px;
-  background:radial-gradient(circle,rgba(56,189,248,.22),rgba(255,255,255,.04));
-  border:1px solid rgba(255,255,255,.18);
-  box-shadow:0 16px 40px rgba(0,0,0,.4);
+  border-radius:50%;
+  padding:7px;
+  background:radial-gradient(circle,rgba(56,189,248,.28),rgba(255,255,255,.08));
+  border:1px solid rgba(255,255,255,.22);
+  box-shadow:0 16px 40px rgba(0,0,0,.45),0 0 28px rgba(56,189,248,.22);
 }
-.vts-hero-emblem img{width:100%;height:100%;border-radius:18px;display:block}
+.vts-hero-emblem img{width:100%;height:100%;border-radius:50%;object-fit:contain;background:#fff;display:block}
 .vts-hero-chip{
   display:inline-flex;
   align-items:center;
@@ -276,19 +276,42 @@ a{color:inherit}
   text-align:center;
   gap:14px;
 }
+@keyframes vtsRingPulse{
+  0%,100%{box-shadow:0 0 22px rgba(16,185,129,.28),inset 0 0 18px rgba(16,185,129,.12)}
+  50%{box-shadow:0 0 42px rgba(16,185,129,.55),inset 0 0 24px rgba(56,189,248,.2)}
+}
+@keyframes vtsRingOrbit{
+  0%{transform:rotate(0deg)}
+  100%{transform:rotate(360deg)}
+}
 .vts-ring{
-  width:116px;
-  height:116px;
+  position:relative;
+  width:128px;
+  height:128px;
   border-radius:50%;
-  border:5px solid #10b981;
-  box-shadow:0 0 28px rgba(16,185,129,.28);
   display:flex;
-  flex-direction:column;
   align-items:center;
   justify-content:center;
+  animation:vtsRingPulse 2.8s ease-in-out infinite;
 }
-.vts-ring b{font-size:32px;line-height:1;color:#fff}
-.vts-ring span{font-size:11px;font-weight:700;color:#6ee7b7;margin-top:3px}
+.vts-ring::before{
+  content:"";
+  position:absolute;
+  inset:-6px;
+  border-radius:50%;
+  background:conic-gradient(from 0deg,rgba(16,185,129,.6),rgba(56,189,248,.12) 40%,transparent 70%,rgba(16,185,129,.6));
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));
+  mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));
+  animation:vtsRingOrbit 4.2s linear infinite;
+  pointer-events:none;
+}
+.vts-ring-svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.vts-ring-track{fill:rgba(6,38,42,.55);stroke:rgba(16,185,129,.2);stroke-width:6}
+.vts-ring-prog{fill:none;stroke:url(#vts-ring-grad);stroke-width:6.5;stroke-linecap:round;stroke-dasharray:326.73;stroke-dashoffset:0;filter:drop-shadow(0 0 6px rgba(16,185,129,.55))}
+.vts-ring-inner{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.vts-ring b{font-size:34px;line-height:1;color:#fff;font-variant-numeric:tabular-nums}
+.vts-ring span{font-size:10.5px;font-weight:800;letter-spacing:.05em;color:#6ee7b7;margin-top:4px}
+@media(prefers-reduced-motion:reduce){.vts-ring,.vts-ring::before{animation:none}}
 .vts-score-pills{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 .vts-score-pills span{
   padding:6px 12px;
@@ -473,7 +496,7 @@ a{color:inherit}
 <section class="vts-dark-zone">
   <header class="vts-top-nav">
     <a href="/" class="vts-brand">
-      <img src="/icons/icon-192.png" alt="Logo Văn thư số">
+      <img src="/icons/logo-danang.png" alt="Logo thành phố Đà Nẵng">
       <div class="vts-brand-txt">
         <b>Văn thư số Đà Nẵng</b>
         <span>Trợ lý Văn bản &amp; Hồ sơ Điện tử Offline</span>
@@ -484,6 +507,7 @@ a{color:inherit}
       <a href="#huong-dan" class="vts-nav-pill" data-nav-pill="guide">⊞ Hướng dẫn cài đặt</a>
       <a href="#huong-dan" class="vts-nav-pill" data-nav-pill="edge" id="nav-edge-help">🌐 Xử lý sự cố &amp; Windows</a>
       <a href="#gop-y" class="vts-nav-pill" data-nav-pill="feedback">💬 Góp ý (Link / QR)</a>
+      <a href="/huong-dan.html" class="vts-nav-pill">📖 Tài liệu hướng dẫn sử dụng</a>
       <a href="/" class="vts-nav-pill">← Mở bản Web</a>
       <button type="button" class="vts-nav-cta" id="nav-dl-btn">⬇ Tải bộ cài đặt (.ZIP)</button>
     </nav>
@@ -491,7 +515,7 @@ a{color:inherit}
 
   <div class="vts-hero-box">
     <div class="vts-hero-emblem">
-      <img src="/icons/icon-512.png" alt="Biểu tượng Văn thư số">
+      <img src="/icons/logo-danang.png" alt="Logo thành phố Đà Nẵng">
     </div>
     <div class="vts-hero-chip"><i></i> CÀI ĐẶT 1 LẦN TRÊN WINDOWS · TẠO BIỂU TƯỢNG DESKTOP &amp; ĐỒNG BỘ WEB</div>
     <h1>
@@ -563,9 +587,22 @@ a{color:inherit}
     <div class="vts-fgrid">
       <div class="vts-fpanel" id="fpanel-rows"></div>
       <div class="vts-score-card">
-        <div class="vts-ring">
-          <b>100</b>
-          <span>ĐIỂM CHUẨN</span>
+        <div class="vts-ring" id="vts-score-ring">
+          <svg class="vts-ring-svg" viewBox="0 0 120 120" aria-hidden="true">
+            <defs>
+              <linearGradient id="vts-ring-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#34d399"/>
+                <stop offset="50%" stop-color="#10b981"/>
+                <stop offset="100%" stop-color="#38bdf8"/>
+              </linearGradient>
+            </defs>
+            <circle class="vts-ring-track" cx="60" cy="60" r="52"/>
+            <circle class="vts-ring-prog" id="vts-ring-prog" cx="60" cy="60" r="52"/>
+          </svg>
+          <div class="vts-ring-inner">
+            <b id="vts-score-num">100</b>
+            <span>ĐIỂM CHUẨN</span>
+          </div>
         </div>
         <h3 style="margin:0;font-size:20px;color:#fff">Tuyệt vời! Văn bản đủ điều kiện ban hành</h3>
         <p style="margin:0;color:#cbd5e1;font-size:13.5px;line-height:1.55">
@@ -1056,10 +1093,10 @@ a{color:inherit}
     '        if (-not $origin) { throw "Missing origin" }',
     '        $wc = New-Object System.Net.WebClient',
     '        $wc.Encoding = [System.Text.Encoding]::UTF8',
-    '        $files = @("index.html","patch.js","features.js","tools.js","cai-dat.html","privacy.html","manifest.webmanifest","sw.js","version.json")',
+    '        $files = @("index.html","patch.js","features.js","tools.js","cai-dat.html","huong-dan.html","manual-data.js","privacy.html","manifest.webmanifest","sw.js","version.json")',
     '        foreach ($f in $files) {',
     '          $content = $wc.DownloadString("$origin/$f?t=$(Get-Date -UFormat %s)")',
-    '          if ($f -in @("index.html","patch.js","features.js","tools.js","cai-dat.html","privacy.html")) { $content = Rewrite-Offline $content }',
+    '          if ($f -in @("index.html","patch.js","features.js","tools.js","cai-dat.html","huong-dan.html","privacy.html")) { $content = Rewrite-Offline $content }',
     '          [System.IO.File]::WriteAllText((Join-Path $root $f), $content, [System.Text.UTF8Encoding]::new($false))',
     '        }',
     '        $bytes = [System.Text.Encoding]::UTF8.GetBytes("{""ok"":true}")',
@@ -1268,6 +1305,8 @@ a{color:inherit}
         ['features.js', true],
         ['tools.js', true],
         ['cai-dat.html', true],
+        ['huong-dan.html', true],
+        ['manual-data.js', false],
         ['privacy.html', true],
         ['manifest.webmanifest', false],
         ['sw.js', false],
@@ -1841,6 +1880,66 @@ a{color:inherit}
       }
     };
   }
+
+  (function initScoreRingAnimation(){
+    const ring = $('#vts-score-ring');
+    const numEl = $('#vts-score-num');
+    const progEl = $('#vts-ring-prog');
+    if (!ring || !numEl || !progEl) return;
+    const CIRC = 2 * Math.PI * 52;
+    progEl.style.strokeDasharray = CIRC.toFixed(2);
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      numEl.textContent = '100';
+      progEl.style.strokeDashoffset = '0';
+      return;
+    }
+    let rafId = 0;
+    let loopTimer = 0;
+    let inView = true;
+    function runSweep() {
+      if (rafId) cancelAnimationFrame(rafId);
+      const start = performance.now();
+      const dur = 1450;
+      function step(now) {
+        const t = Math.min(1, (now - start) / dur);
+        const eased = 1 - Math.pow(1 - t, 3);
+        const val = Math.round(eased * 100);
+        numEl.textContent = String(val);
+        progEl.style.strokeDashoffset = (CIRC * (1 - eased)).toFixed(2);
+        if (t < 1) {
+          rafId = requestAnimationFrame(step);
+        } else {
+          rafId = 0;
+          numEl.textContent = '100';
+          progEl.style.strokeDashoffset = '0';
+        }
+      }
+      rafId = requestAnimationFrame(step);
+    }
+    function scheduleLoop() {
+      clearInterval(loopTimer);
+      loopTimer = setInterval(() => {
+        if (inView && !document.hidden) runSweep();
+      }, 5600);
+    }
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(entries => {
+        entries.forEach(en => {
+          inView = en.isIntersecting;
+          if (inView) {
+            runSweep();
+            scheduleLoop();
+          } else {
+            clearInterval(loopTimer);
+          }
+        });
+      }, { threshold: 0.25 });
+      io.observe(ring);
+    } else {
+      runSweep();
+      scheduleLoop();
+    }
+  })();
 
   loadFeedbackConfig();
 })();

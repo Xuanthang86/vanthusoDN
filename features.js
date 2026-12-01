@@ -227,9 +227,10 @@
       return p;
     });
     t = t.replace(/([,;:])([^\s\n\d./])/g, '$1 $2');
-    // Chuẩn hóa ngày tháng nhỏ hơn 10 -> 01..09
+    // Chuẩn hóa ngày (01..09) và tháng (tháng 01, 02; từ tháng 3 đến 9 không ghi số 0)
     t = t.replace(/\bngày\s+([1-9])\s+tháng/gi, 'ngày 0$1 tháng');
-    t = t.replace(/\btháng\s+([1-9])\s+năm/gi, 'tháng 0$1 năm');
+    t = t.replace(/\btháng\s+([12])\s+năm/gi, 'tháng 0$1 năm');
+    t = t.replace(/\btháng\s+0([3-9])\s+năm/gi, 'tháng $1 năm');
     // Chuẩn hóa Ủy / Uỷ theo khối
     if (isStateMode) t = t.replace(/Uỷ/g, 'Ủy').replace(/uỷ/g, 'ủy');
     else t = t.replace(/Ủy/g, 'Uỷ').replace(/ủy/g, 'uỷ');
@@ -393,8 +394,8 @@
       issues.push(`Văn bản dài có ${meta.sections.length} đề mục/chương mục lớn (${meta.sections.slice(0, 4).join(', ')}${meta.sections.length > 4 ? '…' : ''}). Khuyến nghị rà soát ngắt trang và căn lề bảng biểu.`);
     }
     if (/ {2,}/.test(rawText)) issues.push('Có khoảng trắng kép trong văn bản → sẽ tự động loại bỏ.');
-    if (/ngày\s+[1-9]\s+tháng/i.test(rawText) || /tháng\s+[1-9]\s+năm/i.test(rawText)) {
-      issues.push('Ngày/tháng nhỏ hơn 10 chưa thêm số 0 phía trước → sẽ tự động chuẩn hóa.');
+    if (/ngày\s+[1-9]\s+tháng/i.test(rawText) || /tháng\s+[12]\s+năm/i.test(rawText) || /tháng\s+0[3-9]\s+năm/i.test(rawText)) {
+      issues.push('Định dạng ngày/tháng chưa đúng quy chuẩn (ngày 01–09; tháng 01, 02 có số 0; tháng 3–9 không ghi số 0) → sẽ tự động chuẩn hóa.');
     }
     if (detectedMode === 'nn' && /uỷ/i.test(rawText)) issues.push('Dùng "Uỷ" trong văn bản Chính quyền → sẽ tự động chuyển thành "Ủy".');
     if (detectedMode === 'dang' && /ủy/i.test(rawText)) issues.push('Dùng "Ủy" trong văn bản Đảng → sẽ tự động chuyển thành "Uỷ".');

@@ -25,10 +25,12 @@ const PUBLIC_FILES = new Set([
   '/',
   '/index.html',
   '/cai-dat.html',
+  '/huong-dan.html',
   '/privacy.html',
   '/patch.js',
   '/features.js',
   '/tools.js',
+  '/manual-data.js',
   '/sw.js',
   '/manifest.webmanifest',
   '/version.json'

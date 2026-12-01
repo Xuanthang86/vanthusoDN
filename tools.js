@@ -3422,7 +3422,7 @@
 
           <div class="vts-wlc-feat">
             <div class="vts-wlc-ico" style="background:rgba(30,58,138,.12);color:var(--pr)">📝</div>
-            <div><b style="font-size:13.5px">Soạn thảo &amp; Rà soát thể thức thông minh</b><div class="mu" style="font-size:12px">Tự căn chỉnh Quốc hiệu, Phiếu trình, xuất <code>.docx</code> chuẩn và rà soát chấm điểm theo NĐ 30 / HD 05.</div></div>
+            <div><b style="font-size:13.5px">Soạn thảo &amp; Rà soát thể thức thông minh</b><div class="mu" style="font-size:12px">Tự căn chỉnh Quốc hiệu, Phiếu trình, xuất <code>.docx</code> chuẩn và rà soát chấm điểm theo NĐ 30/2020/NĐ-CP &amp; HD 05-HD/VPTW.</div></div>
           </div>
           <div class="vts-wlc-feat">
             <div class="vts-wlc-ico" style="background:rgba(234,88,12,.12);color:#ea580c">📑</div>
@@ -3438,12 +3438,13 @@
             <button type="button" class="btn" data-wlc-tab="ra">Rà soát</button>
             <button type="button" class="btn" data-wlc-tab="pdf-tools">Công cụ PDF</button>
             <button type="button" class="btn" data-wlc-tab="tra">Quy chuẩn văn bản</button>
+            <a href="/huong-dan.html" class="btn" style="text-decoration:none">📖 Tài liệu hướng dẫn sử dụng</a>
           </div>
         </div>
       </div>
       <div class="vts-wlc-foot">
         <div><b>🔒 An toàn cục bộ</b><br><span class="mu">Tài liệu xử lý trực tiếp trên máy bạn</span></div>
-        <div><b>⚖ Song song 2 khối</b><br><span class="mu">Chính quyền (NĐ 30) &amp; Khối Đảng (HD 05)</span></div>
+        <div><b>⚖ Song song 2 khối</b><br><span class="mu">Chính quyền (NĐ 30/2020/NĐ-CP) &amp; Khối Đảng (HD 05-HD/VPTW)</span></div>
         <div><b>🔄 Đồng bộ Web &amp; App</b><br><span class="mu">Giao diện &amp; tính năng thống nhất 100%</span></div>
       </div>
       </div>
