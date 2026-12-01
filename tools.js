@@ -2302,14 +2302,15 @@
           </div>
           <button type="button" class="btn" id="cmp-x">×</button>
         </div>
-        <p class="mu" style="margin:6px 0 12px;font-size:13px">Loại bỏ cấu trúc thừa &amp; metadata, gộp luồng/font trùng lặp, tối ưu luồng nén &amp; ảnh nhúng trong văn bản, đồng thời giữ nguyên bản nhẹ nhất nếu tệp gốc đã nén tối đa.</p>
+        <p class="mu" style="margin:6px 0 12px;font-size:13px">Loại bỏ cấu trúc thừa &amp; metadata, gộp luồng/font trùng lặp, tối ưu ảnh nhúng trong văn bản. Chọn mức <b>Mạnh</b> hoặc <b>Siêu nén</b> nếu muốn ép giảm dung lượng xuống thấp hơn nữa (kể cả tệp văn bản nhẹ).</p>
         <label>Mức độ nén</label>
         <select id="cmp-lvl"${busy ? ' disabled' : ''}>
           <option value="light"${level === 'light' ? ' selected' : ''}>Nhẹ – Giữ nguyên chữ &amp; ảnh gốc, xóa cấu trúc/metadata thừa &amp; gộp trùng lặp</option>
           <option value="medium"${level === 'medium' ? ' selected' : ''}>Trung bình – Giữ nguyên chữ vector; tối ưu cấu trúc + nén ảnh nhúng &amp; trang scan (145 DPI)</option>
-          <option value="strong"${level === 'strong' ? ' selected' : ''}>Mạnh – Nén sâu cấu trúc, ảnh nhúng &amp; bản scan nặng (100 DPI)</option>
+          <option value="strong"${level === 'strong' ? ' selected' : ''}>Mạnh – Nén sâu cấu trúc, ảnh nhúng &amp; bản scan (100 DPI; tự động hạ thang xám nếu chưa giảm)</option>
+          <option value="ultra"${level === 'ultra' ? ' selected' : ''}>Siêu nén – Ép giảm dung lượng tối đa (thang xám 58–80 DPI, giảm sâu cả tệp nhẹ)</option>
         </select>
-        ${level === 'strong' ? `<label style="display:flex;align-items:center;gap:8px;margin-top:8px;cursor:pointer;color:var(--tx)"><input type="checkbox" id="cmp-gray" style="width:auto;margin:0"${grayscale ? ' checked' : ''}${busy ? ' disabled' : ''}> Chuyển ảnh/trang scan sang thang xám để giảm thêm dung lượng</label>` : ''}
+        ${(level === 'strong' || level === 'medium') ? `<label style="display:flex;align-items:center;gap:8px;margin-top:8px;cursor:pointer;color:var(--tx)"><input type="checkbox" id="cmp-gray" style="width:auto;margin:0"${grayscale ? ' checked' : ''}${busy ? ' disabled' : ''}> Chuyển ảnh/trang sang thang xám để giảm thêm dung lượng</label>` : ''}
         <div id="cmp-prog" class="mu" style="margin-top:10px;font-size:12.5px">Tổng dung lượng gốc: <b>${fmtBytes(origTotal)}</b> (${pdfToolState.pages.length} trang · ~${avgPerPage} KB/trang · ${vectorPages} trang chữ vector, ${scanPages} trang ảnh scan)</div>
         ${result ? `<div class="it ok" style="margin-top:10px">
           <b>Kết quả tối ưu:</b> ${fmtBytes(result.origSize)} → <b>${fmtBytes(result.newSize)}</b>
@@ -2375,11 +2376,12 @@
             cleanDoc.addPage(cp);
           }
           const deduped1 = dedupePdfStreams(cleanDoc, lib);
+          const isHighComp = level === 'strong' || level === 'ultra';
           const st1 = await optimizePdfStructureAndImages(cleanDoc, lib, {
             recompressImages: level !== 'light',
-            maxDim: level === 'strong' ? 1000 : 1400,
-            jpegQuality: level === 'strong' ? 0.50 : 0.72,
-            grayscale: level === 'strong' && grayscale
+            maxDim: level === 'ultra' ? 860 : (level === 'strong' ? 1000 : 1400),
+            jpegQuality: level === 'ultra' ? 0.38 : (level === 'strong' ? 0.50 : 0.72),
+            grayscale: level === 'ultra' || ((level === 'strong' || level === 'medium') && grayscale)
           });
           const structBytes = await cleanDoc.save({ useObjectStreams: true, addDefaultPage: false, updateFieldAppearances: false });
           if (structBytes.length < bestBytes.length) {
@@ -2392,13 +2394,10 @@
             detailNotes = notes1;
           }
 
-          // Bước 2: Nếu có trang scan (hoặc chế độ Mạnh), thử tối ưu thêm các trang ảnh scan
+          // Bước 2: Thử nén kết xuất trang (hỗ trợ nấc giảm dần cho Mạnh / Siêu nén để ép giảm dung lượng khi tệp vẫn chưa nhỏ hơn bản gốc)
           const hasScan = pdfToolState.pages.some(p => !p.hasText);
-          if (level !== 'light' && (hasScan || level === 'strong')) {
+          if (level !== 'light' && (hasScan || isHighComp)) {
             const pdfjs = await ensurePdfJs();
-            const dpiScale = level === 'strong' ? 100 / 72 : 145 / 72;
-            const quality = level === 'strong' ? 0.48 : 0.70;
-            const outDoc = await lib.PDFDocument.create();
             const srcJs = new Map();
             for (const s of pdfToolState.sources) {
               if (!srcLoaded.has(s.id)) {
@@ -2408,74 +2407,99 @@
               }
               srcJs.set(s.id, await pdfjs.getDocument({ data: s.bytes.slice() }).promise);
             }
-            const vecGrouped = new Map();
-            if (level === 'medium') {
-              for (const pMeta of pdfToolState.pages) {
-                if (!pMeta.hasText) continue;
-                if (!vecGrouped.has(pMeta.sourceId)) vecGrouped.set(pMeta.sourceId, []);
-                vecGrouped.get(pMeta.sourceId).push(pMeta.sourcePageIndex);
-              }
-            }
-            const vecQueues = new Map();
-            for (const [srcId, idxList] of vecGrouped.entries()) {
-              const sd = srcLoaded.get(srcId);
-              if (sd && idxList.length) vecQueues.set(srcId, await outDoc.copyPages(sd, idxList));
-            }
-            for (let i = 0; i < pdfToolState.pages.length; i++) {
-              const pMeta = pdfToolState.pages[i];
-              if (q('#cmp-prog')) q('#cmp-prog').textContent = `Đang tối ưu trang ${i + 1}/${pdfToolState.pages.length}...`;
-              if (pMeta.hasText && level === 'medium') {
-                const vq = vecQueues.get(pMeta.sourceId);
-                const cp = vq && vq.length ? vq.shift() : null;
-                if (cp) {
-                  if (pMeta.rotate) cp.setRotation(lib.degrees(((cp.getRotation().angle || 0) + pMeta.rotate) % 360));
-                  outDoc.addPage(cp);
+
+            const buildRasterCandidate = async ({ dpi, quality, gray, keepVector }) => {
+              const dpiScale = dpi / 72;
+              const outDoc = await lib.PDFDocument.create();
+              const vecGrouped = new Map();
+              if (keepVector) {
+                for (const pMeta of pdfToolState.pages) {
+                  if (!pMeta.hasText) continue;
+                  if (!vecGrouped.has(pMeta.sourceId)) vecGrouped.set(pMeta.sourceId, []);
+                  vecGrouped.get(pMeta.sourceId).push(pMeta.sourcePageIndex);
                 }
-              } else {
-                const jsPage = await srcJs.get(pMeta.sourceId).getPage(pMeta.sourcePageIndex + 1);
-                const origVp = jsPage.getViewport({ scale: 1 });
-                const renderVp = jsPage.getViewport({ scale: dpiScale });
-                const cv = document.createElement('canvas');
-                cv.width = Math.max(1, Math.round(renderVp.width));
-                cv.height = Math.max(1, Math.round(renderVp.height));
-                const ctx = cv.getContext('2d');
-                if (level === 'strong' && grayscale) ctx.filter = 'grayscale(100%)';
-                ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
-                await jsPage.render({ canvasContext: ctx, viewport: renderVp }).promise;
-                const jpgBlob = await new Promise(r => cv.toBlob(r, 'image/jpeg', quality));
-                const img = await outDoc.embedJpg(await jpgBlob.arrayBuffer());
-                const np = outDoc.addPage([origVp.width, origVp.height]);
-                np.drawImage(img, { x: 0, y: 0, width: origVp.width, height: origVp.height });
-                if (pMeta.rotate) np.setRotation(lib.degrees(pMeta.rotate % 360));
               }
-            }
-            dedupePdfStreams(outDoc, lib);
-            await optimizePdfStructureAndImages(outDoc, lib, { recompressImages: false });
-            const candBytes = await outDoc.save({ useObjectStreams: true, addDefaultPage: false, updateFieldAppearances: false });
-            if (candBytes.length < bestBytes.length) {
-              bestBytes = candBytes;
-              detailNotes.push('tối ưu độ phân giải trang scan');
+              const vecQueues = new Map();
+              for (const [srcId, idxList] of vecGrouped.entries()) {
+                const sd = srcLoaded.get(srcId);
+                if (sd && idxList.length) vecQueues.set(srcId, await outDoc.copyPages(sd, idxList));
+              }
+              for (let i = 0; i < pdfToolState.pages.length; i++) {
+                const pMeta = pdfToolState.pages[i];
+                if (q('#cmp-prog')) q('#cmp-prog').textContent = `Đang tối ưu trang ${i + 1}/${pdfToolState.pages.length} (${dpi} DPI)...`;
+                if (pMeta.hasText && keepVector) {
+                  const vq = vecQueues.get(pMeta.sourceId);
+                  const cp = vq && vq.length ? vq.shift() : null;
+                  if (cp) {
+                    if (pMeta.rotate) cp.setRotation(lib.degrees(((cp.getRotation().angle || 0) + pMeta.rotate) % 360));
+                    outDoc.addPage(cp);
+                  }
+                } else {
+                  const jsPage = await srcJs.get(pMeta.sourceId).getPage(pMeta.sourcePageIndex + 1);
+                  const origVp = jsPage.getViewport({ scale: 1 });
+                  const renderVp = jsPage.getViewport({ scale: dpiScale });
+                  const cv = document.createElement('canvas');
+                  cv.width = Math.max(1, Math.round(renderVp.width));
+                  cv.height = Math.max(1, Math.round(renderVp.height));
+                  const ctx = cv.getContext('2d');
+                  if (gray) ctx.filter = 'grayscale(100%)';
+                  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+                  await jsPage.render({ canvasContext: ctx, viewport: renderVp }).promise;
+                  const jpgBlob = await new Promise(r => cv.toBlob(r, 'image/jpeg', quality));
+                  const img = await outDoc.embedJpg(await jpgBlob.arrayBuffer());
+                  const np = outDoc.addPage([origVp.width, origVp.height]);
+                  np.drawImage(img, { x: 0, y: 0, width: origVp.width, height: origVp.height });
+                  if (pMeta.rotate) np.setRotation(lib.degrees(pMeta.rotate % 360));
+                }
+              }
+              dedupePdfStreams(outDoc, lib);
+              await optimizePdfStructureAndImages(outDoc, lib, { recompressImages: false });
+              return await outDoc.save({ useObjectStreams: true, addDefaultPage: false, updateFieldAppearances: false });
+            };
+
+            const passes = level === 'ultra'
+              ? [
+                  { dpi: 80, quality: 0.32, gray: true, keepVector: false },
+                  { dpi: 68, quality: 0.24, gray: true, keepVector: false },
+                  { dpi: 58, quality: 0.18, gray: true, keepVector: false }
+                ]
+              : level === 'strong'
+                ? [
+                    { dpi: 100, quality: 0.48, gray: grayscale, keepVector: false },
+                    { dpi: 86, quality: 0.34, gray: true, keepVector: false },
+                    { dpi: 72, quality: 0.24, gray: true, keepVector: false }
+                  ]
+                : [{ dpi: 145, quality: 0.70, gray: grayscale, keepVector: true }];
+
+            for (const pass of passes) {
+              const candBytes = await buildRasterCandidate(pass);
+              if (candBytes.length < bestBytes.length) {
+                bestBytes = candBytes;
+                detailNotes.push(`tối ưu hiển thị ${pass.dpi} DPI${pass.gray ? ' thang xám' : ''}`);
+                if (level === 'strong' && bestBytes.length < origSize) break;
+                if (level === 'ultra' && bestBytes.length <= origSize * 0.65) break;
+              }
             }
           }
 
           const savedBytes = Math.max(0, origSize - bestBytes.length);
           const pct = origSize > 0 && savedBytes > 0 ? Math.max(1, Math.round((savedBytes / origSize) * 100)) : 0;
           const stem = (pdfToolState.sources[0]?.name || 'tai-lieu').replace(/\.pdf$/i, '');
-          const noGainDetail = vectorPages === pdfToolState.pages.length
-            ? `Tệp văn bản thuần chữ/vector (~${avgPerPage} KB/trang) đã được nén Flate tối đa từ lúc xuất và không có cấu trúc hay ảnh thừa để giảm thêm. Hệ thống giữ nguyên bản ${fmtBytes(origSize)} để đảm bảo nét chữ sắc nét và không phình dung lượng.`
-            : `Các trang đã ở mức nén tối ưu nhất (${fmtBytes(origSize)}), bản thử nghiệm tạo kích thước lớn hơn nên giữ nguyên bản gốc nhẹ nhất.`;
+          const noGainDetail = (level === 'light' || level === 'medium')
+            ? `Bản hiện tại (~${avgPerPage} KB/trang) đã tối ưu cấu trúc ở mức ${level === 'light' ? 'Nhẹ' : 'Trung bình'}. Nếu muốn ép giảm dung lượng xuống thấp hơn nữa, hãy chọn mức “Mạnh” hoặc “Siêu nén”.`
+            : `Tệp đã ở mức dung lượng nhỏ nhất có thể (${fmtBytes(origSize)}) mà vẫn đảm bảo đọc được nội dung.`;
           result = pdfToolState.compressResult = {
             bytes: bestBytes,
             origSize,
             newSize: bestBytes.length,
             pct,
-            note: pct === 0 ? 'Tệp gốc đã tối ưu sẵn — giữ nguyên bản nhẹ nhất' : '',
+            note: pct === 0 ? (isHighComp ? 'Đã đạt mức nén nhỏ nhất khả thi' : 'Giữ nguyên bản gốc — chọn Mạnh/Siêu nén để ép giảm thêm') : '',
             detail: pct > 0
               ? `Đã ${detailNotes.length ? detailNotes.join(', ') : 'tối ưu luồng dữ liệu PDF'} (tiết kiệm ${fmtBytes(savedBytes)}).`
               : noGainDetail,
             fileName: `${stem}-da-nen.pdf`
           };
-          msg(pct > 0 ? `Đã nén giảm ${pct}% (${fmtBytes(origSize)} → ${fmtBytes(bestBytes.length)}).` : 'Tệp gốc đã tối ưu sẵn, giữ nguyên dung lượng nhỏ nhất.');
+          msg(pct > 0 ? `Đã nén giảm ${pct}% (${fmtBytes(origSize)} → ${fmtBytes(bestBytes.length)}).` : 'Không giảm thêm ở mức này — hãy thử chọn mức Mạnh hoặc Siêu nén.');
         } catch (e) {
           msg('Lỗi nén PDF: ' + (e.message || e));
         } finally {
@@ -3319,7 +3343,7 @@
 
       <div class="it ok" style="margin:0 0 10px">
         <b>2. Cài đặt từ Microsoft Store / Gói Offline Windows</b><br>
-        • <b>Xử lý cục bộ 100%:</b> Soạn thảo, Rà soát NĐ 30/2020 &amp; HD 05, Xuất Word (<code>.docx</code>), Đổi tên hàng loạt &amp; Công cụ PDF.<br>
+        • <b>Xử lý cục bộ 100%:</b> Soạn thảo, Rà soát NĐ 30/2020/NĐ-CP &amp; HD 05-HD/VPTW, Xuất Word (<code>.docx</code>), Đổi tên hàng loạt &amp; Công cụ PDF.<br>
         • Xem chi tiết, tải gói cài đặt Windows hoặc cài từ Store tại <a href="/cai-dat.html"><b>Tải &amp; Cài bản Máy tính</b></a>${/^https?:\/\//i.test(MICROSOFT_STORE_URL.trim()) ? ` hoặc <a href="${MICROSOFT_STORE_URL.trim()}" target="_blank" rel="noopener noreferrer"><b>Mở Microsoft Store</b></a>` : ''}.<br>
         • Tham khảo <a href="/privacy.html"><b>Chính sách quyền riêng tư</b></a> về cam kết bảo mật dữ liệu cục bộ.<br>
         <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">

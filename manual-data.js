@@ -13,7 +13,7 @@
       docFooterLeft: 'Tài liệu hướng dẫn sử dụng',
       version: 'Phiên bản 2.0',
       updatedDate: '12/2026',
-      legalBasis: 'Nghị định 30/2020/NĐ-CP & Hướng dẫn 05-HD/VPTW'
+      legalBasis: 'Nghị định số 30/2020/NĐ-CP & Hướng dẫn số 05-HD/VPTW'
     },
     pages: [
       {
@@ -23,32 +23,32 @@
         blocks: [
           {
             type: 'cover',
-            badge: 'TÀI LIỆU TẬP HUẤN & HƯỚNG DẪN SỬ DỤNG CHÍNH THỨC',
+            badge: 'TÀI LIỆU HƯỚNG DẪN SỬ DỤNG CHÍNH THỨC',
             heading: 'PHẦN MỀM VĂN THƯ SỐ THÀNH PHỐ ĐÀ NẴNG',
-            sub: 'Hỗ trợ soạn thảo, kiểm tra thể thức theo NĐ 30/2020/NĐ-CP & HD 05-HD/VPTW, chuẩn hóa hồ sơ, tối ưu và xử lý PDF an toàn tuyệt đối trên thiết bị',
+            sub: 'Hỗ trợ soạn thảo, kiểm tra thể thức theo Nghị định số 30/2020/NĐ-CP & Hướng dẫn số 05-HD/VPTW, chuẩn hóa hồ sơ, tối ưu và xử lý PDF an toàn tuyệt đối trên thiết bị',
             audience: 'Cán bộ, công chức, viên chức, văn thư và chuyên viên tại các cơ quan, đơn vị thuộc thành phố Đà Nẵng'
           },
           {
             type: 'toc',
             items: [
               { code: 'Trang 1', name: 'Phần mở đầu: Giới thiệu tổng quan & cấu trúc giao diện chính (9 phân hệ)' },
-              { code: 'Trang 2', name: 'Phần I: Cài đặt phần mềm trên Windows, cập nhật & Cấu hình đơn vị' },
+              { code: 'Trang 2', name: 'Phần I: Cài đặt từ Microsoft Store / Windows, cập nhật & Cấu hình đơn vị' },
               { code: 'Trang 3', name: 'Phần II (A): Soạn thảo văn bản hành chính, văn bản Đảng & quy tắc ngày tháng' },
               { code: 'Trang 4', name: 'Phần II (B): Soạn thảo Phiếu trình tự điền & xuất Word/PDF hàng loạt' },
               { code: 'Trang 5', name: 'Phần III: Trợ lý AI soạn thảo bám sát nguồn tài liệu (mô hình NotebookLM)' },
               { code: 'Trang 6', name: 'Phần IV: Rà soát thể thức Studio 3 cột, chấm điểm /100 & sửa lỗi 1 chạm' },
               { code: 'Trang 7', name: 'Phần V: Quản lý Lịch sử, Tối ưu file & Đổi tên hàng loạt xuất .ZIP' },
-              { code: 'Trang 8', name: 'Phần VI: Bộ Công cụ xử lý PDF v2.0 (Chèn vị trí, Ảnh→PDF, Nén, Ký nhận diện, AES-256)' },
-              { code: 'Trang 9', name: 'Phần VII: Tra cứu Quy chuẩn văn bản, Đánh giá & Xử lý sự cố thường gặp' }
+              { code: 'Trang 8', name: 'Phần VI: Bộ Công cụ xử lý PDF v2.0 (Chèn vị trí, Ảnh→PDF, Nén linh hoạt, AES-256)' },
+              { code: 'Trang 9', name: 'Phần VII: Tra cứu Quy chuẩn văn bản, Đánh giá & Các tình huống có thể xảy ra' }
             ]
           },
           {
             type: 'figure',
             figId: 'fig-header',
-            caption: 'Hình 1: Giao diện tổng quan với Logo Đà Nẵng, chuyển khối NĐ 30/HD 05, Tiện ích & App và 9 phân hệ chức năng.',
+            caption: 'Hình 1: Giao diện tổng quan với Logo Đà Nẵng, chuyển khối Nghị định số 30/2020/NĐ-CP / Hướng dẫn số 05-HD/VPTW, Tiện ích & App và 9 phân hệ chức năng.',
             legends: [
-              { n: 1, label: 'Chuyển Khối văn bản', detail: 'Chọn Khối Chính quyền (NĐ 30/2020/NĐ-CP) hoặc Khối Đảng (HD 05-HD/VPTW).' },
-              { n: 2, label: 'Tiện ích & App', detail: 'Mở Trang Cài đặt App Windows, Cập nhật phần mềm, Tài liệu PDF này và Chính sách bảo mật.' },
+              { n: 1, label: 'Chuyển Khối văn bản', detail: 'Chọn Khối Chính quyền (Nghị định số 30/2020/NĐ-CP) hoặc Khối Đảng (Hướng dẫn số 05-HD/VPTW).' },
+              { n: 2, label: 'Tiện ích & App', detail: 'Mở trang Tải từ Microsoft Store, Cài đặt App Windows, Cập nhật phần mềm, Tài liệu PDF và Chính sách bảo mật.' },
               { n: 3, label: 'Thanh 9 phân hệ căn giữa', detail: 'Chuyển nhanh giữa Soạn thảo, Rà soát, Lịch sử, Cấu hình đơn vị, Tối ưu file, Đổi tên, Công cụ PDF, Quy chuẩn và Đánh giá.' }
             ]
           },
@@ -67,13 +67,13 @@
         blocks: [
           {
             type: 'h3',
-            text: '1. Cài đặt phiên bản Windows & Đồng bộ cập nhật'
+            text: '1. Tải, cài đặt từ Microsoft Store hoặc bộ cài Windows (.ZIP)'
           },
           {
             type: 'steps',
             items: [
-              { title: 'Tải và cài đặt 1 lần', desc: 'Tại menu <strong>⚙ Tiện ích & App</strong> trên góc phải header, chọn <strong>Tải & Cài đặt App trên máy</strong> → bấm <strong>Tải bộ cài đặt (.ZIP)</strong> → giải nén và nháy đúp tệp <mark class="vts-mark">Cai_Dat_Van_Thu_So.bat</mark>. Phần mềm sẽ tự tạo biểu tượng <strong>Văn thư số Đà Nẵng</strong> ngoài Desktop và Start Menu (mở trực tiếp không cần chạy lại file .bat).' },
-              { title: 'Cập nhật phiên bản mới (chỉ có trên bản cài đặt máy tính)', desc: 'Khi máy tính có Internet, mở <strong>⚙ Tiện ích & App → 🔄 Cập nhật phần mềm</strong> để đồng bộ ngay mã nguồn mới nhất từ bản Web mà không mất cấu hình hay lịch sử đã lưu.' }
+              { title: 'Cách 1 – Tải & cài đặt từ Microsoft Store (Khuyến nghị)', desc: 'Tại menu <strong>⚙ Tiện ích & App</strong> trên góc phải header, chọn <strong>🪟 Tải từ Microsoft Store</strong> (hoặc mở ứng dụng Microsoft Store trên Windows 10/11 và tìm <strong>“Văn thư số thành phố Đà Nẵng”</strong>) → bấm <strong>Get / Cài đặt</strong>. Sau khi cài xong, mở trực tiếp từ Start Menu hoặc ghim ra Desktop/Taskbar; ứng dụng tự động cập nhật khi có phiên bản mới.' },
+              { title: 'Cách 2 – Tải bộ cài đặt đóng gói (.ZIP) & Cập nhật', desc: 'Nếu máy không truy cập được Store, vào <strong>⚙ Tiện ích & App → 💻 Tải &amp; Cài bản Máy tính</strong> → tải file <code>.ZIP</code>, giải nén và chạy <mark class="vts-mark">Cai_Dat_Van_Thu_So.bat</mark>. Khi cần cập nhật bản <code>.ZIP</code>, chọn <strong>⚙ Tiện ích & App → 🔄 Cập nhật phần mềm</strong> (không mất cấu hình hay lịch sử đã lưu).' }
             ]
           },
           {
@@ -82,15 +82,15 @@
           },
           {
             type: 'p',
-            html: 'Mở thẻ <strong>Cấu hình đơn vị</strong> để khai báo sẵn tên cơ quan chủ quản, cơ quan ban hành, danh sách phòng chuyên môn và danh bạ lãnh đạo/chuyên viên. Khi đã cấu hình một lần, toàn bộ các phân hệ Soạn thảo, Phiếu trình và Rà soát sẽ tự động kế thừa chính xác.'
+            html: 'Mở thẻ <strong>Cấu hình đơn vị</strong> để khai báo sẵn tên cơ quan chủ quản, đơn vị ban hành, danh sách phòng chuyên môn và danh bạ lãnh đạo/chuyên viên của đơn vị (phòng, sở, xã, phường...). Khi đã cấu hình một lần, toàn bộ các phân hệ Soạn thảo, Phiếu trình và Rà soát sẽ tự động kế thừa chính xác.'
           },
           {
             type: 'figure',
             figId: 'fig-config',
-            caption: 'Hình 2: Giao diện Cấu hình đơn vị, Danh bạ phân loại 4 nhóm thu gọn và Sao lưu bảo mật.',
+            caption: 'Hình 2: Giao diện Cấu hình đơn vị, Danh bạ lãnh đạo/phòng chuyên môn và Sao lưu bảo mật.',
             legends: [
-              { n: 1, label: 'Thông tin cơ quan', detail: 'Nhập tên cơ quan chủ quản, đơn vị ban hành, ký hiệu viết tắt (VD: TTĐMST), địa danh (Đà Nẵng).' },
-              { n: 2, label: 'Danh bạ 4 nhóm thu gọn', detail: 'Sắp xếp theo thứ tự: Lãnh đạo Sở → Lãnh đạo Trung tâm → Phòng thuộc Sở → Phòng thuộc Trung tâm. Mặc định mở Trung tâm; nhấp nhóm khác sẽ tự thu gọn nhóm đang mở.' },
+              { n: 1, label: 'Thông tin cơ quan, đơn vị', detail: 'Chọn cơ quan chủ quản (hoặc bổ sung đơn vị cấp dưới trực thuộc), đơn vị ban hành, ký hiệu viết tắt và địa danh (Đà Nẵng).' },
+              { n: 2, label: 'Danh bạ phân nhóm thu gọn', detail: 'Sắp xếp theo từng nhóm lãnh đạo cơ quan chủ quản, lãnh đạo đơn vị và các phòng chuyên môn thuộc đơn vị; nhấp nhóm khác sẽ tự thu gọn nhóm đang mở.' },
               { n: 3, label: 'Sao lưu & Khôi phục AES-256', detail: 'Xuất toàn bộ cấu hình và danh bạ thành tệp mã hóa mật khẩu để chuyển sang máy tính khác an toàn.' }
             ]
           },
@@ -98,7 +98,7 @@
             type: 'callout',
             tone: 'tip',
             title: 'LƯU Ý PHÂN QUYỀN CHỨC DANH TRONG DANH BẠ',
-            body: 'Hệ thống tự động lọc đúng thẩm quyền ký: tại mục <strong>Giám đốc Trung tâm</strong> chỉ hiển thị đúng Giám đốc Trung tâm; tại mục <strong>Phó Giám đốc Trung tâm</strong> chỉ hiển thị các Phó Giám đốc Trung tâm để tránh chọn nhầm người ký.'
+            body: 'Hệ thống tự động lọc đúng thẩm quyền ký: tại mục <strong>Cấp trưởng đơn vị</strong> chỉ hiển thị đúng lãnh đạo cấp trưởng; tại mục <strong>Cấp phó đơn vị</strong> chỉ hiển thị các cấp phó để tránh chọn nhầm người ký.'
           }
         ]
       },
@@ -109,14 +109,14 @@
         blocks: [
           {
             type: 'p',
-            html: 'Phân hệ <strong>Soạn thảo</strong> cho phép khởi tạo nhanh văn bản đúng thể thức <strong>Nghị định 30/2020/NĐ-CP</strong> hoặc <strong>Hướng dẫn 05-HD/VPTW</strong> với khung xem trước A4 theo thời gian thực ở bên phải màn hình.'
+            html: 'Phân hệ <strong>Soạn thảo</strong> cho phép khởi tạo nhanh văn bản đúng thể thức <strong>Nghị định số 30/2020/NĐ-CP</strong> hoặc <strong>Hướng dẫn số 05-HD/VPTW</strong> với khung xem trước A4 theo thời gian thực ở bên phải màn hình.'
           },
           {
             type: 'figure',
             figId: 'fig-editor',
             caption: 'Hình 3: Khu vực nhập liệu bên trái, thanh công cụ xuất bản và bản xem trước A4 chuẩn thể thức bên phải.',
             legends: [
-              { n: 1, label: 'Cơ quan & Phòng soạn', detail: 'Khi chọn UBND TP Đà Nẵng hoặc Sở KH&CN là cơ quan chủ quản: nhãn hiển thị "Chọn cơ quan chủ quản" và "Chọn cơ quan ban hành". Khi chọn Trung tâm Đổi mới sáng tạo: nhãn tự đổi thành "Chọn cơ quan ban hành" và "Chọn phòng soạn văn bản".' },
+              { n: 1, label: 'Cơ quan ban hành & Phòng soạn', detail: 'Chọn đúng "Chọn cơ quan chủ quản" và "Chọn cơ quan ban hành" của đơn vị (hoặc cấp Thành phố). Với Công văn của đơn vị trực thuộc có danh sách phòng, tại mục "Phòng soạn thảo" có thể chọn nhanh phòng để tự điền ký hiệu; với Nghị quyết mặc định Hội đồng nhân dân.' },
               { n: 2, label: 'Mẫu soạn sẵn & Ngày tháng', detail: 'Chọn loại văn bản hoặc bấm Dùng mẫu (Công văn, Báo cáo, Tờ trình, Kế hoạch, Quyết định, Giấy mời, Phiếu trình...).' },
               { n: 3, label: 'Xuất bản & Rà soát ngay', detail: 'Bấm Xuất Word (.docx) để tải tệp chuẩn phông Times New Roman, In / Lưu PDF hoặc Gửi sang Rà soát.' }
             ]
@@ -130,7 +130,7 @@
           {
             type: 'steps',
             items: [
-              { title: 'Bước 1: Chọn Khối và Cơ quan', desc: 'Kiểm tra nút Khối ở góc trên phải, chọn đúng cơ quan chủ quản/ban hành và phòng chuyên môn tham mưu.' },
+              { title: 'Bước 1: Chọn Khối và Cơ quan', desc: 'Kiểm tra nút Khối ở góc trên phải, chọn đúng cơ quan chủ quản/ban hành của đơn vị và phòng chuyên môn tham mưu.' },
               { title: 'Bước 2: Chọn Mẫu soạn sẵn & Nhập nội dung', desc: 'Chọn mẫu tương ứng → bấm <strong>Dùng mẫu</strong> để nạp khung mở đầu, căn cứ, trích yếu và nơi nhận chuẩn.' },
               { title: 'Bước 3: Lưu lịch sử & Xuất tệp .docx', desc: 'Bấm <strong>Lưu vào lịch sử</strong> để quản lý theo thư mục, sau đó bấm <strong>Xuất Word (.docx)</strong> hoặc <strong>Gửi sang Rà soát</strong>.' }
             ]
@@ -144,7 +144,7 @@
         blocks: [
           {
             type: 'p',
-            html: 'Biểu mẫu <strong>Phiếu trình</strong> được thiết kế riêng theo quy trình xử lý văn bản nội bộ của Trung tâm Đổi mới sáng tạo, giúp chuyên viên lập tờ trình nhanh và chính xác tuyệt đối.'
+            html: 'Biểu mẫu <strong>Phiếu trình</strong> được thiết kế theo quy trình xử lý văn bản nội bộ của từng cơ quan, đơn vị, giúp chuyên viên lập tờ trình nhanh và chính xác.'
           },
           {
             type: 'figure',
@@ -152,8 +152,8 @@
             caption: 'Hình 4: Quy tắc tự động điền Người trình và chuẩn khoảng cách dòng Kính gửi trên Phiếu trình.',
             legends: [
               { n: 1, label: 'Chọn Người trình', detail: 'Khi chọn cán bộ trong danh sách, phần mềm tự động điền vào mục Người trình theo đúng mẫu: "Họ và tên - Chuyên viên phòng [Tên phòng đã chọn]".' },
-              { n: 2, label: 'Dòng Kính gửi chuẩn 1 Enter', detail: 'Dòng "Kính gửi: Lãnh đạo Trung tâm" dùng đúng cỡ chữ nội dung (14pt), khoảng cách trên/dưới bằng đúng 1 lần Enter, không chèn spacing thừa.' },
-              { n: 3, label: 'Chức danh ký duyệt', detail: 'Tự động tách đúng danh sách Giám đốc Trung tâm và các Phó Giám đốc Trung tâm theo phân cấp.' }
+              { n: 2, label: 'Dòng Kính gửi chuẩn 1 Enter', detail: 'Dòng "Kính gửi: Lãnh đạo đơn vị" dùng đúng cỡ chữ nội dung (14pt), khoảng cách trên/dưới bằng đúng 1 lần Enter, không chèn spacing thừa.' },
+              { n: 3, label: 'Chức danh ký duyệt', detail: 'Tự động tách đúng danh sách người đứng đầu đơn vị và các cấp phó theo phân cấp.' }
             ]
           },
           {
@@ -172,7 +172,7 @@
             type: 'callout',
             tone: 'tip',
             title: 'MẸO KIỂM TRA NHANH THỂ THỨC PHIẾU TRÌNH',
-            body: 'Luôn kiểm tra kỹ 3 vị trí: (1) Họ tên người trình đã kèm đúng tên phòng chưa; (2) Dòng <strong>Kính gửi: Lãnh đạo Trung tâm</strong> thẳng hàng và không bị giãn cách quá rộng; (3) Nội dung tóm tắt vấn đề trình ký ngắn gọn, rõ đề xuất.'
+            body: 'Luôn kiểm tra kỹ 3 vị trí: (1) Họ tên người trình đã kèm đúng tên phòng chưa; (2) Dòng <strong>Kính gửi: Lãnh đạo đơn vị</strong> thẳng hàng và không bị giãn cách quá rộng; (3) Nội dung tóm tắt vấn đề trình ký ngắn gọn, rõ đề xuất.'
           }
         ]
       },
@@ -219,7 +219,7 @@
         blocks: [
           {
             type: 'p',
-            html: 'Phân hệ <strong>Rà soát</strong> sử dụng giao diện <strong>Studio 3 cột</strong> giúp đối chiếu văn bản với bộ quy tắc NĐ 30/2020/NĐ-CP và HD 05-HD/VPTW, chấm điểm thang <mark class="vts-mark">100 ĐIỂM CHUẨN</mark> và hỗ trợ sửa lỗi định dạng hàng loạt.'
+            html: 'Phân hệ <strong>Rà soát</strong> sử dụng giao diện <strong>Studio 3 cột</strong> giúp đối chiếu văn bản với bộ quy tắc Nghị định số 30/2020/NĐ-CP và Hướng dẫn số 05-HD/VPTW, chấm điểm thang <mark class="vts-mark">100 ĐIỂM CHUẨN</mark> và hỗ trợ sửa lỗi định dạng hàng loạt.'
           },
           {
             type: 'figure',
@@ -236,7 +236,7 @@
             type: 'steps',
             items: [
               { title: 'Kiểm tra đồng bộ từ Soạn thảo sang Rà soát', desc: 'Văn bản soạn chuẩn tại tab Soạn thảo khi chuyển sang Rà soát sẽ nhận diện đầy đủ Quốc hiệu, Cơ quan, Số ký hiệu, Ngày tháng, Tên loại và Người ký.' },
-              { title: 'Xử lý từng vấn đề ở cột phải', desc: 'Nhấp vào từng mục lỗi ở cột <strong>Vấn đề được phát hiện</strong> để xem căn cứ điều khoản pháp lý (NĐ 30 hoặc HD 05) và bấm nút áp dụng sửa nhanh.' },
+              { title: 'Xử lý từng vấn đề ở cột phải', desc: 'Nhấp vào từng mục lỗi ở cột <strong>Vấn đề được phát hiện</strong> để xem căn cứ điều khoản pháp lý (Nghị định số 30/2020/NĐ-CP hoặc Hướng dẫn số 05-HD/VPTW) và bấm nút áp dụng sửa nhanh.' },
               { title: 'Đạt ngưỡng 100 điểm & Xuất báo cáo', desc: 'Khi mọi lỗi đỏ đã chuyển sang <strong>Đã xử lý</strong>, bấm xuất tệp Word sạch hoặc in phiếu kết quả rà soát đính kèm hồ sơ trình ký.' }
             ]
           },
@@ -279,7 +279,7 @@
             type: 'callout',
             tone: 'tip',
             title: 'QUY TẮC ĐẶT TÊN HỒ SƠ ĐIỆN TỬ KHUYẾN NGHỊ',
-            body: 'Nên đặt tên tệp không dấu tiếng Việt, dùng dấu gạch dưới <code>_</code> hoặc gạch ngang <code>-</code> thay cho khoảng trắng (Ví dụ: <mark class="vts-mark">01_2026-12-01_CV-125-TTDMST_BaoCaoKetQua.pdf</mark>) để tránh lỗi đường dẫn khi nộp lên hệ thống quản lý văn bản và lưu trữ số.'
+            body: 'Nên đặt tên tệp không dấu tiếng Việt, dùng dấu gạch dưới <code>_</code> hoặc gạch ngang <code>-</code> thay cho khoảng trắng (Ví dụ: <mark class="vts-mark">01_2026-12-01_CV-125-DONVI_BaoCaoKetQua.pdf</mark>) để tránh lỗi đường dẫn khi nộp lên hệ thống quản lý văn bản và lưu trữ số.'
           }
         ]
       },
@@ -298,8 +298,8 @@
             caption: 'Hình 8: Bàn xử lý PDF v2.0 với thanh công cụ Đầu vào, Tối ưu tài liệu, Đặt mật khẩu, Gắn nhận diện và Đầu ra.',
             legends: [
               { n: 1, label: 'Nhóm Đầu vào & Chuyển đổi', detail: 'Thêm File (nối cuối), Chèn File theo vị trí (trước/sau trang chỉ định, đầu/cuối tài liệu) và Ảnh → PDF (ghép nhiều ảnh JPG/PNG thành 1 file PDF).' },
-              { n: 2, label: 'Nén PDF thông minh & OCR', detail: 'Cơ chế nén an toàn: nếu tệp gốc đã tối ưu sẵn, giữ nguyên dung lượng nhẹ nhất (không bao giờ làm phình dung lượng file sau nén). Tích hợp OCR nhận dạng chữ tiếng Việt từ bản scan.' },
-              { n: 3, label: 'Đặt mật khẩu & Gắn nhận diện', detail: 'Mã hóa mật khẩu mở file AES-256. Cho phép cấu hình đầy đủ: Logo DDIF/Trung tâm, Nội dung đầu trang, Footer, Logo chìm, Tiêu đề tài liệu, Dấu trạng thái và tự động đánh số Trang x/y.' },
+              { n: 2, label: 'Nén PDF 4 mức & OCR', detail: 'Hỗ trợ 4 mức nén: Nhẹ, Trung bình, Mạnh và Siêu nén. Khi muốn nén xuống dung lượng thấp hơn nữa, chọn mức Mạnh hoặc Siêu nén để tự động giảm sâu cấu trúc, ảnh và độ phân giải. Tích hợp OCR nhận dạng chữ tiếng Việt từ bản scan.' },
+              { n: 3, label: 'Đặt mật khẩu & Gắn nhận diện', detail: 'Mã hóa mật khẩu mở file AES-256. Cho phép cấu hình đầy đủ: Logo cơ quan/đơn vị, Nội dung đầu trang, Footer, Logo chìm, Tiêu đề tài liệu, Dấu trạng thái và tự động đánh số Trang x/y.' },
               { n: 4, label: 'Đầu ra: Trích xuất & Tách PDF', detail: 'Chọn từng trang hoặc giữ Shift chọn dải trang trên lưới để Xoay, Xóa trang trắng, Trích xuất dải trang hoặc Tách thành nhiều tệp.' }
             ]
           },
@@ -307,14 +307,14 @@
             type: 'callout',
             tone: 'warn',
             title: 'LƯU Ý KHI NÉN PDF & GẮN NHẬN DIỆN TÀI LIỆU',
-            body: '• <strong>Chế độ Nén thông minh:</strong> Đối với PDF chỉ chứa văn bản đã nén sẵn (như tệp 77.9 KB), bộ xử lý tự đánh giá kích thước đầu ra; nếu nén ảnh raster lớn hơn tệp gốc, hệ thống tự động chọn phương án nén cấu trúc nhẹ nhất và <strong>không bao giờ xuất ra tệp nặng hơn bản gốc</strong>.<br/>• <strong>Gắn nhận diện (Watermark):</strong> Mục <code>Trang x/y</code> đã được cấu hình sẵn tự động; người dùng chỉ cần điền thêm Tiêu đề, Đầu trang, Footer, chọn Logo và Dấu trạng thái (Dự thảo / Lưu hành nội bộ / Bản chính thức).'
+            body: '• <strong>Chế độ Nén PDF theo nhu cầu:</strong> Mức <em>Nhẹ / Trung bình</em> giữ nguyên nét chữ vector, phù hợp văn bản trình ký. Khi người dùng cần <mark class="vts-mark">nén giảm dung lượng xuống thấp hơn nữa</mark> (kể cả tệp văn bản dung lượng nhỏ), hãy chọn mức <strong>Mạnh</strong> hoặc <strong>Siêu nén</strong> để hệ thống tự động tinh giản cấu trúc, chuyển thang xám và điều chỉnh độ phân giải xuống mức nhẹ nhất có thể.<br/>• <strong>Gắn nhận diện (Watermark):</strong> Mục <code>Trang x/y</code> đã được cấu hình sẵn tự động; người dùng chỉ cần điền thêm Tiêu đề, Đầu trang, Footer, chọn Logo đơn vị và Dấu trạng thái (Dự thảo / Lưu hành nội bộ / Bản chính thức).'
           }
         ]
       },
       {
         id: 'page-9-law-faq',
         sectionCode: 'PHẦN VII',
-        title: 'QUY CHUẨN VĂN BẢN, ĐÁNH GIÁ & XỬ LÝ SỰ CỐ TẬP HUẤN',
+        title: 'QUY CHUẨN VĂN BẢN, ĐÁNH GIÁ & CÁC TÌNH HUỐNG CÓ THỂ XẢY RA',
         blocks: [
           {
             type: 'h3',
@@ -322,27 +322,28 @@
           },
           {
             type: 'p',
-            html: 'Mở thẻ <strong>Quy chuẩn văn bản</strong> để tra cứu nhanh bảng thông số trình bày chuẩn theo <mark class="vts-mark">Nghị định NĐ 30/2020/NĐ-CP</mark> và <mark class="vts-mark">Hướng dẫn HD 05-HD/VPTW</mark> (khổ giấy A4, lề trên/dưới 20–25mm, lề trái 30–35mm, lề phải 15–20mm, cỡ chữ từng thành phần thể thức). Sau khi thao tác, sử dụng thẻ <strong>Đánh giá</strong> để kiểm tra mức độ hoàn thiện hồ sơ và gửi góp ý trực tiếp qua mã QR.'
+            html: 'Mở thẻ <strong>Quy chuẩn văn bản</strong> để tra cứu nhanh bảng thông số trình bày chuẩn theo <mark class="vts-mark">Nghị định số 30/2020/NĐ-CP</mark> và <mark class="vts-mark">Hướng dẫn số 05-HD/VPTW</mark> (khổ giấy A4, lề trên/dưới 20–25mm, lề trái 30–35mm, lề phải 15–20mm, cỡ chữ từng thành phần thể thức). Sau khi thao tác, sử dụng thẻ <strong>Đánh giá</strong> để kiểm tra mức độ hoàn thiện hồ sơ và gửi góp ý trực tiếp qua mã QR.'
           },
           {
             type: 'figure',
             figId: 'fig-law',
-            caption: 'Hình 9: Thẻ tra cứu Quy chuẩn NĐ 30/2020/NĐ-CP & HD 05-HD/VPTW và vị trí nút Cập nhật phần mềm.',
+            caption: 'Hình 9: Thẻ tra cứu Quy chuẩn Nghị định số 30/2020/NĐ-CP & Hướng dẫn số 05-HD/VPTW và vị trí nút Cập nhật phần mềm.',
             legends: [
-              { n: 1, label: 'Thẻ căn cứ pháp lý đầy đủ', detail: 'Hiển thị rõ ràng Nghị định NĐ 30/2020/NĐ-CP và Hướng dẫn HD 05-HD/VPTW, tách bạch từng bộ quy chuẩn để không nhầm lẫn.' },
+              { n: 1, label: 'Thẻ căn cứ pháp lý đầy đủ', detail: 'Hiển thị rõ ràng Nghị định số 30/2020/NĐ-CP và Hướng dẫn số 05-HD/VPTW, tách bạch từng bộ quy chuẩn để không nhầm lẫn.' },
               { n: 2, label: 'Bảng đối chiếu thông số A4', detail: 'Tra cứu nhanh phông chữ, cỡ chữ (12–14pt), kiểu chữ đứng/nghiêng/đậm và gạch chân cho từng loại văn bản.' },
               { n: 3, label: 'Cập nhật & Tài liệu PDF', detail: 'Trong menu Tiện ích & App luôn có sẵn nút mở Tài liệu hướng dẫn sử dụng để cán bộ tải về in hoặc xem lại.' }
             ]
           },
           {
             type: 'h3',
-            text: '2. Bảng xử lý nhanh các tình huống thường gặp khi tập huấn'
+            text: '2. Bảng xử lý nhanh các tình huống có thể xảy ra'
           },
           {
             type: 'table',
             headers: ['Tình huống gặp phải', 'Nguyên nhân', 'Cách xử lý nhanh'],
             rows: [
-              ['Windows cảnh báo xanh khi cài bản App', 'Tệp .bat tải từ Internet chưa có chữ ký số hãng ngoài', 'Bấm dòng chữ "More info" → chọn nút "Run anyway" (chỉ làm 1 lần khi cài).'],
+              ['Không mở hoặc không tải được từ Microsoft Store', 'Máy tính bị chặn mạng Store nội bộ hoặc chưa đăng nhập Store', 'Cài đặt qua gói đóng gói .ZIP trong Tiện ích & App → Tải & Cài bản Máy tính → chạy file .bat; nếu có cảnh báo Windows, bấm "More info" → "Run anyway".'],
+              ['Nén PDF chưa giảm dung lượng như mong muốn', 'Đang chọn mức Nhẹ hoặc Trung bình (giữ nguyên vector/chữ gốc)', 'Chuyển sang mức "Mạnh" hoặc "Siêu nén" trong hộp thoại Nén PDF để phần mềm tự động hạ thang xám và ép giảm dung lượng sâu hơn.'],
               ['Tải về tệp .docx mở lên thấy sai lề hoặc phông', 'Mở bằng trình xem nhanh không hỗ trợ chuẩn Word', 'Mở bằng Microsoft Word / LibreOffice Writer; bật chế độ Editing để hiển thị đúng phông Times New Roman.'],
               ['Tháng 1, 2 bị thiếu số 0 hoặc tháng 3–9 có số 0', 'Dữ liệu cũ nhập tay trước khi cập nhật', 'Chọn lại ngày từ lịch hoặc bấm "Áp dụng định dạng" / "Chuẩn hóa thể thức" để phần mềm sửa tự động.'],
               ['Cần cập nhật thêm nội dung hướng dẫn mới', 'Đơn vị bổ sung quy trình nội bộ mới', 'Bấm nút "✏ Cập nhật nội dung hướng dẫn" trên thanh công cụ trang Tài liệu hướng dẫn để sửa và xuất lại file PDF mới.']
