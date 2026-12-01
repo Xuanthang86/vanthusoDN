@@ -1,8 +1,8 @@
 /* sw.js – Service Worker cho Văn thư số thành phố Đà Nẵng
- * Chiến lược: Network-First cho mã ứng dụng (để luôn tự cập nhật bản mới từ GitHub/Cloudflare),
- * dự phòng Offline đầy đủ cho App Shell và các thư viện xử lý cục bộ (.docx, PDF, OCR).
+ * Chiến lược: Network-First cho mã ứng dụng (luôn cập nhật bản mới),
+ * Cache-First cho icon/asset tĩnh, bảo toàn toàn vẹn localStorage/dữ liệu người dùng khi nâng cấp phiên bản.
  */
-const CACHE_VER = 'f3b87b6601';
+const CACHE_VER = 'a489fac9d4';
 const SHELL_CACHE = 'vts-shell-' + CACHE_VER;
 const CDN_CACHE = 'vts-cdn-v1';
 
@@ -10,14 +10,24 @@ const SHELL_URLS = [
   '/',
   '/index.html',
   '/cai-dat.html',
+  '/privacy.html',
   '/patch.js',
   '/features.js',
   '/tools.js',
   '/manifest.webmanifest',
+  '/icons/logo-danang.png',
+  '/icons/logo-dnic.png',
+  '/icons/icon-48.png',
+  '/icons/icon-72.png',
+  '/icons/icon-96.png',
+  '/icons/icon-144.png',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
+  '/icons/icon-maskable-192.png',
   '/icons/icon-maskable-512.png',
   '/icons/apple-touch-icon.png',
+  '/icons/screenshot-desktop-editor.png',
+  '/icons/screenshot-desktop-pdf.png',
   '/icons/welcome-hero.jpg'
 ];
 
@@ -65,7 +75,13 @@ self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET') return;
 
-  const url = new URL(req.url);
+  let url;
+  try {
+    url = new URL(req.url);
+  } catch (_) {
+    return;
+  }
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
 
   // Không bao giờ cache API hoặc các endpoint AI/Auth bên ngoài
   if (url.origin === self.location.origin && url.pathname.startsWith('/api/')) {
@@ -89,15 +105,19 @@ self.addEventListener('fetch', event => {
 
   if (url.origin !== self.location.origin) return;
 
-  // Ảnh icon tĩnh: Cache-First để mở nhanh kể cả offline
+  // Ảnh icon & screenshot tĩnh: Cache-First để mở nhanh kể cả offline
   if (url.pathname.startsWith('/icons/')) {
     event.respondWith(
       caches.open(SHELL_CACHE).then(async cache => {
         const cached = await cache.match(req);
         if (cached) return cached;
-        const resp = await fetch(req);
-        if (resp && resp.ok) cache.put(req, resp.clone());
-        return resp;
+        try {
+          const resp = await fetch(req);
+          if (resp && resp.ok) cache.put(req, resp.clone());
+          return resp;
+        } catch (_) {
+          return cached || Response.error();
+        }
       })
     );
     return;
@@ -109,7 +129,7 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // App Shell (HTML, JS, manifest): Network-First để luôn nhận bản cập nhật mới nhất khi có mạng
+  // App Shell (HTML, JS, manifest): Network-First để luôn nhận bản cập nhật mới nhất khi có mạng, dự phòng offline an toàn
   event.respondWith(
     fetch(req, { cache: 'no-store' })
       .then(resp => {
@@ -124,10 +144,15 @@ self.addEventListener('fetch', event => {
       })
       .catch(async () => {
         const cache = await caches.open(SHELL_CACHE);
-        const byPath = await cache.match(url.pathname, { ignoreSearch: true });
+        const pathNorm = url.pathname === '/' ? '/' : url.pathname;
+        const byPath = await cache.match(pathNorm, { ignoreSearch: true });
         if (byPath) return byPath;
         if (req.mode === 'navigate') {
-          return (await cache.match('/')) || (await cache.match('/index.html'));
+          return (
+            (await cache.match(url.pathname, { ignoreSearch: true })) ||
+            (await cache.match('/')) ||
+            (await cache.match('/index.html'))
+          );
         }
         return Response.error();
       })

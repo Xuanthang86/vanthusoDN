@@ -6,7 +6,9 @@
 <meta name="theme-color" content="#071329">
 <title>Tải &amp; Cài đặt Văn thư số — Phiên bản Máy tính Offline</title>
 <meta name="description" content="Tải gói chạy Offline trên Windows (.ZIP) hoặc thêm lối tắt Web App Văn thư số thành phố Đà Nẵng lên màn hình chính.">
-<link rel="icon" type="image/png" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="/icons/logo-danang.png">
+<link rel="shortcut icon" type="image/png" href="/icons/logo-danang.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <style>
 :root{
@@ -501,18 +503,25 @@ a{color:inherit}
     </p>
 
     <div class="vts-cta-row">
-      <button type="button" class="vts-btn-main" id="dl-offline-zip">
-        <span style="font-size:22px">⬇</span>
+      <a href="#huong-dan" class="vts-btn-main" id="install-ms-store" style="text-decoration:none">
+        <span style="font-size:21px">🪟</span>
         <span>
-          <b>Tải bộ cài đặt Windows (.ZIP)</b>
-          <small>Cài 1 lần tạo biểu tượng Desktop + Start Menu · chạy cả khi mất mạng</small>
+          <b id="ms-store-btn-title">Cài đặt qua Microsoft Store</b>
+          <small id="ms-store-btn-sub">Ứng dụng Windows chính thức (MSIX) · Tự động cập nhật</small>
         </span>
-      </button>
-      <button type="button" class="vts-btn-sec" id="install-pwa-btn">
+      </a>
+      <button type="button" class="vts-btn-sec" id="install-pwa-btn" style="background:rgba(56,189,248,.16);border-color:rgba(56,189,248,.45)">
         <span style="font-size:18px">⚡</span>
         <span>
-          <b>Cài nhanh qua Edge / Chrome (1 chạm)</b>
-          <small>Không cần giải nén, tự động đồng bộ giao diện mới nhất với bản Web</small>
+          <b>Cài nhanh từ Edge / Chrome (1 chạm)</b>
+          <small>Tạo biểu tượng Desktop ngay từ trình duyệt · Đồng bộ 100% Web</small>
+        </span>
+      </button>
+      <button type="button" class="vts-btn-sec" id="dl-offline-zip">
+        <span style="font-size:18px">⬇</span>
+        <span>
+          <b>Tải bộ cài đặt Offline (.ZIP)</b>
+          <small>Chạy cục bộ trên Windows không cần Internet</small>
         </span>
       </button>
     </div>
@@ -684,7 +693,10 @@ a{color:inherit}
 <footer style="padding:0 18px">
   <div class="vts-foot-banner">
     <span><b>Văn thư số thành phố Đà Nẵng</b> — Phần mềm Soạn thảo, Rà soát Studio, Đặt tên Hồ sơ &amp; Công cụ PDF v2.0</span>
-    <span>Hoạt động an toàn trên Windows 10/11, macOS &amp; Thiết bị di động</span>
+    <span style="display:flex;flex-wrap:wrap;gap:14px;align-items:center">
+      <span>Windows 10/11 · macOS · Di động</span>
+      <a href="/privacy.html" style="color:#7dd3fc;font-weight:700;text-decoration:none">🛡 Chính sách quyền riêng tư</a>
+    </span>
   </div>
 </footer>
 
@@ -711,7 +723,10 @@ a{color:inherit}
     });
   });
 
-  /* ---- 0. Cấu hình mặc định Link / QR Góp ý (CHỦ SỞ HỮU ĐIỀN TẠI ĐÂY NẾU HOST TĨNH) ---- */
+  /* ---- 0A. Cấu hình link Microsoft Store (CHỦ SỞ HỮU ĐIỀN SAU KHI ĐƯỢC DUYỆT TRÊN STORE) ---- */
+  const MICROSOFT_STORE_URL = ''; // VD: 'https://apps.microsoft.com/detail/9NXXXXXXXXXX'
+
+  /* ---- 0B. Cấu hình mặc định Link / QR Góp ý (CHỦ SỞ HỮU ĐIỀN TẠI ĐÂY NẾU HOST TĨNH) ---- */
   const FEEDBACK_OWNER_CONFIG = {
     formUrl: '',     // VD: 'https://forms.gle/xxxxxxxxxxxxxxxxx'
     qrImageUrl: '',  // Tùy chọn: đường dẫn ảnh QR ('/icons/qr-gop-y.png' hoặc 'https://...'). Để trống sẽ tự sinh QR SVG từ formUrl!
@@ -748,7 +763,7 @@ a{color:inherit}
         { k: '01 · Chèn File & Ảnh → PDF', bad: 'Chỉ nối cuối trang, không chèn ảnh scan', good: '✓ Chèn trước/sau trang bất kỳ & chuyển ảnh thành PDF', law: 'pdf-lib cục bộ' },
         { k: '02 · Nén thông minh thực tế', bad: 'Nén xong dung lượng lại phình to hơn gốc', good: '✓ Giữ nguyên nếu gốc đã tối ưu, chỉ nén khi thực sự giảm', law: 'Tối ưu dung lượng' },
         { k: '03 · Đặt mật khẩu AES-256', bad: 'PDF trình ký gửi đi không có khóa bảo vệ', good: '✓ Mã hóa AES-256 + phân quyền in/sửa/sao chép', law: 'pdf-encrypt' },
-        { k: '04 · Watermark & nhận diện', bad: 'Đóng dấu thủ công từng trang', good: '✓ Logo DDIF, Đầu trang, Footer, Dấu chìm & Trang x/y', law: 'Live Preview A4' }
+        { k: '04 · Watermark & nhận diện', bad: 'Đóng dấu thủ công từng trang', good: '✓ Logo Đà Nẵng / DNIC, Đầu trang, Footer & Trang x/y', law: 'Live Preview A4' }
       ]
     }
   ];
@@ -822,14 +837,14 @@ a{color:inherit}
       ]
     },
     pwa: {
-      title: 'Cài đặt ứng dụng 1 chạm từ Microsoft Edge hoặc Google Chrome',
-      sub: 'Không cần giải nén hay chạy script — trình duyệt tự tạo biểu tượng Desktop/Start Menu và luôn đồng bộ trực tiếp với bản Web',
-      pill: 'Khuyên dùng cho máy cơ quan có quyền cài đặt chặt',
+      title: 'Cài đặt từ Microsoft Store hoặc 1 chạm bằng Microsoft Edge / Google Chrome',
+      sub: 'Không cần giải nén hay chạy script — có biểu tượng chuẩn Windows ngoài Desktop/Start Menu và tự đồng bộ trực tiếp với bản Web',
+      pill: 'Chuẩn Windows 10/11 (MSIX / PWA) · Khuyên dùng cho máy cơ quan',
       steps: [
         {
-          tag: 'BƯỚC 1 · TRÌNH DUYỆT',
-          title: 'Bấm "Cài nhanh qua Edge / Chrome" hoặc biểu tượng (⊕)',
-          desc: 'Bấm nút <b>⚡ Cài nhanh qua Edge / Chrome</b> phía trên, hoặc nhìn góc phải thanh địa chỉ Microsoft Edge / Chrome bấm biểu tượng <b>(⊕)</b> / vào <b>Menu (⋯) → Apps → Install this site as an app</b>.',
+          tag: 'CÁCH A · MICROSOFT STORE / EDGE',
+          title: 'Cài từ Microsoft Store hoặc bấm "Cài nhanh từ Edge / Chrome"',
+          desc: 'Trên Windows 10/11: bấm nút <b>🪟 Cài đặt qua Microsoft Store</b> (khi phát hành Store) hoặc bấm <b>⚡ Cài nhanh từ Edge / Chrome</b> / biểu tượng <b>(⊕)</b> góc phải thanh địa chỉ.',
           mock: `<div class="vts-mock-win">
             <div style="font-size:11.5px;color:#64748b;margin-bottom:4px">Thanh địa chỉ Edge / Chrome:</div>
             <div style="padding:7px 10px;border-radius:8px;background:#f1f5f9;display:flex;justify-content:space-between;align-items:center">
@@ -840,20 +855,20 @@ a{color:inherit}
         },
         {
           tag: 'BƯỚC 2 · XÁC NHẬN',
-          title: 'Chọn nút Install / Cài đặt',
-          desc: 'Trình duyệt tự tạo biểu tượng ngoài Desktop và Start Menu, đồng thời lưu bộ nhớ đệm Offline cho các công cụ soạn thảo, rà soát, Word (.docx) và PDF.',
+          title: 'Chọn Install / Cài đặt để tạo cửa sổ ứng dụng độc lập',
+          desc: 'Windows tự tạo biểu tượng ngoài Desktop và Start Menu, đồng thời lưu bộ nhớ đệm Offline cho soạn thảo, rà soát, xuất Word (.docx) và xử lý PDF cục bộ.',
           mock: `<div class="vts-mock-win" style="text-align:center">
             <div style="font-weight:700;margin-bottom:6px">Install "Văn thư số thành phố Đà Nẵng"?</div>
             <span style="display:inline-block;background:#2563eb;color:#fff;padding:5px 12px;border-radius:7px;font-weight:700">Install</span>
           </div>`
         },
         {
-          tag: 'BƯỚC 3 · ĐỒNG BỘ',
-          title: 'Mở từ biểu tượng & dùng nút Cập nhật phần mềm',
-          desc: 'Ứng dụng chạy trong cửa sổ riêng sạch sẽ. Khi có bản mới trên Web, bạn chỉ cần mở lại hoặc bấm <b>Tiện ích &amp; App → 🔄 Cập nhật phần mềm</b>.',
+          tag: 'BƯỚC 3 · ĐỒNG BỘ & BẢO MẬT',
+          title: 'Mở ngoài phạm vi tự động chuyển trình duyệt, giữ nguyên dữ liệu',
+          desc: 'Liên kết ngoài (như form góp ý) mở trong trình duyệt mặc định để giữ cửa sổ App gọn sạch. Dữ liệu cục bộ không bị xóa khi nâng cấp phiên bản mới.',
           mock: `<div class="vts-mock-win" style="text-align:center">
-            <div style="font-weight:800;color:#15803d;margin-bottom:4px">✓ Đã cài đặt thành công</div>
-            <div style="font-size:11.5px;color:#475569">Luôn hiển thị đầy đủ nút Cập nhật phần mềm</div>
+            <div style="font-weight:800;color:#15803d;margin-bottom:4px">✓ Đạt chuẩn Windows App &amp; Offline</div>
+            <div style="font-size:11.5px;color:#475569">Luôn bảo toàn cấu hình đơn vị &amp; lịch sử soạn thảo</div>
           </div>`
         }
       ]
@@ -930,7 +945,29 @@ a{color:inherit}
   });
   renderGuide('zip');
 
-  /* ---- 3. Add to Home Screen / Web App Shortcut ---- */
+  /* ---- 3. Microsoft Store & Edge/Chrome One-Click Install ---- */
+  const storeBtn = $('#install-ms-store');
+  if (storeBtn) {
+    const cleanStore = /^https?:\/\//i.test(MICROSOFT_STORE_URL.trim()) ? MICROSOFT_STORE_URL.trim() : '';
+    if (cleanStore) {
+      storeBtn.href = cleanStore;
+      storeBtn.target = '_blank';
+      storeBtn.rel = 'noopener noreferrer';
+    } else {
+      const sub = $('#ms-store-btn-sub');
+      if (sub) sub.textContent = 'Đang hoàn tất duyệt Store — bấm để cài ngay bằng Edge / Chrome (1 chạm)';
+      storeBtn.onclick = e => {
+        e.preventDefault();
+        const st = $('#dl-status');
+        if (st) st.textContent = 'Liên kết Microsoft Store sẽ hiển thị ngay khi được Microsoft duyệt; bạn có thể bấm nút ⚡ Cài nhanh từ Edge / Chrome ngay bên cạnh.';
+        setActiveNavPill('guide');
+        $$('[data-gtab]').forEach(b => b.classList.toggle('on', b.dataset.gtab === 'pwa'));
+        renderGuide('pwa');
+        $('#huong-dan').scrollIntoView({ behavior: 'smooth' });
+      };
+    }
+  }
+
   let deferredPrompt = null;
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
@@ -1019,10 +1056,10 @@ a{color:inherit}
     '        if (-not $origin) { throw "Missing origin" }',
     '        $wc = New-Object System.Net.WebClient',
     '        $wc.Encoding = [System.Text.Encoding]::UTF8',
-    '        $files = @("index.html","patch.js","features.js","tools.js","cai-dat.html","manifest.webmanifest","sw.js","version.json")',
+    '        $files = @("index.html","patch.js","features.js","tools.js","cai-dat.html","privacy.html","manifest.webmanifest","sw.js","version.json")',
     '        foreach ($f in $files) {',
     '          $content = $wc.DownloadString("$origin/$f?t=$(Get-Date -UFormat %s)")',
-    '          if ($f -in @("index.html","patch.js","features.js","tools.js","cai-dat.html")) { $content = Rewrite-Offline $content }',
+    '          if ($f -in @("index.html","patch.js","features.js","tools.js","cai-dat.html","privacy.html")) { $content = Rewrite-Offline $content }',
     '          [System.IO.File]::WriteAllText((Join-Path $root $f), $content, [System.Text.UTF8Encoding]::new($false))',
     '        }',
     '        $bytes = [System.Text.Encoding]::UTF8.GetBytes("{""ok"":true}")',
@@ -1231,15 +1268,25 @@ a{color:inherit}
         ['features.js', true],
         ['tools.js', true],
         ['cai-dat.html', true],
+        ['privacy.html', true],
         ['manifest.webmanifest', false],
         ['sw.js', false],
         ['version.json', false]
       ];
       const binaryAssets = [
+        'icons/logo-danang.png',
+        'icons/logo-dnic.png',
+        'icons/icon-48.png',
+        'icons/icon-72.png',
+        'icons/icon-96.png',
+        'icons/icon-144.png',
         'icons/icon-192.png',
         'icons/icon-512.png',
+        'icons/icon-maskable-192.png',
         'icons/icon-maskable-512.png',
         'icons/apple-touch-icon.png',
+        'icons/screenshot-desktop-editor.png',
+        'icons/screenshot-desktop-pdf.png',
         'icons/welcome-hero.jpg'
       ];
       const cdnLibs = [

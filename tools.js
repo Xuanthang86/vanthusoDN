@@ -7,7 +7,7 @@
  *  1. Tải lười thư viện ngoài (JSZip, pdf.js, pdf-lib, pdf-encrypt, Tesseract)
  *  2. OCR trích xuất chữ từ ảnh/PDF scan & chuyển sang Rà soát / Soạn thảo
  *  3. Đổi tên file hàng loạt chuẩn lưu trữ (yyyy.mm.dd. ...) & xuất .ZIP
- *  4. Bàn xử lý PDF v2.0 (chèn vị trí, Ảnh->PDF, nén, AES-256, nhận diện DDIF)
+ *  4. Bàn xử lý PDF v2.0 (chèn vị trí, Ảnh->PDF, nén, AES-256, nhận diện Đà Nẵng / DNIC)
  *  5. Hộp thoại giới thiệu ban đầu, menu Tiện ích & App, cập nhật bản Offline
  * ============================================================================ */
 (function () {
@@ -149,7 +149,7 @@
   .pdf-pcard-top{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px;color:var(--tx)}
   .pdf-pcard-top label{color:var(--tx)}
   .pdf-pcard-imgwrap{height:210px;display:flex;align-items:center;justify-content:center;background:#fff;border:1px solid var(--bd);border-radius:8px;overflow:hidden;padding:4px}
-  .pdf-pcard-imgwrap img{max-width:100%;max-height:100%;object-fit:contain;transition:transform .15s}
+  .pdf-pcard-imgwrap img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block}
   .pdf-pcard-acts{display:flex;align-items:center;justify-content:center;gap:4px}
   .pdf-pcard-acts button{padding:4px 8px;border:1px solid var(--bd);background:var(--cd);color:var(--tx);border-radius:7px;cursor:pointer;font-size:12.5px}
   .pdf-pcard-acts button:hover{border-color:var(--pr);color:var(--pr)}
@@ -1071,8 +1071,8 @@
     cleanDone: false,
     wmConfig: {
       enabled: false,
-      purpose: 'ddif', // ddif | title | status
-      headerText: 'QUỸ ĐẦU TƯ PHÁT TRIỂN THÀNH PHỐ ĐÀ NẴNG',
+      purpose: 'dnic', // dnic | title | status
+      headerText: 'TRUNG TÂM ĐỔI MỚI SÁNG TẠO ĐÀ NẴNG',
       docTitle: 'TÀI LIỆU PHỤC VỤ HỌP',
       recipient: '',
       statusText: 'DỰ THẢO',
@@ -1080,8 +1080,8 @@
       showHeader: true,
       showFooter: true,
       showPageNum: true,
-      showCenterLogo: false,
-      footerText: 'DDIF - Tài liệu phát hành',
+      showCenterLogo: true,
+      footerText: 'DNIC - Tài liệu phát hành',
       applyScope: 'all', // all | first | after1
       statusStyle: 'corner', // corner | diagonal
       colorMode: 'navy', // navy | gray | amber
@@ -1090,40 +1090,58 @@
       marginBottom: 18,
       logoScale: 7,
       opacity: 16,
-      logoMode: 'ddif', // ddif | custom
+      logoMode: 'default', // default | custom
       customLogoUrl: ''
     }
   };
 
   const RESTRICTED_STAMPS = /\b(TỐI\s*MẬT|TUYỆT\s*MẬT|MẬT|HỎA\s*TỐC|THƯỢNG\s*KHẨN|KHẨN)\b/i;
+  const DEFAULT_HEADER_LOGO_URL = '/icons/logo-danang.png';
+  const DEFAULT_CENTER_LOGO_URL = '/icons/logo-dnic.png';
 
   function pushPdfUndo() {
     pdfToolState.undoStack.push(pdfToolState.pages.map(p => ({ ...p })));
     if (pdfToolState.undoStack.length > 12) pdfToolState.undoStack.shift();
   }
 
-  function makeDefaultDdifLogoDataUrl() {
-    const cv = document.createElement('canvas');
-    cv.width = 160; cv.height = 160;
-    const ctx = cv.getContext('2d');
-    ctx.beginPath(); ctx.arc(80, 80, 74, 0, Math.PI * 2);
-    ctx.fillStyle = '#0f2f5f'; ctx.fill();
-    ctx.lineWidth = 5; ctx.strokeStyle = '#d97706'; ctx.stroke();
-    ctx.beginPath(); ctx.arc(80, 80, 58, 0, Math.PI * 2);
-    ctx.fillStyle = '#ffffff'; ctx.fill();
-    ctx.fillStyle = '#0f2f5f'; ctx.font = 'bold 42px Arial, sans-serif';
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText('DDIF', 80, 82);
-    return cv.toDataURL('image/png');
+  function getHeaderLogoUrl(cfg) {
+    const c = cfg || pdfToolState.wmConfig;
+    if (c.logoMode === 'custom' && c.customLogoUrl) return c.customLogoUrl;
+    return DEFAULT_HEADER_LOGO_URL;
   }
 
-  let _cachedDdifLogo = '';
-  function getDdifLogoUrl() {
-    if (pdfToolState.wmConfig.logoMode === 'custom' && pdfToolState.wmConfig.customLogoUrl) {
-      return pdfToolState.wmConfig.customLogoUrl;
+  function getCenterLogoUrl(cfg) {
+    const c = cfg || pdfToolState.wmConfig;
+    if (c.logoMode === 'custom' && c.customLogoUrl) return c.customLogoUrl;
+    return DEFAULT_CENTER_LOGO_URL;
+  }
+
+  async function refreshPageThumbRotation(page) {
+    if (!page || !page.thumbDataUrl) return;
+    const deg = (((page.rotate || 0) % 360) + 360) % 360;
+    if (deg === 0) {
+      page.dispThumbUrl = page.thumbDataUrl;
+      return;
     }
-    if (!_cachedDdifLogo) _cachedDdifLogo = makeDefaultDdifLogoDataUrl();
-    return _cachedDdifLogo;
+    const im = await loadImgEl(page.thumbDataUrl);
+    if (!im) {
+      page.dispThumbUrl = page.thumbDataUrl;
+      return;
+    }
+    const sw = im.naturalWidth || im.width || 1;
+    const sh = im.naturalHeight || im.height || 1;
+    const cv = document.createElement('canvas');
+    cv.width = (deg % 180 === 0) ? sw : sh;
+    cv.height = (deg % 180 === 0) ? sh : sw;
+    const ctx = cv.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.save();
+    ctx.translate(cv.width / 2, cv.height / 2);
+    ctx.rotate((deg * Math.PI) / 180);
+    ctx.drawImage(im, -sw / 2, -sh / 2, sw, sh);
+    ctx.restore();
+    page.dispThumbUrl = cv.toDataURL('image/jpeg', 0.84);
   }
 
   async function parsePdfToWorkspacePages(file) {
@@ -1165,12 +1183,14 @@
       const hasText = textItems.length > 0;
       const blank = !hasText && inkRatio < 0.0045;
 
+      const thumbDataUrl = cv.toDataURL('image/jpeg', 0.80);
       newPages.push({
         id: srcId + '_p' + i,
         sourceId: srcId,
         sourcePageIndex: i - 1,
         sourceName: file.name,
-        thumbDataUrl: cv.toDataURL('image/jpeg', 0.78),
+        thumbDataUrl,
+        dispThumbUrl: thumbDataUrl,
         width: origVp.width,
         height: origVp.height,
         rotate: 0,
@@ -1260,7 +1280,7 @@
     return bytes;
   }
 
-  function renderWmOverlayOnCanvas(ctx, w, h, pageNum, totalPages, cfg, logoImg) {
+  function renderWmOverlayOnCanvas(ctx, w, h, pageNum, totalPages, cfg, hdrLogoImg, centerLogoImg) {
     if (cfg.applyScope === 'first' && pageNum !== 1) return;
     if (cfg.applyScope === 'after1' && pageNum === 1) return;
 
@@ -1275,21 +1295,31 @@
     const padX = Math.round(w * 0.055);
     const fontBase = Math.max(9, Math.round(w * 0.015));
 
-    // Center faint watermark logo / text
-    if (cfg.showCenterLogo && logoImg) {
+    // Center faint watermark logo (giữ đúng tỷ lệ gốc, mặc định Logo DNIC)
+    const wmImg = centerLogoImg || hdrLogoImg;
+    if (cfg.showCenterLogo && wmImg) {
       ctx.save();
       ctx.globalAlpha = Math.max(0.04, Math.min(0.45, (cfg.opacity || 16) / 100));
-      const sz = w * 0.34;
-      ctx.drawImage(logoImg, (w - sz) / 2, (h - sz) / 2, sz, sz);
+      const nw = wmImg.naturalWidth || wmImg.width || 1;
+      const nh = wmImg.naturalHeight || wmImg.height || 1;
+      const maxW = w * 0.56;
+      const maxH = h * 0.36;
+      const sc = Math.min(maxW / nw, maxH / nh);
+      const dw = Math.round(nw * sc);
+      const dh = Math.round(nh * sc);
+      ctx.drawImage(wmImg, (w - dw) / 2, (h - dh) / 2, dw, dh);
       ctx.restore();
     }
 
-    // Logo in header top-left
+    // Logo in header top-left (giữ đúng tỷ lệ gốc, mặc định Logo Đà Nẵng)
     let hdrTextX = padX;
-    if (cfg.showLogo && logoImg) {
-      const lSz = Math.max(18, Math.round(w * ((cfg.logoScale || 7) / 100)));
-      ctx.drawImage(logoImg, padX, topY, lSz, lSz);
-      hdrTextX = padX + lSz + Math.round(w * 0.015);
+    const lH = Math.max(18, Math.round(w * ((cfg.logoScale || 7) / 100)));
+    if (cfg.showLogo && hdrLogoImg) {
+      const nw = hdrLogoImg.naturalWidth || hdrLogoImg.width || 1;
+      const nh = hdrLogoImg.naturalHeight || hdrLogoImg.height || 1;
+      const lW = Math.min(Math.round(w * 0.22), Math.max(18, Math.round(lH * (nw / nh))));
+      ctx.drawImage(hdrLogoImg, padX, topY, lW, lH);
+      hdrTextX = padX + lW + Math.round(w * 0.015);
     }
 
     // Header text
@@ -1299,8 +1329,7 @@
       ctx.font = `700 ${fontBase}px "Segoe UI", Arial, sans-serif`;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
-      const lSz = Math.max(18, Math.round(w * ((cfg.logoScale || 7) / 100)));
-      ctx.fillText(cfg.headerText.trim(), hdrTextX, topY + lSz / 2, w * 0.56);
+      ctx.fillText(cfg.headerText.trim(), hdrTextX, topY + lH / 2, Math.max(80, w - hdrTextX - padX));
       ctx.restore();
     }
 
@@ -1385,17 +1414,32 @@
   }
 
   async function applyWmOverlayToPdfPage(pdfDoc, page, pageNum, totalPages, cfg) {
+    const lib = await ensurePdfLib();
     const { width, height } = page.getSize();
+    const rot = (((page.getRotation().angle || 0) % 360) + 360) % 360;
+    const effW = (rot % 180 === 0) ? width : height;
+    const effH = (rot % 180 === 0) ? height : width;
     const scale = 2; // crisp 144 DPI transparent overlay so Vietnamese fonts always render cleanly
     const cv = document.createElement('canvas');
-    cv.width = Math.max(200, Math.round(width * scale));
-    cv.height = Math.max(200, Math.round(height * scale));
+    cv.width = Math.max(200, Math.round(effW * scale));
+    cv.height = Math.max(200, Math.round(effH * scale));
     const ctx = cv.getContext('2d');
-    const logoImg = (cfg.showLogo || cfg.showCenterLogo) ? await loadImgEl(getDdifLogoUrl()) : null;
-    renderWmOverlayOnCanvas(ctx, cv.width, cv.height, pageNum, totalPages, cfg, logoImg);
+    const [hdrLogoImg, centerLogoImg] = await Promise.all([
+      cfg.showLogo ? loadImgEl(getHeaderLogoUrl(cfg)) : Promise.resolve(null),
+      cfg.showCenterLogo ? loadImgEl(getCenterLogoUrl(cfg)) : Promise.resolve(null)
+    ]);
+    renderWmOverlayOnCanvas(ctx, cv.width, cv.height, pageNum, totalPages, cfg, hdrLogoImg, centerLogoImg);
     const pngBytes = await (await fetch(cv.toDataURL('image/png'))).arrayBuffer();
     const emb = await pdfDoc.embedPng(pngBytes);
-    page.drawImage(emb, { x: 0, y: 0, width, height });
+    if (rot === 90) {
+      page.drawImage(emb, { x: width, y: 0, width: effW, height: effH, rotate: lib.degrees(90) });
+    } else if (rot === 180) {
+      page.drawImage(emb, { x: width, y: height, width: effW, height: effH, rotate: lib.degrees(180) });
+    } else if (rot === 270) {
+      page.drawImage(emb, { x: 0, y: height, width: effW, height: effH, rotate: lib.degrees(-90) });
+    } else {
+      page.drawImage(emb, { x: 0, y: 0, width: effW, height: effH });
+    }
   }
 
   function renderPdfTab() {
@@ -1508,7 +1552,7 @@
                     ${p.blank ? '<span class="tag" style="background:#fef3c7;color:#92400e">Trống</span>' : `<span class="mu" style="font-size:11px">${esc(p.sourceName.slice(0, 14))}</span>`}
                   </div>
                   <div class="pdf-pcard-imgwrap" style="${pdfToolState.viewMode === 'list' ? 'height:120px' : ''}">
-                    <img src="${p.thumbDataUrl}" alt="Trang ${idx + 1}" style="transform:rotate(${p.rotate}deg)">
+                    <img src="${p.dispThumbUrl || p.thumbDataUrl}" alt="Trang ${idx + 1}">
                   </div>
                   <div class="pdf-pcard-acts">
                     <button type="button" class="pdf-pact-zoom" data-pidx="${idx}" title="Xem phóng to">🔍</button>
@@ -1605,16 +1649,18 @@
       renderPdfTab();
     });
 
-    qa('.pdf-pact-rotl').forEach(b => b.onclick = () => {
+    qa('.pdf-pact-rotl').forEach(b => b.onclick = async () => {
       pushPdfUndo();
       const p = pdfToolState.pages[+b.dataset.pidx];
       p.rotate = (p.rotate + 270) % 360;
+      await refreshPageThumbRotation(p);
       renderPdfTab();
     });
-    qa('.pdf-pact-rotr').forEach(b => b.onclick = () => {
+    qa('.pdf-pact-rotr').forEach(b => b.onclick = async () => {
       pushPdfUndo();
       const p = pdfToolState.pages[+b.dataset.pidx];
       p.rotate = (p.rotate + 90) % 360;
+      await refreshPageThumbRotation(p);
       renderPdfTab();
     });
     qa('.pdf-pact-del').forEach(b => b.onclick = () => {
@@ -1622,13 +1668,14 @@
       pdfToolState.pages.splice(+b.dataset.pidx, 1);
       renderPdfTab();
     });
-    qa('.pdf-pact-zoom').forEach(b => b.onclick = () => {
+    qa('.pdf-pact-zoom').forEach(b => b.onclick = async () => {
       const idx = +b.dataset.pidx;
       const p = pdfToolState.pages[idx];
+      await refreshPageThumbRotation(p);
       const ov = q('#vts-modal'); if (!ov) return;
-      ov.innerHTML = `<div class="vts-dlg" style="width:min(560px,95vw);text-align:center">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>Trang ${idx + 1} – ${esc(p.sourceName)}</b><button type="button" class="btn" id="pv-p-x">Đóng</button></div>
-        <img src="${p.thumbDataUrl}" style="max-width:100%;max-height:70vh;border:1px solid var(--bd);border-radius:8px;transform:rotate(${p.rotate}deg)">
+      ov.innerHTML = `<div class="vts-dlg" style="width:min(680px,95vw);text-align:center">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>Trang ${idx + 1} – ${esc(p.sourceName)} (${p.rotate || 0}°)</b><button type="button" class="btn" id="pv-p-x">Đóng</button></div>
+        <img src="${p.dispThumbUrl || p.thumbDataUrl}" style="max-width:100%;max-height:72vh;width:auto;height:auto;object-fit:contain;display:block;margin:0 auto;border:1px solid var(--bd);border-radius:8px">
       </div>`;
       ov.classList.add('on'); ov.setAttribute('aria-hidden', 'false');
       const close = () => { ov.classList.remove('on'); ov.setAttribute('aria-hidden', 'true'); ov.innerHTML = ''; };
@@ -1885,16 +1932,133 @@
     draw();
   }
 
-  /* ----- Nén PDF thông minh (Chống phình dung lượng 77.9KB -> 623.6KB) ----- */
+  /* ----- Nén PDF thông minh (Tối ưu cấu trúc + nén ảnh nhúng + chống phình dung lượng) ----- */
+  async function deflateRawBytes(u8) {
+    if (typeof CompressionStream === 'undefined' || !u8 || !u8.length) return null;
+    try {
+      const cs = new CompressionStream('deflate');
+      const w = cs.writable.getWriter();
+      w.write(u8);
+      w.close();
+      const ab = await new Response(cs.readable).arrayBuffer();
+      const out = new Uint8Array(ab);
+      return out.length < u8.length ? out : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  async function recompressEmbeddedJpeg(bytes, maxDim, quality, grayscale) {
+    const blob = new Blob([bytes], { type: 'image/jpeg' });
+    const url = URL.createObjectURL(blob);
+    try {
+      const im = await loadImgEl(url);
+      if (!im) return null;
+      const sw = im.naturalWidth || im.width || 0;
+      const sh = im.naturalHeight || im.height || 0;
+      if (sw < 16 || sh < 16) return null;
+      const sc = Math.min(1, maxDim / Math.max(sw, sh));
+      const dw = Math.max(8, Math.round(sw * sc));
+      const dh = Math.max(8, Math.round(sh * sc));
+      const cv = document.createElement('canvas');
+      cv.width = dw; cv.height = dh;
+      const ctx = cv.getContext('2d');
+      if (grayscale) ctx.filter = 'grayscale(100%)';
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, dw, dh);
+      ctx.drawImage(im, 0, 0, dw, dh);
+      const outBlob = await new Promise(r => cv.toBlob(r, 'image/jpeg', quality));
+      if (!outBlob) return null;
+      const outU8 = new Uint8Array(await outBlob.arrayBuffer());
+      if (outU8.length < bytes.length * 0.94) {
+        return { bytes: outU8, width: dw, height: dh };
+      }
+      return null;
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+
+  async function optimizePdfStructureAndImages(pdfDoc, lib, opts) {
+    const { recompressImages, maxDim, jpegQuality, grayscale } = opts || {};
+    const stats = { strippedMeta: 0, deflatedStreams: 0, recompressedImages: 0 };
+    const { PDFName, PDFRawStream } = lib;
+
+    try {
+      pdfDoc.setTitle('');
+      pdfDoc.setAuthor('');
+      pdfDoc.setSubject('');
+      pdfDoc.setKeywords([]);
+      pdfDoc.setProducer('');
+      pdfDoc.setCreator('');
+    } catch (_) {}
+
+    const cat = pdfDoc.catalog;
+    if (cat && cat.dict) {
+      for (const k of ['Metadata', 'PieceInfo', 'StructTreeRoot', 'MarkInfo', 'OCProperties', 'AF']) {
+        const kn = PDFName.of(k);
+        if (cat.dict.has(kn)) { cat.dict.delete(kn); stats.strippedMeta++; }
+      }
+    }
+    for (const pg of pdfDoc.getPages()) {
+      if (pg.node && pg.node.dict) {
+        for (const k of ['Metadata', 'PieceInfo', 'Thumb', 'StructParents']) {
+          const kn = PDFName.of(k);
+          if (pg.node.dict.has(kn)) { pg.node.dict.delete(kn); stats.strippedMeta++; }
+        }
+      }
+    }
+
+    const entries = pdfDoc.context.enumerateIndirectObjects();
+    for (const [ref, obj] of entries) {
+      if (!(obj instanceof PDFRawStream) || !obj.dict) continue;
+      const sub = obj.dict.lookup(PDFName.of('Subtype'));
+      const flt = obj.dict.lookup(PDFName.of('Filter'));
+      const raw = obj.contents;
+      if (!raw || raw.length < 256) continue;
+
+      if (recompressImages && sub && sub.toString() === '/Image' && flt && flt.toString() === '/DCTDecode' && raw.length >= 6144 && !obj.dict.has(PDFName.of('SMask'))) {
+        const better = await recompressEmbeddedJpeg(raw, maxDim || 1400, jpegQuality || 0.72, !!grayscale);
+        if (better) {
+          const nd = obj.dict.clone(pdfDoc.context);
+          nd.set(PDFName.of('Width'), lib.PDFNumber.of(better.width));
+          nd.set(PDFName.of('Height'), lib.PDFNumber.of(better.height));
+          nd.set(PDFName.of('Length'), lib.PDFNumber.of(better.bytes.length));
+          if (grayscale) nd.set(PDFName.of('ColorSpace'), PDFName.of('DeviceGray'));
+          pdfDoc.context.assign(ref, PDFRawStream.of(nd, better.bytes));
+          stats.recompressedImages++;
+        }
+        continue;
+      }
+
+      if (!flt && (!sub || sub.toString() !== '/Image')) {
+        const def = await deflateRawBytes(raw);
+        if (def) {
+          const nd = obj.dict.clone(pdfDoc.context);
+          nd.set(PDFName.of('Filter'), PDFName.of('FlateDecode'));
+          nd.set(PDFName.of('Length'), lib.PDFNumber.of(def.length));
+          pdfDoc.context.assign(ref, PDFRawStream.of(nd, def));
+          stats.deflatedStreams++;
+        }
+      }
+    }
+    return stats;
+  }
+
   function openSmartCompressModal() {
     const ov = q('#vts-modal'); if (!ov) return;
     let level = 'medium';
+    let grayscale = false;
     let busy = false;
     let result = pdfToolState.compressResult;
 
     const draw = () => {
       const origTotal = pdfToolState.sources.reduce((a, b) => a + (b.size || 0), 0);
-      ov.innerHTML = `<div class="vts-dlg wide" style="max-width:640px" role="dialog" aria-modal="true">
+      const vectorPages = pdfToolState.pages.filter(p => p.hasText).length;
+      const scanPages = pdfToolState.pages.length - vectorPages;
+      const avgPerPage = pdfToolState.pages.length ? (origTotal / 1024 / pdfToolState.pages.length).toFixed(1) : '0';
+
+      ov.innerHTML = `<div class="vts-dlg wide" style="max-width:660px" role="dialog" aria-modal="true">
         <div style="display:flex;justify-content:space-between;align-items:center">
           <div>
             <div style="font-size:11px;font-weight:800;letter-spacing:.05em;color:var(--mu)">— BỘ XỬ LÝ PDF · CHỐNG TĂNG DUNG LƯỢNG</div>
@@ -1902,17 +2066,19 @@
           </div>
           <button type="button" class="btn" id="cmp-x">×</button>
         </div>
-        <p class="mu" style="margin:6px 0 12px;font-size:13px">Tự phân biệt PDF chữ gốc (vector) và PDF ảnh scan. Nếu bản nén lớn hơn bản gốc, hệ thống tự giữ tệp nhẹ hơn để không bao giờ phình dung lượng.</p>
+        <p class="mu" style="margin:6px 0 12px;font-size:13px">Tối ưu cấu trúc không mất dữ liệu (xóa metadata thừa, nén luồng chưa nén, nén lại ảnh JPEG nhúng trong văn bản) &amp; tối ưu trang scan. Nếu bản nén lớn hơn bản gốc, hệ thống tự giữ tệp nhẹ hơn.</p>
         <label>Mức độ nén</label>
         <select id="cmp-lvl"${busy ? ' disabled' : ''}>
-          <option value="light"${level === 'light' ? ' selected' : ''}>Nhẹ – Giữ nguyên chữ vector gốc, tối ưu luồng đối tượng</option>
-          <option value="medium"${level === 'medium' ? ' selected' : ''}>Trung bình – Giữ trang chữ vector; tối ưu trang scan ở 150 DPI</option>
-          <option value="strong"${level === 'strong' ? ' selected' : ''}>Mạnh – Tối ưu sâu cho bản scan nặng (105 DPI)</option>
+          <option value="light"${level === 'light' ? ' selected' : ''}>Nhẹ – Giữ nguyên chữ &amp; ảnh gốc, xóa metadata &amp; tối ưu luồng đối tượng</option>
+          <option value="medium"${level === 'medium' ? ' selected' : ''}>Trung bình – Giữ nguyên chữ vector; nén ảnh nhúng &amp; trang scan (145 DPI)</option>
+          <option value="strong"${level === 'strong' ? ' selected' : ''}>Mạnh – Nén sâu ảnh nhúng &amp; bản scan nặng (100 DPI)</option>
         </select>
-        <div id="cmp-prog" class="mu" style="margin-top:8px;font-size:12.5px">Tổng dung lượng gốc hiện tại: <b>${fmtBytes(origTotal)}</b> (${pdfToolState.pages.length} trang)</div>
+        ${level === 'strong' ? `<label style="display:flex;align-items:center;gap:8px;margin-top:8px;cursor:pointer;color:var(--tx)"><input type="checkbox" id="cmp-gray" style="width:auto;margin:0"${grayscale ? ' checked' : ''}${busy ? ' disabled' : ''}> Chuyển ảnh/trang scan sang thang xám để giảm thêm dung lượng</label>` : ''}
+        <div id="cmp-prog" class="mu" style="margin-top:10px;font-size:12.5px">Tổng dung lượng gốc: <b>${fmtBytes(origTotal)}</b> (${pdfToolState.pages.length} trang · ~${avgPerPage} KB/trang · ${vectorPages} trang chữ vector, ${scanPages} trang ảnh scan)</div>
         ${result ? `<div class="it ok" style="margin-top:10px">
           <b>Kết quả tối ưu:</b> ${fmtBytes(result.origSize)} → <b>${fmtBytes(result.newSize)}</b>
           (${result.pct > 0 ? 'Giảm ' + result.pct + '%' : esc(result.note || 'Tệp gốc đã tối ưu sẵn')}).
+          ${result.detail ? `<div class="mu" style="font-size:12px;margin-top:4px">${esc(result.detail)}</div>` : ''}
           <div class="bar" style="margin-top:8px"><button type="button" class="btn p" id="cmp-dl">⬇ Tải xuống PDF đã tối ưu</button></div>
         </div>` : ''}
         <div class="bar" style="margin-top:14px;justify-content:flex-end">
@@ -1924,7 +2090,8 @@
       const close = () => { ov.classList.remove('on'); ov.setAttribute('aria-hidden', 'true'); ov.innerHTML = ''; renderPdfTab(); };
       q('#cmp-x').onclick = close; q('#cmp-no').onclick = close;
       ov.onclick = e => { if (e.target === ov && !busy) close(); };
-      q('#cmp-lvl').onchange = e => { level = e.target.value; };
+      q('#cmp-lvl').onchange = e => { level = e.target.value; draw(); };
+      if (q('#cmp-gray')) q('#cmp-gray').onchange = e => { grayscale = e.target.checked; };
       if (q('#cmp-dl') && result) q('#cmp-dl').onclick = () => downloadBlob(new Blob([result.bytes], { type: 'application/pdf' }), result.fileName);
 
       q('#cmp-run').onclick = async () => {
@@ -1941,12 +2108,31 @@
             : baselineBytes;
 
           let bestBytes = baselineBytes.length < origBytes.length ? baselineBytes : origBytes;
-          const allVector = pdfToolState.pages.every(p => p.hasText);
+          const detailNotes = [];
 
-          if (level !== 'light' && (!allVector || level === 'strong')) {
+          // Bước 1: Tối ưu cấu trúc không mất dữ liệu + nén ảnh JPEG nhúng bên trong PDF chữ/scan
+          if (q('#cmp-prog')) q('#cmp-prog').textContent = 'Đang tối ưu cấu trúc PDF, metadata & ảnh nhúng...';
+          const structDoc = await lib.PDFDocument.load(baselineBytes, { ignoreEncryption: true });
+          const st1 = await optimizePdfStructureAndImages(structDoc, lib, {
+            recompressImages: level !== 'light',
+            maxDim: level === 'strong' ? 1000 : 1400,
+            jpegQuality: level === 'strong' ? 0.50 : 0.72,
+            grayscale: level === 'strong' && grayscale
+          });
+          const structBytes = await structDoc.save({ useObjectStreams: true, addDefaultPage: false, updateFieldAppearances: false });
+          if (structBytes.length < bestBytes.length) {
+            bestBytes = structBytes;
+            if (st1.recompressedImages) detailNotes.push(`nén ${st1.recompressedImages} ảnh nhúng`);
+            if (st1.deflatedStreams) detailNotes.push(`nén ${st1.deflatedStreams} luồng dữ liệu`);
+            if (st1.strippedMeta) detailNotes.push('cắt bỏ metadata thừa');
+          }
+
+          // Bước 2: Nếu có trang scan (hoặc chế độ Mạnh), thử nén ảnh từng trang scan
+          const hasScan = pdfToolState.pages.some(p => !p.hasText);
+          if (level !== 'light' && (hasScan || level === 'strong')) {
             const pdfjs = await ensurePdfJs();
-            const dpiScale = level === 'strong' ? 105 / 72 : 145 / 72;
-            const quality = level === 'strong' ? 0.54 : 0.72;
+            const dpiScale = level === 'strong' ? 100 / 72 : 145 / 72;
+            const quality = level === 'strong' ? 0.48 : 0.70;
             const outDoc = await lib.PDFDocument.create();
             const srcLoaded = new Map();
             const srcJs = new Map();
@@ -1956,8 +2142,7 @@
             }
             for (let i = 0; i < pdfToolState.pages.length; i++) {
               const pMeta = pdfToolState.pages[i];
-              if (q('#cmp-prog')) q('#cmp-prog').textContent = `Đang phân tích & tối ưu trang ${i + 1}/${pdfToolState.pages.length}...`;
-              // Chỉ rasterize trang scan (không có lớp text vector) để tránh phình dung lượng file chữ!
+              if (q('#cmp-prog')) q('#cmp-prog').textContent = `Đang tối ưu trang ${i + 1}/${pdfToolState.pages.length}...`;
               if (pMeta.hasText && level === 'medium') {
                 const [cp] = await outDoc.copyPages(srcLoaded.get(pMeta.sourceId), [pMeta.sourcePageIndex]);
                 if (pMeta.rotate) cp.setRotation(lib.degrees(((cp.getRotation().angle || 0) + pMeta.rotate) % 360));
@@ -1970,6 +2155,7 @@
                 cv.width = Math.max(1, Math.round(renderVp.width));
                 cv.height = Math.max(1, Math.round(renderVp.height));
                 const ctx = cv.getContext('2d');
+                if (level === 'strong' && grayscale) ctx.filter = 'grayscale(100%)';
                 ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
                 await jsPage.render({ canvasContext: ctx, viewport: renderVp }).promise;
                 const jpgBlob = await new Promise(r => cv.toBlob(r, 'image/jpeg', quality));
@@ -1979,18 +2165,29 @@
                 if (pMeta.rotate) np.setRotation(lib.degrees(pMeta.rotate % 360));
               }
             }
-            const candBytes = await outDoc.save({ useObjectStreams: true, addDefaultPage: false });
-            if (candBytes.length < bestBytes.length) bestBytes = candBytes;
+            await optimizePdfStructureAndImages(outDoc, lib, { recompressImages: false });
+            const candBytes = await outDoc.save({ useObjectStreams: true, addDefaultPage: false, updateFieldAppearances: false });
+            if (candBytes.length < bestBytes.length) {
+              bestBytes = candBytes;
+              detailNotes.push('tối ưu độ phân giải trang scan');
+            }
           }
 
-          const pct = origSize > 0 ? Math.max(0, Math.round(((origSize - bestBytes.length) / origSize) * 100)) : 0;
+          const savedBytes = Math.max(0, origSize - bestBytes.length);
+          const pct = origSize > 0 && savedBytes > 0 ? Math.max(1, Math.round((savedBytes / origSize) * 100)) : 0;
           const stem = (pdfToolState.sources[0]?.name || 'tai-lieu').replace(/\.pdf$/i, '');
+          const noGainDetail = vectorPages === pdfToolState.pages.length
+            ? `Tệp văn bản thuần chữ/vector (~${avgPerPage} KB/trang) đã được nén Flate ở mức tối ưu từ khi xuất và không có ảnh thừa để cắt giảm thêm. Hệ thống giữ nguyên bản ${fmtBytes(origSize)} để tránh chuyển sang ảnh gây mờ chữ hoặc tăng dung lượng.`
+            : `Các trang đã ở mức nén tối ưu nhất (${fmtBytes(origSize)}), bản thử nghiệm tạo kích thước lớn hơn nên giữ nguyên bản gốc nhẹ nhất.`;
           result = pdfToolState.compressResult = {
             bytes: bestBytes,
             origSize,
             newSize: bestBytes.length,
             pct,
             note: pct === 0 ? 'Tệp gốc đã tối ưu sẵn — giữ nguyên bản nhẹ nhất' : '',
+            detail: pct > 0
+              ? `Đã ${detailNotes.length ? detailNotes.join(', ') : 'tối ưu luồng dữ liệu'} (tiết kiệm ${fmtBytes(savedBytes)}).`
+              : noGainDetail,
             fileName: `${stem}-da-nen.pdf`
           };
           msg(pct > 0 ? `Đã nén giảm ${pct}% (${fmtBytes(origSize)} → ${fmtBytes(bestBytes.length)}).` : 'Tệp gốc đã tối ưu sẵn, giữ nguyên dung lượng nhỏ nhất.');
@@ -2008,37 +2205,89 @@
   function openSmartCleanModal() {
     const ov = q('#vts-modal'); if (!ov) return;
     const blanks = pdfToolState.pages.filter(p => p.blank).length;
-    ov.innerHTML = `<div class="vts-dlg" role="dialog" aria-modal="true">
-      <h3>Xoay &amp; Xóa thông minh</h3>
-      <p>Hệ thống phát hiện <b>${blanks} trang nghi trắng</b> trong ${pdfToolState.pages.length} trang hiện tại.</p>
-      <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px">
-        <button type="button" class="btn" id="cln-rot">↻ Tự xoay đồng bộ hướng chính (${pdfToolState.pages.length} trang)</button>
-        <button type="button" class="btn warn" id="cln-del-blank"${blanks === 0 ? ' disabled' : ''}>🗑 Xóa ${blanks} trang nghi trắng</button>
-      </div>
-      <div class="bar"><button type="button" class="btn" id="cln-x">Đóng</button></div>
-    </div>`;
+    const selCount = pdfToolState.pages.filter(p => p.selected).length;
+    let onlySelected = selCount > 0;
+
+    const getTargets = () => (onlySelected && selCount > 0)
+      ? pdfToolState.pages.filter(p => p.selected)
+      : pdfToolState.pages;
+
+    const draw = () => {
+      const targets = getTargets();
+      ov.innerHTML = `<div class="vts-dlg" role="dialog" aria-modal="true">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <h3 style="margin:0">Xoay &amp; Xóa thông minh</h3>
+          <button type="button" class="btn" id="cln-x-top">×</button>
+        </div>
+        <p class="mu" style="margin:4px 0 10px">Hệ thống phát hiện <b>${blanks} trang nghi trắng</b> trong ${pdfToolState.pages.length} trang hiện tại.</p>
+        ${selCount > 0 ? `<label style="display:flex;align-items:center;gap:8px;margin:0 0 10px;cursor:pointer;color:var(--tx)"><input type="checkbox" id="cln-sel-only" style="width:auto;margin:0"${onlySelected ? ' checked' : ''}> Chỉ xoay ${selCount} trang đang chọn (bỏ tích để áp dụng tất cả)</label>` : ''}
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:8px">
+          <button type="button" class="btn" id="cln-rotl">↺ Trái -90°</button>
+          <button type="button" class="btn" id="cln-rotr">↻ Phải +90°</button>
+          <button type="button" class="btn" id="cln-rot180">⇅ Xoay 180°</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px">
+          <button type="button" class="btn" id="cln-rot">🔄 Tự xoay đồng bộ hướng chính (${targets.length} trang)</button>
+          <button type="button" class="btn warn" id="cln-del-blank"${blanks === 0 ? ' disabled' : ''}>🗑 Xóa ${blanks} trang nghi trắng</button>
+        </div>
+        <div class="bar"><button type="button" class="btn" id="cln-x">Đóng</button></div>
+      </div>`;
+
+      const close = () => { ov.classList.remove('on'); ov.setAttribute('aria-hidden', 'true'); ov.innerHTML = ''; renderPdfTab(); };
+      q('#cln-x').onclick = close;
+      q('#cln-x-top').onclick = close;
+      ov.onclick = e => { if (e.target === ov) close(); };
+      if (q('#cln-sel-only')) {
+        q('#cln-sel-only').onchange = e => { onlySelected = e.target.checked; draw(); };
+      }
+
+      const applyRotateDelta = async (deltaDeg, label) => {
+        const tgts = getTargets();
+        if (!tgts.length) return;
+        pushPdfUndo();
+        tgts.forEach(p => { p.rotate = (((p.rotate || 0) + deltaDeg) % 360 + 360) % 360; });
+        await Promise.all(tgts.map(refreshPageThumbRotation));
+        pdfToolState.cleanDone = true;
+        msg(`Đã ${label} cho ${tgts.length} trang.`);
+        close();
+      };
+
+      q('#cln-rotl').onclick = () => applyRotateDelta(270, 'xoay trái -90°');
+      q('#cln-rotr').onclick = () => applyRotateDelta(90, 'xoay phải +90°');
+      q('#cln-rot180').onclick = () => applyRotateDelta(180, 'xoay 180°');
+
+      q('#cln-rot').onclick = async () => {
+        const tgts = getTargets();
+        if (!tgts.length) return;
+        pushPdfUndo();
+        const isEffLand = p => ((p.rotate || 0) % 180 === 0) ? (p.width > p.height) : (p.height > p.width);
+        const land = pdfToolState.pages.filter(isEffLand).length > pdfToolState.pages.length / 2;
+        let changed = 0;
+        const rotated = [];
+        tgts.forEach(p => {
+          if (isEffLand(p) !== land) {
+            p.rotate = ((p.rotate || 0) + 90) % 360;
+            changed++;
+            rotated.push(p);
+          }
+        });
+        await Promise.all(rotated.map(refreshPageThumbRotation));
+        pdfToolState.cleanDone = true;
+        msg(changed ? `Đã tự xoay ${changed} trang để đồng bộ.` : 'Tất cả trang đã cùng chiều.');
+        close();
+      };
+
+      q('#cln-del-blank').onclick = () => {
+        pushPdfUndo();
+        pdfToolState.pages = pdfToolState.pages.filter(p => !p.blank);
+        pdfToolState.cleanDone = true;
+        msg(`Đã loại bỏ ${blanks} trang trắng.`);
+        close();
+      };
+    };
+
     ov.classList.add('on'); ov.setAttribute('aria-hidden', 'false');
-    const close = () => { ov.classList.remove('on'); ov.setAttribute('aria-hidden', 'true'); ov.innerHTML = ''; renderPdfTab(); };
-    q('#cln-x').onclick = close; ov.onclick = e => { if (e.target === ov) close(); };
-    q('#cln-rot').onclick = () => {
-      pushPdfUndo();
-      const land = pdfToolState.pages.filter(p => p.width > p.height).length > pdfToolState.pages.length / 2;
-      let changed = 0;
-      pdfToolState.pages.forEach(p => {
-        const curLand = (p.rotate % 180 === 0) ? (p.width > p.height) : (p.height > p.width);
-        if (curLand !== land) { p.rotate = (p.rotate + 90) % 360; changed++; }
-      });
-      pdfToolState.cleanDone = true;
-      msg(changed ? `Đã tự xoay ${changed} trang để đồng bộ.` : 'Tất cả trang đã cùng chiều.');
-      close();
-    };
-    q('#cln-del-blank').onclick = () => {
-      pushPdfUndo();
-      pdfToolState.pages = pdfToolState.pages.filter(p => !p.blank);
-      pdfToolState.cleanDone = true;
-      msg(`Đã loại bỏ ${blanks} trang trắng.`);
-      close();
-    };
+    draw();
   }
 
   /* ----- Nhận dạng chữ (OCR ngay trên Bàn xử lý) ----- */
@@ -2230,23 +2479,29 @@
       const cv = q('#wm-live-cv');
       if (!cv || !total) return;
       const pMeta = pdfToolState.pages[Math.max(0, Math.min(total - 1, pvPage - 1))];
-      const pgImg = await loadImgEl(pMeta.thumbDataUrl);
-      const logoImg = (cfg.showLogo || cfg.showCenterLogo) ? await loadImgEl(cfg.logoMode === 'custom' && cfg.customLogoUrl ? cfg.customLogoUrl : getDdifLogoUrl()) : null;
+      const rot = (((pMeta.rotate || 0) % 360) + 360) % 360;
+      const effW = (rot % 180 === 0) ? (pMeta.width || 595) : (pMeta.height || 842);
+      const effH = (rot % 180 === 0) ? (pMeta.height || 842) : (pMeta.width || 595);
+      const [pgImg, hdrLogoImg, centerLogoImg] = await Promise.all([
+        loadImgEl(pMeta.thumbDataUrl),
+        cfg.showLogo ? loadImgEl(getHeaderLogoUrl(cfg)) : Promise.resolve(null),
+        cfg.showCenterLogo ? loadImgEl(getCenterLogoUrl(cfg)) : Promise.resolve(null)
+      ]);
       cv.width = 460;
-      cv.height = Math.round(460 * ((pMeta.height || 842) / (pMeta.width || 595)));
+      cv.height = Math.round(460 * (effH / effW));
       const ctx = cv.getContext('2d');
       ctx.fillStyle = '#fff';
       ctx.fillRect(0, 0, cv.width, cv.height);
       if (pgImg) {
         ctx.save();
         ctx.translate(cv.width / 2, cv.height / 2);
-        ctx.rotate((pMeta.rotate * Math.PI) / 180);
-        const dw = (pMeta.rotate % 180 === 0) ? cv.width : cv.height;
-        const dh = (pMeta.rotate % 180 === 0) ? cv.height : cv.width;
+        ctx.rotate((rot * Math.PI) / 180);
+        const dw = (rot % 180 === 0) ? cv.width : cv.height;
+        const dh = (rot % 180 === 0) ? cv.height : cv.width;
         ctx.drawImage(pgImg, -dw / 2, -dh / 2, dw, dh);
         ctx.restore();
       }
-      renderWmOverlayOnCanvas(ctx, cv.width, cv.height, pvPage, total, cfg, logoImg);
+      renderWmOverlayOnCanvas(ctx, cv.width, cv.height, pvPage, total, cfg, hdrLogoImg, centerLogoImg);
     };
 
     const draw = () => {
@@ -2264,9 +2519,9 @@
           <div style="max-height:66vh;overflow-y:auto;padding-right:4px">
             <b>1. Chọn mục đích</b>
             <div class="pdf-wm-purp">
-              <button type="button" class="pdf-wm-card${cfg.purpose === 'ddif' ? ' on' : ''}" data-purp="ddif">
-                <span class="tag" style="background:#dbeafe;color:#1e3a8a;font-weight:800">DD</span><br>
-                <b style="display:block;margin-top:6px">Nhận diện DDIF</b>
+              <button type="button" class="pdf-wm-card${cfg.purpose === 'dnic' || cfg.purpose === 'ddif' ? ' on' : ''}" data-purp="dnic">
+                <span class="tag" style="background:#dbeafe;color:#1e3a8a;font-weight:800">DN</span><br>
+                <b style="display:block;margin-top:6px">Nhận diện DNIC</b>
                 <span class="mu" style="font-size:11.5px">Logo + đầu trang + footer + số trang.</span>
               </button>
               <button type="button" class="pdf-wm-card${cfg.purpose === 'title' ? ' on' : ''}" data-purp="title">
@@ -2285,7 +2540,7 @@
               <b>2. Nội dung cấu hình</b>
               <div style="border:1px solid var(--bd);border-radius:10px;padding:10px;margin-top:6px;background:var(--bg)">
                 <label style="margin-top:0">Nội dung đầu trang</label>
-                <input id="wm-hdr" value="${at(cfg.headerText)}" placeholder="Tên cơ quan, tên tài liệu hoặc nội dung tự nhập">
+                <input id="wm-hdr" value="${at(cfg.headerText)}" placeholder="TRUNG TÂM ĐỔI MỚI SÁNG TẠO ĐÀ NẴNG">
                 ${cfg.purpose === 'title' ? `<div class="row" style="margin-top:8px">
                   <div><label style="margin-top:0">Tiêu đề / nhãn tài liệu</label><input id="wm-title" value="${at(cfg.docTitle)}" placeholder="TÀI LIỆU PHỤC VỤ HỌP"></div>
                   <div><label style="margin-top:0">Người / đơn vị nhận (không bắt buộc)</label><input id="wm-rcp" value="${at(cfg.recipient)}" placeholder="VD: Thành viên HĐQL"></div>
@@ -2300,11 +2555,11 @@
             <div style="margin-top:14px">
               <b>3. Hiển thị nhanh</b> <span class="mu" style="font-size:11.5px">(Trang x/y được cấu hình sẵn)</span>
               <div class="pdf-wm-chips">
-                <label class="pdf-wm-chip"><input type="checkbox" id="wm-c-logo"${cfg.showLogo ? ' checked' : ''}> Logo DDIF</label>
+                <label class="pdf-wm-chip"><input type="checkbox" id="wm-c-logo"${cfg.showLogo ? ' checked' : ''}> Logo đầu trang</label>
                 <label class="pdf-wm-chip"><input type="checkbox" id="wm-c-hdr"${cfg.showHeader ? ' checked' : ''}> Nội dung đầu trang</label>
                 <label class="pdf-wm-chip"><input type="checkbox" id="wm-c-ftr"${cfg.showFooter ? ' checked' : ''}> Footer</label>
                 <label class="pdf-wm-chip"><input type="checkbox" id="wm-c-pgn"${cfg.showPageNum ? ' checked' : ''}> Trang x/y</label>
-                <label class="pdf-wm-chip"><input type="checkbox" id="wm-c-clogo"${cfg.showCenterLogo ? ' checked' : ''}> Logo chìm</label>
+                <label class="pdf-wm-chip"><input type="checkbox" id="wm-c-clogo"${cfg.showCenterLogo ? ' checked' : ''}> Logo chìm (DNIC)</label>
               </div>
             </div>
 
@@ -2314,7 +2569,7 @@
               </div>
               <div id="wm-adv-body" style="display:${advOpen ? 'block' : 'none'};margin-top:8px">
                 <div class="row">
-                  <div><label style="margin-top:0">Footer</label><input id="wm-ftr" value="${at(cfg.footerText)}" placeholder="DDIF - Tài liệu phát hành"></div>
+                  <div><label style="margin-top:0">Footer</label><input id="wm-ftr" value="${at(cfg.footerText)}" placeholder="DNIC - Tài liệu phát hành"></div>
                   <div>
                     <label style="margin-top:0">Trang áp dụng</label>
                     <select id="wm-scope">
@@ -2335,7 +2590,7 @@
                   <div>
                     <label style="margin-top:0">Chế độ màu</label>
                     <select id="wm-color">
-                      <option value="navy"${cfg.colorMode === 'navy' ? ' selected' : ''}>Navy DDIF</option>
+                      <option value="navy"${cfg.colorMode === 'navy' ? ' selected' : ''}>Navy Đà Nẵng</option>
                       <option value="gray"${cfg.colorMode === 'gray' ? ' selected' : ''}>Xám trung tính</option>
                       <option value="amber"${cfg.colorMode === 'amber' ? ' selected' : ''}>Đỏ cam</option>
                     </select>
@@ -2353,7 +2608,7 @@
                   <div><label style="margin-top:0">Độ mờ chìm/trạng thái (${cfg.opacity}%)</label><input id="wm-opa" type="range" min="6" max="50" value="${cfg.opacity}"></div>
                 </div>
                 <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center">
-                  <button type="button" class="btn${cfg.logoMode === 'ddif' ? ' on' : ''}" id="wm-logo-ddif">Logo DDIF mặc định</button>
+                  <button type="button" class="btn${cfg.logoMode !== 'custom' ? ' on' : ''}" id="wm-logo-default">Logo mặc định (Đà Nẵng / DNIC)</button>
                   <label class="btn${cfg.logoMode === 'custom' ? ' on' : ''}" style="margin:0;cursor:pointer">Tải Logo/ảnh khác<input type="file" id="wm-logo-file" accept=".png,.jpg,.jpeg,.webp" style="display:none"></label>
                 </div>
                 <div class="vts-sec-warn" style="margin:10px 0 0">Các dấu <b>MẬT, TỐI MẬT, TUYỆT MẬT, KHẨN, HỎA TỐC</b> không được tạo như dấu trang trí.</div>
@@ -2370,7 +2625,7 @@
                 <button type="button" class="btn" id="wm-pv-next" style="padding:3px 9px"${pvPage >= total ? ' disabled' : ''}>›</button>
               </div>
             </div>
-            <canvas id="wm-live-cv" style="max-width:100%;height:auto;border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.15);background:#fff"></canvas>
+            <canvas id="wm-live-cv" style="max-width:100%;max-height:56vh;width:auto;height:auto;border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.15);background:#fff"></canvas>
           </div>
         </div>
 
@@ -2421,7 +2676,7 @@
       q('#wm-scope').onchange = e => { cfg.applyScope = e.target.value; renderLiveDoc(); };
       q('#wm-st-style').onchange = e => { cfg.statusStyle = e.target.value; renderLiveDoc(); };
       q('#wm-color').onchange = e => { cfg.colorMode = e.target.value; renderLiveDoc(); };
-      q('#wm-logo-ddif').onclick = () => { cfg.logoMode = 'ddif'; draw(); };
+      q('#wm-logo-default').onclick = () => { cfg.logoMode = 'default'; draw(); };
       q('#wm-logo-file').onchange = e => {
         const f = e.target.files[0]; if (!f) return;
         const rd = new FileReader();
@@ -2597,6 +2852,8 @@
     (location.hostname === '127.0.0.1' && location.port === '8787') ||
     location.protocol === 'file:';
 
+  const MICROSOFT_STORE_URL = ''; // Điền link Microsoft Store (https://apps.microsoft.com/...) sau khi được duyệt
+
   function updateNetworkAndInstallUI() {
     const netBadge = q('#vts-net-badge');
     if (netBadge) {
@@ -2606,6 +2863,16 @@
     const guideBtn = q('#vts-app-guide');
     if (guideBtn) {
       guideBtn.style.display = alreadyDesktopApp ? 'none' : 'flex';
+    }
+    const storeBtn = q('#vts-store-btn');
+    if (storeBtn) {
+      const cleanStore = /^https?:\/\//i.test(MICROSOFT_STORE_URL.trim()) ? MICROSOFT_STORE_URL.trim() : '';
+      if (cleanStore && !alreadyDesktopApp) {
+        storeBtn.href = cleanStore;
+        storeBtn.style.display = 'flex';
+      } else {
+        storeBtn.style.display = 'none';
+      }
     }
     const instBtn = q('#vts-install-btn');
     if (instBtn) {
@@ -2766,9 +3033,10 @@
       </div>
 
       <div class="it ok" style="margin:0 0 10px">
-        <b>2. Cài đặt trọn bộ Offline lên Windows (dùng cả khi không có Internet)</b><br>
+        <b>2. Cài đặt từ Microsoft Store / Gói Offline Windows</b><br>
         • <b>Xử lý cục bộ 100%:</b> Soạn thảo, Rà soát NĐ 30/2020 &amp; HD 05, Xuất Word (<code>.docx</code>), Đổi tên hàng loạt &amp; Công cụ PDF.<br>
-        • Tải bộ cài đặt tại mục <a href="/cai-dat.html"><b>Tải &amp; Cài bản Máy tính</b></a>, chạy cài đặt 1 lần duy nhất để tạo biểu tượng <b>Văn thư số Đà Nẵng</b> trên Desktop (những lần sau mở thẳng bằng biểu tượng, không cần bấm file <code>.bat</code>).<br>
+        • Xem chi tiết, tải gói cài đặt Windows hoặc cài từ Store tại <a href="/cai-dat.html"><b>Tải &amp; Cài bản Máy tính</b></a>${/^https?:\/\//i.test(MICROSOFT_STORE_URL.trim()) ? ` hoặc <a href="${MICROSOFT_STORE_URL.trim()}" target="_blank" rel="noopener noreferrer"><b>Mở Microsoft Store</b></a>` : ''}.<br>
+        • Tham khảo <a href="/privacy.html"><b>Chính sách quyền riêng tư</b></a> về cam kết bảo mật dữ liệu cục bộ.<br>
         <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
           <button type="button" class="btn" id="pwa-prefetch-offline">⬇ Lưu sẵn thư viện (.docx, PDF) vào bộ nhớ trình duyệt</button>
           <span id="pwa-prefetch-msg" class="mu" style="font-size:12px"></span>
@@ -2889,7 +3157,7 @@
           </div>
           <div class="vts-wlc-feat">
             <div class="vts-wlc-ico" style="background:rgba(234,88,12,.12);color:#ea580c">📑</div>
-            <div><b style="font-size:13.5px">Bộ Công cụ PDF v2.0 &amp; Chuyển ảnh sang PDF</b><div class="mu" style="font-size:12px">Chèn vị trí, tách trang, nén tối ưu, đặt mật khẩu AES-256, gắn nhận diện DDIF &amp; quét OCR.</div></div>
+            <div><b style="font-size:13.5px">Bộ Công cụ PDF v2.0 &amp; Chuyển ảnh sang PDF</b><div class="mu" style="font-size:12px">Chèn vị trí, tách trang, nén tối ưu, đặt mật khẩu AES-256, gắn nhận diện DNIC &amp; quét OCR.</div></div>
           </div>
           <div class="vts-wlc-feat">
             <div class="vts-wlc-ico" style="background:rgba(21,128,61,.12);color:var(--ok)">📚</div>

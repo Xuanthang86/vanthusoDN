@@ -25,6 +25,7 @@ const PUBLIC_FILES = new Set([
   '/',
   '/index.html',
   '/cai-dat.html',
+  '/privacy.html',
   '/patch.js',
   '/features.js',
   '/tools.js',

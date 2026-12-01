@@ -3,9 +3,36 @@ import crypto from 'node:crypto';
 
 const sha = (buf) => crypto.createHash('sha256').update(buf).digest('hex').slice(0, 10);
 
+const requiredPwaFiles = [
+  'index.html',
+  'cai-dat.html',
+  'privacy.html',
+  'manifest.webmanifest',
+  'sw.js',
+  'patch.js',
+  'features.js',
+  'tools.js'
+];
+for (const file of requiredPwaFiles) {
+  if (!fs.existsSync(file)) {
+    throw new Error(`Thiếu tệp bắt buộc cho PWA/Store: ${file}`);
+  }
+}
+
+const manifest = JSON.parse(fs.readFileSync('manifest.webmanifest', 'utf8'));
+for (const entry of [...(manifest.icons || []), ...(manifest.screenshots || [])]) {
+  const rel = String(entry.src || '').replace(/^\/+/, '');
+  if (!rel || !fs.existsSync(rel)) {
+    throw new Error(`Thiếu tài nguyên khai báo trong manifest.webmanifest: ${entry.src}`);
+  }
+}
+
 const patchHash = sha(fs.readFileSync('patch.js'));
 const featuresHash = sha(fs.readFileSync('features.js'));
 const toolsHash = sha(fs.readFileSync('tools.js'));
+const installHash = sha(fs.readFileSync('cai-dat.html'));
+const privacyHash = sha(fs.readFileSync('privacy.html'));
+const manifestHash = sha(fs.readFileSync('manifest.webmanifest'));
 
 let html = fs.readFileSync('index.html', 'utf8');
 html = html
@@ -14,7 +41,9 @@ html = html
   .replace(/src="tools\.js(?:\?v=[^"]*)?"/, `src="tools.js?v=${toolsHash}"`);
 
 const htmlForHash = html.replace(/<meta name="app-version" content="[^"]*">/, '<meta name="app-version" content="">');
-const appVersion = sha(htmlForHash + ':' + patchHash + ':' + featuresHash + ':' + toolsHash);
+const appVersion = sha(
+  [htmlForHash, patchHash, featuresHash, toolsHash, installHash, privacyHash, manifestHash].join(':')
+);
 
 html = html.replace(
   /<meta name="app-version" content="[^"]*">/,
@@ -32,12 +61,12 @@ if (versionPayload !== prevVersion) {
   fs.writeFileSync('version.json', versionPayload, 'utf8');
 }
 
-if (fs.existsSync('sw.js')) {
-  const prevSw = fs.readFileSync('sw.js', 'utf8');
-  const nextSw = prevSw.replace(/const CACHE_VER = '[^']*';/, `const CACHE_VER = '${appVersion}';`);
-  if (nextSw !== prevSw) {
-    fs.writeFileSync('sw.js', nextSw, 'utf8');
-  }
+const prevSw = fs.readFileSync('sw.js', 'utf8');
+const nextSw = prevSw.replace(/const CACHE_VER = '[^']*';/, `const CACHE_VER = '${appVersion}';`);
+if (nextSw !== prevSw) {
+  fs.writeFileSync('sw.js', nextSw, 'utf8');
 }
 
-console.log(`Build stamped: v=${appVersion} (patch=${patchHash}, features=${featuresHash}, tools=${toolsHash})`);
+console.log(
+  `Build stamped: v=${appVersion} (patch=${patchHash}, features=${featuresHash}, tools=${toolsHash}, manifest=${manifestHash})`
+);
