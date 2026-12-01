@@ -81,8 +81,9 @@
       box-shadow: 0 4px 16px rgba(2, 18, 46, 0.22);
     }
     .adm-hdr-in {
-      max-width: 1280px;
-      margin: 0 auto;
+      width: 100%;
+      max-width: none;
+      margin: 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -248,9 +249,10 @@
       display: none;
     }
     .adm-menubar-in {
-      max-width: 1280px;
-      margin: 0 auto;
-      padding: 0 16px;
+      width: 100%;
+      max-width: none;
+      margin: 0;
+      padding: 0 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -288,11 +290,9 @@
     }
     .tabs {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 4px;
-      overflow-x: auto;
-      scrollbar-width: none;
-      -webkit-overflow-scrolling: touch;
+      gap: 2px 4px;
       flex: 1;
       min-width: 0;
     }
@@ -302,7 +302,7 @@
       border-bottom: 3px solid transparent;
       background: transparent;
       color: var(--mu);
-      padding: 12px 12px;
+      padding: 11px 11px;
       font: inherit;
       font-size: 13px;
       font-weight: 700;
@@ -386,9 +386,9 @@
     /* Main Workspace */
     main {
       width: 100%;
-      max-width: 1280px;
-      margin: 18px auto 40px;
-      padding: 0 16px;
+      max-width: none;
+      margin: 16px 0 36px;
+      padding: 0 20px;
       flex: 1 0 auto;
     }
     .card {
@@ -551,8 +551,9 @@
       box-shadow: 0 20px 44px rgba(0, 0, 0, 0.34);
     }
     .adm-modal.wide {
-      width: min(1140px, 100%);
-      height: min(90vh, 920px);
+      width: calc(100vw - 24px);
+      max-width: none;
+      height: calc(100dvh - 24px);
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -1068,7 +1069,7 @@
 
       <!-- TAB 7: CẤU HÌNH LINK & QR GÓP Ý -->
       <div class="pane card" id="pane-feedback">
-        <h3 style="margin:0 0 6px">Cấu hình Link biểu mẫu &amp; Mã QR Góp ý (đồng bộ với Cài đặt)</h3>
+        <h3 style="margin:0 0 6px">Cấu hình Link biểu mẫu &amp; Mã QR Góp ý (đồng bộ với mục Góp ý)</h3>
         <label>Tiêu đề khu vực góp ý</label>
         <input type="text" id="fb-title" maxlength="140" />
         <label>Đường dẫn biểu mẫu góp ý (https://forms.gle/... hoặc Microsoft Forms)</label>
