@@ -3161,7 +3161,7 @@
     (location.hostname === '127.0.0.1' && location.port === '8787') ||
     location.protocol === 'file:';
 
-  const MICROSOFT_STORE_URL = 'https://apps.microsoft.com/detail/9P71RD3SH71Q';
+  const MICROSOFT_STORE_URL = 'https://apps.microsoft.com/detail/9p71rd3sh71q?hl=vi-VN&gl=VN';
 
   function updateNetworkAndInstallUI() {
     const netBadge = q('#vts-net-badge');
