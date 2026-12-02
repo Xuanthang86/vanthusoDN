@@ -42,25 +42,26 @@
       z-index: 100;
       background: linear-gradient(135deg, #0b3c75 0%, #0f4c8f 100%);
       color: #fff;
-      padding: 10px 12px;
+      padding: 10px 20px;
       box-shadow: 0 4px 16px rgba(2, 18, 46, 0.22);
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     }
     .vts-toolbar-inner {
-      width: min(210mm, 100%);
-      max-width: 210mm;
-      margin: 0 auto;
+      width: 100%;
+      max-width: none;
+      margin: 0;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
     }
     .vts-tb-brand {
       display: flex;
       align-items: center;
       gap: 10px;
       min-width: 0;
+      margin-right: auto;
     }
     .vts-tb-brand img {
       width: 34px;
@@ -71,7 +72,7 @@
       object-fit: contain;
     }
     .vts-tb-title {
-      font-size: 14px;
+      font-size: 14.5px;
       font-weight: 800;
       line-height: 1.2;
     }
@@ -84,7 +85,9 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
+      justify-content: flex-end;
       gap: 8px;
+      margin-left: auto;
     }
     .vts-btn {
       appearance: none;
@@ -617,8 +620,10 @@
     }
 
     @media (max-width: 760px) {
+      .vts-toolbar { padding: 10px 12px; }
       .vts-toolbar-inner { flex-direction: column; align-items: stretch; }
-      .vts-tb-actions { justify-content: flex-start; }
+      .vts-tb-brand { margin-right: 0; }
+      .vts-tb-actions { margin-left: 0; justify-content: flex-start; }
       .vts-btn { font-size: 12.5px; padding: 7px 10px; }
     }
 
