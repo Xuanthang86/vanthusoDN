@@ -15,7 +15,8 @@
   /* ---------- CSS bổ sung ---------- */
   const css = document.createElement('style');
   css.textContent = `
-  .opt-grid{display:grid;grid-template-columns:minmax(320px,520px) minmax(0,1fr);gap:16px}.opt-grid>*{min-width:0;max-width:100%}
+  .opt-grid{display:grid;grid-template-columns:minmax(320px,520px) minmax(0,1fr);gap:16px;align-items:start}.opt-grid>*{min-width:0;max-width:100%}
+  @media(min-width:1021px){.opt-grid>.card{max-height:calc(100dvh - 205px);min-height:420px;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}}
   .dg-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(320px,540px);gap:16px}.dg-grid>*{min-width:0;max-width:100%}
   @media(max-width:1020px){.opt-grid,.dg-grid{grid-template-columns:minmax(0,1fr)}}
   .dg-grid .chips{gap:6px;margin:6px 0 8px}

@@ -40,9 +40,9 @@
       position: sticky;
       top: 0;
       z-index: 100;
-      background: linear-gradient(135deg, #0b3c75 0%, #0f4c8f 100%);
+      background: #1e3a8a;
       color: #fff;
-      padding: 10px 20px;
+      padding: 16px 20px;
       box-shadow: 0 4px 16px rgba(2, 18, 46, 0.22);
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     }
@@ -59,27 +59,31 @@
     .vts-tb-brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       min-width: 0;
       margin-right: auto;
+      text-decoration: none;
+      color: #fff;
     }
     .vts-tb-brand img {
-      width: 34px;
-      height: 34px;
-      border-radius: 6px;
-      background: #fff;
-      padding: 2px;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
       object-fit: contain;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.28) 62%, rgba(255, 255, 255, 0.08) 86%, transparent 100%);
+      padding: 2px;
+      flex: none;
+      box-shadow: 0 0 8px rgba(255, 255, 255, 0.14), 0 2px 6px rgba(0, 0, 0, 0.18);
     }
     .vts-tb-title {
-      font-size: 14.5px;
-      font-weight: 800;
-      line-height: 1.2;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.25;
     }
     .vts-tb-sub {
-      font-size: 11.5px;
+      font-size: 12px;
       opacity: 0.88;
-      line-height: 1.25;
+      line-height: 1.3;
     }
     .vts-tb-actions {
       display: flex;
@@ -659,12 +663,13 @@
 <body>
   <header class="vts-toolbar">
     <div class="vts-toolbar-inner">
-      <div class="vts-tb-brand">
-        <img src="/icons/logo-dnic.png" alt="Logo Trung tâm Đổi mới sáng tạo" />
+      <a href="/" class="vts-tb-brand">
+        <img src="/icons/logo-danang.png" alt="Logo thành phố Đà Nẵng" />
         <div>
-          <div class="vts-tb-title">Tài liệu Hướng dẫn sử dụng - Văn thư số thành phố Đà Nẵng</div>
+          <div class="vts-tb-title">Văn thư số thành phố Đà Nẵng</div>
+          <div class="vts-tb-sub">Tài liệu Hướng dẫn sử dụng phần mềm</div>
         </div>
-      </div>
+      </a>
       <div class="vts-tb-actions">
         <a href="/" id="btn-back-home" class="vts-btn">← Quay lại phần mềm</a>
         <button type="button" id="btn-update-manual" class="vts-btn" style="display:none;background:#f59e0b;color:#0f172a;border-color:#fbbf24;">🔄 Cập nhật bản hướng dẫn</button>

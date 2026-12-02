@@ -98,12 +98,14 @@
       min-width: 0;
     }
     .adm-brand img {
-      width: 36px;
-      height: 36px;
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.94);
+      object-fit: contain;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.28) 62%, rgba(255, 255, 255, 0.08) 86%, transparent 100%);
       padding: 2px;
       flex: none;
+      box-shadow: 0 0 8px rgba(255, 255, 255, 0.14), 0 2px 6px rgba(0, 0, 0, 0.18);
     }
     .adm-brand-txt { min-width: 0; }
     .adm-brand b {
@@ -114,7 +116,12 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .adm-brand span {
+    .adm-brand-main,
+    .adm-brand-sep,
+    .adm-brand-sub {
+      font-style: normal;
+    }
+    .adm-brand-txt > span {
       display: block;
       font-size: 11.5px;
       opacity: 0.86;
@@ -122,6 +129,7 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
+    .adm-mob-only { display: none; }
     .adm-hdr-actions {
       display: flex;
       align-items: center;
@@ -327,6 +335,13 @@
       background: linear-gradient(180deg, #2563eb 0%, #7c3aed 55%, #f59e0b 100%);
       flex-shrink: 0;
       margin: 0 2px;
+    }
+    .adm-menubar-ver {
+      display: none;
+      font-size: 12.5px;
+      color: var(--mu);
+      line-height: 1.4;
+      min-width: 0;
     }
     .adm-ai-strip {
       display: flex;
@@ -638,28 +653,64 @@
       max-width: min(92vw, 420px);
     }
 
+    /* Footer */
+    .adm-footer {
+      margin-top: auto;
+      padding: 14px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 4px;
+      font-size: 12.5px;
+      color: var(--mu);
+      border-top: 1px solid var(--bd);
+      background: var(--cd);
+    }
+    .adm-footer-copy {
+      font-size: 12px;
+      opacity: 0.88;
+    }
+
     /* Tablet & Laptop Adjustments */
     @media (max-width: 1040px) {
-      .adm-brand span { display: none; }
+      .adm-brand-txt > span { display: none; }
       .hbtn-txt-lg { display: none; }
       .adm-menubar-in {
         flex-wrap: wrap;
-        padding: 4px 12px 6px;
-        gap: 6px;
+        padding: 4px 12px 8px;
+        gap: 6px 12px;
       }
       .adm-menu-ai-sep {
         width: 100%;
         height: 2.5px;
         background: linear-gradient(90deg, #2563eb 0%, #7c3aed 55%, #f59e0b 100%);
-        margin: 2px 0 4px;
+        margin: 2px 0 2px;
       }
-      .adm-ai-strip { width: 100%; justify-content: flex-end; margin-bottom: 2px; }
+      .adm-menubar-ver {
+        display: block;
+        flex: 1 1 240px;
+      }
+      .adm-ai-strip {
+        width: auto;
+        flex: 0 0 auto;
+        margin-left: auto;
+        justify-content: flex-end;
+        margin-bottom: 0;
+      }
+      .status-strip { display: none; }
     }
 
     /* Mobile Adjustments */
     @media (max-width: 720px) {
       .adm-hdr { padding: calc(9px + env(safe-area-inset-top, 0px)) 12px 9px; }
       .adm-brand b { font-size: 13.5px; white-space: normal; line-height: 1.25; }
+      .adm-brand-sep { display: none; }
+      .adm-brand-main { display: block; font-size: 13.5px; line-height: 1.2; }
+      .adm-brand-sub { display: block; font-size: 11.5px; font-weight: 600; opacity: 0.9; line-height: 1.25; margin-top: 1px; }
+      .adm-hdr-desk-only { display: none; }
+      .acc-pop .adm-mob-only { display: flex; }
       .hbtn-label { display: none; }
       .acc-btn-name { display: none; }
       .adm-menubar { top: 54px; }
@@ -682,9 +733,11 @@
       }
       .tab-btn.on { border-left-color: var(--pr); border-bottom-color: transparent; }
       .adm-menu-ai-sep,
+      .adm-menubar-ver,
       .adm-ai-strip {
         display: none;
       }
+      .status-strip { display: flex; }
       .tabs.mob-open ~ .adm-menu-ai-sep {
         display: block;
         width: 100%;
@@ -718,13 +771,13 @@
       <a href="/" class="adm-brand">
         <img src="/icons/logo-danang.png" alt="Logo thành phố Đà Nẵng" />
         <div class="adm-brand-txt">
-          <b>Cổng Quản trị Hệ thống - Văn thư số thành phố Đà Nẵng</b>
+          <b><em class="adm-brand-main">Cổng Quản trị Hệ thống</em><em class="adm-brand-sep"> - </em><em class="adm-brand-sub">Văn thư số thành phố Đà Nẵng</em></b>
           <span>Quản lý Tài liệu hướng dẫn, Quy chuẩn, Mẫu văn bản, Gợi ý đánh giá, Chính sách &amp; Trợ lý AI</span>
         </div>
       </a>
       <div class="adm-hdr-actions">
-        <a href="/" class="hbtn" title="Mở phần mềm chính">🏠 <span class="hbtn-label">Phần mềm</span></a>
-        <button type="button" class="hbtn" id="adm-open-manual" title="Xem Tài liệu hướng dẫn PDF ngay trong trang">📖 <span class="hbtn-label hbtn-txt-lg">Hướng dẫn PDF</span></button>
+        <a href="/" class="hbtn adm-hdr-desk-only" title="Mở phần mềm chính">🏠 <span class="hbtn-label">Phần mềm</span></a>
+        <button type="button" class="hbtn adm-hdr-desk-only" id="adm-open-manual" title="Xem Tài liệu hướng dẫn PDF ngay trong trang">📖 <span class="hbtn-label hbtn-txt-lg">Hướng dẫn PDF</span></button>
         <button type="button" class="hbtn" id="adm-theme-btn" title="Chuyển chế độ Sáng / Tối">🌙</button>
 
         <div class="acc-wrap" id="adm-account-wrap" style="display:none">
@@ -743,6 +796,8 @@
             </div>
             <button type="button" class="acc-item" id="adm-menu-info">👤 Thông tin tài khoản</button>
             <button type="button" class="acc-item" id="adm-menu-pass">🔑 Đổi mật khẩu</button>
+            <a href="/" class="acc-item adm-mob-only" id="adm-acc-home">🏠 Phần mềm</a>
+            <button type="button" class="acc-item adm-mob-only" id="adm-acc-manual">📖 Hướng dẫn sử dụng</button>
             <button type="button" class="acc-item" id="adm-menu-cf">☁ Cấu hình trên Cloudflare</button>
             <button type="button" class="acc-item" id="adm-open-privacy">🛡 Xem trang Chính sách</button>
             <div class="acc-sep"></div>
@@ -758,7 +813,7 @@
     <div class="adm-menubar-in">
       <div class="adm-mob-bar">
         <button type="button" class="adm-mob-btn" id="adm-mob-menu-btn" aria-expanded="false">
-          <span id="adm-mob-active-label">☰ 📖 Tài liệu hướng dẫn</span>
+          <span id="adm-mob-active-label">📖 Tài liệu hướng dẫn</span>
           <span>▾</span>
         </button>
       </div>
@@ -771,6 +826,7 @@
         <button type="button" class="tab-btn" data-tab="privacy">🛡 Chính sách riêng tư</button>
       </div>
       <div class="adm-menu-ai-sep" aria-hidden="true"></div>
+      <span class="adm-menubar-ver" id="adm-menubar-ver">Đang đồng bộ cấu hình hệ thống...</span>
       <div class="adm-ai-strip">
         <label for="adm-ai-provider">✨ AI:</label>
         <select id="adm-ai-provider">
@@ -845,7 +901,6 @@
     <section id="adm-app-view" style="display:none">
       <div class="status-strip">
         <span id="adm-ver-summary">Đang đồng bộ cấu hình hệ thống...</span>
-        <span class="status-pill" id="adm-auth-pill">🔐 Đã xác thực</span>
       </div>
 
       <!-- TAB 1: TÀI LIỆU HƯỚNG DẪN SỬ DỤNG -->
@@ -1067,6 +1122,11 @@
       </div>
     </section>
   </main>
+
+  <footer class="adm-footer">
+    <span><b>Văn thư số thành phố Đà Nẵng</b> · Cổng Quản trị Hệ thống</span>
+    <span class="adm-footer-copy">Copyright © 2026 Văn thư số thành phố Đà Nẵng.</span>
+  </footer>
 
   <!-- MODAL: THÔNG TIN TÀI KHOẢN -->
   <div class="adm-modal-ov" id="adm-info-modal" aria-hidden="true">
@@ -1422,14 +1482,13 @@
       var modeTxt = authMeta.authMode === 'cloudflare_env'
         ? 'Cloudflare Environment Variables'
         : (authMeta.authMode === 'cloudflare_kv'
-          ? 'Cloudflare KV (REVIEWS_KV)'
+          ? ''
           : (authMeta.authMode === 'env'
             ? 'Biến môi trường máy chủ'
             : (authMeta.authMode === 'ephemeral_warning'
-              ? 'Bộ nhớ tạm Cloudflare (Chưa gắn KV/Env)'
+              ? 'Bộ nhớ tạm Cloudflare'
               : 'Lưu trữ máy chủ cục bộ')));
-      $('#adm-pop-role').textContent = 'Quản trị viên · ' + modeTxt;
-      $('#adm-auth-pill').textContent = '🔐 ' + currentUser + ' (' + modeTxt + ')';
+      $('#adm-pop-role').textContent = modeTxt ? ('Quản trị viên · ' + modeTxt) : 'Quản trị viên hệ thống';
     }
 
     async function apiFetch(url, opts) {
@@ -1490,7 +1549,7 @@
       var t = btn.getAttribute('data-tab');
       $$('#adm-tabs .tab-btn').forEach(function (b) { b.classList.toggle('on', b === btn); });
       $$('.pane').forEach(function (p) { p.classList.toggle('on', p.id === 'pane-' + t); });
-      $('#adm-mob-active-label').textContent = '☰ ' + btn.textContent.trim();
+      $('#adm-mob-active-label').textContent = btn.textContent.trim();
       $('#adm-tabs').classList.remove('mob-open');
       $('#adm-mob-menu-btn').setAttribute('aria-expanded', 'false');
     };
@@ -1501,18 +1560,18 @@
       var authSrc = authMeta.authMode === 'cloudflare_env'
         ? 'Cloudflare Environment Variables (ADMIN_USERNAME / ADMIN_PASSCODE)'
         : (authMeta.authMode === 'cloudflare_kv'
-          ? 'Cloudflare KV (REVIEWS_KV)'
+          ? 'Lưu trữ đám mây Cloudflare'
           : (authMeta.authMode === 'env'
             ? 'Biến môi trường máy chủ (.env)'
             : (authMeta.authMode === 'ephemeral_warning'
-              ? 'Bộ nhớ tạm Worker (cần gắn REVIEWS_KV hoặc Env trên Cloudflare)'
+              ? 'Bộ nhớ tạm máy chủ Cloudflare'
               : 'Lưu trữ máy chủ Node (data/site-config.json)')));
       var expText = authMeta.tokenExp ? new Date(authMeta.tokenExp).toLocaleString('vi-VN') : 'Trong phiên làm việc hiện tại (4 giờ)';
       var rows = [
         ['Tên tài khoản', esc(currentUser)],
         ['Vai trò', 'Quản trị viên hệ thống'],
         ['Cơ chế xác thực', esc(authSrc)],
-        ['Lưu trữ bền vững (KV / Disk)', authMeta.hasKv ? '✅ Sẵn sàng' : '⚠ Chưa gắn REVIEWS_KV trên Cloudflare'],
+        ['Lưu trữ bền vững', authMeta.hasKv ? '✅ Sẵn sàng' : '⚠ Chưa kích hoạt lưu trữ bền vững'],
         ['Hiệu lực phiên đăng nhập', esc(expText)],
         ['Phiên bản Tài liệu hướng dẫn', 'v' + (man.version || 1)]
       ];
@@ -1524,6 +1583,13 @@
     $('#adm-open-manual').onclick = function () {
       openInPagePreview('📖 Tài liệu Hướng dẫn sử dụng (PDF)', '/huong-dan.html?embed=1');
     };
+    if ($('#adm-acc-manual')) {
+      $('#adm-acc-manual').onclick = function () {
+        $('#adm-account-pop').classList.remove('on');
+        $('#adm-account-btn').setAttribute('aria-expanded', 'false');
+        openInPagePreview('📖 Tài liệu Hướng dẫn sử dụng (PDF)', '/huong-dan.html?embed=1');
+      };
+    }
     $('#adm-open-privacy').onclick = function () {
       $('#adm-account-pop').classList.remove('on');
       $('#adm-account-btn').setAttribute('aria-expanded', 'false');
@@ -1853,6 +1919,7 @@
         txt += ' · 📝 Có bản chỉnh sửa đã lưu chưa đẩy mới';
       }
       $('#adm-ver-summary').textContent = txt;
+      if ($('#adm-menubar-ver')) $('#adm-menubar-ver').textContent = txt;
     }
 
     async function loadAllAdminData() {
