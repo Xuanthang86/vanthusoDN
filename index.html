@@ -324,11 +324,11 @@ function soLine(){const t=TY(S.type);if(mode=='nn'){const suf=t[3]=='cv'?C.nA+(S
 const fmtMonth=m=>{const n=parseInt(m,10);return !n?String(m||''):(n<=2?String(n).padStart(2,'0'):String(n))};
 const dt=()=>{const d=S.date?S.date.split('-'):['','',''];return `${C.place}, ngày ${d[2]} tháng ${fmtMonth(d[1])} năm ${d[0]}`};
 const plainT=()=>mode=='nn'&&['QC','QyĐ'].includes(S.type);
-function build(){const nn=mode=='nn',t=TY(S.type),kd=t[3],ty=S.ty.replace(/^V\/v\s*/i,''),plain=plainT(),nq=nn&&S.type=='NQ',isDa=S.type=='ĐA',L=[],R=[],B=[];
+function build(){const nn=mode=='nn',t=TY(S.type),kd=t[3],ty=S.ty.trim().replace(/^V\/v\s*/i,''),plain=plainT(),nq=nn&&S.type=='NQ',isDa=S.type=='ĐA',L=[],R=[],B=[];
 if(!plain){if(!nq)splitOrg(nn?C.nP:C.dP,false).forEach(x=>L.push({x,sz:13}));
 const og=splitOrg(nq?C.nqO:(nn?C.nO:C.dO),true);og.forEach((x,i)=>L.push({x,b:1,sz:13,rule:nn&&i==og.length-1?'s':''}));if(!nn)L.push({x:'*'});
 if(kd!='pt'&&!noSo()&&!isDa)L.push({x:soLine(),gap:1,so:1,sz:13});
-if(kd=='cv'&&ty)L.push({x:'V/v '+ty,sz:12,gap:1});
+if(kd=='cv')L.push({x:'V/v '+(ty||'…'),sz:12,gap:1});
 if(nn)R.push({x:'CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM',b:1,sz:13},{x:'Độc lập - Tự do - Hạnh phúc',b:1,sz:14,rule:'g'});else R.push({x:'ĐẢNG CỘNG SẢN VIỆT NAM',b:1,sz:15,rule:'g'});
 R.push({x:dt(),i:1,sz:13,gap:1})}
 const P=(rs,o)=>B.push({rs:typeof rs=='string'?[{x:rs}]:rs,...o});
