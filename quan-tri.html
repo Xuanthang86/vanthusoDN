@@ -769,7 +769,6 @@
         <button type="button" class="tab-btn" data-tab="kb">⚖ Quy chuẩn văn bản</button>
         <button type="button" class="tab-btn" data-tab="templates">📝 Mẫu soạn thảo</button>
         <button type="button" class="tab-btn" data-tab="privacy">🛡 Chính sách riêng tư</button>
-        <button type="button" class="tab-btn" data-tab="feedback">🔗 Link &amp; QR Góp ý</button>
       </div>
       <div class="adm-menu-ai-sep" aria-hidden="true"></div>
       <div class="adm-ai-strip">
@@ -1066,27 +1065,6 @@
           <button type="button" class="btn wa" id="pp-reset">↺ Khôi phục bản chuẩn gốc</button>
         </div>
       </div>
-
-      <!-- TAB 7: CẤU HÌNH LINK & QR GÓP Ý -->
-      <div class="pane card" id="pane-feedback">
-        <h3 style="margin:0 0 6px">Cấu hình Link biểu mẫu &amp; Mã QR Góp ý (đồng bộ với mục Góp ý)</h3>
-        <label>Tiêu đề khu vực góp ý</label>
-        <input type="text" id="fb-title" maxlength="140" />
-        <label>Đường dẫn biểu mẫu góp ý (https://forms.gle/... hoặc Microsoft Forms)</label>
-        <input type="url" id="fb-url" maxlength="500" placeholder="https://..." />
-        <label>Đường dẫn ảnh QR tùy chọn (để trống sẽ tự sinh mã QR từ đường dẫn trên)</label>
-        <input type="text" id="fb-qr" placeholder="/icons/qr-gop-y.png hoặc https://..." />
-        <div class="bar" style="margin-top:6px">
-          <input type="file" id="fb-qr-file" accept="image/png,image/jpeg,image/webp" style="display:none" />
-          <button type="button" class="btn" id="fb-pick-qr">🖼 Tải ảnh QR từ máy</button>
-          <button type="button" class="btn" id="fb-clear-qr">↺ Xóa ảnh QR riêng</button>
-        </div>
-        <label>Ghi chú hướng dẫn ngắn</label>
-        <textarea id="fb-note" maxlength="300"></textarea>
-        <div class="bar">
-          <button type="button" class="btn ok" id="fb-save">💾 Lưu cấu hình Link &amp; QR Góp ý</button>
-        </div>
-      </div>
     </section>
   </main>
 
@@ -1287,11 +1265,10 @@
           ]
         },
         {
-          heading: '3. Đánh giá ứng dụng & cấu hình góp ý',
+          heading: '3. Đánh giá ứng dụng',
           paragraphs: [],
           bullets: [
-            'Mục Đánh giá chỉ ghi nhận điểm sao và nhận xét tự nguyện do người dùng chủ động gửi (không kèm nội dung văn bản).',
-            'Kênh Góp ý qua biểu mẫu/QR mở biểu mẫu độc lập do quản trị viên cấu hình.'
+            'Mục Đánh giá chỉ ghi nhận điểm sao, nhận xét và góp ý tự nguyện do người dùng chủ động gửi (không kèm nội dung văn bản).'
           ]
         },
         {
@@ -1905,12 +1882,6 @@
 
       privacyDraft = serverConfig.privacyPolicy ? clone(serverConfig.privacyPolicy) : clone(DEFAULT_PRIVACY);
       renderPrivacyEditor();
-
-      var fb = serverConfig.feedbackConfig || {};
-      $('#fb-title').value = fb.title || 'Góp ý & Báo lỗi Văn thư số Đà Nẵng';
-      $('#fb-url').value = fb.formUrl || '';
-      $('#fb-qr').value = fb.qrImageUrl || '';
-      $('#fb-note').value = fb.note || '';
 
       await loadReviews();
     }
@@ -2699,38 +2670,6 @@
         privacyDraft = clone(DEFAULT_PRIVACY);
         renderPrivacyEditor();
         toast('Đã khôi phục Chính sách quyền riêng tư mặc định.');
-      } catch (err) {
-        toast('Lỗi: ' + err.message);
-      }
-    };
-
-    /* ---- Tab 7: Feedback Link & QR ---- */
-    $('#fb-pick-qr').onclick = function () { $('#fb-qr-file').click(); };
-    $('#fb-clear-qr').onclick = function () { $('#fb-qr').value = ''; };
-    $('#fb-qr-file').onchange = function (e) {
-      var f = e.target.files && e.target.files[0];
-      if (!f) return;
-      if (f.size > 150000) { toast('Ảnh QR nên nhỏ hơn 150 KB.'); return; }
-      var reader = new FileReader();
-      reader.onload = function () { $('#fb-qr').value = reader.result; };
-      reader.readAsDataURL(f);
-    };
-    $('#fb-save').onclick = async function () {
-      try {
-        await apiFetch('/api/admin/site-config', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            section: 'feedbackConfig',
-            payload: {
-              title: $('#fb-title').value.trim(),
-              formUrl: $('#fb-url').value.trim(),
-              qrImageUrl: $('#fb-qr').value.trim(),
-              note: $('#fb-note').value.trim()
-            }
-          })
-        });
-        toast('Đã lưu cấu hình Link & QR Góp ý.');
       } catch (err) {
         toast('Lỗi: ' + err.message);
       }

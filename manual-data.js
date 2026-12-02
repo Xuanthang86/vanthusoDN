@@ -31,7 +31,7 @@
           {
             type: 'toc',
             items: [
-              { code: 'Trang 1', name: 'Phần mở đầu: Giới thiệu tổng quan & cấu trúc giao diện chính (10 phân hệ)' },
+              { code: 'Trang 1', name: 'Phần mở đầu: Giới thiệu tổng quan & cấu trúc giao diện chính (9 phân hệ)' },
               { code: 'Trang 2', name: 'Phần I: Cài đặt từ Microsoft Store / Windows, cập nhật & Cấu hình đơn vị' },
               { code: 'Trang 3', name: 'Phần II (A): Soạn thảo văn bản hành chính, văn bản Đảng & quy tắc ngày tháng' },
               { code: 'Trang 4', name: 'Phần II (B): Soạn thảo Phiếu trình tự điền & xuất Word/PDF hàng loạt' },
@@ -45,11 +45,11 @@
           {
             type: 'figure',
             figId: 'fig-header',
-            caption: 'Hình 1: Giao diện tổng quan với Logo Đà Nẵng, chuyển khối Nghị định số 30/2020/NĐ-CP / Hướng dẫn số 05-HD/VPTW, Tiện ích & App và 10 phân hệ chức năng.',
+            caption: 'Hình 1: Giao diện tổng quan với Logo Đà Nẵng, chuyển khối Nghị định số 30/2020/NĐ-CP / Hướng dẫn số 05-HD/VPTW, Tiện ích & App và 9 phân hệ chức năng.',
             legends: [
               { n: 1, label: 'Chuyển Khối văn bản', detail: 'Chọn Khối Chính quyền (Nghị định số 30/2020/NĐ-CP) hoặc Khối Đảng (Hướng dẫn số 05-HD/VPTW).' },
               { n: 2, label: 'Tiện ích & App', detail: 'Mở trang Tải từ Microsoft Store, Cài đặt App Windows, Cập nhật phần mềm, Tài liệu PDF và Chính sách bảo mật.' },
-              { n: 3, label: 'Thanh 10 phân hệ căn giữa', detail: 'Chuyển nhanh giữa Soạn thảo, Rà soát, Lịch sử, Cấu hình đơn vị, Tối ưu file, Đổi tên, Công cụ PDF, Quy chuẩn, Đánh giá và Góp ý.' }
+              { n: 3, label: 'Thanh 9 phân hệ căn giữa', detail: 'Chuyển nhanh giữa Soạn thảo, Rà soát, Lịch sử, Cấu hình đơn vị, Tối ưu file, Đổi tên, Công cụ PDF, Quy chuẩn và Đánh giá.' }
             ]
           },
           {
@@ -322,7 +322,7 @@
           },
           {
             type: 'p',
-            html: 'Mở thẻ <strong>Quy chuẩn văn bản</strong> để tra cứu nhanh bảng thông số trình bày chuẩn theo <mark class="vts-mark">Nghị định số 30/2020/NĐ-CP</mark> và <mark class="vts-mark">Hướng dẫn số 05-HD/VPTW</mark> (khổ giấy A4, lề trên/dưới 20–25mm, lề trái 30–35mm, lề phải 15–20mm, cỡ chữ từng thành phần thể thức). Sau khi thao tác, sử dụng thẻ <strong>Đánh giá</strong> để gửi nhận xét và thẻ <strong>Góp ý</strong> ngay kế bên để mở biểu mẫu hoặc quét mã QR gửi góp ý.'
+            html: 'Mở thẻ <strong>Quy chuẩn văn bản</strong> để tra cứu nhanh bảng thông số trình bày chuẩn theo <mark class="vts-mark">Nghị định số 30/2020/NĐ-CP</mark> và <mark class="vts-mark">Hướng dẫn số 05-HD/VPTW</mark> (khổ giấy A4, lề trên/dưới 20–25mm, lề trái 30–35mm, lề phải 15–20mm, cỡ chữ từng thành phần thể thức). Sau khi thao tác, sử dụng thẻ <strong>Đánh giá</strong> để chấm sao, gửi nhận xét và góp ý cải thiện ứng dụng.'
           },
           {
             type: 'figure',

@@ -66,14 +66,11 @@
   .ai-priv-note{padding:7px 9px;border:1px solid var(--bd);border-radius:8px;background:rgba(21,128,61,.07);font-size:12px;line-height:1.45;color:var(--tx);margin:6px 0}
   .ai-status-box{margin-top:8px;padding:7px 10px;border:1px solid var(--bd);border-left:4px solid var(--pr);border-radius:7px;background:var(--cd);font-size:12.5px;line-height:1.45;color:var(--tx)}
   .ai-status-box.ok{border-left-color:var(--ok)}
-  .gy-wrap{max-width:980px;margin:0 auto}
-  .gy-card{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(240px,300px);gap:22px;align-items:center}
-  @media(max-width:820px){.gy-card{grid-template-columns:minmax(0,1fr)}}
-  .gy-qr-box{background:var(--bg);border:1px solid var(--bd);border-radius:14px;padding:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px}
-  .gy-qr-frame{width:200px;height:200px;background:#fff;border:1px solid var(--bd);border-radius:12px;display:flex;align-items:center;justify-content:center;padding:8px;overflow:hidden;color:#64748b}
-  .gy-qr-frame img,.gy-qr-frame svg{width:100%;height:100%;object-fit:contain;display:block}
-  .gy-url-pill{margin-top:10px;padding:7px 10px;border-radius:8px;background:var(--bg);border:1px dashed var(--bd);font-size:12px;color:var(--mu);word-break:break-all}
-  .btn.disabled{opacity:.55;cursor:not-allowed;pointer-events:none}
+  .dg-list-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:12px 0 8px}
+  .dg-filter-bar{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+  .dg-fbtn{border:1px solid var(--bd);background:var(--bg);color:var(--tx);padding:4px 10px;border-radius:8px;cursor:pointer;font-size:12.5px;font-weight:600;transition:.15s}
+  .dg-fbtn:hover{border-color:var(--pr);color:var(--pr)}
+  .dg-fbtn.on{background:var(--pr);color:#fff;border-color:var(--pr)}
   @media(max-width:560px){.ai-mode-seg{grid-template-columns:1fr}}
   `;
   document.head.appendChild(css);
@@ -1175,6 +1172,7 @@
   const VS_KEY = 'vts-visits-v1';
   let visitCount = Number(ls.g(VS_KEY, 0)) || 0;
   let rvState = { stars: 5, hover: 0, tags: new Set(), note: '' };
+  let rvStarFilter = 0;
   let reviews = ls.g(RV_KEY, []);
 
   async function syncVisits() {
@@ -1230,6 +1228,8 @@
     const total = reviews.length;
     const avg = total ? (reviews.reduce((s, r) => s + r.stars, 0) / total).toFixed(1) : '—';
     const counts = [5, 4, 3, 2, 1].map(st => reviews.filter(r => r.stars === st).length);
+    const filteredReviews = rvStarFilter ? reviews.filter(r => Number(r.stars) === rvStarFilter) : reviews;
+    const visibleReviews = filteredReviews.slice(0, 20);
 
     el.innerHTML = `<div class="dg-grid">
       <div class="card">
@@ -1245,15 +1245,11 @@
           ${chips.map(c => `<button type="button" class="chip${rvState.tags.has(c) ? ' on' : ''}" data-c="${at(c)}">${esc(c)}</button>`).join('')}
         </div>
 
-        <label style="margin-top:6px">3. Góp ý thêm (tùy chọn – không bắt buộc)</label>
+        <label style="margin-top:6px">3. Góp ý</label>
         <input id="dg-note" maxlength="500" value="${at(rvState.note)}">
         <div class="bar" style="margin-top:12px">
           <button type="button" class="btn p" id="dg-submit">Gửi đánh giá</button>
           <button type="button" class="btn" id="dg-reset">Làm lại</button>
-        </div>
-        <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
-          <span class="mu" style="font-size:12.5px">Cần báo lỗi chi tiết hoặc gửi phản hồi qua biểu mẫu / mã QR?</span>
-          <button type="button" class="btn" id="dg-go-gy">💬 Mở mục Góp ý</button>
         </div>
       </div>
 
@@ -1270,9 +1266,16 @@
             return `<div class="rbar"><span style="width:42px">${st} sao</span><div class="rbar-track"><div class="rbar-fill" style="width:${pct}%"></div></div><span class="mu" style="width:38px;text-align:right">${counts[idx]}</span></div>`;
           }).join('')}
         </div>
-        <b style="display:block;margin:12px 0 6px">Các đánh giá gần đây</b>
+        <div class="dg-list-hd">
+          <b style="margin:0">Các đánh giá gần đây</b>
+          <span class="mu" style="font-size:12px">${rvStarFilter ? `Lọc ${rvStarFilter} ★: ${filteredReviews.length} lượt` : `Hiển thị ${visibleReviews.length}/${total} lượt`}</span>
+        </div>
+        <div class="dg-filter-bar" id="dg-star-filters" role="group" aria-label="Lọc đánh giá theo số sao">
+          <button type="button" class="dg-fbtn${rvStarFilter === 0 ? ' on' : ''}" data-rv-filter="0">Tất cả (${total})</button>
+          ${[5, 4, 3, 2, 1].map((st, idx) => `<button type="button" class="dg-fbtn${rvStarFilter === st ? ' on' : ''}" data-rv-filter="${st}">${st} ★ (${counts[idx]})</button>`).join('')}
+        </div>
         <div id="dg-list">
-          ${total ? reviews.slice(0, 20).map(r => `
+          ${visibleReviews.length ? visibleReviews.map(r => `
             <div class="it ok">
               <div style="display:flex;justify-content:space-between;gap:8px">
                 <b style="color:#d97706">${'★'.repeat(r.stars)}${'☆'.repeat(5 - r.stars)}</b>
@@ -1280,7 +1283,7 @@
               </div>
               ${r.tags && r.tags.length ? `<div class="chips" style="margin:6px 0">${r.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>` : ''}
               ${r.note ? `<div>${esc(r.note)}</div>` : ''}
-            </div>`).join('') : '<p class="mu">Chưa có đánh giá nào. Hãy là người đầu tiên gửi đánh giá!</p>'}
+            </div>`).join('') : `<p class="mu">${total ? `Chưa có đánh giá nào ở mức ${rvStarFilter} sao.` : 'Chưa có đánh giá nào. Hãy là người đầu tiên gửi đánh giá!'}</p>`}
         </div>
       </div>
     </div>`;
@@ -1346,496 +1349,14 @@
       msg('Cảm ơn bạn đã gửi đánh giá trải nghiệm!');
     };
 
-    const goGyBtn = q('#dg-go-gy');
-    if (goGyBtn) goGyBtn.onclick = () => {
-      nav('gy');
-      renderGyTab();
-    };
-  }
-
-  /* ========================================================================
-   * PHẦN 4B: GÓP Ý & BÁO LỖI QUA BIỂU MẪU TRỰC TUYẾN & MÃ QR (#gy)
-   * ======================================================================== */
-  const FEEDBACK_OWNER_CONFIG = {
-    formUrl: '',
-    qrImageUrl: '',
-    title: 'Góp ý & Báo lỗi Văn thư số Đà Nẵng',
-    note: 'Gửi phản hồi trực tiếp qua biểu mẫu trực tuyến hoặc quét mã QR bằng điện thoại. Phần cấu hình đường dẫn và mã QR chỉ dành cho chủ sở hữu hệ thống.'
-  };
-  let fbCfg = { ...FEEDBACK_OWNER_CONFIG, claimed: false };
-  let fbOwnerToken = '';
-
-  function generateQrSvg(text) {
-    const bytes = new TextEncoder().encode(String(text || ''));
-    const SPECS = {
-      1: [16, 10, 1, 16, 0, 0, []],
-      2: [28, 16, 1, 28, 0, 0, [6, 18]],
-      3: [44, 26, 1, 44, 0, 0, [6, 22]],
-      4: [64, 18, 2, 32, 0, 0, [6, 26]],
-      5: [86, 24, 2, 43, 0, 0, [6, 30]],
-      6: [108, 16, 4, 27, 0, 0, [6, 34]],
-      7: [124, 18, 4, 31, 0, 0, [6, 22, 38]],
-      8: [154, 22, 2, 38, 2, 39, [6, 24, 42]],
-      9: [182, 22, 3, 36, 2, 37, [6, 26, 46]],
-      10: [216, 26, 4, 43, 1, 44, [6, 28, 50]]
-    };
-    let ver = 1;
-    while (ver <= 10) {
-      const capBits = SPECS[ver][0] * 8;
-      const hdrBits = 4 + (ver <= 9 ? 8 : 16);
-      if (hdrBits + bytes.length * 8 <= capBits) break;
-      ver++;
-    }
-    if (ver > 10) return '';
-    const [dataCap, ecLen, b1Cnt, b1Len, b2Cnt, b2Len, alignPos] = SPECS[ver];
-
-    const bits = [];
-    const pushBits = (val, n) => { for (let i = n - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
-    pushBits(4, 4);
-    pushBits(bytes.length, ver <= 9 ? 8 : 16);
-    for (const b of bytes) pushBits(b, 8);
-    const maxBits = dataCap * 8;
-    const term = Math.min(4, maxBits - bits.length);
-    for (let i = 0; i < term; i++) bits.push(0);
-    while (bits.length % 8 !== 0) bits.push(0);
-    const dataCw = [];
-    for (let i = 0; i < bits.length; i += 8) {
-      let byte = 0;
-      for (let j = 0; j < 8; j++) byte = (byte << 1) | bits[i + j];
-      dataCw.push(byte);
-    }
-    const padBytes = [0xec, 0x11];
-    let pIdx = 0;
-    while (dataCw.length < dataCap) dataCw.push(padBytes[pIdx++ % 2]);
-
-    const EXP = new Uint8Array(512), LOG = new Uint8Array(256);
-    for (let i = 0, x = 1; i < 255; i++) {
-      EXP[i] = x; EXP[i + 255] = x; LOG[x] = i;
-      x = (x << 1) ^ (x & 128 ? 0x11d : 0);
-    }
-    const gfMul = (a, b) => (a && b ? EXP[LOG[a] + LOG[b]] : 0);
-    let gen = [1];
-    for (let i = 0; i < ecLen; i++) {
-      const next = new Array(gen.length + 1).fill(0);
-      const r = EXP[i];
-      for (let j = 0; j < gen.length; j++) {
-        next[j] ^= gen[j];
-        next[j + 1] ^= gfMul(gen[j], r);
-      }
-      gen = next;
-    }
-    const rsEncode = block => {
-      const rem = new Uint8Array(block.length + ecLen);
-      rem.set(block);
-      for (let i = 0; i < block.length; i++) {
-        const coef = rem[i];
-        if (!coef) continue;
-        for (let j = 0; j < gen.length; j++) rem[i + j] ^= gfMul(gen[j], coef);
-      }
-      return Array.from(rem.slice(block.length));
-    };
-
-    const dataBlocks = [], ecBlocks = [];
-    let off = 0;
-    for (let i = 0; i < b1Cnt; i++) {
-      const blk = dataCw.slice(off, off + b1Len);
-      off += b1Len;
-      dataBlocks.push(blk);
-      ecBlocks.push(rsEncode(blk));
-    }
-    for (let i = 0; i < b2Cnt; i++) {
-      const blk = dataCw.slice(off, off + b2Len);
-      off += b2Len;
-      dataBlocks.push(blk);
-      ecBlocks.push(rsEncode(blk));
-    }
-    const finalCw = [];
-    const maxDataLen = Math.max(b1Len, b2Len || 0);
-    for (let i = 0; i < maxDataLen; i++) {
-      for (const blk of dataBlocks) if (i < blk.length) finalCw.push(blk[i]);
-    }
-    for (let i = 0; i < ecLen; i++) {
-      for (const blk of ecBlocks) finalCw.push(blk[i]);
-    }
-
-    const size = ver * 4 + 17;
-    const mat = Array.from({ length: size }, () => new Int8Array(size).fill(-1));
-    const isFunc = Array.from({ length: size }, () => new Uint8Array(size));
-    const setF = (r, c, v) => {
-      if (r >= 0 && r < size && c >= 0 && c < size) {
-        mat[r][c] = v ? 1 : 0;
-        isFunc[r][c] = 1;
-      }
-    };
-    const drawFinder = (r0, c0) => {
-      for (let dr = -1; dr <= 7; dr++) {
-        for (let dc = -1; dc <= 7; dc++) {
-          const on = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6 &&
-            (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4));
-          setF(r0 + dr, c0 + dc, on ? 1 : 0);
-        }
-      }
-    };
-    drawFinder(0, 0);
-    drawFinder(0, size - 7);
-    drawFinder(size - 7, 0);
-
-    for (let i = 8; i < size - 8; i++) {
-      setF(6, i, i % 2 === 0 ? 1 : 0);
-      setF(i, 6, i % 2 === 0 ? 1 : 0);
-    }
-    for (const r of alignPos) {
-      for (const c of alignPos) {
-        if ((r === 6 && c === 6) || (r === 6 && c === size - 7) || (r === size - 7 && c === 6)) continue;
-        for (let dr = -2; dr <= 2; dr++) {
-          for (let dc = -2; dc <= 2; dc++) {
-            const on = Math.abs(dr) === 2 || Math.abs(dc) === 2 || (dr === 0 && dc === 0);
-            setF(r + dr, c + dc, on ? 1 : 0);
-          }
-        }
-      }
-    }
-    for (let i = 0; i < 9; i++) {
-      if (i !== 6) { setF(8, i, 0); setF(i, 8, 0); }
-    }
-    for (let i = size - 8; i < size; i++) setF(8, i, 0);
-    for (let i = size - 7; i < size; i++) setF(i, 8, 0);
-    setF(4 * ver + 9, 8, 1);
-
-    const VERSION_BITS = { 7: 0x07c94, 8: 0x085bc, 9: 0x09a99, 10: 0x0a4d3 };
-    if (ver >= 7) {
-      const vb = VERSION_BITS[ver];
-      for (let i = 0; i < 18; i++) {
-        const bit = (vb >>> i) & 1;
-        const r = Math.floor(i / 3), c = size - 11 + (i % 3);
-        setF(r, c, bit);
-        setF(c, r, bit);
-      }
-    }
-
-    const dataBits = [];
-    for (const cw of finalCw) for (let b = 7; b >= 0; b--) dataBits.push((cw >>> b) & 1);
-    let bitIdx = 0;
-    for (let col = size - 1; col >= 1; col -= 2) {
-      if (col === 6) col = 5;
-      const up = ((size - 1 - col) >> 1) % 2 === 0;
-      for (let step = 0; step < size; step++) {
-        const r = up ? size - 1 - step : step;
-        for (let dc = 0; dc < 2; dc++) {
-          const c = col - dc;
-          if (!isFunc[r][c]) mat[r][c] = bitIdx < dataBits.length ? dataBits[bitIdx++] : 0;
-        }
-      }
-    }
-
-    const FORMAT_M = [0x5412, 0x5125, 0x5e7c, 0x5b4b, 0x45f9, 0x40ce, 0x4f97, 0x4aa0];
-    const maskFn = [
-      (r, c) => (r + c) % 2 === 0,
-      (r) => r % 2 === 0,
-      (_r, c) => c % 3 === 0,
-      (r, c) => (r + c) % 3 === 0,
-      (r, c) => (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0,
-      (r, c) => ((r * c) % 2) + ((r * c) % 3) === 0,
-      (r, c) => (((r * c) % 2) + ((r * c) % 3)) % 2 === 0,
-      (r, c) => (((r + c) % 2) + ((r * c) % 3)) % 2 === 0
-    ];
-    const applyMaskAndFormat = m => {
-      const g = mat.map((row, r) => row.map((v, c) => (!isFunc[r][c] && maskFn[m](r, c) ? v ^ 1 : v)));
-      const fmt = FORMAT_M[m];
-      for (let i = 0; i < 6; i++) g[8][i] = (fmt >>> (14 - i)) & 1;
-      g[8][7] = (fmt >>> 8) & 1;
-      g[8][8] = (fmt >>> 7) & 1;
-      g[7][8] = (fmt >>> 6) & 1;
-      for (let i = 0; i < 6; i++) g[5 - i][8] = (fmt >>> i) & 1;
-      for (let i = 0; i < 7; i++) g[size - 1 - i][8] = (fmt >>> (14 - i)) & 1;
-      for (let i = 0; i < 8; i++) g[8][size - 8 + i] = (fmt >>> (7 - i)) & 1;
-      return g;
-    };
-    const penalty = g => {
-      let p = 0;
-      for (let r = 0; r < size; r++) {
-        let run = 1;
-        for (let c = 1; c < size; c++) {
-          if (g[r][c] === g[r][c - 1]) run++;
-          else { if (run >= 5) p += run - 2; run = 1; }
-        }
-        if (run >= 5) p += run - 2;
-      }
-      for (let c = 0; c < size; c++) {
-        let run = 1;
-        for (let r = 1; r < size; r++) {
-          if (g[r][c] === g[r - 1][c]) run++;
-          else { if (run >= 5) p += run - 2; run = 1; }
-        }
-        if (run >= 5) p += run - 2;
-      }
-      for (let r = 0; r < size - 1; r++) {
-        for (let c = 0; c < size - 1; c++) {
-          const s = g[r][c] + g[r][c + 1] + g[r + 1][c] + g[r + 1][c + 1];
-          if (s === 0 || s === 4) p += 3;
-        }
-      }
-      return p;
-    };
-
-    let bestGrid = null, bestScore = Infinity;
-    for (let m = 0; m < 8; m++) {
-      const g = applyMaskAndFormat(m);
-      const sc = penalty(g);
-      if (sc < bestScore) { bestScore = sc; bestGrid = g; }
-    }
-
-    const qz = 2;
-    const dim = size + qz * 2;
-    const rects = [];
-    for (let r = 0; r < size; r++) {
-      for (let c = 0; c < size; c++) {
-        if (bestGrid[r][c]) rects.push(`<rect x="${c + qz}" y="${r + qz}" width="1" height="1"/>`);
-      }
-    }
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${dim} ${dim}" shape-rendering="crispEdges" role="img" aria-label="Mã QR biểu mẫu góp ý"><rect width="${dim}" height="${dim}" fill="#ffffff"/><g fill="#0f172a">${rects.join('')}</g></svg>`;
-  }
-
-  function safeHttpUrl(u) {
-    const s = String(u || '').trim();
-    if (!s) return '';
-    try {
-      const p = new URL(s);
-      if (p.protocol === 'https:' || p.protocol === 'http:') return p.href;
-    } catch (_) {}
-    return '';
-  }
-
-  function safeQrSrc(u) {
-    const s = String(u || '').trim();
-    if (!s) return '';
-    if (/^\/icons\/[A-Za-z0-9_.-]+$/.test(s)) return s;
-    if (/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/i.test(s)) return s;
-    return safeHttpUrl(s);
-  }
-
-  function openFeedbackOwnerModal() {
-    const ov = q('#vts-modal');
-    if (!ov) return;
-    const drawModal = (statusTxt, isOk) => {
-      const passLbl = fbCfg.claimed
-        ? 'Mã xác thực chủ sở hữu (OWNER_PASSCODE)'
-        : 'Thiết lập mã chủ sở hữu lần đầu (tối thiểu 8 ký tự, gồm chữ hoa, chữ thường, số và ký tự đặc biệt)';
-      ov.innerHTML = `<div class="vts-dlg" style="width:min(520px,100%);max-height:90vh;overflow-y:auto" role="dialog" aria-modal="true">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">
-          <h3 style="margin:0">🔐 Cấu hình Link &amp; Mã QR Góp ý (Chủ sở hữu)</h3>
-          <button type="button" class="btn" id="fb-modal-close" style="padding:4px 10px">✕</button>
-        </div>
-        <p style="margin:0 0 10px;font-size:12.5px">Chỉ chủ sở hữu website mới được phép cập nhật đường dẫn form (Google Forms / Microsoft Forms / cổng góp ý) và hình ảnh mã QR.</p>
-        ${!fbOwnerToken ? `
-          <label for="fb-owner-pass" style="margin-top:4px">${esc(passLbl)}</label>
-          <input type="password" id="fb-owner-pass" autocomplete="current-password" placeholder="Nhập mã chủ sở hữu...">
-          <div class="bar" style="margin:10px 0 0;justify-content:flex-end">
-            <button type="button" class="btn p" id="fb-auth-submit">Xác nhận mở khóa</button>
-          </div>
-        ` : `
-          <label for="fb-in-title">Tiêu đề khu vực góp ý</label>
-          <input type="text" id="fb-in-title" maxlength="140" value="${at(fbCfg.title || '')}" placeholder="Góp ý &amp; Báo lỗi Văn thư số Đà Nẵng">
-          <label for="fb-in-url">Đường dẫn biểu mẫu góp ý (https://...)</label>
-          <input type="url" id="fb-in-url" maxlength="500" value="${at(fbCfg.formUrl || '')}" placeholder="https://forms.gle/...">
-          <label for="fb-in-qr">Link ảnh mã QR tùy chọn (hoặc để trống để tự tạo QR từ Link trên)</label>
-          <input type="text" id="fb-in-qr" value="${at(fbCfg.qrImageUrl || '')}" placeholder="/icons/qr-gop-y.png hoặc https://... (để trống = tự sinh QR)">
-          <div style="margin-top:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-            <input type="file" id="fb-in-qr-file" accept="image/png,image/jpeg,image/webp" style="display:none">
-            <button type="button" class="btn" id="fb-pick-qr-file" style="padding:6px 10px;font-size:12px">🖼 Tải ảnh QR từ máy (PNG/JPG)</button>
-            <button type="button" class="btn" id="fb-clear-qr" style="padding:6px 10px;font-size:12px">↺ Dùng QR tự động từ link</button>
-          </div>
-          <label for="fb-in-note">Ghi chú hướng dẫn ngắn</label>
-          <textarea id="fb-in-note" rows="2" maxlength="300" placeholder="Quét mã QR hoặc bấm nút bên dưới để gửi góp ý trực tiếp...">${esc(fbCfg.note || '')}</textarea>
-          <div class="bar" style="margin:12px 0 0;justify-content:space-between">
-            <button type="button" class="btn" id="fb-owner-logout">Khóa lại</button>
-            <button type="button" class="btn p" id="fb-save-cfg">💾 Lưu cấu hình Góp ý</button>
-          </div>
-        `}
-        ${statusTxt ? `<div style="margin-top:10px;font-size:12.5px;font-weight:600;color:${isOk ? 'var(--ok)' : 'var(--er)'}">${esc(statusTxt)}</div>` : ''}
-      </div>`;
-
-      const close = () => {
-        ov.classList.remove('on');
-        ov.setAttribute('aria-hidden', 'true');
-        ov.innerHTML = '';
+    qa('#dg-star-filters .dg-fbtn').forEach(btn => {
+      btn.onclick = () => {
+        rvStarFilter = Number(btn.dataset.rvFilter) || 0;
+        renderDgTab();
       };
-      if (q('#fb-modal-close')) q('#fb-modal-close').onclick = close;
-      ov.onclick = e => { if (e.target === ov) close(); };
-
-      if (!fbOwnerToken && q('#fb-auth-submit')) {
-        const doAuth = async () => {
-          const pass = (q('#fb-owner-pass')?.value || '').trim();
-          if (!pass) { drawModal('Vui lòng nhập mã chủ sở hữu.', false); return; }
-          if (!fbCfg.claimed && (pass.length < 8 || !/[A-Z]/.test(pass) || !/[a-z]/.test(pass) || !/[0-9]/.test(pass) || !/[^A-Za-z0-9\s]/.test(pass))) {
-            drawModal('Mật khẩu phải tối thiểu 8 ký tự, bao gồm chữ cái in hoa, chữ cái in thường, số và ký tự đặc biệt.', false);
-            return;
-          }
-          try {
-            const r = await fetch('/api/feedback-config', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ action: 'auth', passcode: pass })
-            });
-            const d = await r.json().catch(() => ({}));
-            if (!r.ok || !d.token) {
-              drawModal(d.error || 'Xác thực không thành công.', false);
-              return;
-            }
-            fbOwnerToken = d.token;
-            fbCfg.claimed = true;
-            drawModal('Đã mở khóa quyền cấu hình chủ sở hữu.', true);
-          } catch (_) {
-            drawModal('Không kết nối được máy chủ cấu hình.', false);
-          }
-        };
-        q('#fb-auth-submit').onclick = doAuth;
-        if (q('#fb-owner-pass')) {
-          q('#fb-owner-pass').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); doAuth(); } };
-          setTimeout(() => q('#fb-owner-pass')?.focus(), 20);
-        }
-      }
-
-      if (fbOwnerToken) {
-        if (q('#fb-owner-logout')) q('#fb-owner-logout').onclick = () => {
-          fbOwnerToken = '';
-          drawModal('Đã khóa phiên quản trị chủ sở hữu.', true);
-        };
-        if (q('#fb-pick-qr-file') && q('#fb-in-qr-file')) {
-          q('#fb-pick-qr-file').onclick = () => q('#fb-in-qr-file').click();
-          q('#fb-in-qr-file').onchange = () => {
-            const f = q('#fb-in-qr-file').files[0];
-            q('#fb-in-qr-file').value = '';
-            if (!f) return;
-            if (f.size > 160 * 1024) { drawModal('Ảnh QR tối đa 160 KB (hoặc để trống để hệ thống tự sinh QR nét cao).', false); return; }
-            const fr = new FileReader();
-            fr.onload = () => {
-              if (q('#fb-in-qr')) q('#fb-in-qr').value = String(fr.result || '');
-            };
-            fr.readAsDataURL(f);
-          };
-        }
-        if (q('#fb-clear-qr')) q('#fb-clear-qr').onclick = () => {
-          if (q('#fb-in-qr')) q('#fb-in-qr').value = '';
-        };
-        if (q('#fb-save-cfg')) q('#fb-save-cfg').onclick = async () => {
-          const formUrl = (q('#fb-in-url')?.value || '').trim();
-          const qrImageUrl = (q('#fb-in-qr')?.value || '').trim();
-          const title = (q('#fb-in-title')?.value || '').trim();
-          const note = (q('#fb-in-note')?.value || '').trim();
-          if (formUrl && !safeHttpUrl(formUrl)) {
-            drawModal('Đường dẫn biểu mẫu phải bắt đầu bằng https:// hoặc http://.', false);
-            return;
-          }
-          if (qrImageUrl && !safeQrSrc(qrImageUrl)) {
-            drawModal('Ảnh QR phải là URL http/https hợp lệ, /icons/... hoặc ảnh PNG/JPG/WebP.', false);
-            return;
-          }
-          try {
-            const r = await fetch('/api/feedback-config', {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                'Authorization': 'Bearer ' + fbOwnerToken
-              },
-              body: JSON.stringify({ formUrl, qrImageUrl, title, note })
-            });
-            const d = await r.json().catch(() => ({}));
-            if (!r.ok) {
-              if (r.status === 401) fbOwnerToken = '';
-              drawModal(d.error || 'Lưu cấu hình thất bại.', false);
-              return;
-            }
-            if (d.config) fbCfg = { ...fbCfg, ...d.config };
-            renderGyTab();
-            drawModal('✓ Đã lưu link & mã QR góp ý mới nhất.', true);
-          } catch (_) {
-            drawModal('Không kết nối được API lưu cấu hình.', false);
-          }
-        };
-      }
-    };
-    ov.classList.add('on');
-    ov.setAttribute('aria-hidden', 'false');
-    drawModal('', false);
+    });
   }
 
-  function renderGyTab() {
-    const el = q('#gy');
-    if (!el) return;
-    const validForm = safeHttpUrl(fbCfg.formUrl);
-    const validQr = safeQrSrc(fbCfg.qrImageUrl);
-    const title = fbCfg.title || FEEDBACK_OWNER_CONFIG.title;
-    const note = fbCfg.note || FEEDBACK_OWNER_CONFIG.note;
-
-    let qrInner = '<span style="font-size:12.5px;padding:12px">Chưa cấu hình Link / mã QR góp ý.<br><small>Chủ sở hữu cấu hình qua nút quản trị hoặc trang Quản trị hệ thống.</small></span>';
-    let qrCap = 'Khu vực hiển thị mã QR góp ý';
-    if (validQr) {
-      qrInner = `<img src="${at(validQr)}" alt="Mã QR biểu mẫu góp ý">`;
-      qrCap = 'Quét mã QR để mở biểu mẫu góp ý';
-    } else if (validForm) {
-      const svg = generateQrSvg(validForm);
-      if (svg) {
-        qrInner = svg;
-        qrCap = 'Mã QR tự tạo từ đường dẫn biểu mẫu (quét bằng Zalo/Camera)';
-      } else {
-        qrInner = '<span style="font-size:12px;padding:12px">Đường dẫn quá dài, hãy bấm nút Mở biểu mẫu góp ý.</span>';
-      }
-    }
-
-    el.innerHTML = `<div class="gy-wrap">
-      <div class="card gy-card">
-        <div>
-          <div style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:rgba(30,58,138,.09);color:var(--pr);font-size:12px;font-weight:700;margin-bottom:10px">
-            💬 KÊNH TIẾP NHẬN GÓP Ý &amp; BÁO LỖI CHÍNH THỨC
-          </div>
-          <h2 style="margin:0 0 6px;font-size:20px">${esc(title)}</h2>
-          <p class="mu" style="margin:0 0 12px;font-size:13.5px;line-height:1.5">${esc(note)}</p>
-          <div class="it ok" style="margin:0 0 12px;font-size:13px">
-            🔒 <b>Biểu mẫu độc lập:</b> Không thu thập nội dung văn bản đang soạn thảo. Nếu gặp lỗi hiển thị, sai lệch thể thức hoặc muốn đề xuất mẫu biểu mới, anh/chị vui lòng mở biểu mẫu góp ý hoặc quét mã QR bên cạnh.
-          </div>
-          ${validForm ? `<div class="gy-url-pill">Đường dẫn chính thức: ${esc(validForm)}</div>` : ''}
-          <div class="bar" style="margin:14px 0 0">
-            <a href="${validForm ? at(validForm) : '#gop-y'}" ${validForm ? 'target="_blank" rel="noopener noreferrer"' : 'aria-disabled="true"'} id="fb-open-link" class="btn p${validForm ? '' : ' disabled'}">${validForm ? '📋 Mở biểu mẫu góp ý' : '📋 Chưa gắn đường dẫn góp ý'}</a>
-            <button type="button" class="btn" id="fb-owner-open">🔐 Cấu hình Link / QR (Chủ sở hữu)</button>
-            <button type="button" class="btn" id="gy-go-dg">★ Quay lại Đánh giá</button>
-          </div>
-        </div>
-        <div class="gy-qr-box">
-          <div class="gy-qr-frame" id="fb-qr-frame">${qrInner}</div>
-          <div class="mu" style="font-size:12px;font-weight:600">${esc(qrCap)}</div>
-        </div>
-      </div>
-    </div>`;
-
-    const ownerBtn = q('#fb-owner-open');
-    if (ownerBtn) ownerBtn.onclick = openFeedbackOwnerModal;
-    const backDgBtn = q('#gy-go-dg');
-    if (backDgBtn) backDgBtn.onclick = () => { nav('dg'); renderDgTab(); };
-    const openLink = q('#fb-open-link');
-    if (openLink) openLink.onclick = e => { if (!validForm) e.preventDefault(); };
-  }
-
-  async function syncFeedbackConfig() {
-    try {
-      const r = await fetch('/api/feedback-config', { headers: { Accept: 'application/json' }, cache: 'no-store' });
-      if (!r.ok) return;
-      const ct = r.headers.get('content-type') || '';
-      if (!ct.includes('application/json')) return;
-      const d = await r.json();
-      if (d && typeof d === 'object') {
-        fbCfg = {
-          formUrl: d.formUrl || FEEDBACK_OWNER_CONFIG.formUrl || '',
-          qrImageUrl: d.qrImageUrl || FEEDBACK_OWNER_CONFIG.qrImageUrl || '',
-          title: d.title || FEEDBACK_OWNER_CONFIG.title,
-          note: d.note || FEEDBACK_OWNER_CONFIG.note,
-          claimed: Boolean(d.claimed),
-          hasEnvPasscode: Boolean(d.hasEnvPasscode)
-        };
-        renderGyTab();
-      }
-    } catch (_) {}
-  }
 
   /* ========================================================================
    * PHẦN 4: TRỢ LÝ AI BIÊN TẬP & HOÀN THIỆN NỘI DUNG VĂN BẢN (ĐA CÔNG CỤ AI)
@@ -2800,21 +2321,8 @@
     b.addEventListener('click', () => {
       if (b.dataset.t === 'opt') renderOptTab();
       if (b.dataset.t === 'dg') renderDgTab();
-      if (b.dataset.t === 'gy') renderGyTab();
     });
   });
-
-  const hdrFeedbackBtn = q('#vts-app-feedback');
-  if (hdrFeedbackBtn) {
-    hdrFeedbackBtn.addEventListener('click', () => {
-      const pop = q('#vts-app-menu-pop');
-      const btn = q('#vts-app-menu-btn');
-      if (pop) pop.classList.remove('on');
-      if (btn) btn.setAttribute('aria-expanded', 'false');
-      nav('gy');
-      renderGyTab();
-    });
-  }
 
   const soanProfSel = q('#soan-prof-sel');
   if (soanProfSel) soanProfSel.onchange = () => {
@@ -2888,16 +2396,6 @@
       if (cfg.docTemplates && typeof window._vtsApplyDocTemplates === 'function') {
         window._vtsApplyDocTemplates(cfg.docTemplates);
       }
-      if (cfg.feedbackConfig && typeof cfg.feedbackConfig === 'object') {
-        fbCfg = {
-          ...fbCfg,
-          formUrl: cfg.feedbackConfig.formUrl || fbCfg.formUrl || '',
-          qrImageUrl: cfg.feedbackConfig.qrImageUrl || fbCfg.qrImageUrl || '',
-          title: cfg.feedbackConfig.title || fbCfg.title,
-          note: cfg.feedbackConfig.note || fbCfg.note
-        };
-        renderGyTab();
-      }
     } catch (_) {}
   }
 
@@ -2910,20 +2408,15 @@
   refreshEditorProfileSelect();
   renderOptTab();
   renderDgTab();
-  renderGyTab();
   render();
   syncServerReviews();
   syncVisits();
   syncSiteConfig();
-  syncFeedbackConfig();
 
   try {
     const h = (location.hash || '').toLowerCase();
     const t = new URLSearchParams(location.search).get('tab');
-    if (h === '#gop-y' || h === '#gy' || t === 'gy') {
-      nav('gy');
-      renderGyTab();
-    } else if (h === '#danh-gia' || h === '#dg' || t === 'dg') {
+    if (h === '#danh-gia' || h === '#dg' || t === 'dg') {
       nav('dg');
       renderDgTab();
     }
