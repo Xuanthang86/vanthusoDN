@@ -684,9 +684,10 @@ app.post('/api/admin/auth', (req, res) => {
       return res.status(401).json({ error: 'Phiên đăng nhập quản trị đã hết hạn hoặc không hợp lệ.' });
     }
     const finalUser = getExpectedAdminUsername();
-    const exp = Date.now() + 4 * 60 * 60 * 1000;
+    const ttlSec = (Number(authUser.exp) - Date.now()) > (4 * 60 * 60 * 1000) ? (30 * 24 * 60 * 60) : (4 * 60 * 60);
+    const exp = Date.now() + ttlSec * 1000;
     const token = signAdminToken(finalUser, exp);
-    res.setHeader('Set-Cookie', buildAdminCookieHeader(token));
+    res.setHeader('Set-Cookie', buildAdminCookieHeader(token, ttlSec));
     return res.json({
       ok: true,
       username: finalUser,
@@ -791,9 +792,10 @@ app.post('/api/admin/auth', (req, res) => {
   }
 
   const finalUser = getExpectedAdminUsername();
-  const exp = Date.now() + 4 * 60 * 60 * 1000;
+  const ttlSec = b.remember ? (30 * 24 * 60 * 60) : (4 * 60 * 60);
+  const exp = Date.now() + ttlSec * 1000;
   const token = signAdminToken(finalUser, exp);
-  res.setHeader('Set-Cookie', buildAdminCookieHeader(token));
+  res.setHeader('Set-Cookie', buildAdminCookieHeader(token, ttlSec));
   return res.json({
     ok: true,
     username: finalUser,

@@ -279,7 +279,8 @@ export async function onRequestPost({ request, env }) {
       const auth = await verifyAdminRequest(env, request);
       if (!auth) return json({ error: 'Phiên đăng nhập quản trị đã hết hạn hoặc không hợp lệ.' }, 401, buildAdminCookieHeader('', 0));
       const finalUser = cfg.expectedUser || auth.u || 'admin';
-      const exp = Date.now() + 4 * 60 * 60 * 1000;
+      const ttlSec = (Number(auth.exp) - Date.now()) > (4 * 60 * 60 * 1000) ? (30 * 24 * 60 * 60) : (4 * 60 * 60);
+      const exp = Date.now() + ttlSec * 1000;
       const token = await signAdminToken(env, finalUser, exp);
       return json({
         ok: true,
@@ -290,7 +291,7 @@ export async function onRequestPost({ request, env }) {
         hasKv: cfg.hasKv,
         authMode: cfg.authMode,
         authSource: cfg.authSource
-      }, 200, buildAdminCookieHeader(token));
+      }, 200, buildAdminCookieHeader(token, ttlSec));
     }
 
     if (body.action === 'change_pass') {
@@ -377,7 +378,8 @@ export async function onRequestPost({ request, env }) {
     }
 
     const finalUser = cfg.hasEnvPasscode ? cfg.expectedUser : ((mem.cred && mem.cred.username) || cfg.expectedUser);
-    const exp = Date.now() + 4 * 60 * 60 * 1000;
+    const ttlSec = body.remember ? (30 * 24 * 60 * 60) : (4 * 60 * 60);
+    const exp = Date.now() + ttlSec * 1000;
     const token = await signAdminToken(env, finalUser, exp);
     return json({
       ok: true,
@@ -388,7 +390,7 @@ export async function onRequestPost({ request, env }) {
       hasKv: cfg.hasKv,
       authMode: cfg.authMode,
       authSource: cfg.authSource
-    }, 200, buildAdminCookieHeader(token));
+    }, 200, buildAdminCookieHeader(token, ttlSec));
   } catch {
     return json({ error: 'Yêu cầu xác thực không hợp lệ.' }, 400);
   }

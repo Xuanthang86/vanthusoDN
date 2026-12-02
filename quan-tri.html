@@ -452,6 +452,25 @@
       border-radius: 6px;
     }
     .pw-eye:hover { background: var(--cd); color: var(--tx); }
+    .adm-rem-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 12px 0 2px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--tx);
+      cursor: pointer;
+      user-select: none;
+    }
+    .adm-rem-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      margin: 0;
+      accent-color: var(--pr);
+      cursor: pointer;
+      flex: none;
+    }
 
     .btn {
       border: 1px solid var(--bd);
@@ -852,11 +871,11 @@
         <div id="adm-auth-mode-banner" class="note" style="display:none"></div>
         <form id="adm-login-form">
           <label for="adm-user">Tên tài khoản quản trị</label>
-          <input type="text" id="adm-user" autocomplete="username" value="admin" required />
+          <input type="text" id="adm-user" name="username" autocomplete="username" value="admin" required />
 
           <label for="adm-pass">Mật khẩu / Mã quản trị</label>
           <div class="pw-wrap">
-            <input type="password" id="adm-pass" autocomplete="current-password" placeholder="Nhập mật khẩu quản trị..." required />
+            <input type="password" id="adm-pass" name="password" autocomplete="current-password" placeholder="Nhập mật khẩu quản trị..." required />
             <button type="button" class="pw-eye" data-eye="adm-pass" title="Hiện / Ẩn mật khẩu">👁</button>
           </div>
           <div id="adm-pw-rules" class="pw-rules" style="display:none"></div>
@@ -869,6 +888,11 @@
             </div>
             <div id="adm-pass-match" class="pw-match" style="display:none"></div>
           </div>
+
+          <label class="adm-rem-row" for="adm-remember">
+            <input type="checkbox" id="adm-remember" />
+            <span>Ghi nhớ tài khoản</span>
+          </label>
 
           <div class="bar">
             <button type="submit" class="btn p" id="adm-login-submit" style="width:100%;justify-content:center">Đăng nhập Quản trị</button>
@@ -1125,7 +1149,7 @@
 
   <footer class="adm-footer">
     <span><b>Văn thư số thành phố Đà Nẵng</b> · Cổng Quản trị Hệ thống</span>
-    <span class="adm-footer-copy">Copyright © 2026 Văn thư số thành phố Đà Nẵng.</span>
+    <span class="adm-footer-copy">Copyright © 2026 by Văn thư số thành phố Đà Nẵng.</span>
   </footer>
 
   <!-- MODAL: THÔNG TIN TÀI KHOẢN -->
@@ -1719,10 +1743,158 @@
       toast('Đã tạo mã SHA-256 cho ADMIN_PASSCODE_HASH.');
     };
 
-    /* ---- Auth ---- */
+    /* ---- Auth & Remember Account (AES-GCM + IndexedDB non-extractable key) ---- */
+    var ADM_REM_LS_KEY = 'vts_adm_rem_v1';
+    var ADM_REM_DB_NAME = 'vts_adm_rem_db';
+    var ADM_REM_STORE = 'keys';
+    var ADM_REM_KEY_ID = 'aes_gcm_v1';
+
+    function bytesToB64(bytes) {
+      var bin = '';
+      for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    function b64ToBytes(b64) {
+      var bin = atob(b64);
+      var out = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    function openRemKeyDb() {
+      return new Promise(function (resolve, reject) {
+        if (typeof indexedDB === 'undefined') {
+          reject(new Error('IndexedDB unavailable'));
+          return;
+        }
+        var req = indexedDB.open(ADM_REM_DB_NAME, 1);
+        req.onupgradeneeded = function () {
+          var db = req.result;
+          if (!db.objectStoreNames.contains(ADM_REM_STORE)) {
+            db.createObjectStore(ADM_REM_STORE);
+          }
+        };
+        req.onsuccess = function () { resolve(req.result); };
+        req.onerror = function () { reject(req.error || new Error('IndexedDB error')); };
+      });
+    }
+
+    async function getRemCryptoKey(createIfMissing) {
+      if (!window.crypto || !window.crypto.subtle) return null;
+      var db = await openRemKeyDb();
+      try {
+        var existing = await new Promise(function (resolve, reject) {
+          var tx = db.transaction(ADM_REM_STORE, 'readonly');
+          var getReq = tx.objectStore(ADM_REM_STORE).get(ADM_REM_KEY_ID);
+          getReq.onsuccess = function () { resolve(getReq.result || null); };
+          getReq.onerror = function () { reject(getReq.error); };
+        });
+        if (existing) return existing;
+        if (!createIfMissing) return null;
+        var key = await window.crypto.subtle.generateKey(
+          { name: 'AES-GCM', length: 256 },
+          false,
+          ['encrypt', 'decrypt']
+        );
+        await new Promise(function (resolve, reject) {
+          var tx = db.transaction(ADM_REM_STORE, 'readwrite');
+          var putReq = tx.objectStore(ADM_REM_STORE).put(key, ADM_REM_KEY_ID);
+          putReq.onsuccess = function () { resolve(); };
+          putReq.onerror = function () { reject(putReq.error); };
+        });
+        return key;
+      } finally {
+        try { db.close(); } catch (_) {}
+      }
+    }
+
+    async function saveRememberedCredentials(username, passcode) {
+      var u = String(username || '').trim();
+      var p = String(passcode || '');
+      if (!u || !p) return;
+      try {
+        var key = await getRemCryptoKey(true);
+        if (key) {
+          var iv = window.crypto.getRandomValues(new Uint8Array(12));
+          var plain = new TextEncoder().encode(JSON.stringify({ u: u, p: p }));
+          var cipher = await window.crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, plain);
+          localStorage.setItem(ADM_REM_LS_KEY, JSON.stringify({
+            v: 1,
+            iv: bytesToB64(iv),
+            ct: bytesToB64(new Uint8Array(cipher))
+          }));
+        }
+      } catch (_) {}
+      try {
+        if (window.PasswordCredential && navigator.credentials && navigator.credentials.store) {
+          await navigator.credentials.store(new window.PasswordCredential({ id: u, password: p }));
+        }
+      } catch (_) {}
+    }
+
+    async function loadRememberedCredentials() {
+      try {
+        var raw = localStorage.getItem(ADM_REM_LS_KEY);
+        if (!raw) return null;
+        var obj = JSON.parse(raw);
+        if (!obj || obj.v !== 1 || !obj.iv || !obj.ct) return null;
+        var key = await getRemCryptoKey(false);
+        if (!key) return null;
+        var dec = await window.crypto.subtle.decrypt(
+          { name: 'AES-GCM', iv: b64ToBytes(obj.iv) },
+          key,
+          b64ToBytes(obj.ct)
+        );
+        var parsed = JSON.parse(new TextDecoder().decode(dec));
+        if (parsed && typeof parsed.u === 'string' && typeof parsed.p === 'string') {
+          return parsed;
+        }
+      } catch (_) {
+        try { localStorage.removeItem(ADM_REM_LS_KEY); } catch (_) {}
+      }
+      return null;
+    }
+
+    async function clearRememberedCredentials() {
+      try { localStorage.removeItem(ADM_REM_LS_KEY); } catch (_) {}
+      try {
+        var db = await openRemKeyDb();
+        await new Promise(function (resolve) {
+          var tx = db.transaction(ADM_REM_STORE, 'readwrite');
+          var delReq = tx.objectStore(ADM_REM_STORE).delete(ADM_REM_KEY_ID);
+          delReq.onsuccess = function () { resolve(); };
+          delReq.onerror = function () { resolve(); };
+        });
+        try { db.close(); } catch (_) {}
+      } catch (_) {}
+    }
+
+    async function restoreRememberedCredentials() {
+      var creds = await loadRememberedCredentials();
+      var remBox = $('#adm-remember');
+      if (creds && creds.u) {
+        if (remBox) remBox.checked = true;
+        if (!userTouchedUsername) $('#adm-user').value = creds.u;
+        if (!$('#adm-pass').value) $('#adm-pass').value = creds.p || '';
+        if ($('#adm-pw-rules') && $('#adm-pw-rules').style.display !== 'none') {
+          updatePwRulesUi($('#adm-pass').value, $('#adm-pw-rules'));
+        }
+      } else {
+        if (remBox) remBox.checked = false;
+      }
+    }
+
     $('#adm-user').addEventListener('input', function () {
       userTouchedUsername = true;
     });
+    if ($('#adm-remember')) {
+      $('#adm-remember').addEventListener('change', function () {
+        if (!this.checked) {
+          clearRememberedCredentials();
+        }
+      });
+    }
 
     async function checkAuthStatus() {
       try {
@@ -1793,10 +1965,12 @@
           updatePwRulesUi($('#adm-pass').value, rulesWrap);
           submitBtn.textContent = 'Kích hoạt & Đăng nhập Quản trị';
         }
+        await restoreRememberedCredentials();
       } catch (err) {
         clearMemorySession();
         syncAccountUi();
         $('#adm-login-hint').textContent = 'Không kiểm tra được trạng thái máy chủ: ' + err.message;
+        await restoreRememberedCredentials();
       }
     }
 
@@ -1806,7 +1980,9 @@
       var msgEl = $('#adm-login-msg');
       msgEl.style.display = 'none';
 
+      var inputUsername = $('#adm-user').value.trim();
       var pass = $('#adm-pass').value;
+      var rememberChecked = Boolean($('#adm-remember') && $('#adm-remember').checked);
       if (!authMeta.claimed && $('#adm-pass-confirm-wrap').style.display !== 'none') {
         var pwErr = validateStrongPassword(pass);
         if (pwErr) {
@@ -1829,18 +2005,25 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             action: 'auth',
-            username: $('#adm-user').value.trim(),
-            passcode: pass
+            username: inputUsername,
+            passcode: pass,
+            remember: rememberChecked
           })
         });
         authToken = res.token || '';
         isAuthenticated = true;
-        currentUser = res.username || 'admin';
+        currentUser = res.username || inputUsername || 'admin';
         hasEnvPass = Boolean(res.hasEnvPasscode);
         authMeta.authMode = res.authMode || authMeta.authMode;
         authMeta.hasKv = res.hasKv !== false;
         authMeta.claimed = true;
         authMeta.tokenExp = res.expiresAt || null;
+
+        if (rememberChecked) {
+          await saveRememberedCredentials(currentUser, pass);
+        } else {
+          await clearRememberedCredentials();
+        }
 
         $('#adm-pass').value = '';
         $('#adm-pass-confirm').value = '';
@@ -1865,6 +2048,7 @@
         });
       } catch (_) {}
       clearMemorySession();
+      userTouchedUsername = false;
       serverConfig = null;
       syncAccountUi();
       await checkAuthStatus();
@@ -1898,6 +2082,11 @@
         isAuthenticated = true;
         currentUser = res.username || currentUser;
         authMeta.tokenExp = res.expiresAt || null;
+        try {
+          if (localStorage.getItem(ADM_REM_LS_KEY)) {
+            await saveRememberedCredentials(currentUser, newP);
+          }
+        } catch (_) {}
         $('#chg-cur').value = '';
         $('#chg-new').value = '';
         $('#chg-new-confirm').value = '';
