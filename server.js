@@ -647,7 +647,7 @@ app.get('/api/admin/auth', (req, res) => {
     hasEnvPasscode,
     hasTokenSecret: Boolean(process.env.ADMIN_TOKEN_SECRET || process.env.OWNER_TOKEN_SECRET || hasEnvPasscode),
     cloudflareNeedsSetup: false,
-    username: getExpectedAdminUsername(),
+    username: tokenInfo ? getExpectedAdminUsername() : '',
     claimed,
     authenticated: Boolean(tokenInfo),
     user: tokenInfo ? tokenInfo.u : null,
@@ -762,20 +762,20 @@ app.post('/api/admin/auth', (req, res) => {
 
   if (hasEnvPasscode) {
     if (inputUser !== expectedUser) {
-      return res.status(401).json({ error: 'Tên tài khoản quản trị không khớp với cấu hình máy chủ ("' + expectedUser + '").' });
+      return res.status(401).json({ error: 'Tên tài khoản hoặc mật khẩu không chính xác.' });
     }
     const ha = crypto.createHash('sha256').update(pass).digest('hex');
     const hb = envPassHash || crypto.createHash('sha256').update(envPass).digest('hex');
     if (!safeEqualHex(ha, hb)) {
-      return res.status(401).json({ error: 'Mật khẩu quản trị không chính xác.' });
+      return res.status(401).json({ error: 'Tên tài khoản hoặc mật khẩu không chính xác.' });
     }
   } else if (adminCred && adminCred.salt && adminCred.hash) {
     if (inputUser !== expectedUser) {
-      return res.status(401).json({ error: 'Tên tài khoản không khớp (tài khoản đã thiết lập là "' + expectedUser + '").' });
+      return res.status(401).json({ error: 'Tên tài khoản hoặc mật khẩu không chính xác.' });
     }
     const h = crypto.scryptSync(pass, adminCred.salt, 32).toString('hex');
     if (!safeEqualHex(h, adminCred.hash)) {
-      return res.status(401).json({ error: 'Mật khẩu quản trị không chính xác.' });
+      return res.status(401).json({ error: 'Tên tài khoản hoặc mật khẩu không chính xác.' });
     }
   } else {
     if (!/^[a-z0-9._-]{3,40}$/.test(inputUser)) {

@@ -236,7 +236,7 @@ export async function onRequestGet({ request, env }) {
   return json({
     ok: true,
     runtime: 'cloudflare',
-    username: cfg.expectedUser || 'admin',
+    username: tokenInfo ? (cfg.expectedUser || tokenInfo.u || 'admin') : '',
     hasEnvPasscode: cfg.hasEnvPasscode,
     hasKv: cfg.hasKv,
     authMode: cfg.authMode,
@@ -342,22 +342,22 @@ export async function onRequestPost({ request, env }) {
 
     if (cfg.hasEnvPasscode) {
       if (inputUser !== cfg.expectedUser) {
-        return json({ error: 'Tên tài khoản quản trị không khớp với cấu hình Cloudflare.' }, 401);
+        return json({ error: 'Tên tài khoản hoặc mật khẩu không chính xác.' }, 401);
       }
       const passHash = await sha256Hex(pass);
       const targetHash = /^[a-f0-9]{64}$/.test(cfg.envPassHash)
         ? cfg.envPassHash
         : await sha256Hex(cfg.envPass);
       if (!safeEqual(passHash, targetHash)) {
-        return json({ error: 'Mật khẩu quản trị không chính xác.' }, 401);
+        return json({ error: 'Tên tài khoản hoặc mật khẩu không chính xác.' }, 401);
       }
     } else if (cred && cred.salt && cred.hash) {
       if (inputUser !== cfg.expectedUser) {
-        return json({ error: 'Tên tài khoản không khớp (tài khoản đang thiết lập: "' + cfg.expectedUser + '").' }, 401);
+        return json({ error: 'Tên tài khoản hoặc mật khẩu không chính xác.' }, 401);
       }
       const h = await pbkdf2Hex(pass, cred.salt);
       if (!safeEqual(h, cred.hash)) {
-        return json({ error: 'Mật khẩu quản trị không chính xác.' }, 401);
+        return json({ error: 'Tên tài khoản hoặc mật khẩu không chính xác.' }, 401);
       }
     } else {
       if (!/^[a-z0-9._-]{3,40}$/.test(inputUser)) {

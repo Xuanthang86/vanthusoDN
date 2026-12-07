@@ -864,30 +864,19 @@
     <!-- ĐĂNG NHẬP QUẢN TRỊ -->
     <section id="adm-login-view" class="login-wrap" style="display:none">
       <div class="card">
-        <h2 style="margin:0 0 6px;font-size:19px">🔐 Đăng nhập tài khoản Quản trị</h2>
-        <p id="adm-login-hint" style="margin:0 0 10px;font-size:13px;color:var(--mu)">
-          Đang kiểm tra trạng thái tài khoản quản trị trên máy chủ...
-        </p>
+        <h2 style="margin:0 0 12px;font-size:19px">🔐 Đăng nhập tài khoản Quản trị</h2>
+        <p id="adm-login-hint" style="display:none;margin:0 0 10px;font-size:13px;color:var(--mu)"></p>
         <div id="adm-auth-mode-banner" class="note" style="display:none"></div>
         <form id="adm-login-form">
-          <label for="adm-user">Tên tài khoản quản trị</label>
-          <input type="text" id="adm-user" name="username" autocomplete="username" value="admin" required />
+          <label for="adm-user">Tên tài khoản</label>
+          <input type="text" id="adm-user" name="username" autocomplete="username" placeholder="Nhập tên tài khoản..." required />
 
-          <label for="adm-pass">Mật khẩu / Mã quản trị</label>
+          <label for="adm-pass">Mật khẩu</label>
           <div class="pw-wrap">
-            <input type="password" id="adm-pass" name="password" autocomplete="current-password" placeholder="Nhập mật khẩu quản trị..." required />
+            <input type="password" id="adm-pass" name="password" autocomplete="current-password" placeholder="Nhập mật khẩu..." required />
             <button type="button" class="pw-eye" data-eye="adm-pass" title="Hiện / Ẩn mật khẩu">👁</button>
           </div>
           <div id="adm-pw-rules" class="pw-rules" style="display:none"></div>
-
-          <div id="adm-pass-confirm-wrap" style="display:none">
-            <label for="adm-pass-confirm">Xác nhận lại mật khẩu (lần đầu thiết lập)</label>
-            <div class="pw-wrap">
-              <input type="password" id="adm-pass-confirm" autocomplete="new-password" placeholder="Nhập lại đúng mật khẩu vừa tạo..." />
-              <button type="button" class="pw-eye" data-eye="adm-pass-confirm" title="Hiện / Ẩn mật khẩu">👁</button>
-            </div>
-            <div id="adm-pass-match" class="pw-match" style="display:none"></div>
-          </div>
 
           <label class="adm-rem-row" for="adm-remember">
             <input type="checkbox" id="adm-remember" />
@@ -895,29 +884,10 @@
           </label>
 
           <div class="bar">
-            <button type="submit" class="btn p" id="adm-login-submit" style="width:100%;justify-content:center">Đăng nhập Quản trị</button>
+            <button type="submit" class="btn p" id="adm-login-submit" style="width:100%;justify-content:center">Đăng nhập</button>
           </div>
         </form>
         <div id="adm-login-msg" class="note er" style="display:none;margin-top:12px"></div>
-
-        <details class="cf-guide" id="adm-cf-details">
-          <summary>☁ Hướng dẫn cấu hình tài khoản Admin qua Cloudflare Pages</summary>
-          <div style="margin-top:8px;line-height:1.55;color:var(--tx)">
-            Trong <b>Cloudflare Dashboard → Workers &amp; Pages → dự án vanthusoDN → Settings</b>:
-            <ol style="margin:6px 0 6px 18px;padding:0">
-              <li><b>Environment variables (Production &amp; Preview):</b>
-                <br>• <code class="env-code">ADMIN_USERNAME</code> = Tên tài khoản (VD: <code class="env-code">adminvanthuso</code>)
-                <br>• <code class="env-code">ADMIN_PASSCODE</code> = Mật khẩu quản trị (nên bật Encrypt / Secret; tối thiểu 8 ký tự, gồm chữ hoa, chữ thường, số và ký tự đặc biệt)
-                <br>• <code class="env-code">ADMIN_TOKEN_SECRET</code> = Chuỗi khóa ký ngẫu nhiên dài để đồng bộ phiên đăng nhập
-                <br>• <code class="env-code">GEMINI_API_KEY</code> = Khóa API Gemini cho Trợ lý AI quản trị (tùy chọn)
-              </li>
-              <li style="margin-top:4px"><b>Functions → KV namespace bindings:</b>
-                <br>• Thêm binding tên <code class="env-code">REVIEWS_KV</code> trỏ tới KV Namespace của dự án để lưu bền vững Tài liệu hướng dẫn, Quy chuẩn, Mẫu văn bản, Chính sách &amp; QR góp ý.
-              </li>
-              <li style="margin-top:4px">Sau khi lưu biến môi trường trên Cloudflare, hãy bấm <b>Retry deployment / Redeploy</b> để Cloudflare áp dụng cấu hình mới.</li>
-            </ol>
-          </div>
-        </details>
       </div>
     </section>
 
@@ -1710,12 +1680,6 @@
     $('#adm-pass').addEventListener('input', function () {
       if (!authMeta.claimed) {
         updatePwRulesUi($('#adm-pass').value, $('#adm-pw-rules'));
-        updatePwMatchUi($('#adm-pass').value, $('#adm-pass-confirm').value, $('#adm-pass-match'));
-      }
-    });
-    $('#adm-pass-confirm').addEventListener('input', function () {
-      if (!authMeta.claimed) {
-        updatePwMatchUi($('#adm-pass').value, $('#adm-pass-confirm').value, $('#adm-pass-match'));
       }
     });
     $('#chg-new').addEventListener('input', function () {
@@ -1907,9 +1871,6 @@
           runtime: st.runtime || '',
           tokenExp: st.tokenExp || null
         };
-        if (!userTouchedUsername) {
-          $('#adm-user').value = st.username || 'admin';
-        }
         if (st.authenticated) {
           isAuthenticated = true;
           currentUser = st.user || st.username || 'admin';
@@ -1923,53 +1884,44 @@
         }
         clearMemorySession();
         syncAccountUi();
+        var hintEl = $('#adm-login-hint');
         var banner = $('#adm-auth-mode-banner');
-        var confirmWrap = $('#adm-pass-confirm-wrap');
         var rulesWrap = $('#adm-pw-rules');
         var submitBtn = $('#adm-login-submit');
 
-        if (st.authMode === 'cloudflare_env' || st.authMode === 'env') {
-          $('#adm-login-hint').textContent = 'Nhập tên tài khoản và mật khẩu quản trị đã cấu hình trên Cloudflare / Máy chủ.';
-          banner.className = 'note ok';
-          banner.textContent = '☁ Đang bật xác thực qua biến môi trường (ADMIN_USERNAME / ADMIN_PASSCODE).';
-          banner.style.display = 'block';
-          confirmWrap.style.display = 'none';
+        if (st.authMode === 'cloudflare_env' || st.authMode === 'env' || st.claimed) {
+          hintEl.textContent = '';
+          hintEl.style.display = 'none';
+          banner.textContent = '';
+          banner.style.display = 'none';
           rulesWrap.style.display = 'none';
-          submitBtn.textContent = 'Đăng nhập Quản trị';
-        } else if (st.claimed) {
-          $('#adm-login-hint').textContent = 'Nhập đúng tài khoản ("' + (st.username || 'admin') + '") và mật khẩu quản trị đã thiết lập để đăng nhập.';
-          if (st.authMode === 'ephemeral_warning') {
-            banner.className = 'note wa';
-            banner.textContent = '⚠ Cảnh báo Cloudflare: Chưa cấu hình ADMIN_PASSCODE hoặc REVIEWS_KV nên dữ liệu lưu tạm có thể mất khi máy chủ Cloudflare đổi phiên.';
-          } else {
-            banner.className = 'note';
-            banner.textContent = '🔐 Tài khoản quản trị đã được kích hoạt cho "' + (st.username || 'admin') + '". (Khuyến nghị cấu hình thêm ADMIN_USERNAME / ADMIN_PASSCODE trên Cloudflare Dashboard để cố định vĩnh viễn.)';
-          }
+          submitBtn.textContent = 'Đăng nhập';
+        } else if (st.authMode === 'ephemeral_warning') {
+          hintEl.textContent = '';
+          hintEl.style.display = 'none';
+          banner.className = 'note wa';
+          banner.textContent = '⚠ Tài khoản quản trị chưa được cấu hình trên Cloudflare (ADMIN_USERNAME / ADMIN_PASSCODE).';
           banner.style.display = 'block';
-          confirmWrap.style.display = 'none';
           rulesWrap.style.display = 'none';
-          submitBtn.textContent = 'Đăng nhập Quản trị';
+          submitBtn.textContent = 'Đăng nhập';
         } else {
-          $('#adm-login-hint').textContent = 'Lần đầu truy cập: hãy đặt tên tài khoản và mật khẩu quản trị (tối thiểu 8 ký tự, gồm chữ hoa, chữ thường, số và ký tự đặc biệt) để kích hoạt.';
-          if (st.authMode === 'ephemeral_warning') {
-            banner.className = 'note wa';
-            banner.textContent = '⚠ Lưu ý khi chạy trên Cloudflare: Hãy cấu hình ADMIN_USERNAME, ADMIN_PASSCODE và gắn KV "REVIEWS_KV" trong Cloudflare Pages (xem hướng dẫn bên dưới) để không bị mất tài khoản sau khi tải lại trang.';
-            $('#adm-cf-details').open = true;
-          } else {
-            banner.className = 'note';
-            banner.textContent = '✨ Khởi tạo lần đầu: Vui lòng tạo mật khẩu đủ mạnh (8+ ký tự, chữ hoa, chữ thường, số, ký tự đặc biệt) và nhập 2 lần để xác nhận.';
-          }
-          banner.style.display = 'block';
-          confirmWrap.style.display = 'block';
+          hintEl.textContent = '';
+          hintEl.style.display = 'none';
+          banner.textContent = '';
+          banner.style.display = 'none';
           rulesWrap.style.display = 'grid';
           updatePwRulesUi($('#adm-pass').value, rulesWrap);
-          submitBtn.textContent = 'Kích hoạt & Đăng nhập Quản trị';
+          submitBtn.textContent = 'Đăng nhập';
         }
         await restoreRememberedCredentials();
       } catch (err) {
         clearMemorySession();
         syncAccountUi();
-        $('#adm-login-hint').textContent = 'Không kiểm tra được trạng thái máy chủ: ' + err.message;
+        var errHint = $('#adm-login-hint');
+        if (errHint) {
+          errHint.textContent = 'Không kiểm tra được trạng thái máy chủ: ' + err.message;
+          errHint.style.display = 'block';
+        }
         await restoreRememberedCredentials();
       }
     }
@@ -1983,16 +1935,10 @@
       var inputUsername = $('#adm-user').value.trim();
       var pass = $('#adm-pass').value;
       var rememberChecked = Boolean($('#adm-remember') && $('#adm-remember').checked);
-      if (!authMeta.claimed && $('#adm-pass-confirm-wrap').style.display !== 'none') {
+      if (!authMeta.claimed && authMeta.authMode !== 'ephemeral_warning') {
         var pwErr = validateStrongPassword(pass);
         if (pwErr) {
           msgEl.textContent = pwErr;
-          msgEl.style.display = 'block';
-          return;
-        }
-        var confirmPass = $('#adm-pass-confirm').value;
-        if (pass !== confirmPass) {
-          msgEl.textContent = 'Mật khẩu xác nhận không khớp với mật khẩu vừa nhập.';
           msgEl.style.display = 'block';
           return;
         }
@@ -2026,8 +1972,6 @@
         }
 
         $('#adm-pass').value = '';
-        $('#adm-pass-confirm').value = '';
-        updatePwMatchUi('', '', $('#adm-pass-match'));
         syncAccountUi();
         await loadAllAdminData();
         toast('Đăng nhập quản trị thành công.');
@@ -2049,6 +1993,8 @@
       } catch (_) {}
       clearMemorySession();
       userTouchedUsername = false;
+      $('#adm-user').value = '';
+      $('#adm-pass').value = '';
       serverConfig = null;
       syncAccountUi();
       await checkAuthStatus();
