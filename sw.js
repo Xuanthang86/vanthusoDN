@@ -2,7 +2,7 @@
  * Chiến lược: Network-First cho mã ứng dụng (luôn cập nhật bản mới),
  * Cache-First cho icon/asset tĩnh, bảo toàn toàn vẹn localStorage/dữ liệu người dùng khi nâng cấp phiên bản.
  */
-const CACHE_VER = '4b862d2868';
+const CACHE_VER = '96777b52ba';
 const SHELL_CACHE = 'vts-shell-' + CACHE_VER;
 const CDN_CACHE = 'vts-cdn-v1';
 
