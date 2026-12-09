@@ -152,6 +152,7 @@
   .pdf-pcard-top{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px;color:var(--tx)}
   .pdf-pcard-top label{color:var(--tx)}
   .pdf-pcard-imgwrap{height:210px;display:flex;align-items:center;justify-content:center;background:#fff;border:1px solid var(--bd);border-radius:8px;overflow:hidden;padding:4px}
+  .pdf-pcard-imgwrap.land{height:auto;min-height:110px;max-height:210px}
   .pdf-pcard-imgwrap img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block}
   .pdf-pcard-acts{display:flex;align-items:center;justify-content:center;gap:4px}
   .pdf-pcard-acts button{padding:4px 8px;border:1px solid var(--bd);background:var(--cd);color:var(--tx);border-radius:7px;cursor:pointer;font-size:12.5px}
@@ -247,6 +248,84 @@
 
   function sanitizeFilenamePart(s) {
     return String(s || '').replace(/[\\/:*?"<>|]/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+
+  function cleanPdfTextArtifacts(txt) {
+    let s = String(txt || '').replace(/\r\n/g, '\n');
+    s = s.split('\n').map(line => {
+      let l = line.replace(/\u00a0/g, ' ').replace(/\t/g, ' ').trim();
+      if (!l) return '';
+      if (/(?:^|[\s(\["'])[A-Za-zÀ-ỹĐđ](?: [A-Za-zÀ-ỹĐđ]){2,}(?=$|[\s.,;:!?)\]"'])/.test(l)) {
+        const sent = '\u0001';
+        l = l.replace(/ {2,}/g, sent);
+        l = l.replace(/(^|[\s(\["'\u0001])([A-Za-zÀ-ỹĐđ](?: [A-Za-zÀ-ỹĐđ]){2,})(?=$|[\s.,;:!?)\]"'\u0001])/g,
+          (_, p1, tok) => p1 + tok.replace(/ /g, ''));
+        l = l.replace(/\u0001/g, ' ');
+      }
+      l = l.replace(/ {2,}/g, ' ');
+      l = l.replace(/ ([,.;:!?])/g, (m, p, idx, str) => str.slice(Math.max(0, idx - 2), idx + 3).includes('./.') ? m : p);
+      l = l.replace(/(\b(?:ngày|tháng|năm)\s+)(\d(?: \d){1,3})\b/gi, (_, p1, d) => p1 + d.replace(/ /g, ''));
+      l = l.replace(/(\d(?: \d){0,3})\s*\/\s*(\d(?: \d){0,3})(?:\s*\/\s*(\d(?: \d){1,3}))?/g, (_, a, b, c) =>
+        a.replace(/ /g, '') + '/' + b.replace(/ /g, '') + (c ? '/' + c.replace(/ /g, '') : '')
+      );
+      return l.trim();
+    }).join('\n');
+    return s.replace(/\n{3,}/g, '\n\n').trim();
+  }
+
+  function extractLegacyDocText(arrayBuffer) {
+    const u8 = new Uint8Array(arrayBuffer || 0);
+    if (!u8.length) return '';
+    const isValidU16 = c => (c >= 0x0020 && c <= 0x024F) || (c >= 0x1E00 && c <= 0x1EFF) || c === 0x000D || c === 0x000A || c === 0x0009;
+    const u16Runs = [];
+    let cur = '';
+    for (let i = 0; i + 1 < u8.length; i += 2) {
+      const code = u8[i] | (u8[i + 1] << 8);
+      if (isValidU16(code)) {
+        cur += (code === 0x000D ? '\n' : String.fromCharCode(code));
+      } else {
+        if (cur.trim().length >= 8) u16Runs.push(cur);
+        cur = '';
+      }
+    }
+    if (cur.trim().length >= 8) u16Runs.push(cur);
+
+    const junkRe = /^(?:Root Entry|WordDocument|1Table|0Table|SummaryInformation|DocumentSummaryInformation|CompObj|Times New Roman|Tahoma|Calibri|Arial|Cambria|Normal|Heading \d|Default Paragraph Font|Table Normal|No List|HYPERLINK|MERGEFORMAT|TOC \\o|PAGE \\\*|NUMPAGES|Microsoft Word|Word\.Document)/i;
+    const pickLines = runs => {
+      const out = [];
+      const seen = new Set();
+      for (const blk of runs) {
+        for (const raw of blk.split(/[\r\n]+/)) {
+          const ln = raw.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]+/g, ' ').replace(/\s+/g, ' ').trim();
+          if (ln.length < 3 || junkRe.test(ln)) continue;
+          const letterCnt = (ln.match(/[A-Za-zÀ-ỹĐđ0-9]/g) || []).length;
+          if (letterCnt < 3 || letterCnt / ln.length < 0.45) continue;
+          if (/^([A-Za-z0-9])\1{4,}$/.test(ln) || /^[_=\-*~.|]{4,}$/.test(ln)) continue;
+          if (seen.has(ln)) continue;
+          seen.add(ln);
+          out.push(ln);
+        }
+      }
+      return out;
+    };
+
+    let lines = pickLines(u16Runs);
+    if (!lines.length) {
+      const asciiRuns = [];
+      let ac = '';
+      for (let i = 0; i < u8.length; i++) {
+        const b = u8[i];
+        if ((b >= 32 && b <= 126) || b === 13 || b === 10 || b === 9) {
+          ac += (b === 13 ? '\n' : String.fromCharCode(b));
+        } else {
+          if (ac.trim().length >= 12) asciiRuns.push(ac);
+          ac = '';
+        }
+      }
+      if (ac.trim().length >= 12) asciiRuns.push(ac);
+      lines = pickLines(asciiRuns);
+    }
+    return lines.join('\n').trim();
   }
 
   function sanitizeSoPart(s) {
@@ -636,7 +715,7 @@
           const processed = await renderPreviewPage(pno, stOcr.isPdf ? stOcr.scale : 1);
           if (!processed) continue;
           const { data } = await worker.recognize(processed);
-          const cleanPageText = String(data?.text || '').replace(/\n{3,}/g, '\n\n').trim();
+          const cleanPageText = cleanPdfTextArtifacts(String(data?.text || '')).replace(/\n{3,}/g, '\n\n').trim();
           if (cleanPageText) {
             chunks.push(pages.length > 1 ? `--- [Trang ${pno}] ---\n${cleanPageText}` : cleanPageText);
           }
@@ -1183,7 +1262,7 @@
       }
       const inkRatio = total ? ink / total : 1;
       const tc = await page.getTextContent();
-      const textItems = tc.items.map(it => it.str || '').join(' ').trim();
+      const textItems = cleanPdfTextArtifacts(tc.items.map(it => it.str || '').join(' ').trim());
       const hasText = textItems.length > 0;
       const blank = !hasText && inkRatio < 0.0045;
 
@@ -1210,6 +1289,47 @@
       source: { id: srcId, name: file.name, size: file.size, bytes: u8, pageCount: pdf.numPages },
       pages: newPages
     };
+  }
+
+  async function getHiResPageUrl(pMeta) {
+    if (!pMeta) return '';
+    if (pMeta._hiUrl) return pMeta._hiUrl;
+    try {
+      const src = pdfToolState.sources.find(s => s.id === pMeta.sourceId);
+      if (!src) return pMeta.thumbDataUrl || '';
+      const pdfjs = await ensurePdfJs();
+      const pdf = await pdfjs.getDocument({ data: src.bytes.slice() }).promise;
+      const page = await pdf.getPage(pMeta.sourcePageIndex + 1);
+      const vp = page.getViewport({ scale: 1.8 });
+      const cv = document.createElement('canvas');
+      cv.width = Math.max(1, Math.round(vp.width));
+      cv.height = Math.max(1, Math.round(vp.height));
+      const ctx = cv.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, cv.width, cv.height);
+      await page.render({ canvasContext: ctx, viewport: vp }).promise;
+      pMeta._hiUrl = cv.toDataURL('image/jpeg', 0.90);
+      return pMeta._hiUrl;
+    } catch (_) {
+      return pMeta.thumbDataUrl || '';
+    }
+  }
+
+  function sanitizeCopiedPdfPage(srcPage, copied, lib) {
+    if (!copied || !copied.node || !copied.node.dict) return;
+    const { PDFName } = lib;
+    try {
+      if (!copied.node.dict.has(PDFName.of('MediaBox')) && srcPage && typeof srcPage.getMediaBox === 'function') {
+        const mb = srcPage.getMediaBox();
+        if (mb && Number.isFinite(mb.width) && Number.isFinite(mb.height)) {
+          copied.setMediaBox(mb.x || 0, mb.y || 0, mb.width, mb.height);
+        }
+      }
+      for (const k of ['StructParents', 'Tabs', 'AA', 'Beads']) {
+        const kn = PDFName.of(k);
+        if (copied.node.dict.has(kn)) copied.node.dict.delete(kn);
+      }
+    } catch (_) {}
   }
 
   async function addFilesToWorkspace(files, insertAtIdx) {
@@ -1239,42 +1359,81 @@
     const pagesToBuild = pageList || pdfToolState.pages;
     if (!pagesToBuild.length) throw new Error('Chưa có trang nào trong bàn xử lý.');
 
-    const srcDocs = new Map();
-    for (const s of pdfToolState.sources) {
-      srcDocs.set(s.id, await lib.PDFDocument.load(s.bytes, { ignoreEncryption: true }));
-    }
-
-    const outDoc = await lib.PDFDocument.create();
-    const total = pagesToBuild.length;
-    const groupedIndices = new Map();
-    for (const pMeta of pagesToBuild) {
-      if (!groupedIndices.has(pMeta.sourceId)) groupedIndices.set(pMeta.sourceId, []);
-      groupedIndices.get(pMeta.sourceId).push(pMeta.sourcePageIndex);
-    }
-    const copiedQueues = new Map();
-    for (const [srcId, idxList] of groupedIndices.entries()) {
-      const srcDoc = srcDocs.get(srcId);
-      if (!srcDoc || !idxList.length) continue;
-      copiedQueues.set(srcId, await outDoc.copyPages(srcDoc, idxList));
-    }
-
-    for (let i = 0; i < total; i++) {
-      const pMeta = pagesToBuild[i];
-      const qPages = copiedQueues.get(pMeta.sourceId);
-      const copied = qPages && qPages.length ? qPages.shift() : null;
-      if (!copied) continue;
-      if (pMeta.rotate) {
-        const cur = copied.getRotation().angle || 0;
-        copied.setRotation(lib.degrees((cur + pMeta.rotate) % 360));
+    let bytes;
+    try {
+      const srcDocs = new Map();
+      for (const s of pdfToolState.sources) {
+        srcDocs.set(s.id, await lib.PDFDocument.load(s.bytes, { ignoreEncryption: true }));
       }
-      outDoc.addPage(copied);
-      if (applySecurityAndWatermark && pdfToolState.wmConfig.enabled) {
-        await applyWmOverlayToPdfPage(outDoc, copied, i + 1, total, pdfToolState.wmConfig);
-      }
-    }
 
-    dedupePdfStreams(outDoc, lib);
-    let bytes = await outDoc.save({ useObjectStreams: true, addDefaultPage: false, updateFieldAppearances: false });
+      const outDoc = await lib.PDFDocument.create();
+      const total = pagesToBuild.length;
+      const groupedIndices = new Map();
+      for (const pMeta of pagesToBuild) {
+        if (!groupedIndices.has(pMeta.sourceId)) groupedIndices.set(pMeta.sourceId, []);
+        groupedIndices.get(pMeta.sourceId).push(pMeta.sourcePageIndex);
+      }
+      const copiedQueues = new Map();
+      for (const [srcId, idxList] of groupedIndices.entries()) {
+        const srcDoc = srcDocs.get(srcId);
+        if (!srcDoc || !idxList.length) continue;
+        copiedQueues.set(srcId, await outDoc.copyPages(srcDoc, idxList));
+      }
+
+      for (let i = 0; i < total; i++) {
+        const pMeta = pagesToBuild[i];
+        const srcDoc = srcDocs.get(pMeta.sourceId);
+        const srcPage = srcDoc ? srcDoc.getPages()[pMeta.sourcePageIndex] : null;
+        const qPages = copiedQueues.get(pMeta.sourceId);
+        const copied = qPages && qPages.length ? qPages.shift() : null;
+        if (!copied) continue;
+        sanitizeCopiedPdfPage(srcPage, copied, lib);
+        if (pMeta.rotate) {
+          const cur = copied.getRotation().angle || 0;
+          copied.setRotation(lib.degrees((cur + pMeta.rotate) % 360));
+        }
+        outDoc.addPage(copied);
+        if (applySecurityAndWatermark && pdfToolState.wmConfig.enabled) {
+          await applyWmOverlayToPdfPage(outDoc, copied, i + 1, total, pdfToolState.wmConfig);
+        }
+      }
+
+      dedupePdfStreams(outDoc, lib);
+      bytes = await outDoc.save({ useObjectStreams: true, addDefaultPage: false, updateFieldAppearances: false });
+    } catch (primaryErr) {
+      // Dự phòng nếu tệp PDF nguồn có bảng tham chiếu nội bộ hỏng khiến pdf-lib không sao chép trực tiếp được
+      const pdfjs = await ensurePdfJs();
+      const srcJs = new Map();
+      for (const s of pdfToolState.sources) {
+        srcJs.set(s.id, await pdfjs.getDocument({ data: s.bytes.slice() }).promise);
+      }
+      const outDoc = await lib.PDFDocument.create();
+      const total = pagesToBuild.length;
+      for (let i = 0; i < total; i++) {
+        const pMeta = pagesToBuild[i];
+        const jsDoc = srcJs.get(pMeta.sourceId);
+        if (!jsDoc) throw primaryErr;
+        const pg = await jsDoc.getPage(pMeta.sourcePageIndex + 1);
+        const origVp = pg.getViewport({ scale: 1 });
+        const vp = pg.getViewport({ scale: 2.2 });
+        const cv = document.createElement('canvas');
+        cv.width = Math.max(1, Math.round(vp.width));
+        cv.height = Math.max(1, Math.round(vp.height));
+        const ctx = cv.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, cv.width, cv.height);
+        await pg.render({ canvasContext: ctx, viewport: vp }).promise;
+        const jpgBlob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.90));
+        const img = await outDoc.embedJpg(await jpgBlob.arrayBuffer());
+        const np = outDoc.addPage([origVp.width, origVp.height]);
+        np.drawImage(img, { x: 0, y: 0, width: origVp.width, height: origVp.height });
+        if (pMeta.rotate) np.setRotation(lib.degrees(pMeta.rotate % 360));
+        if (applySecurityAndWatermark && pdfToolState.wmConfig.enabled) {
+          await applyWmOverlayToPdfPage(outDoc, np, i + 1, total, pdfToolState.wmConfig);
+        }
+      }
+      bytes = await outDoc.save({ useObjectStreams: true, addDefaultPage: false, updateFieldAppearances: false });
+    }
 
     if (applySecurityAndWatermark && pdfToolState.secConfig && pdfToolState.secConfig.password) {
       const enc = await ensurePdfEncrypt();
@@ -1429,13 +1588,63 @@
     });
   }
 
+  async function removeLogoBackground(dataUrl) {
+    try {
+      const im = await loadImgEl(dataUrl);
+      if (!im) return dataUrl;
+      const w = im.naturalWidth || im.width || 0;
+      const h = im.naturalHeight || im.height || 0;
+      if (!w || !h) return dataUrl;
+      const cv = document.createElement('canvas');
+      cv.width = w; cv.height = h;
+      const ctx = cv.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(im, 0, 0);
+      const id = ctx.getImageData(0, 0, w, h);
+      const d = id.data;
+      let alreadyHasAlpha = false;
+      for (let i = 3; i < d.length; i += 4) {
+        if (d[i] < 245) { alreadyHasAlpha = true; break; }
+      }
+      if (alreadyHasAlpha) return dataUrl;
+
+      const isBg = idx => {
+        const r = d[idx], g = d[idx + 1], b = d[idx + 2];
+        const minC = Math.min(r, g, b), maxC = Math.max(r, g, b);
+        return minC > 225 && (maxC - minC) < 28;
+      };
+      const visited = new Uint8Array(w * h);
+      const queue = [];
+      const pushEdge = (x, y) => {
+        const p = y * w + x;
+        if (!visited[p] && isBg(p * 4)) { visited[p] = 1; queue.push(p); }
+      };
+      for (let x = 0; x < w; x++) { pushEdge(x, 0); pushEdge(x, h - 1); }
+      for (let y = 1; y < h - 1; y++) { pushEdge(0, y); pushEdge(w - 1, y); }
+
+      let head = 0;
+      while (head < queue.length) {
+        const p = queue[head++];
+        d[p * 4 + 3] = 0;
+        const x = p % w, y = (p - x) / w;
+        if (x > 0) pushEdge(x - 1, y);
+        if (x + 1 < w) pushEdge(x + 1, y);
+        if (y > 0) pushEdge(x, y - 1);
+        if (y + 1 < h) pushEdge(x, y + 1);
+      }
+      ctx.putImageData(id, 0, 0);
+      return cv.toDataURL('image/png');
+    } catch (_) {
+      return dataUrl;
+    }
+  }
+
   async function applyWmOverlayToPdfPage(pdfDoc, page, pageNum, totalPages, cfg) {
     const lib = await ensurePdfLib();
     const { width, height } = page.getSize();
     const rot = (((page.getRotation().angle || 0) % 360) + 360) % 360;
     const effW = (rot % 180 === 0) ? width : height;
     const effH = (rot % 180 === 0) ? height : width;
-    const scale = 2; // crisp 144 DPI transparent overlay so Vietnamese fonts always render cleanly
+    const scale = Math.min(3.5, Math.max(2.5, 2200 / Math.max(effW, effH)));
     const cv = document.createElement('canvas');
     cv.width = Math.max(200, Math.round(effW * scale));
     cv.height = Math.max(200, Math.round(effH * scale));
@@ -1560,7 +1769,9 @@
               <span class="mu" style="font-size:11.5px">Giữ Shift khi chọn để lấy một dải trang.</span>
             </div>
             <div class="pdf-page-grid${pdfToolState.viewMode === 'list' ? ' list' : ''}">
-              ${pages.map((p, idx) => `
+              ${pages.map((p, idx) => {
+                const isLand = (((p.rotate || 0) % 180 === 0) ? (p.width > p.height) : (p.height > p.width));
+                return `
                 <div class="pdf-pcard${p.selected ? ' sel' : ''}${p.blank ? ' blank' : ''}" data-pidx="${idx}">
                   <div class="pdf-pcard-top">
                     <label style="display:inline-flex;align-items:center;gap:5px;margin:0;cursor:pointer;font-weight:700">
@@ -1569,7 +1780,7 @@
                     </label>
                     ${p.blank ? '<span class="tag" style="background:#fef3c7;color:#92400e">Trống</span>' : `<span class="mu" style="font-size:11px">${esc(p.sourceName.slice(0, 14))}</span>`}
                   </div>
-                  <div class="pdf-pcard-imgwrap" style="${pdfToolState.viewMode === 'list' ? 'height:120px' : ''}">
+                  <div class="pdf-pcard-imgwrap${(pdfToolState.viewMode !== 'list' && isLand) ? ' land' : ''}" style="${pdfToolState.viewMode === 'list' ? 'height:120px' : ''}">
                     <img src="${p.dispThumbUrl || p.thumbDataUrl}" alt="Trang ${idx + 1}">
                   </div>
                   <div class="pdf-pcard-acts">
@@ -1578,7 +1789,8 @@
                     <button type="button" class="pdf-pact-rotr" data-pidx="${idx}" title="Xoay phải +90°">↻</button>
                     <button type="button" class="pdf-pact-del" data-pidx="${idx}" title="Xóa trang">🗑</button>
                   </div>
-                </div>`).join('')}
+                </div>`;
+              }).join('')}
             </div>` : `
             <div class="drop" id="pdf-empty-drop" style="padding:44px 16px">
               <b>Kéo thả tệp PDF vào đây hoặc bấm “Thêm File”</b>
@@ -1599,7 +1811,7 @@
           </div>
           <div class="pdf-stat-grid">
             <div class="pdf-stat-cell"><span class="mu">Đọc chữ</span><br><b>${pdfToolState.ocrDone ? 'Đã nhận dạng' : 'Chưa kiểm tra'}</b></div>
-            <div class="pdf-stat-cell"><span class="mu">Nén PDF</span><br><b>${pdfToolState.compressResult ? (pdfToolState.compressResult.pct > 0 ? 'Giảm ' + pdfToolState.compressResult.pct + '%' : 'Tối ưu sẵn') : 'Chưa áp dụng'}</b></div>
+            <div class="pdf-stat-cell"><span class="mu">Nén PDF</span><br><b>${pdfToolState.compressResult ? (pdfToolState.compressResult.pct > 0 ? 'Giảm ' + pdfToolState.compressResult.pct + '% (' + fmtBytes(pdfToolState.compressResult.newSize) + ')' : 'Tối ưu sẵn (' + fmtBytes(pdfToolState.compressResult.newSize) + ')') : 'Chưa áp dụng'}</b></div>
             <div class="pdf-stat-cell"><span class="mu">Mật khẩu</span><br><b>${pdfToolState.secConfig?.password ? 'AES-256 (Bật)' : 'Không có'}</b></div>
             <div class="pdf-stat-cell"><span class="mu">Trang rỗng</span><br><b>${hasFiles ? (blankCount ? blankCount + ' trang nghi trống' : '0 trang') : 'Chưa kiểm tra'}</b></div>
             <div class="pdf-stat-cell"><span class="mu">Dấu mở</span><br><b>${pdfToolState.wmConfig.enabled ? 'Đã cấu hình' : 'Chưa gắn'}</b></div>
@@ -1631,9 +1843,11 @@
       };
     }
 
-    qa('.pdf-src-del').forEach(b => b.onclick = () => {
-      pushPdfUndo();
+    qa('.pdf-src-del').forEach(b => b.onclick = async () => {
       const sid = b.dataset.sid;
+      const src = pdfToolState.sources.find(s => s.id === sid);
+      if (typeof uiConfirm === 'function' && !(await uiConfirm('Bạn có chắc muốn gỡ tệp “' + (src?.name || 'này') + '” khỏi bàn xử lý PDF?', 'Xác nhận gỡ tệp'))) return;
+      pushPdfUndo();
       pdfToolState.sources = pdfToolState.sources.filter(s => s.id !== sid);
       pdfToolState.pages = pdfToolState.pages.filter(p => p.sourceId !== sid);
       renderPdfTab();
@@ -1691,19 +1905,22 @@
       await refreshPageThumbRotation(p);
       renderPdfTab();
     });
-    qa('.pdf-pact-del').forEach(b => b.onclick = () => {
+    qa('.pdf-pact-del').forEach(b => b.onclick = async () => {
+      const idx = +b.dataset.pidx;
+      if (typeof uiConfirm === 'function' && !(await uiConfirm('Bạn có chắc muốn xóa Trang ' + (idx + 1) + ' khỏi bàn xử lý PDF?', 'Xác nhận xóa trang'))) return;
       pushPdfUndo();
-      pdfToolState.pages.splice(+b.dataset.pidx, 1);
+      pdfToolState.pages.splice(idx, 1);
       renderPdfTab();
     });
     qa('.pdf-pact-zoom').forEach(b => b.onclick = async () => {
       const idx = +b.dataset.pidx;
       const p = pdfToolState.pages[idx];
-      await refreshPageThumbRotation(p);
+      const hi = await getHiResPageUrl(p);
+      const deg = (((p.rotate || 0) % 360) + 360) % 360;
       const ov = q('#vts-modal'); if (!ov) return;
-      ov.innerHTML = `<div class="vts-dlg" style="width:min(680px,95vw);text-align:center">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>Trang ${idx + 1} – ${esc(p.sourceName)} (${p.rotate || 0}°)</b><button type="button" class="btn" id="pv-p-x">Đóng</button></div>
-        <img src="${p.dispThumbUrl || p.thumbDataUrl}" style="max-width:100%;max-height:72vh;width:auto;height:auto;object-fit:contain;display:block;margin:0 auto;border:1px solid var(--bd);border-radius:8px">
+      ov.innerHTML = `<div class="vts-dlg" style="width:min(760px,95vw);text-align:center">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>Trang ${idx + 1} – ${esc(p.sourceName)} (${deg}°)</b><button type="button" class="btn" id="pv-p-x">Đóng</button></div>
+        <img id="pv-hi-img" src="${hi || p.dispThumbUrl || p.thumbDataUrl}" style="max-width:100%;max-height:76vh;width:auto;height:auto;object-fit:contain;display:block;margin:0 auto;border:1px solid var(--bd);border-radius:8px;${deg ? 'transform:rotate(' + deg + 'deg);' : ''}">
       </div>`;
       ov.classList.add('on'); ov.setAttribute('aria-hidden', 'false');
       const close = () => { ov.classList.remove('on'); ov.setAttribute('aria-hidden', 'true'); ov.innerHTML = ''; };
@@ -1904,7 +2121,11 @@
       q('#i2p-mar').onchange = e => { marginMode = e.target.value; };
       qa('.i2p-up').forEach(b => b.onclick = () => { const i = +b.dataset.i; [items[i - 1], items[i]] = [items[i], items[i - 1]]; draw(); });
       qa('.i2p-dn').forEach(b => b.onclick = () => { const i = +b.dataset.i; [items[i], items[i + 1]] = [items[i + 1], items[i]]; draw(); });
-      qa('.i2p-del').forEach(b => b.onclick = () => { const i = +b.dataset.i; URL.revokeObjectURL(items[i].url); items.splice(i, 1); draw(); });
+      qa('.i2p-del').forEach(b => b.onclick = async () => {
+        const i = +b.dataset.i;
+        if (typeof uiConfirm === 'function' && !(await uiConfirm('Bạn có chắc muốn xóa ảnh “' + (items[i]?.name || 'này') + '”?', 'Xác nhận xóa ảnh'))) return;
+        URL.revokeObjectURL(items[i].url); items.splice(i, 1); draw();
+      });
 
       const buildPdfFileFromImages = async () => {
         const lib = await ensurePdfLib();
@@ -2090,89 +2311,124 @@
   }
 
   function dedupePdfStreams(pdfDoc, lib) {
-    const { PDFDict, PDFArray, PDFRawStream, PDFRef } = lib;
-    const buckets = new Map();
-    const replaceMap = new Map();
+    try {
+      const { PDFDict, PDFArray, PDFRawStream, PDFStream, PDFRef, PDFName } = lib;
+      const isStream = obj => obj && (obj instanceof PDFRawStream || (PDFStream && obj instanceof PDFStream));
+      const buckets = new Map();
+      const replaceMap = new Map();
 
-    const hashBytes = u8 => {
-      let h1 = 2166136261, h2 = 5381;
-      for (let i = 0; i < u8.length; i++) {
-        h1 = Math.imul(h1 ^ u8[i], 16777619) >>> 0;
-        h2 = ((h2 << 5) + h2 + u8[i]) >>> 0;
-      }
-      return `${u8.length}:${h1}:${h2}`;
-    };
-    const dictSig = dict => {
-      const items = [];
-      for (const [k, v] of dict.entries()) {
-        const ks = k.toString();
-        if (ks === '/Length') continue;
-        items.push(`${ks}=${v.toString()}`);
-      }
-      items.sort();
-      return items.join('|');
-    };
-    const sameBytes = (a, b) => {
-      if (a.length !== b.length) return false;
-      for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
-      return true;
-    };
+      const hashBytes = u8 => {
+        let h1 = 2166136261, h2 = 5381;
+        for (let i = 0; i < u8.length; i++) {
+          h1 = Math.imul(h1 ^ u8[i], 16777619) >>> 0;
+          h2 = ((h2 << 5) + h2 + u8[i]) >>> 0;
+        }
+        return `${u8.length}:${h1}:${h2}`;
+      };
+      const dictSig = dict => {
+        const items = [];
+        for (const [k, v] of dict.entries()) {
+          const ks = k.toString();
+          if (ks === '/Length') continue;
+          items.push(`${ks}=${v.toString()}`);
+        }
+        items.sort();
+        return items.join('|');
+      };
+      const sameBytes = (a, b) => {
+        if (a.length !== b.length) return false;
+        for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+        return true;
+      };
 
-    for (const [ref, obj] of pdfDoc.context.enumerateIndirectObjects()) {
-      if (!(obj instanceof PDFRawStream) || !obj.dict || !obj.contents || obj.contents.length < 64) continue;
-      const key = `${hashBytes(obj.contents)}::${dictSig(obj.dict)}`;
-      const list = buckets.get(key);
-      if (!list) {
-        buckets.set(key, [{ ref, bytes: obj.contents }]);
-      } else {
-        const match = list.find(item => sameBytes(item.bytes, obj.contents));
-        if (match) {
-          replaceMap.set(ref.toString(), match.ref);
+      for (const [ref, obj] of pdfDoc.context.enumerateIndirectObjects()) {
+        if (!isStream(obj) || !obj.dict || !obj.contents || obj.contents.length < 64) continue;
+        const tp = obj.dict.get(PDFName.of('Type'));
+        const tps = tp ? tp.toString() : '';
+        if (tps === '/ObjStm' || tps === '/XRef' || tps === '/Sig') continue;
+        const key = `${hashBytes(obj.contents)}::${dictSig(obj.dict)}`;
+        const list = buckets.get(key);
+        if (!list) {
+          buckets.set(key, [{ ref, bytes: obj.contents }]);
         } else {
-          list.push({ ref, bytes: obj.contents });
+          const match = list.find(item => sameBytes(item.bytes, obj.contents));
+          if (match) {
+            replaceMap.set(ref.toString(), match.ref);
+          } else {
+            list.push({ ref, bytes: obj.contents });
+          }
         }
       }
-    }
 
-    if (!replaceMap.size) return 0;
+      if (!replaceMap.size) return 0;
 
-    const rewriteVal = val => {
-      if (val instanceof PDFRef) {
-        return replaceMap.get(val.toString()) || val;
-      }
-      if (val instanceof PDFDict) {
-        for (const [k, v] of val.entries()) {
-          const nv = rewriteVal(v);
-          if (nv !== v) val.set(k, nv);
+      const rewriteVal = val => {
+        if (!val) return val;
+        if (val instanceof PDFRef) {
+          return replaceMap.get(val.toString()) || val;
+        }
+        if (val instanceof PDFDict) {
+          for (const [k, v] of val.entries()) {
+            const nv = rewriteVal(v);
+            if (nv !== v) val.set(k, nv);
+          }
+          return val;
+        }
+        if (val instanceof PDFArray) {
+          for (let i = 0; i < val.size(); i++) {
+            const v = val.get(i);
+            const nv = rewriteVal(v);
+            if (nv !== v) val.set(i, nv);
+          }
+          return val;
+        }
+        if (isStream(val) && val.dict) {
+          rewriteVal(val.dict);
+          return val;
         }
         return val;
-      }
-      if (val instanceof PDFArray) {
-        for (let i = 0; i < val.size(); i++) {
-          const v = val.get(i);
-          const nv = rewriteVal(v);
-          if (nv !== v) val.set(i, nv);
-        }
-        return val;
-      }
-      if (val instanceof PDFRawStream && val.dict) {
-        rewriteVal(val.dict);
-        return val;
-      }
-      return val;
-    };
+      };
 
-    for (const [, obj] of pdfDoc.context.enumerateIndirectObjects()) {
-      rewriteVal(obj);
+      for (const [ref, obj] of pdfDoc.context.enumerateIndirectObjects()) {
+        if (!replaceMap.has(ref.toString())) rewriteVal(obj);
+      }
+      if (pdfDoc.context.trailerInfo) {
+        for (const k of Object.keys(pdfDoc.context.trailerInfo)) {
+          const tv = pdfDoc.context.trailerInfo[k];
+          const ntv = rewriteVal(tv);
+          if (ntv !== tv) pdfDoc.context.trailerInfo[k] = ntv;
+        }
+      }
+
+      const stillReferenced = new Set();
+      const collectRefs = val => {
+        if (!val) return;
+        if (val instanceof PDFRef) { stillReferenced.add(val.toString()); return; }
+        if (val instanceof PDFDict) { for (const [, v] of val.entries()) collectRefs(v); return; }
+        if (val instanceof PDFArray) { for (let i = 0; i < val.size(); i++) collectRefs(val.get(i)); return; }
+        if (isStream(val) && val.dict) collectRefs(val.dict);
+      };
+      for (const [ref, obj] of pdfDoc.context.enumerateIndirectObjects()) {
+        if (!replaceMap.has(ref.toString())) collectRefs(obj);
+      }
+      if (pdfDoc.context.trailerInfo) {
+        Object.values(pdfDoc.context.trailerInfo).forEach(collectRefs);
+      }
+
+      let deletedCount = 0;
+      if (typeof pdfDoc.context.delete === 'function') {
+        for (const [ref] of pdfDoc.context.enumerateIndirectObjects()) {
+          const key = ref.toString();
+          if (replaceMap.has(key) && !stillReferenced.has(key)) {
+            pdfDoc.context.delete(ref);
+            deletedCount++;
+          }
+        }
+      }
+      return deletedCount || replaceMap.size;
+    } catch (_) {
+      return 0;
     }
-    const toDelete = [];
-    for (const [ref] of pdfDoc.context.enumerateIndirectObjects()) {
-      if (replaceMap.has(ref.toString())) toDelete.push(ref);
-    }
-    if (typeof pdfDoc.context.delete === 'function') {
-      toDelete.forEach(ref => pdfDoc.context.delete(ref));
-    }
-    return replaceMap.size;
   }
 
   async function optimizePdfStructureAndImages(pdfDoc, lib, opts) {
@@ -2368,10 +2624,14 @@
             const sd = srcLoaded.get(srcId);
             if (sd && idxList.length) copiedQueues.set(srcId, await cleanDoc.copyPages(sd, idxList));
           }
-          for (const pMeta of pdfToolState.pages) {
+          for (let i = 0; i < pdfToolState.pages.length; i++) {
+            const pMeta = pdfToolState.pages[i];
+            const sd = srcLoaded.get(pMeta.sourceId);
+            const srcPage = sd ? sd.getPages()[pMeta.sourcePageIndex] : null;
             const qPages = copiedQueues.get(pMeta.sourceId);
             const cp = qPages && qPages.length ? qPages.shift() : null;
             if (!cp) continue;
+            sanitizeCopiedPdfPage(srcPage, cp, lib);
             if (pMeta.rotate) cp.setRotation(lib.degrees(((cp.getRotation().angle || 0) + pMeta.rotate) % 360));
             cleanDoc.addPage(cp);
           }
@@ -2791,13 +3051,14 @@
       const rot = (((pMeta.rotate || 0) % 360) + 360) % 360;
       const effW = (rot % 180 === 0) ? (pMeta.width || 595) : (pMeta.height || 842);
       const effH = (rot % 180 === 0) ? (pMeta.height || 842) : (pMeta.width || 595);
+      const hiUrl = await getHiResPageUrl(pMeta);
       const [pgImg, hdrLogoImg, centerLogoImg] = await Promise.all([
-        loadImgEl(pMeta.thumbDataUrl),
+        loadImgEl(hiUrl || pMeta.thumbDataUrl),
         cfg.showLogo ? loadImgEl(getHeaderLogoUrl(cfg)) : Promise.resolve(null),
         cfg.showCenterLogo ? loadImgEl(getCenterLogoUrl(cfg)) : Promise.resolve(null)
       ]);
-      cv.width = 460;
-      cv.height = Math.round(460 * (effH / effW));
+      cv.width = 760;
+      cv.height = Math.round(760 * (effH / effW));
       const ctx = cv.getContext('2d');
       ctx.fillStyle = '#fff';
       ctx.fillRect(0, 0, cv.width, cv.height);
@@ -2989,7 +3250,11 @@
       q('#wm-logo-file').onchange = e => {
         const f = e.target.files[0]; if (!f) return;
         const rd = new FileReader();
-        rd.onload = () => { cfg.customLogoUrl = rd.result; cfg.logoMode = 'custom'; draw(); };
+        rd.onload = async () => {
+          cfg.customLogoUrl = await removeLogoBackground(rd.result);
+          cfg.logoMode = 'custom';
+          draw();
+        };
         rd.readAsDataURL(f);
       };
 
@@ -3343,7 +3608,7 @@
 
       <div class="it ok" style="margin:0 0 10px">
         <b>2. Cài đặt từ Microsoft Store / Gói Offline Windows</b><br>
-        • <b>Xử lý cục bộ 100%:</b> Soạn thảo, Rà soát NĐ 30/2020/NĐ-CP &amp; HD 05-HD/VPTW, Xuất Word (<code>.docx</code>), Đổi tên hàng loạt &amp; Công cụ PDF.<br>
+        • <b>Xử lý cục bộ 100%:</b> Soạn thảo, Rà soát NĐ 30/2020/NĐ-CP &amp; HD 05-HD/VPTW, Xuất Word (<code>.docx</code>), Chuyển ảnh sang PDF &amp; Công cụ PDF.<br>
         • Xem chi tiết, tải gói cài đặt Windows hoặc cài từ Store tại <a href="/cai-dat.html"><b>Tải &amp; Cài bản Máy tính</b></a>${/^https?:\/\//i.test(MICROSOFT_STORE_URL.trim()) ? ` hoặc <a href="${MICROSOFT_STORE_URL.trim()}" target="_blank" rel="noopener noreferrer"><b>Mở Microsoft Store</b></a>` : ''}.<br>
         • Tham khảo <a href="/privacy.html"><b>Chính sách quyền riêng tư</b></a> về cam kết bảo mật dữ liệu cục bộ.<br>
         <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
@@ -3503,15 +3768,15 @@
     document.addEventListener('keydown', onEsc);
     q('#vts-wlc-x').onclick = close;
     ov.onclick = e => { if (e.target === ov) close(); };
+
     qa('[data-wlc-tab]').forEach(btn => {
-      btn.onclick = () => {
-        const t = btn.dataset.wlcTab;
-        close();
-        nav(t);
-        if (t === 'batch') renderBatchTab();
-        if (t === 'pdf-tools') renderPdfTab();
-      };
-    });
+    btn.onclick = () => {
+      const t = btn.dataset.wlcTab;
+      close();
+      nav(t);
+      if (t === 'pdf-tools') renderPdfTab();
+    };
+  });
   }
 
   /* ========================================================================
@@ -3519,12 +3784,10 @@
    * ======================================================================== */
   qa('#nav button').forEach(b => {
     b.addEventListener('click', () => {
-      if (b.dataset.t === 'batch') renderBatchTab();
       if (b.dataset.t === 'pdf-tools') renderPdfTab();
     });
   });
 
-  renderBatchTab();
   renderPdfTab();
 
   try {
@@ -3535,22 +3798,51 @@
     setTimeout(() => openWelcomeModal(false), 120);
   }
 
-  async function extractFileTextForReview(file) {
+  async function extractStructuredDocForReview(file) {
     if (!file) throw new Error('Không tìm thấy tệp để đọc.');
     if (file.size > 50 * 1024 * 1024) throw new Error('Tệp vượt quá giới hạn 50 MB.');
     const fn = String(file.name || '').toLowerCase();
+    if (/\.doc$/i.test(fn)) {
+      const text = extractLegacyDocText(await file.arrayBuffer());
+      if (!text) throw new Error('Không đọc được nội dung chữ từ tệp .doc này — hãy lưu sang .docx hoặc .pdf rồi mở lại.');
+      const blocks = text.split('\n').map(t => ({ type: 'p', text: t }));
+      return { text, blocks, needsOcr: false, format: 'DOC', pageCount: 1 };
+    }
     if (/\.docx$/i.test(fn)) {
       await ensureJSZip();
       const zip = await JSZip.loadAsync(await file.arrayBuffer());
       const xml = await zip.file('word/document.xml')?.async('string');
       if (!xml) throw new Error('Không tìm thấy nội dung word/document.xml trong tệp .docx');
       const doc = new DOMParser().parseFromString(xml, 'application/xml');
-      const ps = [...doc.getElementsByTagName('w:p')];
-      const text = ps
-        .map(p => [...p.getElementsByTagName('w:t')].map(t => t.textContent).join(''))
-        .filter(l => l.trim())
-        .join('\n');
-      return { text, needsOcr: false, format: 'DOCX', pageCount: 1 };
+      const body = doc.getElementsByTagName('w:body')[0];
+      const blocks = [];
+      const plainLines = [];
+      const pText = p => [...p.getElementsByTagName('w:t')].map(t => t.textContent).join('').replace(/\s+/g, ' ').trim();
+      if (body) {
+        for (const ch of body.children) {
+          const ln = ch.localName || (ch.tagName || '').split(':').pop();
+          if (ln === 'p') {
+            const t = pText(ch);
+            if (t) { blocks.push({ type: 'p', text: t }); plainLines.push(t); }
+          } else if (ln === 'tbl') {
+            const rows = [...ch.getElementsByTagName('w:tr')].map(tr =>
+              [...tr.getElementsByTagName('w:tc')].map(tc =>
+                [...tc.getElementsByTagName('w:p')].map(pText).filter(Boolean).join(' ')
+              )
+            ).filter(r => r.some(Boolean));
+            if (rows.length) {
+              blocks.push({ type: 'tbl', rows });
+              rows.forEach(r => plainLines.push(r.join(' | ')));
+            }
+          }
+        }
+      } else {
+        [...doc.getElementsByTagName('w:p')].forEach(p => {
+          const t = pText(p);
+          if (t) { blocks.push({ type: 'p', text: t }); plainLines.push(t); }
+        });
+      }
+      return { text: plainLines.join('\n'), blocks, needsOcr: false, format: 'DOCX', pageCount: 1 };
     }
     if (/\.pdf$/i.test(fn) || file.type === 'application/pdf') {
       const lib = await ensurePdfJs();
@@ -3576,22 +3868,27 @@
         }
         rows.sort((a, b) => b.y - a.y);
         const lines = rows
-          .map(r => r.items.sort((a, b) => a.x - b.x).map(it => it.str).join(' ').replace(/\s+/g, ' ').trim())
+          .map(r => cleanPdfTextArtifacts(r.items.sort((a, b) => a.x - b.x).map(it => it.str).join(' ').replace(/\s+/g, ' ').trim()))
           .filter(Boolean);
         if (lines.length) pageLines.push(lines.join('\n'));
       }
       const text = pageLines.join('\n');
       const cleanLen = text.replace(/\s+/g, '').length;
       if (cleanLen < 20) {
-        return { text: '', needsOcr: true, format: 'PDF', pageCount: pdf.numPages };
+        return { text: '', blocks: [], needsOcr: true, format: 'PDF', pageCount: pdf.numPages };
       }
-      return { text, needsOcr: false, format: 'PDF', pageCount: pdf.numPages };
+      return { text, blocks: text.split('\n').map(t => ({ type: 'p', text: t })), needsOcr: false, format: 'PDF', pageCount: pdf.numPages };
     }
     if (/\.(txt|md|csv|log)$/i.test(fn) || /^text\//i.test(file.type || '')) {
       const text = await file.text();
-      return { text, needsOcr: false, format: 'TXT', pageCount: 1 };
+      return { text, blocks: text.split('\n').map(t => ({ type: 'p', text: t })), needsOcr: false, format: 'TXT', pageCount: 1 };
     }
-    throw new Error('Định dạng không hỗ trợ rà soát. Hãy chọn tệp .docx, .pdf hoặc .txt.');
+    throw new Error('Định dạng không hỗ trợ rà soát. Hãy chọn tệp .doc, .docx, .pdf hoặc .txt.');
+  }
+
+  async function extractFileTextForReview(file) {
+    const res = await extractStructuredDocForReview(file);
+    return { text: res.text, needsOcr: res.needsOcr, format: res.format, pageCount: res.pageCount };
   }
 
   window.VtsTools = {
@@ -3600,6 +3897,9 @@
     openWelcomeModal,
     renderBatchTab,
     renderPdfTab,
-    extractFileTextForReview
+    extractFileTextForReview,
+    extractStructuredDocForReview,
+    extractLegacyDocText,
+    cleanPdfTextArtifacts
   };
 })();

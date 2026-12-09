@@ -139,22 +139,6 @@
     };
   }
 
-  /* Thanh chọn hồ sơ cá nhân nhanh ngay trong tab Soạn thảo */
-  (function mountEditorProfileBar() {
-    const card = q('#soan .grid .card');
-    if (!card) return;
-    const bar = document.createElement('div');
-    bar.className = 'prof-bar';
-    bar.id = 'soan-prof-bar';
-    bar.innerHTML = `<span class="mu" style="font-size:12px;font-weight:600">Hồ sơ cá nhân:</span>
-      <select id="soan-prof-sel" style="width:auto;flex:1;min-width:120px;max-width:100%;padding:6px 8px"></select>
-      <button type="button" class="btn" id="soan-prof-apply" style="padding:6px 10px;font-size:12px">Áp dụng định dạng</button>
-      <button type="button" class="btn" id="soan-prof-go" style="padding:6px 10px;font-size:12px">Tối ưu file</button>`;
-    const firstLabel = [...card.children].find(el => el.tagName === 'LABEL');
-    if (firstLabel) card.insertBefore(bar, firstLabel);
-    else card.appendChild(bar);
-  })();
-
   function refreshEditorProfileSelect() {
     const sel = q('#soan-prof-sel');
     if (!sel) return;
@@ -187,7 +171,13 @@
     if (!paper) return;
     paper.style.fontSize = fmt.fontSizePt + 'pt';
     paper.style.lineHeight = String(fmt.lineHeight);
-    paper.style.padding = `${fmt.marginsMm.top}mm ${fmt.marginsMm.right}mm ${fmt.marginsMm.bottom}mm ${fmt.marginsMm.left}mm`;
+    const padCss = `${fmt.marginsMm.top}mm ${fmt.marginsMm.right}mm ${fmt.marginsMm.bottom}mm ${fmt.marginsMm.left}mm`;
+    if (!paper.classList.contains('multi')) {
+      paper.style.padding = padCss;
+    } else {
+      paper.style.padding = '';
+      qa('#paper .vts-pg:not(.land)').forEach(pg => { pg.style.padding = padCss; });
+    }
     qa('#paper p').forEach(el => {
       if (el.style.textIndent) el.style.textIndent = fmt.indentCm + 'cm';
       if (el.style.lineHeight) el.style.lineHeight = String(fmt.lineHeight);
@@ -1474,7 +1464,7 @@
 
     const html = connected
       ? `<div class="ai-conn-bar">
-           <span><b style="color:var(--ok)">✓ Đã kết nối ${esc(label)}</b>${onServer ? ' (qua máy chủ)' : ' — sẵn sàng biên tập'}</span>
+           <span><b style="color:var(--ok)">✓ Đã kết nối ${esc(label)}</b>${onServer ? ' (qua máy chủ)' : ' - sẵn sàng biên tập'}</span>
            ${!onServer ? `<button type="button" class="btn" data-ai-disc="${esc(id)}" style="padding:4px 10px;font-size:12px">Ngắt kết nối</button>` : ''}
          </div>`
       : `<div class="ai-conn-bar need">
@@ -1920,6 +1910,14 @@
 
   async function extractAiSourceFile(file) {
     const ext = (file.name.split('.').pop() || '').toLowerCase();
+    if (ext === 'doc') {
+      if (window.VtsTools && typeof window.VtsTools.extractLegacyDocText === 'function') {
+        const docTxt = window.VtsTools.extractLegacyDocText(await file.arrayBuffer());
+        if (!docTxt) throw new Error('Không trích xuất được nội dung từ tệp .doc cũ.');
+        return docTxt.slice(0, 40000);
+      }
+      throw new Error('Không đọc được định dạng .doc.');
+    }
     if (ext === 'docx') {
       if (typeof JSZip === 'undefined' && window._vtsLoadExt) {
         await window._vtsLoadExt('JSZip', 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js');
@@ -1942,10 +1940,11 @@
       pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
       const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
       const chunks = [];
+      const cleanFn = (window.VtsTools && window.VtsTools.cleanPdfTextArtifacts) ? window.VtsTools.cleanPdfTextArtifacts : s => s;
       for (let pno = 1; pno <= Math.min(pdf.numPages, 40); pno++) {
         const page = await pdf.getPage(pno);
         const tc = await page.getTextContent();
-        const txt = tc.items.map(it => it.str || '').join(' ').replace(/\s+/g, ' ').trim();
+        const txt = cleanFn(tc.items.map(it => it.str || '').join(' ').replace(/\s+/g, ' ').trim());
         if (txt) chunks.push(`[Trang ${pno}] ${txt}`);
       }
       if (!chunks.length) throw new Error('Tệp PDF này là bản scan ảnh chưa có lớp chữ (hãy OCR trước rồi dán văn bản vào nguồn).');
@@ -1979,7 +1978,6 @@
         </div>
 
         <div id="ai-pane-polish">
-          <p class="mu" style="margin:0 0 6px;font-size:12px">Dán thông tin gốc, gạch đầu dòng thô hoặc ý chính cần trình bày. AI sẽ biên tập lại câu từ suôn mượt, cô đọng, bỏ ý trùng lặp và đúng thể thức NĐ 30/2020/NĐ-CP hoặc HD 05-HD/VPTW.</p>
           <label style="margin-top:4px">Thông tin gốc / ghi chú thô (tùy chọn nếu đã có nội dung bên dưới)</label>
           <textarea id="ai-raw" style="min-height:86px" placeholder="VD: Họp giao ban tuần tới sáng thứ Hai lúc 8h tại phòng họp số 2, đánh giá tiến độ chuyển đổi số quý II, các phòng báo cáo kết quả, hoàn thành trước 15/5..."></textarea>
           <div style="margin-top:6px">
@@ -1993,16 +1991,12 @@
         </div>
 
         <div id="ai-pane-notebook" style="display:none">
-          <div class="ai-priv-note">
-            <b>🔒 Bảo mật theo mô hình khép kín:</b>
-            Tệp <code>.docx</code>, <code>.pdf</code>, <code>.txt</code> được tách chữ <b>trực tiếp trên trình duyệt</b>, chỉ giữ tạm trong RAM phiên làm việc (không lưu vào lịch sử/máy chủ, không dùng huấn luyện mô hình). AI <b>chỉ được phép đọc các nguồn bên dưới</b> và trích dẫn <code>[Nguồn X]</code> — không tự bịa số liệu ngoài nguồn. Để xử lý hoàn toàn nội bộ không qua Internet, chọn <b>AI Cục bộ Offline (Ollama)</b> bên dưới.
-          </div>
           <div class="ai-src-box">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
               <b style="font-size:12.5px">Nguồn tài liệu cung cấp (<span id="ai-src-stat">0 nguồn · 0 ký tự</span>)</b>
               <div style="display:flex;gap:6px;flex-wrap:wrap">
-                <input type="file" id="ai-src-files" multiple accept=".docx,.pdf,.txt,.md,.csv" style="display:none">
-                <button type="button" class="btn" id="ai-src-upload" style="padding:4px 9px;font-size:12px">+ Tải file (.docx/.pdf/.txt)</button>
+                <input type="file" id="ai-src-files" multiple accept=".doc,.docx,.pdf,.txt,.md,.csv" style="display:none">
+                <button type="button" class="btn" id="ai-src-upload" style="padding:4px 9px;font-size:12px">+ Tải file (.doc/.docx/.pdf/.txt)</button>
                 <button type="button" class="btn" id="ai-src-paste-btn" style="padding:4px 9px;font-size:12px">+ Dán văn bản nguồn</button>
               </div>
             </div>
@@ -2028,7 +2022,7 @@
           </div>
           <label style="display:flex;align-items:center;gap:6px;margin:8px 0 2px;cursor:pointer;color:var(--tx);font-weight:600;font-size:12.5px">
             <input type="checkbox" id="ai-strict-chk" checked style="width:auto;margin:0">
-            Khóa nguồn nghiêm ngặt (chỉ sử dụng dữ liệu từ các nguồn đã chọn, không tự suy diễn ngoài nguồn)
+            Chỉ sử dụng dữ liệu từ các nguồn đã chọn
           </label>
         </div>
 
@@ -2087,8 +2081,11 @@
         };
       });
       qa('[data-aisrc-del]').forEach(b => {
-        b.onclick = () => {
-          aiSources.splice(+b.dataset.aisrcDel, 1);
+        b.onclick = async () => {
+          const idx = +b.dataset.aisrcDel;
+          const title = aiSources[idx]?.title || 'nguồn này';
+          if (typeof uiConfirm === 'function' && !(await uiConfirm('Bạn có chắc muốn xóa nguồn “' + title + '”?', 'Xác nhận xóa nguồn'))) return;
+          aiSources.splice(idx, 1);
           renderSourcesList();
         };
       });
@@ -2293,15 +2290,19 @@
           if (lastAiResult.ty) S.ty = lastAiResult.ty;
           if (lastAiResult.cc && lastAiResult.cc.length) S.cc = lastAiResult.cc.join('\n');
           if (lastAiResult.nd) S.nd = lastAiResult.nd;
+          if (window._vtsDirty) window._vtsDirty.soan = true;
           sync();
           render();
+          if (typeof saveDrafts === 'function') saveDrafts();
           msg('Đã áp dụng nội dung AI vào văn bản đang soạn.');
         };
         q('#ai-apply-nd').onclick = () => {
           if (!lastAiResult) return;
           if (lastAiResult.nd) S.nd = lastAiResult.nd;
+          if (window._vtsDirty) window._vtsDirty.soan = true;
           sync();
           render();
+          if (typeof saveDrafts === 'function') saveDrafts();
           msg('Đã cập nhật phần Nội dung văn bản từ gợi ý AI.');
         };
         q('#ai-close').onclick = () => { outEl.style.display = 'none'; };
@@ -2320,28 +2321,9 @@
    * ======================================================================== */
   qa('#nav button').forEach(b => {
     b.addEventListener('click', () => {
-      if (b.dataset.t === 'opt') renderOptTab();
       if (b.dataset.t === 'dg') renderDgTab();
     });
   });
-
-  const soanProfSel = q('#soan-prof-sel');
-  if (soanProfSel) soanProfSel.onchange = () => {
-    PF.activeId = soanProfSel.value;
-    saveProfiles();
-    render();
-    msg('Đã chọn hồ sơ cá nhân "' + activeProfile().name + '".');
-  };
-  const soanProfApply = q('#soan-prof-apply');
-  if (soanProfApply) soanProfApply.onclick = () => {
-    applyProfileDefaultsToDraft();
-    msg('Đã áp dụng thông tin & định dạng hồ sơ "' + activeProfile().name + '".');
-  };
-  const soanProfGo = q('#soan-prof-go');
-  if (soanProfGo) soanProfGo.onclick = () => {
-    nav('opt');
-    renderOptTab();
-  };
 
   window.VtsFeatures = {
     analyzeFile: handleFile,
