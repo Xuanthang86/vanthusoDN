@@ -1019,8 +1019,9 @@ led(Rc,t2,'Danh bạ lãnh đạo – Khối Đảng (Bí thư, Phó Bí thư…
 (function initSoanOrg(){
  const box=q('#soan-org');if(!box)return;
  box.className='soan-org';
- box.innerHTML='<div class="row"><div><label id="dr-lb-p">Chọn cơ quan chủ quản</label><select id="dr-org-p"></select></div><div><label id="dr-lb-o">Chọn cơ quan ban hành</label><select id="dr-org-o"></select></div></div>';
- const sp=q('#dr-org-p'),so=q('#dr-org-o'),lbP=q('#dr-lb-p'),lbO=q('#dr-lb-o');
+ box.innerHTML='<div class="row"><div><label id="dr-lb-p">Chọn cơ quan chủ quản</label><select id="dr-org-p"></select></div><div><label id="dr-lb-o">Chọn cơ quan ban hành</label><select id="dr-org-o"></select><div id="dr-pt-room-wrap" class="vts-combo-row" style="display:none;margin-top:0"><input id="dr-pt-room-in" maxlength="120" placeholder="Nhập tên phòng soạn (VD: Văn phòng)"><button type="button" id="dr-pt-room-back" class="btn vts-combo-btn" title="Chọn từ danh sách">Danh bạ</button></div></div></div>';
+ const sp=q('#dr-org-p'),so=q('#dr-org-o'),lbP=q('#dr-lb-p'),lbO=q('#dr-lb-o'),rmWrap=q('#dr-pt-room-wrap'),rmIn=q('#dr-pt-room-in'),rmBack=q('#dr-pt-room-back');
+ let _ptRoomCustom=false;
  const key=()=>mode==='dang'?'dang':'cq';
  const nodes=()=>OT[key()],by=i=>nodes().find(x=>x.id==i),dp=x=>x.p&&by(x.p)?1+dp(by(x.p)):0;
  const isRoom=x=>key()==='cq'&&isRoomNode(nodes(),x);
@@ -1031,15 +1032,26 @@ led(Rc,t2,'Danh bạ lãnh đạo – Khối Đảng (Bí thư, Phó Bí thư…
  const fillPtO=()=>{
   const center=sp.value==='__root__'?null:by(sp.value);
   const rooms=getPtCenterRooms(center);
+  const dvnRaw=String(S.dvn||'').trim();
+  const dvnClean=dvnRaw.replace(/^Phòng\s+/i,'').trim().toLowerCase();
+  const matched=dvnClean?rooms.find(r=>r.name.replace(/^Phòng\s+/i,'').trim().toLowerCase()===dvnClean):null;
   if(!rooms.length){
-   so.innerHTML='<option value="">(Chưa cấu hình phòng trong Cấu hình đơn vị)</option>';
+   _ptRoomCustom=false;
+   so.innerHTML='';
    so.value='';
+   so.style.display='none';
+   if(rmWrap)rmWrap.style.display='';
+   if(rmBack)rmBack.style.display='none';
+   if(rmIn&&document.activeElement!==rmIn)rmIn.value=dvnRaw;
    return;
   }
-  so.innerHTML='<option value="">— Chọn phòng soạn —</option>'+rooms.map(r=>`<option value="${at(r.name)}">${esc(r.name)}${r.abbr?' ('+esc(r.abbr)+')':''}</option>`).join('');
-  const dvnClean=String(S.dvn||'').replace(/^Phòng\s+/i,'').trim().toLowerCase();
-  const matched=dvnClean?rooms.find(r=>r.name.replace(/^Phòng\s+/i,'').trim().toLowerCase()===dvnClean):null;
-  so.value=matched?matched.name:'';
+  const useCustom=_ptRoomCustom||(!!dvnClean&&!matched);
+  so.innerHTML='<option value="">— Chọn phòng soạn —</option>'+rooms.map(r=>`<option value="${at(r.name)}">${esc(r.name)}${r.abbr?' ('+esc(r.abbr)+')':''}</option>`).join('')+'<option value="__custom__">✎ Tự nhập tên phòng khác</option>';
+  so.value=useCustom?'__custom__':(matched?matched.name:'');
+  so.style.display=useCustom?'none':'';
+  if(rmWrap)rmWrap.style.display=useCustom?'':'none';
+  if(rmBack)rmBack.style.display='';
+  if(rmIn&&document.activeElement!==rmIn)rmIn.value=useCustom?dvnRaw:'';
  };
  const fillO=()=>{const k=key();if(k==='cq'&&sp.value==='__root__'){so.innerHTML=buildCqOptGroups(nodes(),isRoom,'o',dp);return}const list=nodes().filter(x=>(sp.value==='__root__'?!x.p:x.p==sp.value)&&!isRoom(x));so.innerHTML=buildSubOrgOptions(list,sp.value)||'<option value="">(chưa có đơn vị cấp dưới – tự nhập ở Cấu hình đơn vị hoặc + Thêm đơn vị)</option>'};
  syncSoanOrg=()=>{
@@ -1058,6 +1070,9 @@ led(Rc,t2,'Danh bạ lãnh đạo – Khối Đảng (Bí thư, Phó Bí thư…
    fillPtO();
    return;
   }
+  _ptRoomCustom=false;
+  so.style.display='';
+  if(rmWrap)rmWrap.style.display='none';
   if(lbP)lbP.textContent='Chọn cơ quan chủ quản';
   if(lbO)lbO.textContent='Chọn cơ quan ban hành';
   const k=key(),P=k==='dang'?C.dP:C.nP,O=k==='dang'?C.dO:C.nO;
@@ -1100,6 +1115,22 @@ led(Rc,t2,'Danh bạ lãnh đạo – Khối Đảng (Bí thư, Phó Bí thư…
   }
   fillPtPickers();sync();render();if(typeof saveDrafts==='function')saveDrafts();
  };
+ const syncPtRoomText=raw=>{
+  const rawTrim=String(raw||'').trim();
+  const dvnClean=rawTrim.replace(/^Phòng\s+/i,'').trim();
+  S.dvn=dvnClean;
+  const center=sp.value==='__root__'?null:by(sp.value);
+  const rooms=getPtCenterRooms(center);
+  const rm=dvnClean?rooms.find(r=>r.name.replace(/^Phòng\s+/i,'').trim().toLowerCase()===dvnClean.toLowerCase()):null;
+  if(rm&&rm.abbr)S.dv=rm.abbr;
+  if(S.nt){
+   const deptFull=rm?rm.name:rawTrim;
+   const info=formatNtInfo(S.nt,S.ntRole||'Chuyên viên',deptFull);
+   S.ntInfo=info;
+   if(S.nd&&/^Người trình:/m.test(S.nd))S.nd=S.nd.replace(/^Người trình:.*$/m,'Người trình: '+(info||'…'));
+  }
+  fillPtPickers();sync();render();if(typeof saveDrafts==='function')saveDrafts();
+ };
  const applySoan=()=>{
   const k=key(),p=sp.value==='__root__'?null:by(sp.value),o=by(so.value);
   applyOrgPair(k,p,o);
@@ -1107,8 +1138,34 @@ led(Rc,t2,'Danh bạ lãnh đạo – Khối Đảng (Bí thư, Phó Bí thư…
   if(k==='dang'&&Rc._orgSync)Rc._orgSync();
   sync();syncDvPicker();fillPtPickers();render();if(typeof saveDrafts==='function')saveDrafts();
  };
- sp.onchange=()=>{if(isPt()){fillPtO();applyPtSoan(true);return}fillO();applySoan()};
- so.onchange=()=>{if(isPt()){applyPtSoan(false);return}applySoan()};
+ sp.onchange=()=>{if(isPt()){_ptRoomCustom=false;applyPtSoan(true);fillPtO();return}fillO();applySoan()};
+ so.onchange=()=>{
+  if(isPt()){
+   if(so.value==='__custom__'){
+    _ptRoomCustom=true;
+    so.style.display='none';
+    if(rmWrap)rmWrap.style.display='';
+    if(rmBack)rmBack.style.display='';
+    if(rmIn){rmIn.value=String(S.dvn||'').trim();rmIn.focus()}
+    return;
+   }
+   _ptRoomCustom=false;
+   applyPtSoan(false);
+   return;
+  }
+  applySoan();
+ };
+ if(rmIn)rmIn.oninput=()=>syncPtRoomText(rmIn.value);
+ if(rmBack)rmBack.onclick=()=>{
+  _ptRoomCustom=false;
+  if(rmWrap)rmWrap.style.display='none';
+  so.style.display='';
+  const center=sp.value==='__root__'?null:by(sp.value);
+  const rooms=getPtCenterRooms(center);
+  const dvnClean=String(S.dvn||'').replace(/^Phòng\s+/i,'').trim().toLowerCase();
+  const matched=dvnClean?rooms.find(r=>r.name.replace(/^Phòng\s+/i,'').trim().toLowerCase()===dvnClean):null;
+  so.value=matched?matched.name:'';
+ };
  if(q('#svcf'))q('#svcf').addEventListener('click',()=>{if(window._vtsDirty)window._vtsDirty.cf=false;if(Lc._orgSync)Lc._orgSync();if(Rc._orgSync)Rc._orgSync();fillLead();fillPtPickers();syncSoanOrg();syncDvPicker();sync();render()});
 
  const dvPick=q('#dv-pick'),dvIn=q('[data-k=dv]');
@@ -3438,6 +3495,16 @@ window.VtsBatchFix={
 })();
 
 /* ---------- Làm mới ---------- */
+try{
+ if(!localStorage.getItem('vts-pt-kg-m1')){
+  if(drafts&&drafts.nn&&drafts.nn.type==='PT'&&drafts.nn.kg==='Lãnh đạo Trung tâm'){
+   drafts.nn.kg='Lãnh đạo';
+   if(typeof saveDrafts==='function')saveDrafts();
+  }
+  if(S&&S.type==='PT'&&S.kg==='Lãnh đạo Trung tâm')S.kg='Lãnh đạo';
+  localStorage.setItem('vts-pt-kg-m1','1');
+ }
+}catch(_){}
 if(mode==='nn'&&S&&S.cv)S.cv=normSignRole(S.cv);
 _healNonBbSigner();
 fillLead();setMode(mode);syncModeFilters(mode);
