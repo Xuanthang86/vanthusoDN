@@ -49,7 +49,7 @@
   .rbar-track{flex:1;height:8px;background:var(--bg);border-radius:99px;overflow:hidden;border:1px solid var(--bd)}
   .rbar-fill{height:100%;background:#f59e0b}
   .prof-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 10px;background:var(--bg);border:1px solid var(--bd);border-radius:10px;margin:8px 0}
-  .ai-box{border:1px solid var(--pr);background:var(--bg);border-radius:10px;padding:10px 12px;margin:10px 0}
+  .ai-box{display:block;width:100%;box-sizing:border-box;flex:0 0 100%;clear:both;border:1px solid var(--pr);background:var(--bg);border-radius:10px;padding:10px 12px;margin:10px 0}
   .ai-box summary{cursor:pointer;font-weight:700;color:var(--pr);display:flex;align-items:center;justify-content:space-between;list-style:none}
   .ai-box summary::-webkit-details-marker{display:none}
   .ai-out{background:var(--cd);border:1px solid var(--bd);border-radius:8px;padding:10px;margin-top:10px;font-size:13px}
@@ -1959,7 +1959,8 @@
     const card = q('#soan .grid .card');
     if (!card) return;
     const ndLabel = [...card.querySelectorAll('label')].find(lb => lb.textContent.includes('Nội dung văn bản'));
-    const ndAnchor = q('#nd-label-row') || ((ndLabel && ndLabel.parentNode !== card) ? ndLabel.parentNode : ndLabel);
+    let ndAnchor = q('#nd-label-row') || ndLabel;
+    while (ndAnchor && ndAnchor.parentNode && ndAnchor.parentNode !== card) ndAnchor = ndAnchor.parentNode;
     const box = document.createElement('details');
     box.className = 'ai-box';
     box.id = 'ai-box';
@@ -2051,7 +2052,7 @@
         <div id="ai-out" style="display:none"></div>
       </div>
     `;
-    if (ndAnchor && ndAnchor.parentNode) ndAnchor.parentNode.insertBefore(box, ndAnchor);
+    if (ndAnchor && ndAnchor.parentNode === card) card.insertBefore(box, ndAnchor);
     else card.appendChild(box);
 
     const renderSourcesList = () => {
@@ -2186,6 +2187,7 @@
       const isNotebook = aiWorkMode === 'notebook';
       let payload;
 
+      const isCcHidden = () => ['CV', 'TB', 'BC', 'TTr', 'ĐA', 'QC', 'QyĐ'].includes(S.type) || (typeof kind === 'function' && kind() === 'pt');
       if (isNotebook) {
         const activeSrcs = aiSources.filter(s => s.enabled).map(s => ({ title: s.title, content: s.content }));
         const userPrompt = (q('#ai-nb-prompt')?.value || '').trim();
@@ -2211,7 +2213,7 @@
           sources: activeSrcs,
           userPrompt,
           rawInfo: userPrompt,
-          currentDraft: strictSources ? {} : { ty: S.ty || '', cc: S.cc || '', nd: S.nd || '' }
+          currentDraft: strictSources ? {} : { ty: S.ty || '', cc: isCcHidden() ? '' : (S.cc || ''), nd: S.nd || '' }
         };
       } else {
         const rawInfo = (q('#ai-raw')?.value || '').trim();
@@ -2232,7 +2234,7 @@
           rawInfo,
           currentDraft: {
             ty: S.ty || '',
-            cc: S.cc || '',
+            cc: isCcHidden() ? '' : (S.cc || ''),
             nd: S.nd || ''
           }
         };
@@ -2279,10 +2281,10 @@
           </div>
           ${res.summary ? `<div class="it ok" style="margin:4px 0 8px">${esc(res.summary)}</div>` : ''}
           ${res.ty ? `<div><span class="mu">Trích yếu:</span> <b>${esc(res.ty)}</b></div>` : ''}
-          ${res.cc && res.cc.length ? `<div style="margin-top:4px"><span class="mu">Căn cứ (${res.cc.length} dòng):</span><div class="ai-pre" style="max-height:90px">${esc(res.cc.join('\n'))}</div></div>` : ''}
+          ${(!isCcHidden() && res.cc && res.cc.length) ? `<div style="margin-top:4px"><span class="mu">Căn cứ (${res.cc.length} dòng):</span><div class="ai-pre" style="max-height:90px">${esc(res.cc.join('\n'))}</div></div>` : ''}
           <div><span class="mu">Nội dung đề xuất:</span><div class="ai-pre">${esc(res.nd || '')}</div></div>
           <div class="bar" style="margin:8px 0 0">
-            <button type="button" class="btn p" id="ai-apply-all">Áp dụng toàn bộ (Trích yếu, Căn cứ, Nội dung)</button>
+            <button type="button" class="btn p" id="ai-apply-all">${isCcHidden() ? 'Áp dụng (Trích yếu, Nội dung)' : 'Áp dụng toàn bộ (Trích yếu, Căn cứ, Nội dung)'}</button>
             <button type="button" class="btn" id="ai-apply-nd">Chỉ thay Nội dung</button>
             <button type="button" class="btn" id="ai-close">Đóng</button>
           </div>
@@ -2290,7 +2292,7 @@
         q('#ai-apply-all').onclick = () => {
           if (!lastAiResult) return;
           if (lastAiResult.ty) S.ty = lastAiResult.ty;
-          if (lastAiResult.cc && lastAiResult.cc.length) S.cc = lastAiResult.cc.join('\n');
+          if (!isCcHidden() && lastAiResult.cc && lastAiResult.cc.length) S.cc = lastAiResult.cc.join('\n');
           if (lastAiResult.nd) S.nd = lastAiResult.nd;
           if (window._vtsDirty) window._vtsDirty.soan = true;
           sync();
