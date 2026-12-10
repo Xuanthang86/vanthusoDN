@@ -217,6 +217,12 @@ const _mk=mkTpl;mkTpl=function(k){
  return r;
 };
 
+const normSignRole=r=>{
+ const s=String(r||'').trim();
+ if(/^PHÓ\s+GIÁM ĐỐC\s+(?:TRUNG TÂM|SỞ)$/i.test(s))return 'PHÓ GIÁM ĐỐC';
+ if(/^GIÁM ĐỐC\s+(?:TRUNG TÂM|SỞ)$/i.test(s))return 'GIÁM ĐỐC';
+ return s;
+};
 const _b=build;build=function(){let m;
  if(isQBase()){const t=S.type,dir=!!S.qcDirect;S.type='KH';try{m=_b()}finally{S.type=t}
   m.B[0].rs[0].x=name(t).toUpperCase();
@@ -229,6 +235,7 @@ const _b=build;build=function(){let m;
    m.F={k:'none'}}
   m.plain=false}
  else m=_b();
+ if(mode=='nn'&&m.F&&m.F.k!='pt'&&m.F.k!='none'&&m.F.c)m.F.c=normSignRole(m.F.c);
  if(mode=='nn'&&kind()=='bb'&&m.F.k=='bb')m.F.nr=[];
  if(kind()=='pt'){m.B=m.B.filter(b=>!b.rule);const sp={sp:1,sz:14};
   const ki=m.B.findIndex(b=>b.rs&&/^Kính gửi/.test(b.rs[0].x));
@@ -280,7 +287,7 @@ const _sm=setMode;setMode=function(m){const prev=mode,ch=m!=prev;
 $('#print').onclick=()=>{const w=window.open('','_blank');
  if(!w){try{window.print()}catch(e){msg('Trình duyệt chặn cửa sổ in – hãy cho phép cửa sổ bật lên rồi bấm lại.')}return}
  const pEl=$('#paper'),hasMulti=pEl.classList.contains('multi');
- w.document.write('<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>'+esc(S.ty||'Văn bản')+'</title><style>@page{size:A4;margin:20mm 20mm 20mm 30mm}@page landPage{size:A4 landscape;margin:20mm 20mm 20mm 25mm}body{margin:0;font:14pt/1.0 "Times New Roman",Times,serif;color:#000}.hd{display:grid;grid-template-columns:minmax(0,4121fr) minmax(0,4950fr);gap:0;text-align:center;font-size:13pt;line-height:1.0}.hd>div{min-width:0}p{margin:0;text-align:justify;line-height:1.0}.ln{border-top:1px solid #000;margin:2pt auto}.vts-doc-tbl{width:100%;border-collapse:collapse;margin:6pt 0;font-size:13pt;line-height:1.25}.vts-doc-tbl th,.vts-doc-tbl td{border:1px solid #000;padding:4pt 6pt;vertical-align:top;text-align:left}.vts-doc-tbl th{font-weight:bold;text-align:center}.vts-pg{padding:0!important;width:auto!important;min-width:0!important;min-height:0!important;box-shadow:none!important;page-break-after:always;break-after:page}.vts-pg:last-child{page-break-after:auto;break-after:auto}.vts-pg.land{page:landPage}</style></head><body>'+pEl.innerHTML+'</body></html>');
+ w.document.write('<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>'+esc(S.ty||'Văn bản')+'</title><style>@page{size:A4;margin:20mm 20mm 20mm 30mm}@page landPage{size:A4 landscape;margin:20mm 20mm 20mm 25mm}body{margin:0;font:14pt/1.0 "Times New Roman",Times,serif;color:#000}.hd{display:grid;grid-template-columns:minmax(0,4121fr) minmax(0,4950fr);gap:0;text-align:center;font-size:13pt;line-height:1.0}.hd>div{min-width:0}p{margin:0;text-align:justify;line-height:1.0}.ln{border-top:1px solid #000;margin:2pt auto}.vts-doc-tbl{width:100%;border-collapse:collapse;margin:6pt 0;font-size:13pt;line-height:1.25}.vts-doc-tbl th,.vts-doc-tbl td{border:1px solid #000;padding:4pt 6pt;vertical-align:top;text-align:left}.vts-doc-tbl th{font-weight:bold;text-align:center}.vts-pg{padding:0!important;width:auto!important;min-width:0!important;min-height:0!important;box-shadow:none!important}.vts-pg::before{display:none!important}.vts-pg[data-sec-start="1"]:not(:first-child){page-break-before:always;break-before:page}.vts-pg.land{page:landPage}</style></head><body>'+pEl.innerHTML+'</body></html>');
  w.document.close();w.focus();setTimeout(()=>{w.print()},500);msg('Đã mở cửa sổ in – chọn “Lưu dưới dạng PDF” để lưu.')};
 
 /* ---------- Danh mục đơn vị phân cấp ---------- */
@@ -389,13 +396,13 @@ function findCqOrgByConfig(){
 function defaultUnitLeadRows(o){
  const up=String(o?.n||'').trim().toUpperCase();
  if(/^ỦY BAN NHÂN DÂN\b/.test(up))return[{role:'CHỦ TỊCH',name:'',power:''},{role:'PHÓ CHỦ TỊCH',name:'',power:'KT. CHỦ TỊCH'}];
- if(/^SỞ\b/.test(up))return[{role:'GIÁM ĐỐC SỞ',name:'',power:''},{role:'PHÓ GIÁM ĐỐC SỞ',name:'',power:'KT. GIÁM ĐỐC'}];
+ if(/^SỞ\b/.test(up))return[{role:'GIÁM ĐỐC',name:'',power:''},{role:'PHÓ GIÁM ĐỐC',name:'',power:'KT. GIÁM ĐỐC'}];
  if(/^(?:VĂN PHÒNG|THANH TRA)\b/.test(up)){
   const head=up.startsWith('THANH TRA')?'CHÁNH THANH TRA':'CHÁNH VĂN PHÒNG';
   return[{role:head,name:'',power:''},{role:'PHÓ '+head,name:'',power:'KT. '+head}];
  }
  if(/^BAN\b/.test(up))return[{role:'TRƯỞNG BAN',name:'',power:''},{role:'PHÓ TRƯỞNG BAN',name:'',power:'KT. TRƯỞNG BAN'}];
- if(/TRUNG TÂM/i.test(up)||o?.p==='skhcn'||o?.cat==='donvi')return[{role:'GIÁM ĐỐC TRUNG TÂM',name:'',power:''},{role:'PHÓ GIÁM ĐỐC TRUNG TÂM',name:'',power:'KT. GIÁM ĐỐC'}];
+ if(/TRUNG TÂM/i.test(up)||o?.p==='skhcn'||o?.cat==='donvi')return[{role:'GIÁM ĐỐC',name:'',power:''},{role:'PHÓ GIÁM ĐỐC',name:'',power:'KT. GIÁM ĐỐC'}];
  return[{role:'THỦ TRƯỞNG ĐƠN VỊ',name:'',power:''},{role:'PHÓ THỦ TRƯỞNG ĐƠN VỊ',name:'',power:'KT. THỦ TRƯỞNG ĐƠN VỊ'}];
 }
 function getUnitLeadsByOrg(o){
@@ -426,7 +433,7 @@ function syncLeaderForSelectedOrg(o){
   S.cv='CHỦ TỌA';S.quyen='';S.ten=gdName;
   return;
  }
- S.cv=(gd&&gd.role)?gd.role:(defaultUnitLeadRows(o)[0]?.role||'GIÁM ĐỐC');
+ S.cv=normSignRole((gd&&gd.role)?gd.role:(defaultUnitLeadRows(o)[0]?.role||'GIÁM ĐỐC'));
  S.quyen=(gd&&gd.power)?gd.power:'';
  S.ten=gdName;
 }
@@ -612,9 +619,9 @@ orgUI(Rc,'dang',{P:'dP',O:'dO',A:'dA'});
 /* ---------- Danh bạ nhân sự & phòng chuyên môn (Chính quyền) ---------- */
 const DEF_DIR={
  ttLead:[
-  {role:'GIÁM ĐỐC TRUNG TÂM',name:'',power:''},
-  {role:'PHÓ GIÁM ĐỐC TRUNG TÂM',name:'',power:'KT. GIÁM ĐỐC'},
-  {role:'PHÓ GIÁM ĐỐC TRUNG TÂM',name:'',power:'KT. GIÁM ĐỐC'}
+  {role:'GIÁM ĐỐC',name:'',power:''},
+  {role:'PHÓ GIÁM ĐỐC',name:'',power:'KT. GIÁM ĐỐC'},
+  {role:'PHÓ GIÁM ĐỐC',name:'',power:'KT. GIÁM ĐỐC'}
  ],
  ttRooms:[
   {name:'Phòng Thông tin - Thống kê',abbr:'TTTK'},
@@ -637,9 +644,9 @@ const DEF_DIR={
   {dept:'Phòng Thông tin - Thống kê',role:'Chuyên viên',name:''}
  ],
  soLead:[
-  {role:'GIÁM ĐỐC SỞ',name:'',power:''},
-  {role:'PHÓ GIÁM ĐỐC SỞ',name:'',power:'KT. GIÁM ĐỐC'},
-  {role:'PHÓ GIÁM ĐỐC SỞ',name:'',power:'KT. GIÁM ĐỐC'}
+  {role:'GIÁM ĐỐC',name:'',power:''},
+  {role:'PHÓ GIÁM ĐỐC',name:'',power:'KT. GIÁM ĐỐC'},
+  {role:'PHÓ GIÁM ĐỐC',name:'',power:'KT. GIÁM ĐỐC'}
  ],
  soDepts:[
   {name:'Văn phòng Sở',abbr:'VP',head:''},
@@ -663,8 +670,8 @@ function ensureDir(){
   old.forEach(([role,name,power])=>{
    const isPgd=/PHÓ/i.test(role);
    const slot=C.dir.ttLead.find(x=>!x.name&&(/PHÓ/i.test(x.role)===isPgd));
-   if(slot){slot.role=role;slot.name=name;if(power)slot.power=power}
-   else C.dir.ttLead.push({role,name,power:power||''});
+   if(slot){slot.role=normSignRole(role);slot.name=name;if(power)slot.power=power}
+   else C.dir.ttLead.push({role:normSignRole(role),name,power:power||''});
   });
  }
  ['ttLead','ttRooms','ttDepts','specialists','soLead','soDepts'].forEach(k=>{
@@ -678,10 +685,10 @@ function ensureDir(){
  if(!C.dir.unitLeads||typeof C.dir.unitLeads!=='object'||Array.isArray(C.dir.unitLeads))C.dir.unitLeads={};
  Object.keys(C.dir.unitLeads).forEach(uid=>{
   const arr=C.dir.unitLeads[uid];
-  C.dir.unitLeads[uid]=Array.isArray(arr)?arr.map(x=>({role:String(x?.role||''),name:String(x?.name||''),power:String(x?.power||'')})):[];
+  C.dir.unitLeads[uid]=Array.isArray(arr)?arr.map(x=>({role:normSignRole(x?.role||''),name:String(x?.name||''),power:String(x?.power||'')})):[];
  });
- C.dir.ttLead=C.dir.ttLead.map(x=>({role:String(x.role||''),name:String(x.name||''),power:String(x.power||'')}));
- C.dir.soLead=C.dir.soLead.map(x=>({role:String(x.role||''),name:String(x.name||''),power:String(x.power||'')}));
+ C.dir.ttLead=C.dir.ttLead.map(x=>({role:normSignRole(x.role||''),name:String(x.name||''),power:String(x.power||'')}));
+ C.dir.soLead=C.dir.soLead.map(x=>({role:normSignRole(x.role||''),name:String(x.name||''),power:String(x.power||'')}));
  C.dir.ttRooms=C.dir.ttRooms.map(x=>({name:String(x.name||''),abbr:String(x.abbr||'').toUpperCase()}));
  C.dir.ttDepts=C.dir.ttDepts.map(x=>({dept:String(x.dept||''),role:String(x.role||''),name:String(x.name||'')}));
  C.dir.specialists=C.dir.specialists.map(x=>({dept:String(x.dept||''),role:String(x.role||'Chuyên viên'),name:String(x.name||'')}));
@@ -886,8 +893,8 @@ function staffDirUI(box,t){
    if(targetArr.length>=60){msg('Mỗi nhóm tối đa 60 mục.');return}
    const defRm=(dirRoomFilter!=='__all__'&&dirRoomFilter)||(getTtRooms()[0]?.name)||'';
    const uObj=getSelectableUnits().find(u=>u.id===dirUnitKey);
-   const phoDef=defaultUnitLeadRows(uObj)[1]||{role:'PHÓ GIÁM ĐỐC TRUNG TÂM',name:'',power:'KT. GIÁM ĐỐC'};
-   const emptyRow=openDirKey==='ttLead'?{role:phoDef.role,name:'',power:phoDef.power}:openDirKey==='soLead'?{role:'PHÓ GIÁM ĐỐC SỞ',name:'',power:'KT. GIÁM ĐỐC'}:openDirKey==='ttRooms'?{name:'',abbr:''}:openDirKey==='ttDepts'?{dept:defRm,role:'PHÓ TRƯỞNG PHÒNG',name:''}:openDirKey==='specialists'?{dept:defRm,role:'Chuyên viên',name:''}:{name:'',abbr:'',head:''};
+   const phoDef=defaultUnitLeadRows(uObj)[1]||{role:'PHÓ GIÁM ĐỐC',name:'',power:'KT. GIÁM ĐỐC'};
+   const emptyRow=openDirKey==='ttLead'?{role:phoDef.role,name:'',power:phoDef.power}:openDirKey==='soLead'?{role:'PHÓ GIÁM ĐỐC',name:'',power:'KT. GIÁM ĐỐC'}:openDirKey==='ttRooms'?{name:'',abbr:''}:openDirKey==='ttDepts'?{dept:defRm,role:'PHÓ TRƯỞNG PHÒNG',name:''}:openDirKey==='specialists'?{dept:defRm,role:'Chuyên viên',name:''}:{name:'',abbr:'',head:''};
    targetArr.push(emptyRow);if(window._vtsDirty)window._vtsDirty.cf=true;draw();return;
   }
   if(b.dataset.rst){
@@ -2657,5 +2664,6 @@ window.VtsBatchFix={
 })();
 
 /* ---------- Làm mới ---------- */
+if(mode==='nn'&&S&&S.cv)S.cv=normSignRole(S.cv);
 fillLead();setMode(mode);syncModeFilters(mode);
 })();

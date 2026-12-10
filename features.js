@@ -182,6 +182,7 @@
       if (el.style.textIndent) el.style.textIndent = fmt.indentCm + 'cm';
       if (el.style.lineHeight) el.style.lineHeight = String(fmt.lineHeight);
     });
+    if (typeof window._repaginatePaper === 'function') window._repaginatePaper();
     if (typeof scheduleFitPaper === 'function') scheduleFitPaper();
   };
 
