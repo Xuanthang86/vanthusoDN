@@ -791,9 +791,9 @@
         <button type="button" class="btn" id="opt-to-review">Gửi sang Rà soát</button>
       </div>
       <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:12px;align-items:center">
-        <label style="display:flex;align-items:center;gap:6px;margin:0;font-size:12.5px;font-weight:600;color:var(--tx);cursor:pointer">
-          <input type="checkbox" id="opt-ai-redact" checked style="width:auto;margin:0">
-          🛡 Ẩn thông tin định danh (CCCD, SĐT, email, STK, MST) trước khi gửi AI
+        <label style="display:flex;align-items:flex-start;gap:8px;margin:0;font-size:12.5px;font-weight:600;color:var(--tx);cursor:pointer;line-height:1.35">
+          <input type="checkbox" id="opt-ai-redact" checked style="width:16px;height:16px;min-width:16px;margin:1px 0 0;flex:none;accent-color:var(--pr)">
+          <span>🛡 Ẩn thông tin định danh (CCCD, SĐT, email, STK, MST) trước khi gửi AI</span>
         </label>
       </div>
       <div id="opt-ai-conn-panel"></div>
@@ -1959,6 +1959,7 @@
     const card = q('#soan .grid .card');
     if (!card) return;
     const ndLabel = [...card.querySelectorAll('label')].find(lb => lb.textContent.includes('Nội dung văn bản'));
+    const ndAnchor = q('#nd-label-row') || ((ndLabel && ndLabel.parentNode !== card) ? ndLabel.parentNode : ndLabel);
     const box = document.createElement('details');
     box.className = 'ai-box';
     box.id = 'ai-box';
@@ -2021,9 +2022,9 @@
             <button type="button" class="chip" style="padding:3px 9px;font-size:11.5px" data-nbq="Chỉ trích xuất các nội dung đề nghị phối hợp, đầu mối và thời hạn từ nguồn để soạn Công văn.">Soạn Công văn từ nguồn</button>
             <button type="button" class="chip" style="padding:3px 9px;font-size:11.5px" data-nbq="Tóm tắt các điểm trọng tâm, thuận lợi, khó khăn và đề xuất để trình lãnh đạo xem xét.">Tóm tắt trình lãnh đạo</button>
           </div>
-          <label style="display:flex;align-items:center;gap:6px;margin:8px 0 2px;cursor:pointer;color:var(--tx);font-weight:600;font-size:12.5px">
-            <input type="checkbox" id="ai-strict-chk" checked style="width:auto;margin:0">
-            Chỉ sử dụng dữ liệu từ các nguồn đã chọn
+          <label style="display:flex;align-items:flex-start;gap:8px;margin:8px 0 2px;cursor:pointer;color:var(--tx);font-weight:600;font-size:12.5px;line-height:1.35">
+            <input type="checkbox" id="ai-strict-chk" checked style="width:16px;height:16px;min-width:16px;margin:1px 0 0;flex:none;accent-color:var(--pr)">
+            <span>Chỉ sử dụng dữ liệu từ các nguồn đã chọn</span>
           </label>
         </div>
 
@@ -2032,14 +2033,14 @@
           <select id="ai-provider"></select>
         </div>
         <div id="ai-conn-panel"></div>
-        <div style="margin-top:8px;display:flex;flex-direction:column;gap:4px">
-          <label style="display:flex;align-items:center;gap:6px;margin:0;cursor:pointer;color:var(--tx);font-weight:600;font-size:12.5px">
-            <input type="checkbox" id="ai-redact-chk" checked style="width:auto;margin:0">
-            🛡 Ẩn thông tin định danh (CCCD, SĐT, email, STK, MST, ngày sinh) trước khi gửi AI
+        <div style="margin-top:8px;display:flex;flex-direction:column;gap:6px">
+          <label style="display:flex;align-items:flex-start;gap:8px;margin:0;cursor:pointer;color:var(--tx);font-weight:600;font-size:12.5px;line-height:1.35">
+            <input type="checkbox" id="ai-redact-chk" checked style="width:16px;height:16px;min-width:16px;margin:1px 0 0;flex:none;accent-color:var(--pr)">
+            <span>🛡 Ẩn thông tin định danh (CCCD, SĐT, email, STK, MST, ngày sinh) trước khi gửi AI</span>
           </label>
-          <label style="display:flex;align-items:center;gap:6px;margin:0;cursor:pointer;color:var(--mu);font-weight:500;font-size:12px">
-            <input type="checkbox" id="ai-restore-chk" checked style="width:auto;margin:0">
-            ↩ Tự khôi phục thông tin gốc về máy khi áp dụng kết quả AI
+          <label style="display:flex;align-items:flex-start;gap:8px;margin:0;cursor:pointer;color:var(--mu);font-weight:500;font-size:12px;line-height:1.35">
+            <input type="checkbox" id="ai-restore-chk" checked style="width:16px;height:16px;min-width:16px;margin:1px 0 0;flex:none;accent-color:var(--pr)">
+            <span>↩ Tự khôi phục thông tin gốc về máy khi áp dụng kết quả AI</span>
           </label>
         </div>
         <div style="margin-top:8px">
@@ -2050,7 +2051,7 @@
         <div id="ai-out" style="display:none"></div>
       </div>
     `;
-    if (ndLabel && ndLabel.parentNode) ndLabel.parentNode.insertBefore(box, ndLabel);
+    if (ndAnchor && ndAnchor.parentNode) ndAnchor.parentNode.insertBefore(box, ndAnchor);
     else card.appendChild(box);
 
     const renderSourcesList = () => {

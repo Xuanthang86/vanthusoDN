@@ -101,8 +101,15 @@
   .vts-wlc-photo img{width:100%;height:100%;object-fit:cover;object-position:62% 82%;display:block}
   .vts-wlc-body{padding:24px 48px 18px 26px;display:flex;flex-direction:column;gap:10px;position:relative}
   @media(max-width:780px){.vts-wlc-body{padding:18px 18px 16px}}
-  .vts-wlc-close{position:absolute;top:14px;right:14px;z-index:20;width:34px;height:34px;border-radius:50%;border:1px solid var(--bd);background:var(--cd);color:var(--tx);font-size:18px;line-height:1;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.18)}
+  .vts-wlc-close{position:absolute;top:14px;right:14px;z-index:20;width:42px;height:42px;border-radius:50%;border:1px solid var(--bd);background:var(--cd);color:var(--tx);font-size:26px;line-height:1;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.18)}
   .vts-wlc-close:hover{border-color:#f97316;color:#ea580c}
+  .vts-modal-x{width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;padding:0!important;font-size:26px!important;font-weight:700!important;line-height:1!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;border-radius:10px!important;flex:none!important}
+  .vts-modal-x:hover{border-color:#f97316!important;color:#ea580c!important}
+  .cmp-est-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+  @media(max-width:560px){.cmp-est-grid{grid-template-columns:minmax(0,1fr)}}
+  .cmp-est-card{border:1px solid var(--bd);border-radius:10px;padding:8px 10px;background:var(--bg);cursor:pointer;text-align:left;font:inherit;color:var(--tx);transition:border-color .15s,box-shadow .15s}
+  .cmp-est-card:hover{border-color:#f97316}
+  .cmp-est-card.on{border-color:var(--pr);background:rgba(30,58,138,.07);box-shadow:0 0 0 1px var(--pr)}
   .vts-wlc-feat{display:flex;align-items:flex-start;gap:11px;padding:9px 12px;border:1px solid var(--bd);border-radius:11px;background:var(--bg)}
   .vts-wlc-ico{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex:none;font-size:16px;font-weight:700}
   .vts-wlc-foot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:12px 22px;border-top:1px solid var(--bd);background:var(--bg);border-radius:0 0 20px 20px;font-size:12px}
@@ -271,6 +278,69 @@
       return l.trim();
     }).join('\n');
     return s.replace(/\n{3,}/g, '\n\n').trim();
+  }
+
+  function extractStructuredTextFromTextContent(tc) {
+    const rawItems = (tc && Array.isArray(tc.items)) ? tc.items : [];
+    const rows = [];
+    for (const it of rawItems) {
+      const rawStr = String((it && it.str) || '');
+      const hasEol = !!(it && it.hasEOL);
+      if (!rawStr.trim() && !hasEol) continue;
+      const tr = Array.isArray(it.transform) ? it.transform : [1, 0, 0, 1, 0, 0];
+      const fs = Math.max(6, Math.min(48, Math.round(Math.hypot(tr[0], tr[1]) || it.height || 12)));
+      const x = Number(tr[4]) || 0;
+      const y = Number(tr[5]) || 0;
+      const w = Math.max(0, Number(it.width) || (rawStr.length * fs * 0.45));
+      let row = rows.find(r => Math.abs(r.y - y) <= Math.max(3.2, r.fs * 0.42));
+      if (!row) {
+        row = { y, fs, items: [] };
+        rows.push(row);
+      } else {
+        row.fs = Math.max(row.fs, fs);
+      }
+      if (rawStr.trim()) row.items.push({ x, w, fs, str: rawStr });
+    }
+    rows.sort((a, b) => b.y - a.y);
+    const out = [];
+    let prevY = null;
+    let prevFs = 12;
+    for (const r of rows) {
+      if (!r.items.length) continue;
+      r.items.sort((a, b) => a.x - b.x);
+      let line = '';
+      let prevEnd = null;
+      const rowFs = r.fs || 12;
+      for (const it of r.items) {
+        const s = it.str;
+        if (!line) {
+          line = s;
+        } else {
+          const gap = it.x - prevEnd;
+          const spaceThresh = Math.max(1.2, (it.fs || rowFs) * 0.14);
+          const colThresh = Math.max(26, (it.fs || rowFs) * 2.6);
+          if (gap > colThresh) {
+            line = line.replace(/\s+$/, '') + '\u0002' + s.replace(/^\s+/, '');
+          } else if (gap > spaceThresh && !/\s$/.test(line) && !/^\s/.test(s)) {
+            line += ' ' + s;
+          } else {
+            line += s;
+          }
+        }
+        prevEnd = it.x + it.w;
+      }
+      const cleaned = line.split('\u0002').map(seg => cleanPdfTextArtifacts(seg)).filter(Boolean).join('   |   ');
+      if (!cleaned) continue;
+      if (prevY !== null) {
+        const dy = prevY - r.y;
+        const lh = Math.max(prevFs, rowFs) * 1.25;
+        if (dy > lh * 1.55) out.push('');
+      }
+      out.push(cleaned);
+      prevY = r.y;
+      prevFs = rowFs;
+    }
+    return out.join('\n').replace(/\n{3,}/g, '\n\n').trim();
   }
 
   function extractLegacyDocText(arrayBuffer) {
@@ -1262,7 +1332,7 @@
       }
       const inkRatio = total ? ink / total : 1;
       const tc = await page.getTextContent();
-      const textItems = cleanPdfTextArtifacts(tc.items.map(it => it.str || '').join(' ').trim());
+      const textItems = extractStructuredTextFromTextContent(tc);
       const hasText = textItems.length > 0;
       const blank = !hasText && inkRatio < 0.0045;
 
@@ -1392,8 +1462,33 @@
           const cur = copied.getRotation().angle || 0;
           copied.setRotation(lib.degrees((cur + pMeta.rotate) % 360));
         }
+        const wmActive = applySecurityAndWatermark && pdfToolState.wmConfig.enabled;
+        if (wmActive) {
+          const { width: cw, height: ch } = copied.getSize();
+          const crot = (((copied.getRotation().angle || 0) % 360) + 360) % 360;
+          const effW = (crot % 180 === 0) ? cw : ch;
+          const effH = (crot % 180 === 0) ? ch : cw;
+          const inset = getWmContentInsetPt(effW, effH, i + 1, total, pdfToolState.wmConfig);
+          if (inset.topPt > 0 || inset.botPt > 0) {
+            const box = calcWmFitBox(effW, effH, inset);
+            const embPg = await outDoc.embedPage(copied);
+            const np = outDoc.addPage([effW, effH]);
+            const yBot = effH - box.topPt - box.dh;
+            if (crot === 90) {
+              np.drawPage(embPg, { x: box.dx, y: yBot + box.dh, width: box.dh, height: box.dw, rotate: lib.degrees(-90) });
+            } else if (crot === 180) {
+              np.drawPage(embPg, { x: box.dx + box.dw, y: yBot + box.dh, width: box.dw, height: box.dh, rotate: lib.degrees(180) });
+            } else if (crot === 270) {
+              np.drawPage(embPg, { x: box.dx + box.dw, y: yBot, width: box.dh, height: box.dw, rotate: lib.degrees(90) });
+            } else {
+              np.drawPage(embPg, { x: box.dx, y: yBot, width: box.dw, height: box.dh });
+            }
+            await applyWmOverlayToPdfPage(outDoc, np, i + 1, total, pdfToolState.wmConfig);
+            continue;
+          }
+        }
         outDoc.addPage(copied);
-        if (applySecurityAndWatermark && pdfToolState.wmConfig.enabled) {
+        if (wmActive) {
           await applyWmOverlayToPdfPage(outDoc, copied, i + 1, total, pdfToolState.wmConfig);
         }
       }
@@ -1425,11 +1520,32 @@
         await pg.render({ canvasContext: ctx, viewport: vp }).promise;
         const jpgBlob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.90));
         const img = await outDoc.embedJpg(await jpgBlob.arrayBuffer());
-        const np = outDoc.addPage([origVp.width, origVp.height]);
-        np.drawImage(img, { x: 0, y: 0, width: origVp.width, height: origVp.height });
-        if (pMeta.rotate) np.setRotation(lib.degrees(pMeta.rotate % 360));
-        if (applySecurityAndWatermark && pdfToolState.wmConfig.enabled) {
+        const wmActive = applySecurityAndWatermark && pdfToolState.wmConfig.enabled;
+        const rot = (((pMeta.rotate || 0) % 360) + 360) % 360;
+        const effW = (rot % 180 === 0) ? origVp.width : origVp.height;
+        const effH = (rot % 180 === 0) ? origVp.height : origVp.width;
+        const inset = wmActive ? getWmContentInsetPt(effW, effH, i + 1, total, pdfToolState.wmConfig) : { topPt: 0, botPt: 0 };
+        if (wmActive && (inset.topPt > 0 || inset.botPt > 0)) {
+          const box = calcWmFitBox(effW, effH, inset);
+          const np = outDoc.addPage([effW, effH]);
+          const yBot = effH - box.topPt - box.dh;
+          if (rot === 90) {
+            np.drawImage(img, { x: box.dx, y: yBot + box.dh, width: box.dh, height: box.dw, rotate: lib.degrees(-90) });
+          } else if (rot === 180) {
+            np.drawImage(img, { x: box.dx + box.dw, y: yBot + box.dh, width: box.dw, height: box.dh, rotate: lib.degrees(180) });
+          } else if (rot === 270) {
+            np.drawImage(img, { x: box.dx + box.dw, y: yBot, width: box.dh, height: box.dw, rotate: lib.degrees(90) });
+          } else {
+            np.drawImage(img, { x: box.dx, y: yBot, width: box.dw, height: box.dh });
+          }
           await applyWmOverlayToPdfPage(outDoc, np, i + 1, total, pdfToolState.wmConfig);
+        } else {
+          const np = outDoc.addPage([origVp.width, origVp.height]);
+          np.drawImage(img, { x: 0, y: 0, width: origVp.width, height: origVp.height });
+          if (pMeta.rotate) np.setRotation(lib.degrees(pMeta.rotate % 360));
+          if (wmActive) {
+            await applyWmOverlayToPdfPage(outDoc, np, i + 1, total, pdfToolState.wmConfig);
+          }
         }
       }
       bytes = await outDoc.save({ useObjectStreams: true, addDefaultPage: false, updateFieldAppearances: false });
@@ -1453,6 +1569,41 @@
       });
     }
     return bytes;
+  }
+
+  function getWmContentInsetPt(effW, effH, pageNum, totalPages, cfg) {
+    if (!cfg) return { topPt: 0, botPt: 0 };
+    if (cfg.applyScope === 'first' && pageNum !== 1) return { topPt: 0, botPt: 0 };
+    if (cfg.applyScope === 'after1' && pageNum === 1) return { topPt: 0, botPt: 0 };
+    const fontBase = Math.max(9, Math.round(effW * 0.015));
+    const hasTopLogo = !!(cfg.showLogo && getHeaderLogoUrl(cfg));
+    const hasTopHdr = !!(cfg.showHeader && (cfg.headerText || '').trim());
+    const hasTopTitle = !!(cfg.purpose === 'title' && (cfg.docTitle || '').trim());
+    let topPt = 0;
+    if (hasTopLogo || hasTopHdr || hasTopTitle) {
+      const mTop = Math.max(10, Number(cfg.marginTop) || 20);
+      const lH = hasTopLogo ? Math.max(18, Math.round(effW * ((cfg.logoScale || 7) / 100))) : 0;
+      const hdrH = hasTopHdr ? Math.round(fontBase * 1.4) : 0;
+      const titleH = hasTopTitle ? Math.round(fontBase * ((cfg.recipient || '').trim() ? 2.6 : 1.4)) : 0;
+      topPt = Math.min(Math.round(effH * 0.35), mTop + Math.max(lH, hdrH, titleH) + 8);
+    }
+    let botPt = 0;
+    if ((cfg.showFooter && (cfg.footerText || '').trim()) || cfg.showPageNum) {
+      const mBot = Math.max(10, Number(cfg.marginBottom) || 18);
+      botPt = Math.min(Math.round(effH * 0.16), mBot + Math.round(fontBase * 1.65));
+    }
+    return { topPt, botPt };
+  }
+
+  function calcWmFitBox(effW, effH, inset) {
+    const topPt = Math.max(0, inset.topPt || 0);
+    const botPt = Math.max(0, inset.botPt || 0);
+    const availH = Math.max(effH * 0.35, effH - topPt - botPt);
+    const sc = Math.min(1, availH / effH);
+    const dw = effW * sc;
+    const dh = effH * sc;
+    const dx = (effW - dw) / 2;
+    return { dx, topPt, dw, dh, sc };
   }
 
   function renderWmOverlayOnCanvas(ctx, w, h, pageNum, totalPages, cfg, hdrLogoImg, centerLogoImg) {
@@ -1977,7 +2128,7 @@
           <h3 style="margin:4px 0 2px;font-size:20px">Chèn File theo vị trí</h3>
           <p class="mu" style="margin:0;font-size:13px">Chọn vị trí chính xác, khác với Thêm File (luôn nối cuối).</p>
         </div>
-        <button type="button" class="btn" id="ins-x">×</button>
+        <button type="button" class="btn vts-modal-x" id="ins-x" title="Đóng">×</button>
       </div>
       <div style="margin-top:14px">
         <label>Vị trí chèn</label>
@@ -2053,7 +2204,7 @@
             <div style="font-size:11px;font-weight:800;letter-spacing:.05em;color:var(--mu)">— BỘ XỬ LÝ PDF · CHUYỂN ĐỔI ẢNH</div>
             <h3 style="margin:2px 0">Chuyển ảnh thành tệp PDF</h3>
           </div>
-          <button type="button" class="btn" id="i2p-x">×</button>
+          <button type="button" class="btn vts-modal-x" id="i2p-x" title="Đóng">×</button>
         </div>
         <div class="drop" id="i2p-drop">
           <input type="file" id="i2p-inp" multiple accept=".png,.jpg,.jpeg,.webp,.bmp,image/*" style="display:none">
@@ -2537,26 +2688,54 @@
     return stats;
   }
 
+  function estimateCompressedBytesByLevel(origBytes, vectorPages, scanPages, lvl, isGray) {
+    const total = Math.max(1, vectorPages + scanPages);
+    const scanFrac = scanPages / total;
+    const vecFrac = vectorPages / total;
+    let ratio = 0.9;
+    if (lvl === 'light') {
+      ratio = 0.88 + 0.06 * vecFrac;
+    } else if (lvl === 'medium') {
+      ratio = vecFrac * 0.78 + scanFrac * 0.50;
+      if (isGray) ratio *= 0.88;
+    } else if (lvl === 'strong') {
+      ratio = vecFrac * 0.44 + scanFrac * 0.34;
+      if (isGray) ratio *= 0.86;
+    } else {
+      ratio = vecFrac * 0.28 + scanFrac * 0.21;
+    }
+    const est = Math.max(Math.min(origBytes, 4096), Math.round(origBytes * ratio));
+    const pct = origBytes > 0 ? Math.max(1, Math.round(((origBytes - est) / origBytes) * 100)) : 0;
+    return { est, pct };
+  }
+
   function openSmartCompressModal() {
     const ov = q('#vts-modal'); if (!ov) return;
     let level = 'medium';
     let grayscale = false;
     let busy = false;
     let result = pdfToolState.compressResult;
+    const measuredByLevel = {};
 
     const draw = () => {
       const origTotal = pdfToolState.sources.reduce((a, b) => a + (b.size || 0), 0);
       const vectorPages = pdfToolState.pages.filter(p => p.hasText).length;
       const scanPages = pdfToolState.pages.length - vectorPages;
       const avgPerPage = pdfToolState.pages.length ? (origTotal / 1024 / pdfToolState.pages.length).toFixed(1) : '0';
+      const levels = [
+        { k: 'light', name: 'Nhẹ', desc: 'Giữ nguyên chữ & ảnh gốc' },
+        { k: 'medium', name: 'Trung bình', desc: 'Tối ưu luồng & ảnh (145 DPI)' },
+        { k: 'strong', name: 'Mạnh', desc: 'Nén sâu cấu trúc & ảnh (100 DPI)' },
+        { k: 'ultra', name: 'Siêu nén', desc: 'Ép giảm tối đa (thang xám 58–80 DPI)' }
+      ];
 
-      ov.innerHTML = `<div class="vts-dlg wide" style="max-width:660px" role="dialog" aria-modal="true">
+      ov.innerHTML = `<div class="vts-dlg wide" style="max-width:680px" role="dialog" aria-modal="true">
         <div style="display:flex;justify-content:space-between;align-items:center">
           <div>
             <div style="font-size:11px;font-weight:800;letter-spacing:.05em;color:var(--mu)">— BỘ XỬ LÝ PDF · CHỐNG TĂNG DUNG LƯỢNG</div>
             <h3 style="margin:2px 0">Nén PDF thông minh</h3>
           </div>
-          <button type="button" class="btn" id="cmp-x">×</button>
+          <button type="button" class="btn vts-modal-x" id="cmp-x" title="Đóng">×</button>
         </div>
         <p class="mu" style="margin:6px 0 12px;font-size:13px">Loại bỏ cấu trúc thừa &amp; metadata, gộp luồng/font trùng lặp, tối ưu ảnh nhúng trong văn bản. Chọn mức <b>Mạnh</b> hoặc <b>Siêu nén</b> nếu muốn ép giảm dung lượng xuống thấp hơn nữa (kể cả tệp văn bản nhẹ).</p>
         <label>Mức độ nén</label>
@@ -2568,6 +2747,20 @@
         </select>
         ${(level === 'strong' || level === 'medium') ? `<label style="display:flex;align-items:center;gap:8px;margin-top:8px;cursor:pointer;color:var(--tx)"><input type="checkbox" id="cmp-gray" style="width:auto;margin:0"${grayscale ? ' checked' : ''}${busy ? ' disabled' : ''}> Chuyển ảnh/trang sang thang xám để giảm thêm dung lượng</label>` : ''}
         <div id="cmp-prog" class="mu" style="margin-top:10px;font-size:12.5px">Tổng dung lượng gốc: <b>${fmtBytes(origTotal)}</b> (${pdfToolState.pages.length} trang · ~${avgPerPage} KB/trang · ${vectorPages} trang chữ vector, ${scanPages} trang ảnh scan)</div>
+        <div class="cmp-est-grid">
+          ${levels.map(lv => {
+            const meas = measuredByLevel[lv.k];
+            const estInfo = estimateCompressedBytesByLevel(origTotal, vectorPages, scanPages, lv.k, grayscale || lv.k === 'ultra');
+            const szLabel = meas ? `${fmtBytes(meas.newSize)} (Thực tế · -${meas.pct}%)` : `~${fmtBytes(estInfo.est)} (Ước tính · -${estInfo.pct}%)`;
+            return `<button type="button" class="cmp-est-card${level === lv.k ? ' on' : ''}" data-cmplv="${lv.k}"${busy ? ' disabled' : ''}>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+                <b>${lv.name}</b>
+                <span style="font-size:11.5px;font-weight:700;color:${meas ? 'var(--ok)' : 'var(--pr)'}">${esc(szLabel)}</span>
+              </div>
+              <div class="mu" style="font-size:11.5px;margin-top:2px">${lv.desc}</div>
+            </button>`;
+          }).join('')}
+        </div>
         ${result ? `<div class="it ok" style="margin-top:10px">
           <b>Kết quả tối ưu:</b> ${fmtBytes(result.origSize)} → <b>${fmtBytes(result.newSize)}</b>
           (${result.pct > 0 ? 'Giảm ' + result.pct + '%' : esc(result.note || 'Tệp gốc đã tối ưu sẵn')}).
@@ -2584,7 +2777,8 @@
       q('#cmp-x').onclick = close; q('#cmp-no').onclick = close;
       ov.onclick = e => { if (e.target === ov && !busy) close(); };
       q('#cmp-lvl').onchange = e => { level = e.target.value; draw(); };
-      if (q('#cmp-gray')) q('#cmp-gray').onchange = e => { grayscale = e.target.checked; };
+      qa('[data-cmplv]').forEach(b => b.onclick = () => { if (!busy) { level = b.dataset.cmplv; draw(); } });
+      if (q('#cmp-gray')) q('#cmp-gray').onchange = e => { grayscale = e.target.checked; draw(); };
       if (q('#cmp-dl') && result) q('#cmp-dl').onclick = () => downloadBlob(new Blob([result.bytes], { type: 'application/pdf' }), result.fileName);
 
       q('#cmp-run').onclick = async () => {
@@ -2759,6 +2953,7 @@
               : noGainDetail,
             fileName: `${stem}-da-nen.pdf`
           };
+          measuredByLevel[level] = { newSize: bestBytes.length, pct };
           msg(pct > 0 ? `Đã nén giảm ${pct}% (${fmtBytes(origSize)} → ${fmtBytes(bestBytes.length)}).` : 'Không giảm thêm ở mức này — hãy thử chọn mức Mạnh hoặc Siêu nén.');
         } catch (e) {
           msg('Lỗi nén PDF: ' + (e.message || e));
@@ -2786,7 +2981,7 @@
       ov.innerHTML = `<div class="vts-dlg" role="dialog" aria-modal="true">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
           <h3 style="margin:0">Xoay &amp; Xóa thông minh</h3>
-          <button type="button" class="btn" id="cln-x-top">×</button>
+          <button type="button" class="btn vts-modal-x" id="cln-x-top" title="Đóng">×</button>
         </div>
         <p class="mu" style="margin:4px 0 10px">Hệ thống phát hiện <b>${blanks} trang nghi trắng</b> trong ${pdfToolState.pages.length} trang hiện tại.</p>
         ${selCount > 0 ? `<label style="display:flex;align-items:center;gap:8px;margin:0 0 10px;cursor:pointer;color:var(--tx)"><input type="checkbox" id="cln-sel-only" style="width:auto;margin:0"${onlySelected ? ' checked' : ''}> Chỉ xoay ${selCount} trang đang chọn (bỏ tích để áp dụng tất cả)</label>` : ''}
@@ -2863,51 +3058,91 @@
   async function openWorkspaceOcrModal() {
     const ov = q('#vts-modal'); if (!ov) return;
     let busy = false;
-    let outText = pdfToolState.pages.map((p, i) => `--- Trang ${i + 1} ---\n${p.ocrText || ''}`).join('\n\n').trim();
+    let forceAll = false;
+    const formatOut = () => pdfToolState.pages.map((p, i) => `--- Trang ${i + 1} ---\n${p.ocrText || ''}`).join('\n\n').trim();
+    let outText = formatOut();
     const draw = () => {
+      const scanCnt = pdfToolState.pages.filter(p => !p.hasText).length;
+      const totalCnt = pdfToolState.pages.length;
+      const runLbl = busy
+        ? 'Đang OCR...'
+        : (forceAll || scanCnt === 0)
+          ? `Quét lại chữ bằng OCR (${totalCnt} trang)`
+          : `Chạy OCR các trang scan (${scanCnt}/${totalCnt})`;
       ov.innerHTML = `<div class="vts-dlg wide" style="max-width:740px" role="dialog" aria-modal="true">
         <div style="display:flex;justify-content:space-between;align-items:center">
           <h3>Nhận dạng chữ tiếng Việt cục bộ (OCR)</h3>
-          <button type="button" class="btn" id="wocr-x">×</button>
+          <button type="button" class="btn vts-modal-x" id="wocr-x" title="Đóng">×</button>
         </div>
-        <p class="mu" style="margin:6px 0 10px">Quét lớp chữ có sẵn hoặc chạy OCR cho trang ảnh scan. Dữ liệu chỉ xử lý trên trình duyệt.</p>
+        <p class="mu" style="margin:6px 0 8px">Quét lớp chữ có sẵn (giữ nguyên dòng/đoạn) hoặc chạy OCR ảnh cho trang scan / trang bị lỗi font. Dữ liệu chỉ xử lý trên trình duyệt.</p>
+        <label style="display:flex;align-items:center;gap:8px;margin:0 0 8px;cursor:pointer;font-weight:500;color:var(--tx)">
+          <input type="checkbox" id="wocr-force" style="width:auto;margin:0"${(forceAll || scanCnt === 0) ? ' checked' : ''}${busy ? ' disabled' : ''}>
+          <span>Quét lại bằng hình ảnh OCR cho cả trang đã có lớp chữ (dùng khi PDF bị lỗi font/dính chữ)</span>
+        </label>
         <div id="wocr-prog" class="mu" style="font-size:12.5px;margin-bottom:6px"></div>
-        <textarea id="wocr-ta" style="min-height:240px">${esc(outText)}</textarea>
+        <textarea id="wocr-ta" style="min-height:260px;line-height:1.45">${esc(outText)}</textarea>
         <div class="bar" style="margin-top:10px;justify-content:flex-end">
           <button type="button" class="btn" id="wocr-copy">Sao chép chữ</button>
-          <button type="button" class="btn p" id="wocr-run"${busy ? ' disabled' : ''}>${busy ? 'Đang OCR...' : 'Chạy OCR các trang scan'}</button>
+          <button type="button" class="btn p" id="wocr-run"${busy ? ' disabled' : ''}>${runLbl}</button>
         </div>
       </div>`;
       const close = () => { ov.classList.remove('on'); ov.setAttribute('aria-hidden', 'true'); ov.innerHTML = ''; renderPdfTab(); };
       q('#wocr-x').onclick = close; ov.onclick = e => { if (e.target === ov && !busy) close(); };
-      q('#wocr-copy').onclick = () => { navigator.clipboard?.writeText(q('#wocr-ta').value); msg('Đã sao chép văn bản.'); };
+      const ta = q('#wocr-ta');
+      if (ta) ta.oninput = () => { outText = ta.value; };
+      const forceEl = q('#wocr-force');
+      if (forceEl) forceEl.onchange = () => { forceAll = forceEl.checked; };
+      q('#wocr-copy').onclick = async () => {
+        const val = q('#wocr-ta')?.value || '';
+        if (!val.trim()) { msg('Chưa có nội dung chữ để sao chép.'); return; }
+        let copied = false;
+        try {
+          if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            await navigator.clipboard.writeText(val);
+            copied = true;
+          }
+        } catch (_) {}
+        if (!copied && q('#wocr-ta')) {
+          try {
+            const box = q('#wocr-ta');
+            box.focus();
+            box.select();
+            copied = !!document.execCommand('copy');
+          } catch (_) {}
+        }
+        msg(copied ? 'Đã sao chép văn bản.' : 'Đã bôi đen toàn bộ văn bản — nhấn Ctrl+C để sao chép.');
+      };
       q('#wocr-run').onclick = async () => {
+        if (busy) return;
+        const doForce = !!(q('#wocr-force')?.checked || forceAll || scanCnt === 0);
+        forceAll = doForce;
         busy = true; draw();
         try {
           const pdfjs = await ensurePdfJs();
-          const needOcr = pdfToolState.pages.filter(p => !p.hasText);
-          if (needOcr.length) {
+          const targets = pdfToolState.pages.filter(p => doForce || !p.hasText);
+          if (targets.length) {
             const Tess = await ensureTesseract();
             const worker = await Tess.createWorker('vie');
             const jsMap = new Map();
             for (const s of pdfToolState.sources) jsMap.set(s.id, await pdfjs.getDocument({ data: s.bytes.slice() }).promise);
             for (let i = 0; i < pdfToolState.pages.length; i++) {
               const p = pdfToolState.pages[i];
-              if (p.hasText) continue;
+              if (!doForce && p.hasText) continue;
               if (q('#wocr-prog')) q('#wocr-prog').textContent = `Đang OCR trang ${i + 1}/${pdfToolState.pages.length}...`;
               const pg = await jsMap.get(p.sourceId).getPage(p.sourcePageIndex + 1);
-              const vp = pg.getViewport({ scale: 1.8 });
+              const vp = pg.getViewport({ scale: 1.9 });
               const cv = document.createElement('canvas'); cv.width = vp.width; cv.height = vp.height;
               const ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
               await pg.render({ canvasContext: ctx, viewport: vp }).promise;
               const ret = await worker.recognize(cv);
-              p.ocrText = (ret.data?.text || '').trim();
+              p.ocrText = cleanPdfTextArtifacts((ret.data?.text || '').trim());
+              p._tesseractDone = true;
             }
             await worker.terminate();
           }
           pdfToolState.ocrDone = true;
-          outText = pdfToolState.pages.map((p, i) => `--- Trang ${i + 1} ---\n${p.ocrText || ''}`).join('\n\n');
-          msg('Đã nhận dạng xong nội dung.');
+          outText = formatOut();
+          msg(`Đã nhận dạng xong nội dung (${targets.length} trang).`);
         } catch (e) { msg('Lỗi OCR: ' + (e.message || e)); }
         finally { busy = false; draw(); }
       };
@@ -2944,7 +3179,7 @@
             <h3 style="margin:4px 0 2px;font-size:20px">Đặt mật khẩu</h3>
             <p class="mu" style="margin:0;font-size:13px">Đặt mật khẩu để bảo vệ tài liệu.</p>
           </div>
-          <button type="button" class="btn" id="pw-x">×</button>
+          <button type="button" class="btn vts-modal-x" id="pw-x" title="Đóng">×</button>
         </div>
 
         <div class="row" style="margin-top:12px">
@@ -3009,6 +3244,8 @@
       if (q('#pw-clr')) q('#pw-clr').onclick = () => { pdfToolState.secConfig = null; msg('Đã gỡ cấu hình mật khẩu.'); close(); };
 
       q('#pw-go').onclick = async () => {
+        pw1 = q('#pw-1') ? q('#pw-1').value : pw1;
+        pw2 = q('#pw-2') ? q('#pw-2').value : pw2;
         if (pw1.length < 6) { msg('Mật khẩu tối thiểu 6 ký tự (khuyến nghị từ 10 ký tự).'); return; }
         if (pw1 !== pw2) { msg('Hai ô mật khẩu chưa khớp.'); return; }
         const btn = q('#pw-go');
@@ -3016,16 +3253,19 @@
         try {
           pdfToolState.secConfig = { password: pw1, printMode, editMode, allowCopy };
           const bytes = await buildWorkspacePdfBytes(pdfToolState.pages, true);
+          const algoUsed = (window.crypto && window.crypto.subtle) ? 'AES-256' : 'RC4';
           // Tự kiểm tra bằng pdf.js: thất bại khi không mật khẩu, thành công với mật khẩu đúng
           const pdfjs = await ensurePdfJs();
           let blockedWithoutPw = false;
-          try { await pdfjs.getDocument({ data: bytes.slice() }).promise; } catch (_) { blockedWithoutPw = true; }
+          const t1 = pdfjs.getDocument({ data: bytes.slice() });
+          try { await t1.promise; } catch (_) { blockedWithoutPw = true; } finally { try { t1.destroy(); } catch (_) {} }
           if (!blockedWithoutPw) throw new Error('Không xác minh được khóa bảo vệ.');
-          await pdfjs.getDocument({ data: bytes.slice(), password: pw1 }).promise;
+          const t2 = pdfjs.getDocument({ data: bytes.slice(), password: pw1 });
+          try { await t2.promise; } finally { try { t2.destroy(); } catch (_) {} }
 
           const stem = (pdfToolState.sources[0]?.name || 'tai-lieu').replace(/\.pdf$/i, '');
           downloadBlob(new Blob([bytes], { type: 'application/pdf' }), `${stem}-bao-mat.pdf`);
-          msg('Đã mã hóa AES-256, xác minh mở khóa hợp lệ & tải tệp bảo mật.');
+          msg(`Đã mã hóa ${algoUsed}, xác minh mở khóa hợp lệ & tải tệp bảo mật.`);
           close();
         } catch (e) {
           msg('Lỗi mã hóa PDF: ' + (e.message || e));
@@ -3062,12 +3302,19 @@
       const ctx = cv.getContext('2d');
       ctx.fillStyle = '#fff';
       ctx.fillRect(0, 0, cv.width, cv.height);
+      const insetPt = getWmContentInsetPt(effW, effH, pvPage, total, cfg);
+      const boxPt = calcWmFitBox(effW, effH, insetPt);
+      const pxScale = cv.width / effW;
+      const dxPx = boxPt.dx * pxScale;
+      const dyPx = boxPt.topPt * pxScale;
+      const dwBoxPx = boxPt.dw * pxScale;
+      const dhBoxPx = boxPt.dh * pxScale;
       if (pgImg) {
         ctx.save();
-        ctx.translate(cv.width / 2, cv.height / 2);
+        ctx.translate(dxPx + dwBoxPx / 2, dyPx + dhBoxPx / 2);
         ctx.rotate((rot * Math.PI) / 180);
-        const dw = (rot % 180 === 0) ? cv.width : cv.height;
-        const dh = (rot % 180 === 0) ? cv.height : cv.width;
+        const dw = (rot % 180 === 0) ? dwBoxPx : dhBoxPx;
+        const dh = (rot % 180 === 0) ? dhBoxPx : dwBoxPx;
         ctx.drawImage(pgImg, -dw / 2, -dh / 2, dw, dh);
         ctx.restore();
       }
@@ -3082,7 +3329,7 @@
             <h3 style="margin:4px 0 2px;font-size:21px">Watermark &amp; nhận diện tài liệu</h3>
             <p class="mu" style="margin:0;font-size:13px">Gắn logo chìm hoặc chuẩn hóa nhận diện bản phát hành. Trang x/y được cấu hình sẵn; các trường nhận diện có thể chỉnh sửa trực tiếp.</p>
           </div>
-          <button type="button" class="btn" id="wm-x">×</button>
+          <button type="button" class="btn vts-modal-x" id="wm-x" title="Đóng">×</button>
         </div>
 
         <div class="pdf-wm-split" style="margin-top:12px">
@@ -3174,8 +3421,8 @@
                   </div>
                 </div>
                 <div class="row" style="margin-top:8px">
-                  <div><label style="margin-top:0">Kích thước logo (${cfg.logoScale}%)</label><input id="wm-lsc" type="range" min="4" max="14" value="${cfg.logoScale}"></div>
-                  <div><label style="margin-top:0">Độ mờ chìm/trạng thái (${cfg.opacity}%)</label><input id="wm-opa" type="range" min="6" max="50" value="${cfg.opacity}"></div>
+                  <div><label style="margin-top:0">Kích thước logo (<span id="wm-lsc-v">${cfg.logoScale}</span>%)</label><input id="wm-lsc" type="range" min="4" max="14" value="${cfg.logoScale}"></div>
+                  <div><label style="margin-top:0">Độ mờ chìm/trạng thái (<span id="wm-opa-v">${cfg.opacity}</span>%)</label><input id="wm-opa" type="range" min="6" max="50" value="${cfg.opacity}"></div>
                 </div>
                 <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center">
                   <button type="button" class="btn${cfg.logoMode !== 'custom' ? ' on' : ''}" id="wm-logo-default">Logo mặc định (Đà Nẵng / DNIC)</button>
@@ -3219,9 +3466,13 @@
       q('#wm-pv-prev').onclick = () => { if (pvPage > 1) { pvPage--; draw(); } };
       q('#wm-pv-next').onclick = () => { if (pvPage < total) { pvPage++; draw(); } };
 
-      const bindVal = (sel, key, num) => {
+      const bindVal = (sel, key, num, lblSel) => {
         const el = q(sel); if (!el) return;
-        el.oninput = () => { cfg[key] = num ? (+el.value || 0) : el.value; renderLiveDoc(); };
+        el.oninput = () => {
+          cfg[key] = num ? (+el.value || 0) : el.value;
+          if (lblSel && q(lblSel)) q(lblSel).textContent = String(cfg[key]);
+          renderLiveDoc();
+        };
       };
       const bindChk = (sel, key) => {
         const el = q(sel); if (!el) return;
@@ -3235,8 +3486,8 @@
       bindVal('#wm-suf', 'exportSuffix');
       bindVal('#wm-mtop', 'marginTop', true);
       bindVal('#wm-mbot', 'marginBottom', true);
-      bindVal('#wm-lsc', 'logoScale', true);
-      bindVal('#wm-opa', 'opacity', true);
+      bindVal('#wm-lsc', 'logoScale', true, '#wm-lsc-v');
+      bindVal('#wm-opa', 'opacity', true, '#wm-opa-v');
       bindChk('#wm-c-logo', 'showLogo');
       bindChk('#wm-c-hdr', 'showHeader');
       bindChk('#wm-c-ftr', 'showFooter');
@@ -3331,7 +3582,7 @@
             <h3 style="margin:4px 0 2px;font-size:20px">Trích xuất và tách PDF</h3>
             <p class="mu" style="margin:0;font-size:13px">Nhập trang cần lấy, xem kết quả rồi xuất.</p>
           </div>
-          <button type="button" class="btn" id="es-x">×</button>
+          <button type="button" class="btn vts-modal-x" id="es-x" title="Đóng">×</button>
         </div>
 
         <div class="pdf-seg3">
@@ -3813,71 +4064,349 @@
       const zip = await JSZip.loadAsync(await file.arrayBuffer());
       const xml = await zip.file('word/document.xml')?.async('string');
       if (!xml) throw new Error('Không tìm thấy nội dung word/document.xml trong tệp .docx');
+      const stylesXml = await zip.file('word/styles.xml')?.async('string');
       const doc = new DOMParser().parseFromString(xml, 'application/xml');
+      const lName = el => (el && (el.localName || (el.tagName || '').split(':').pop())) || '';
+      const kids = (el, nm) => el ? [...el.children].filter(c => lName(c) === nm) : [];
+      const kid = (el, nm) => kids(el, nm)[0] || null;
+      const wAttr = (el, nm) => el ? (el.getAttribute('w:' + nm) ?? el.getAttribute(nm) ?? '') : '';
+      const mapJc = v => v === 'center' ? 'c' : (v === 'right' || v === 'end') ? 'r' : (v === 'both' || v === 'distribute') ? 'j' : v ? 'l' : '';
+
+      const pStyles = {};
+      const tblBorderedStyles = {};
+      let defSz = 14;
+      let defB = false;
+      let defI = false;
+      if (stylesXml) {
+        try {
+          const sDoc = new DOMParser().parseFromString(stylesXml, 'application/xml');
+          const dd = sDoc.getElementsByTagName('w:docDefaults')[0];
+          if (dd) {
+            const rpd = kid(kid(dd, 'rPrDefault'), 'rPr');
+            const szVal = Number(wAttr(kid(rpd, 'sz'), 'val'));
+            if (szVal > 0) defSz = szVal / 2;
+          }
+          for (const stEl of [...sDoc.getElementsByTagName('w:style')]) {
+            const stType = wAttr(stEl, 'type');
+            const stId = wAttr(stEl, 'styleId');
+            if (!stId) continue;
+            if (stType === 'paragraph') {
+              const pPr = kid(stEl, 'pPr');
+              const rPr = kid(stEl, 'rPr');
+              const jc = mapJc(wAttr(kid(pPr, 'jc'), 'val'));
+              const indEl = kid(pPr, 'ind');
+              const spEl = kid(pPr, 'spacing');
+              const szVal = Number(wAttr(kid(rPr, 'sz'), 'val'));
+              const bEl = kid(rPr, 'b');
+              const iEl = kid(rPr, 'i');
+              pStyles[stId] = {
+                al: jc || '',
+                indCm: indEl ? (+wAttr(indEl, 'firstLine') || 0) / 567 : 0,
+                hangCm: indEl ? (+wAttr(indEl, 'hanging') || 0) / 567 : 0,
+                leftCm: indEl ? (+wAttr(indEl, 'left') || 0) / 567 : 0,
+                bf: spEl && wAttr(spEl, 'before') !== '' ? (+wAttr(spEl, 'before') || 0) / 20 : undefined,
+                af: spEl && wAttr(spEl, 'after') !== '' ? (+wAttr(spEl, 'after') || 0) / 20 : undefined,
+                sz: szVal > 0 ? szVal / 2 : undefined,
+                b: bEl ? !/^(0|false)$/i.test(wAttr(bEl, 'val')) : false,
+                i: iEl ? !/^(0|false)$/i.test(wAttr(iEl, 'val')) : false
+              };
+            } else if (stType === 'table') {
+              const tblPr = kid(stEl, 'tblPr');
+              const bdrs = kid(tblPr, 'tblBorders');
+              let hasB = /grid/i.test(stId);
+              if (bdrs) {
+                const sides = [...bdrs.children].map(s => wAttr(s, 'val')).filter(Boolean);
+                if (sides.some(v => !/^(none|nil)$/i.test(v))) hasB = true;
+                else if (sides.length) hasB = false;
+              }
+              tblBorderedStyles[stId] = hasB;
+            }
+          }
+        } catch (_) {}
+      }
+
+      const parseRPr = (rPr, base) => {
+        if (!rPr) return { ...base };
+        const out = { ...base };
+        const bEl = kid(rPr, 'b');
+        if (bEl) out.b = !/^(0|false)$/i.test(wAttr(bEl, 'val'));
+        const iEl = kid(rPr, 'i');
+        if (iEl) out.i = !/^(0|false)$/i.test(wAttr(iEl, 'val'));
+        const uEl = kid(rPr, 'u');
+        if (uEl) {
+          const uv = wAttr(uEl, 'val');
+          out.u = !!uv && !/^(none|false|0)$/i.test(uv);
+        }
+        const szVal = Number(wAttr(kid(rPr, 'sz'), 'val'));
+        if (szVal > 0) out.sz = szVal / 2;
+        return out;
+      };
+
+      const parseP = pEl => {
+        const pPr = kid(pEl, 'pPr');
+        const stId = wAttr(kid(pPr, 'pStyle'), 'val');
+        const stBase = (stId && pStyles[stId]) ? pStyles[stId] : {};
+        const jcRaw = wAttr(kid(pPr, 'jc'), 'val');
+        const al = mapJc(jcRaw) || stBase.al || 'l';
+        const indEl = kid(pPr, 'ind');
+        const indCm = indEl && wAttr(indEl, 'firstLine') !== '' ? (+wAttr(indEl, 'firstLine') || 0) / 567 : (stBase.indCm || 0);
+        const hangCm = indEl && wAttr(indEl, 'hanging') !== '' ? (+wAttr(indEl, 'hanging') || 0) / 567 : (stBase.hangCm || 0);
+        const leftCm = indEl && wAttr(indEl, 'left') !== '' ? (+wAttr(indEl, 'left') || 0) / 567 : (stBase.leftCm || 0);
+        const spEl = kid(pPr, 'spacing');
+        const bf = spEl && wAttr(spEl, 'before') !== '' ? (+wAttr(spEl, 'before') || 0) / 20 : (stBase.bf ?? 0);
+        const af = spEl && wAttr(spEl, 'after') !== '' ? (+wAttr(spEl, 'after') || 0) / 20 : (stBase.af ?? 3);
+        const pBdrBot = kid(kid(pPr, 'pBdr'), 'bottom');
+        const bdrBot = !!(pBdrBot && !/^(none|nil)$/i.test(wAttr(pBdrBot, 'val') || 'single'));
+        const pageBreakBefore = !!kid(pPr, 'pageBreakBefore');
+        const sectPr = kid(pPr, 'sectPr');
+        let sectBreak = null;
+        if (sectPr) {
+          const pgSz = kid(sectPr, 'pgSz');
+          const orient = wAttr(pgSz, 'orient');
+          const pw = Number(wAttr(pgSz, 'w')) || 0;
+          const ph = Number(wAttr(pgSz, 'h')) || 0;
+          sectBreak = (orient === 'landscape' || (pw > 0 && ph > 0 && pw > ph)) ? 'land' : 'port';
+        }
+        const pRunDefault = parseRPr(kid(pPr, 'rPr'), {
+          b: !!stBase.b || defB,
+          i: !!stBase.i || defI,
+          u: false,
+          sz: stBase.sz || defSz
+        });
+
+        const runs = [];
+        let hasBrPage = false;
+        let hasVmlLine = false;
+        let inField = false;
+        const visitRunContainer = node => {
+          for (const ch of node.children) {
+            const nm = lName(ch);
+            if (nm === 'hyperlink') {
+              visitRunContainer(ch);
+              continue;
+            }
+            if (nm === 'ins') {
+              visitRunContainer(ch);
+              continue;
+            }
+            if (nm !== 'r') continue;
+            const fc = kid(ch, 'fldChar');
+            if (fc) {
+              const fType = wAttr(fc, 'fldCharType');
+              if (fType === 'begin') inField = true;
+              else if (fType === 'separate' || fType === 'end') inField = false;
+              continue;
+            }
+            if (inField || kid(ch, 'instrText')) continue;
+            const rp = parseRPr(kid(ch, 'rPr'), pRunDefault);
+            for (const rc of ch.children) {
+              const rnm = lName(rc);
+              if (rnm === 't') {
+                const tx = rc.textContent || '';
+                if (tx) runs.push({ text: tx, b: rp.b, i: rp.i, u: rp.u, sz: rp.sz });
+              } else if (rnm === 'tab') {
+                runs.push({ text: ' ', b: rp.b, i: rp.i, u: rp.u, sz: rp.sz });
+              } else if (rnm === 'br') {
+                if (wAttr(rc, 'type') === 'page') hasBrPage = true;
+                else runs.push({ text: '\n', b: rp.b, i: rp.i, u: rp.u, sz: rp.sz });
+              } else if (rnm === 'pict' || rnm === 'drawing') {
+                if (rc.getElementsByTagName('v:line').length || rc.getElementsByTagName('line').length) {
+                  hasVmlLine = true;
+                }
+              }
+            }
+          }
+        };
+        visitRunContainer(pEl);
+
+        const mergedRuns = [];
+        for (const r of runs) {
+          const prev = mergedRuns[mergedRuns.length - 1];
+          if (prev && prev.b === r.b && prev.i === r.i && prev.u === r.u && prev.sz === r.sz) {
+            prev.text += r.text;
+          } else {
+            mergedRuns.push({ ...r });
+          }
+        }
+        const text = mergedRuns.map(r => r.text).join('').replace(/\s+/g, ' ').trim();
+        return {
+          type: (!text && (hasVmlLine || bdrBot)) ? 'rule' : 'p',
+          text,
+          runs: mergedRuns,
+          al,
+          indCm,
+          hangCm,
+          leftCm,
+          bf,
+          af,
+          sz: pRunDefault.sz,
+          bdrBot: bdrBot || hasVmlLine,
+          pageBreak: pageBreakBefore || hasBrPage,
+          sectBreak
+        };
+      };
+
+      const parseTbl = tblEl => {
+        const tblPr = kid(tblEl, 'tblPr');
+        const tblStyle = wAttr(kid(tblPr, 'tblStyle'), 'val');
+        const tblBorders = kid(tblPr, 'tblBorders');
+        let explicitBorder = null;
+        if (tblBorders) {
+          const vals = [...tblBorders.children].map(s => wAttr(s, 'val')).filter(Boolean);
+          if (vals.some(v => !/^(none|nil)$/i.test(v))) explicitBorder = true;
+          else if (vals.length) explicitBorder = false;
+        }
+        const gridCols = kids(kid(tblEl, 'tblGrid'), 'gridCol').map(c => Number(wAttr(c, 'w')) || 0).filter(Boolean);
+        const trEls = kids(tblEl, 'tr');
+        let cellHasBorder = false;
+        const cells = [];
+        const rows = [];
+        for (const tr of trEls) {
+          const cRow = [];
+          const tRow = [];
+          for (const tc of kids(tr, 'tc')) {
+            const tcPr = kid(tc, 'tcPr');
+            const tcBorders = kid(tcPr, 'tcBorders');
+            if (tcBorders) {
+              const vals = [...tcBorders.children].map(s => wAttr(s, 'val')).filter(Boolean);
+              if (vals.some(v => !/^(none|nil)$/i.test(v))) cellHasBorder = true;
+            }
+            const span = Math.max(1, Number(wAttr(kid(tcPr, 'gridSpan'), 'val')) || 1);
+            const paras = kids(tc, 'p').map(parseP).filter(p => p.text || p.type === 'rule');
+            cRow.push({ span, paras });
+            tRow.push(paras.map(p => p.text).filter(Boolean).join('\n'));
+          }
+          if (cRow.length) {
+            cells.push(cRow);
+            rows.push(tRow);
+          }
+        }
+        if (!rows.length) return null;
+        let borderless = false;
+        if (explicitBorder === false && !cellHasBorder) {
+          borderless = true;
+        } else if (explicitBorder === true || cellHasBorder) {
+          borderless = false;
+        } else {
+          borderless = tblStyle ? !tblBorderedStyles[tblStyle] : true;
+        }
+        const fullTblTxt = rows.flat().join('\n');
+        const maxCols = Math.max(1, ...cells.map(r => r.length));
+        if (explicitBorder !== true && !cellHasBorder && maxCols <= 2 && rows.length <= 3 &&
+            /(ĐẢNG CỘNG SẢN|CỘNG HÒA XÃ HỘI|ĐỘC LẬP|Nơi nhận|T\/M|K\/T|TM\.|KT\.|CHỦ NHIỆM|GIÁM ĐỐC|CHỦ TỊCH|BÍ THƯ|Số[:\s])/i.test(fullTblTxt)) {
+          borderless = true;
+        }
+        return {
+          type: 'tbl',
+          borderless,
+          colWidths: gridCols,
+          rows,
+          cells
+        };
+      };
+
       const body = doc.getElementsByTagName('w:body')[0];
       const blocks = [];
       const plainLines = [];
-      const pText = p => [...p.getElementsByTagName('w:t')].map(t => t.textContent).join('').replace(/\s+/g, ' ').trim();
+      let pageCount = 1;
       if (body) {
         for (const ch of body.children) {
-          const ln = ch.localName || (ch.tagName || '').split(':').pop();
+          const ln = lName(ch);
           if (ln === 'p') {
-            const t = pText(ch);
-            if (t) { blocks.push({ type: 'p', text: t }); plainLines.push(t); }
+            const p = parseP(ch);
+            if (p.pageBreak) {
+              blocks.push({ type: 'brk', brk: 'page' });
+              pageCount++;
+            }
+            if (p.text || p.type === 'rule') {
+              blocks.push(p);
+              if (p.text) plainLines.push(p.text);
+            }
+            if (p.sectBreak) {
+              blocks.push({ type: 'brk', brk: p.sectBreak });
+              pageCount++;
+            }
           } else if (ln === 'tbl') {
-            const rows = [...ch.getElementsByTagName('w:tr')].map(tr =>
-              [...tr.getElementsByTagName('w:tc')].map(tc =>
-                [...tc.getElementsByTagName('w:p')].map(pText).filter(Boolean).join(' ')
-              )
-            ).filter(r => r.some(Boolean));
-            if (rows.length) {
-              blocks.push({ type: 'tbl', rows });
-              rows.forEach(r => plainLines.push(r.join(' | ')));
+            const tblObj = parseTbl(ch);
+            if (tblObj) {
+              blocks.push(tblObj);
+              if (tblObj.borderless) {
+                tblObj.rows.forEach(r => r.forEach(c => {
+                  if (c && c.trim()) plainLines.push(c.trim());
+                }));
+              } else {
+                tblObj.rows.forEach(r => plainLines.push(r.map(c => c.replace(/\n+/g, ' ')).join(' | ')));
+              }
             }
           }
         }
       } else {
-        [...doc.getElementsByTagName('w:p')].forEach(p => {
-          const t = pText(p);
-          if (t) { blocks.push({ type: 'p', text: t }); plainLines.push(t); }
+        [...doc.getElementsByTagName('w:p')].forEach(pEl => {
+          const p = parseP(pEl);
+          if (p.text) { blocks.push(p); plainLines.push(p.text); }
         });
       }
-      return { text: plainLines.join('\n'), blocks, needsOcr: false, format: 'DOCX', pageCount: 1 };
+      const bodySectPr = body ? kid(body, 'sectPr') : null;
+      const bodyOrient = bodySectPr ? wAttr(kid(bodySectPr, 'pgSz'), 'orient') : '';
+      return {
+        text: plainLines.join('\n'),
+        blocks,
+        needsOcr: false,
+        format: 'DOCX',
+        pageCount,
+        initLand: bodyOrient === 'landscape'
+      };
     }
     if (/\.pdf$/i.test(fn) || file.type === 'application/pdf') {
       const lib = await ensurePdfJs();
       const buf = new Uint8Array(await file.arrayBuffer());
       const pdf = await lib.getDocument({ data: buf }).promise;
+      const blocks = [];
       const pageLines = [];
       const maxPages = Math.min(pdf.numPages, 60);
       for (let pno = 1; pno <= maxPages; pno++) {
+        if (pno > 1) blocks.push({ type: 'brk', brk: 'page' });
         const page = await pdf.getPage(pno);
+        const vp = page.getViewport({ scale: 1 });
         const tc = await page.getTextContent();
-        const rows = [];
-        for (const it of tc.items || []) {
-          const str = String(it.str || '');
-          if (!str.trim()) continue;
-          const y = Array.isArray(it.transform) ? Math.round(it.transform[5]) : 0;
-          const x = Array.isArray(it.transform) ? it.transform[4] : 0;
-          let row = rows.find(r => Math.abs(r.y - y) <= 3.5);
-          if (!row) {
-            row = { y, items: [] };
-            rows.push(row);
-          }
-          row.items.push({ x, str });
+        const pgTxt = extractStructuredTextFromTextContent(tc);
+        if (pgTxt) {
+          pageLines.push(pgTxt);
+          pgTxt.split('\n').forEach(ln => {
+            if (!ln.trim()) {
+              blocks.push({ type: 'p', text: '', runs: [], al: 'l', indCm: 0, bf: 0, af: 4, sz: 14 });
+            } else if (ln.includes('   |   ')) {
+              const parts = ln.split('   |   ').map(s => s.trim());
+              if (parts.length === 2) {
+                blocks.push({
+                  type: 'tbl',
+                  borderless: true,
+                  colWidths: [4500, 4571],
+                  rows: [[parts[0], parts[1]]],
+                  cells: [[
+                    { span: 1, paras: [{ type: 'p', text: parts[0], runs: [{ text: parts[0], b: false, i: false, u: false, sz: 13 }], al: 'c', indCm: 0, bf: 0, af: 2, sz: 13 }] },
+                    { span: 1, paras: [{ type: 'p', text: parts[1], runs: [{ text: parts[1], b: false, i: false, u: false, sz: 13 }], al: 'c', indCm: 0, bf: 0, af: 2, sz: 13 }] }
+                  ]]
+                });
+              } else {
+                blocks.push({ type: 'p', text: ln, runs: [{ text: ln, b: false, i: false, u: false, sz: 14 }], al: 'j', indCm: 1.0, bf: 0, af: 4, sz: 14 });
+              }
+            } else {
+              const isCtr = /^(?:Kính gửi:|QUYẾT ĐỊNH|THÔNG BÁO|KẾ HOẠCH|BÁO CÁO|TỜ TRÌNH|CỘNG HÒA|ĐẢNG CỘNG SẢN|Độc lập)/i.test(ln.trim());
+              blocks.push({ type: 'p', text: ln, runs: [{ text: ln, b: isCtr, i: false, u: false, sz: 14 }], al: isCtr ? 'c' : 'j', indCm: isCtr ? 0 : 1.0, bf: 0, af: 4, sz: 14 });
+            }
+          });
         }
-        rows.sort((a, b) => b.y - a.y);
-        const lines = rows
-          .map(r => cleanPdfTextArtifacts(r.items.sort((a, b) => a.x - b.x).map(it => it.str).join(' ').replace(/\s+/g, ' ').trim()))
-          .filter(Boolean);
-        if (lines.length) pageLines.push(lines.join('\n'));
+        if (vp.width > vp.height && pno === 1) {
+          blocks.unshift({ type: 'brk', brk: 'land' });
+        }
       }
-      const text = pageLines.join('\n');
+      const text = pageLines.join('\n\n');
       const cleanLen = text.replace(/\s+/g, '').length;
       if (cleanLen < 20) {
         return { text: '', blocks: [], needsOcr: true, format: 'PDF', pageCount: pdf.numPages };
       }
-      return { text, blocks: text.split('\n').map(t => ({ type: 'p', text: t })), needsOcr: false, format: 'PDF', pageCount: pdf.numPages };
+      return { text, blocks, needsOcr: false, format: 'PDF', pageCount: pdf.numPages };
     }
     if (/\.(txt|md|csv|log)$/i.test(fn) || /^text\//i.test(file.type || '')) {
       const text = await file.text();
