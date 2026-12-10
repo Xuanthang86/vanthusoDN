@@ -178,8 +178,9 @@
       paper.style.padding = '';
       qa('#paper .vts-pg:not(.land)').forEach(pg => { pg.style.padding = padCss; });
     }
+    window._vtsGetEffectiveFormat = effectiveFormat;
     qa('#paper p').forEach(el => {
-      if (el.style.textIndent) el.style.textIndent = fmt.indentCm + 'cm';
+      if (el.style.textIndent && !el.classList.contains('vts-kg-item') && parseFloat(el.style.textIndent) > 0) el.style.textIndent = fmt.indentCm + 'cm';
       if (el.style.lineHeight) el.style.lineHeight = String(fmt.lineHeight);
     });
     if (typeof window._repaginatePaper === 'function') window._repaginatePaper();
@@ -665,7 +666,7 @@
     const eff = effectiveFormat(curType);
     const learnedTypes = Object.keys(p.perType || {});
 
-    el.innerHTML = `<div class="vts-sec-warn"><b>Lưu ý:</b> Không nhập thông tin mật hoặc nhạy cảm cao trực tiếp lên website. Luôn đối chiếu lại tệp .docx / PDF xuất ra với quy định thể thức hiện hành và quy chế đơn vị trước khi trình ký hoặc phát hành.</div>
+    el.innerHTML = `<div class="vts-sec-warn"><b>Lưu ý:</b> Không nhập thông tin mật hoặc nhạy cảm cao trực tiếp lên website. Luôn đối chiếu lại tệp xuất ra với quy định thể thức hiện hành và quy chế đơn vị trước khi trình ký hoặc phát hành.</div>
     <div class="opt-grid">
       <div class="card">
         <b>Hồ sơ tối ưu thể thức theo cá nhân</b>

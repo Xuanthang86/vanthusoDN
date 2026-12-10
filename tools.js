@@ -15,7 +15,7 @@
   const qa = s => [...document.querySelectorAll(s)];
   const at = s => esc(s).replace(/"/g, '&quot;');
 
-  const SEC_BANNER = `<div class="vts-sec-warn"><b>Lưu ý:</b> Không nhập thông tin mật hoặc nhạy cảm cao trực tiếp lên website. Luôn đối chiếu lại tệp .docx / PDF xuất ra với quy định thể thức hiện hành và quy chế đơn vị trước khi trình ký hoặc phát hành.</div>`;
+  const SEC_BANNER = `<div class="vts-sec-warn"><b>Lưu ý:</b> Không nhập thông tin mật hoặc nhạy cảm cao trực tiếp lên website. Luôn đối chiếu lại tệp xuất ra với quy định thể thức hiện hành và quy chế đơn vị trước khi trình ký hoặc phát hành.</div>`;
 
   /* ---------- CSS bổ sung cho OCR Modal, Batch Rename & PDF Tools ---------- */
   const st = document.createElement('style');
@@ -4071,45 +4071,118 @@
       const kid = (el, nm) => kids(el, nm)[0] || null;
       const wAttr = (el, nm) => el ? (el.getAttribute('w:' + nm) ?? el.getAttribute(nm) ?? '') : '';
       const mapJc = v => v === 'center' ? 'c' : (v === 'right' || v === 'end') ? 'r' : (v === 'both' || v === 'distribute') ? 'j' : v ? 'l' : '';
+      const dxaAttr = (el, nm) => {
+        const raw = wAttr(el, nm);
+        if (raw === '') return undefined;
+        const n = Number(raw);
+        return Number.isFinite(n) ? n : undefined;
+      };
 
+      const rawPStyles = {};
+      const rawRStyles = {};
       const pStyles = {};
+      const rStyles = {};
       const tblBorderedStyles = {};
+      const tblStylesMeta = {};
+      let defaultPStyleId = '';
       let defSz = 14;
       let defB = false;
       let defI = false;
+      let defBf = 0;
+      let defAf = 3;
+
+      const parseStyleRPr = rPr => {
+        if (!rPr) return {};
+        const out = {};
+        const bEl = kid(rPr, 'b');
+        if (bEl) out.b = !/^(0|false)$/i.test(wAttr(bEl, 'val'));
+        const iEl = kid(rPr, 'i');
+        if (iEl) out.i = !/^(0|false)$/i.test(wAttr(iEl, 'val'));
+        const uEl = kid(rPr, 'u');
+        if (uEl) {
+          const uv = wAttr(uEl, 'val');
+          out.u = uv ? !/^(none|false|0)$/i.test(uv) : true;
+        }
+        const szVal = Number(wAttr(kid(rPr, 'sz'), 'val'));
+        if (szVal > 0) out.sz = szVal / 2;
+        const wVal = Number(wAttr(kid(rPr, 'w'), 'val'));
+        if (wVal > 0) out.scaleX = wVal;
+        return out;
+      };
+
       if (stylesXml) {
         try {
           const sDoc = new DOMParser().parseFromString(stylesXml, 'application/xml');
           const dd = sDoc.getElementsByTagName('w:docDefaults')[0];
           if (dd) {
             const rpd = kid(kid(dd, 'rPrDefault'), 'rPr');
-            const szVal = Number(wAttr(kid(rpd, 'sz'), 'val'));
-            if (szVal > 0) defSz = szVal / 2;
+            const dr = parseStyleRPr(rpd);
+            if (dr.sz) defSz = dr.sz;
+            if (dr.b !== undefined) defB = dr.b;
+            if (dr.i !== undefined) defI = dr.i;
+            const ppd = kid(kid(dd, 'pPrDefault'), 'pPr');
+            const spDef = kid(ppd, 'spacing');
+            if (spDef) {
+              const bVal = dxaAttr(spDef, 'before');
+              const aVal = dxaAttr(spDef, 'after');
+              if (bVal !== undefined) defBf = bVal / 20;
+              if (aVal !== undefined) defAf = aVal / 20;
+            }
           }
-          for (const stEl of [...sDoc.getElementsByTagName('w:style')]) {
+          const parseTblStyleNode = stEl => {
+            const pPr = kid(stEl, 'pPr');
+            const rPr = kid(stEl, 'rPr');
+            const obj = { ...parseStyleRPr(rPr) };
+            const jc = mapJc(wAttr(kid(pPr, 'jc'), 'val'));
+            if (jc) obj.al = jc;
+            const spEl = kid(pPr, 'spacing');
+            if (spEl) {
+              const bfVal = dxaAttr(spEl, 'before');
+              const afVal = dxaAttr(spEl, 'after');
+              if (bfVal !== undefined) obj.bf = bfVal / 20;
+              if (afVal !== undefined) obj.af = afVal / 20;
+            }
+            return obj;
+          };
+          for (const stEl of [...sDoc.getElementsByTagName('*')].filter(n => lName(n) === 'style')) {
             const stType = wAttr(stEl, 'type');
             const stId = wAttr(stEl, 'styleId');
             if (!stId) continue;
+            const basedOn = wAttr(kid(stEl, 'basedOn'), 'val');
+            const isDef = /^(1|true)$/i.test(wAttr(stEl, 'default'));
             if (stType === 'paragraph') {
+              if (isDef && !defaultPStyleId) defaultPStyleId = stId;
               const pPr = kid(stEl, 'pPr');
               const rPr = kid(stEl, 'rPr');
               const jc = mapJc(wAttr(kid(pPr, 'jc'), 'val'));
               const indEl = kid(pPr, 'ind');
               const spEl = kid(pPr, 'spacing');
-              const szVal = Number(wAttr(kid(rPr, 'sz'), 'val'));
-              const bEl = kid(rPr, 'b');
-              const iEl = kid(rPr, 'i');
-              pStyles[stId] = {
-                al: jc || '',
-                indCm: indEl ? (+wAttr(indEl, 'firstLine') || 0) / 567 : 0,
-                hangCm: indEl ? (+wAttr(indEl, 'hanging') || 0) / 567 : 0,
-                leftCm: indEl ? (+wAttr(indEl, 'left') || 0) / 567 : 0,
-                bf: spEl && wAttr(spEl, 'before') !== '' ? (+wAttr(spEl, 'before') || 0) / 20 : undefined,
-                af: spEl && wAttr(spEl, 'after') !== '' ? (+wAttr(spEl, 'after') || 0) / 20 : undefined,
-                sz: szVal > 0 ? szVal / 2 : undefined,
-                b: bEl ? !/^(0|false)$/i.test(wAttr(bEl, 'val')) : false,
-                i: iEl ? !/^(0|false)$/i.test(wAttr(iEl, 'val')) : false
-              };
+              const pBdrBot = kid(kid(pPr, 'pBdr'), 'bottom');
+              const rMeta = parseStyleRPr(rPr);
+              const obj = { basedOn };
+              if (jc) obj.al = jc;
+              if (indEl) {
+                const fl = dxaAttr(indEl, 'firstLine');
+                const hg = dxaAttr(indEl, 'hanging');
+                const lf = dxaAttr(indEl, 'left');
+                if (fl !== undefined) obj.indCm = fl / 567;
+                if (hg !== undefined) obj.hangCm = hg / 567;
+                if (lf !== undefined) obj.leftCm = lf / 567;
+              }
+              if (spEl) {
+                const bfVal = dxaAttr(spEl, 'before');
+                const afVal = dxaAttr(spEl, 'after');
+                if (bfVal !== undefined) obj.bf = bfVal / 20;
+                if (afVal !== undefined) obj.af = afVal / 20;
+              }
+              if (pBdrBot) {
+                obj.bdrBot = !/^(none|nil)$/i.test(wAttr(pBdrBot, 'val') || 'single');
+              }
+              Object.assign(obj, rMeta);
+              rawPStyles[stId] = obj;
+            } else if (stType === 'character') {
+              const rPr = kid(stEl, 'rPr');
+              rawRStyles[stId] = { basedOn, ...parseStyleRPr(rPr) };
             } else if (stType === 'table') {
               const tblPr = kid(stEl, 'tblPr');
               const bdrs = kid(tblPr, 'tblBorders');
@@ -4120,14 +4193,41 @@
                 else if (sides.length) hasB = false;
               }
               tblBorderedStyles[stId] = hasB;
+              tblStylesMeta[stId] = parseTblStyleNode(stEl);
             }
+          }
+          const resolveMap = (raw, cache, id, seen = new Set()) => {
+            if (!id || !raw[id] || seen.has(id)) return {};
+            if (cache[id]) return cache[id];
+            seen.add(id);
+            const cur = raw[id];
+            const parent = cur.basedOn ? resolveMap(raw, cache, cur.basedOn, seen) : {};
+            const merged = { ...parent, ...cur };
+            delete merged.basedOn;
+            cache[id] = merged;
+            return merged;
+          };
+          Object.keys(rawPStyles).forEach(id => resolveMap(rawPStyles, pStyles, id));
+          Object.keys(rawRStyles).forEach(id => resolveMap(rawRStyles, rStyles, id));
+          if (defaultPStyleId && pStyles[defaultPStyleId]) {
+            const dpSt = pStyles[defaultPStyleId];
+            if (dpSt.sz && defSz === 14) defSz = dpSt.sz;
           }
         } catch (_) {}
       }
 
       const parseRPr = (rPr, base) => {
         if (!rPr) return { ...base };
-        const out = { ...base };
+        let out = { ...base };
+        const rsId = wAttr(kid(rPr, 'rStyle'), 'val');
+        if (rsId && rStyles[rsId]) {
+          const rs = rStyles[rsId];
+          if (rs.b !== undefined) out.b = rs.b;
+          if (rs.i !== undefined) out.i = rs.i;
+          if (rs.u !== undefined) out.u = rs.u;
+          if (rs.sz !== undefined) out.sz = rs.sz;
+          if (rs.scaleX !== undefined) out.scaleX = rs.scaleX;
+        }
         const bEl = kid(rPr, 'b');
         if (bEl) out.b = !/^(0|false)$/i.test(wAttr(bEl, 'val'));
         const iEl = kid(rPr, 'i');
@@ -4135,17 +4235,105 @@
         const uEl = kid(rPr, 'u');
         if (uEl) {
           const uv = wAttr(uEl, 'val');
-          out.u = !!uv && !/^(none|false|0)$/i.test(uv);
+          out.u = uv ? !/^(none|false|0)$/i.test(uv) : true;
         }
         const szVal = Number(wAttr(kid(rPr, 'sz'), 'val'));
         if (szVal > 0) out.sz = szVal / 2;
+        const wVal = Number(wAttr(kid(rPr, 'w'), 'val'));
+        if (wVal > 0) out.scaleX = wVal;
         return out;
       };
 
-      const parseP = pEl => {
+      const parseCssLenPt = (raw, key) => {
+        const m = String(raw || '').match(new RegExp('(?:^|;)\\s*' + key + '\\s*:\\s*([0-9.]+)(pt|in|cm|mm|px)?', 'i'));
+        if (!m) return 0;
+        const n = Number(m[1]) || 0;
+        const unit = (m[2] || 'pt').toLowerCase();
+        if (unit === 'pt') return n;
+        if (unit === 'in') return n * 72;
+        if (unit === 'cm') return n * 28.3465;
+        if (unit === 'mm') return n * 2.83465;
+        if (unit === 'px') return n * 0.75;
+        return n;
+      };
+
+      const detectLineShapes = el => {
+        if (!el || !el.getElementsByTagName) return 0;
+        let maxPt = 0;
+        const checkAll = [...el.getElementsByTagName('*')];
+        for (const n of checkAll) {
+          const ln = lName(n);
+          if (ln === 'line') {
+            const fromStr = n.getAttribute('from') || '';
+            const toStr = n.getAttribute('to') || '';
+            const parsePair = str => {
+              const parts = String(str || '').split(',');
+              const toPt = raw => {
+                const m = String(raw || '').match(/^\s*(-?[0-9.]+)(pt|in|cm|mm|px)?/i);
+                if (!m) return 0;
+                const v = Number(m[1]) || 0;
+                const u = (m[2] || 'pt').toLowerCase();
+                if (u === 'in') return v * 72;
+                if (u === 'cm') return v * 28.3465;
+                if (u === 'mm') return v * 2.83465;
+                if (u === 'px') return v * 0.75;
+                return v;
+              };
+              return [toPt(parts[0]), toPt(parts[1])];
+            };
+            const [x1, y1] = parsePair(fromStr);
+            const [x2, y2] = parsePair(toStr);
+            const dxPt = Math.abs(x2 - x1);
+            const dyPt = Math.abs(y2 - y1);
+            const stW = parseCssLenPt(n.getAttribute('style') || '', 'width');
+            const stH = parseCssLenPt(n.getAttribute('style') || '', 'height');
+            if ((dyPt <= 10 && (dxPt >= 16 || stW >= 16)) || (stW >= 16 && stH <= 3)) {
+              maxPt = Math.max(maxPt, dxPt || stW || 80);
+            }
+          } else if (ln === 'shape' || ln === 'rect') {
+            const st = n.getAttribute('style') || '';
+            const wPt = parseCssLenPt(st, 'width');
+            const hPt = parseCssLenPt(st, 'height');
+            if (wPt >= 24 && hPt <= 2.5) maxPt = Math.max(maxPt, wPt);
+          } else if (ln === 'prstGeom' && (n.getAttribute('prst') === 'line' || n.getAttribute('prst') === 'straightConnector1')) {
+            let p = n.parentElement;
+            let cxPt = 0;
+            for (let up = 0; up < 5 && p; up++) {
+              const xfrm = [...p.children].find(c => lName(c) === 'xfrm');
+              const ext = xfrm ? [...xfrm.children].find(c => lName(c) === 'ext') : null;
+              const cx = ext ? Number(ext.getAttribute('cx') || 0) : 0;
+              const cy = ext ? Number(ext.getAttribute('cy') || 0) : 0;
+              if (cx >= 203200 && cy <= 127000 && cx >= cy * 3) {
+                cxPt = Math.round(cx / 12700);
+                break;
+              }
+              p = p.parentElement;
+            }
+            if (!cxPt) {
+              let upEl = n.parentElement;
+              for (let up = 0; up < 8 && upEl; up++) {
+                const ext2 = [...upEl.children].find(c => lName(c) === 'extent');
+                if (ext2) {
+                  const cx = Number(ext2.getAttribute('cx') || 0);
+                  const cy = Number(ext2.getAttribute('cy') || 0);
+                  if (cx >= 203200 && cy <= 127000 && cx >= cy * 3) cxPt = Math.round(cx / 12700);
+                  break;
+                }
+                upEl = upEl.parentElement;
+              }
+            }
+            if (cxPt > 0) maxPt = Math.max(maxPt, cxPt);
+          }
+        }
+        return maxPt;
+      };
+
+      const parseP = (pEl, tblFallback) => {
         const pPr = kid(pEl, 'pPr');
         const stId = wAttr(kid(pPr, 'pStyle'), 'val');
-        const stBase = (stId && pStyles[stId]) ? pStyles[stId] : {};
+        const defBase = (defaultPStyleId && pStyles[defaultPStyleId]) ? pStyles[defaultPStyleId] : {};
+        const expBase = (stId && stId !== defaultPStyleId && pStyles[stId]) ? pStyles[stId] : {};
+        const stBase = { ...defBase, ...(tblFallback || {}), ...expBase };
         const jcRaw = wAttr(kid(pPr, 'jc'), 'val');
         const al = mapJc(jcRaw) || stBase.al || 'l';
         const indEl = kid(pPr, 'ind');
@@ -4153,10 +4341,10 @@
         const hangCm = indEl && wAttr(indEl, 'hanging') !== '' ? (+wAttr(indEl, 'hanging') || 0) / 567 : (stBase.hangCm || 0);
         const leftCm = indEl && wAttr(indEl, 'left') !== '' ? (+wAttr(indEl, 'left') || 0) / 567 : (stBase.leftCm || 0);
         const spEl = kid(pPr, 'spacing');
-        const bf = spEl && wAttr(spEl, 'before') !== '' ? (+wAttr(spEl, 'before') || 0) / 20 : (stBase.bf ?? 0);
-        const af = spEl && wAttr(spEl, 'after') !== '' ? (+wAttr(spEl, 'after') || 0) / 20 : (stBase.af ?? 3);
+        const bf = spEl && wAttr(spEl, 'before') !== '' ? (+wAttr(spEl, 'before') || 0) / 20 : (stBase.bf ?? defBf);
+        const af = spEl && wAttr(spEl, 'after') !== '' ? (+wAttr(spEl, 'after') || 0) / 20 : (stBase.af ?? defAf);
         const pBdrBot = kid(kid(pPr, 'pBdr'), 'bottom');
-        const bdrBot = !!(pBdrBot && !/^(none|nil)$/i.test(wAttr(pBdrBot, 'val') || 'single'));
+        const bdrBot = pBdrBot ? !/^(none|nil)$/i.test(wAttr(pBdrBot, 'val') || 'single') : !!stBase.bdrBot;
         const pageBreakBefore = !!kid(pPr, 'pageBreakBefore');
         const sectPr = kid(pPr, 'sectPr');
         let sectBreak = null;
@@ -4167,26 +4355,45 @@
           const ph = Number(wAttr(pgSz, 'h')) || 0;
           sectBreak = (orient === 'landscape' || (pw > 0 && ph > 0 && pw > ph)) ? 'land' : 'port';
         }
-        const pRunDefault = parseRPr(kid(pPr, 'rPr'), {
-          b: !!stBase.b || defB,
-          i: !!stBase.i || defI,
-          u: false,
-          sz: stBase.sz || defSz
-        });
+        // IMPORTANT: In OOXML, <w:pPr><w:rPr> only styles the paragraph mark (¶), NOT child <w:r> runs.
+        // Only paragraph style's rPr (stBase) and docDefaults apply to runs unless explicitly overridden.
+        const pRunDefault = {
+          b: (stBase.b !== undefined) ? stBase.b : defB,
+          i: (stBase.i !== undefined) ? stBase.i : defI,
+          u: (stBase.u !== undefined) ? stBase.u : false,
+          sz: stBase.sz || defSz,
+          scaleX: stBase.scaleX || 100
+        };
+        const pMarkSz = Number(wAttr(kid(kid(pPr, 'rPr'), 'sz'), 'val'));
 
         const runs = [];
         let hasBrPage = false;
         let hasVmlLine = false;
+        let ruleWidthPt = 0;
         let inField = false;
         const visitRunContainer = node => {
+          if (!node) return;
           for (const ch of node.children) {
             const nm = lName(ch);
-            if (nm === 'hyperlink') {
+            if (nm === 'hyperlink' || nm === 'ins' || nm === 'smartTag' || nm === 'fldSimple') {
               visitRunContainer(ch);
               continue;
             }
-            if (nm === 'ins') {
-              visitRunContainer(ch);
+            if (nm === 'sdt') {
+              visitRunContainer(kid(ch, 'sdtContent') || ch);
+              continue;
+            }
+            if (nm === 'AlternateContent') {
+              const detected = detectLineShapes(ch);
+              if (detected > 0) {
+                hasVmlLine = true;
+                ruleWidthPt = Math.max(ruleWidthPt, detected);
+              }
+              const choice = kids(ch, 'Choice')[0];
+              const fb = kids(ch, 'Fallback')[0];
+              const beforeLen = runs.length;
+              if (choice) visitRunContainer(choice);
+              if (runs.length === beforeLen && fb) visitRunContainer(fb);
               continue;
             }
             if (nm !== 'r') continue;
@@ -4203,15 +4410,19 @@
               const rnm = lName(rc);
               if (rnm === 't') {
                 const tx = rc.textContent || '';
-                if (tx) runs.push({ text: tx, b: rp.b, i: rp.i, u: rp.u, sz: rp.sz });
+                if (tx) runs.push({ text: tx, b: rp.b, i: rp.i, u: rp.u, sz: rp.sz, scaleX: rp.scaleX });
               } else if (rnm === 'tab') {
-                runs.push({ text: ' ', b: rp.b, i: rp.i, u: rp.u, sz: rp.sz });
+                runs.push({ text: '\u00a0\u00a0\u00a0\u00a0', b: rp.b, i: rp.i, u: rp.u, sz: rp.sz, scaleX: rp.scaleX });
               } else if (rnm === 'br') {
                 if (wAttr(rc, 'type') === 'page') hasBrPage = true;
-                else runs.push({ text: '\n', b: rp.b, i: rp.i, u: rp.u, sz: rp.sz });
-              } else if (rnm === 'pict' || rnm === 'drawing') {
-                if (rc.getElementsByTagName('v:line').length || rc.getElementsByTagName('line').length) {
+                else runs.push({ text: '\n', b: rp.b, i: rp.i, u: rp.u, sz: rp.sz, scaleX: rp.scaleX });
+              } else if (rnm === 'cr') {
+                runs.push({ text: '\n', b: rp.b, i: rp.i, u: rp.u, sz: rp.sz, scaleX: rp.scaleX });
+              } else if (rnm === 'pict' || rnm === 'drawing' || rnm === 'AlternateContent' || rnm === 'object') {
+                const detected = detectLineShapes(rc);
+                if (detected > 0) {
                   hasVmlLine = true;
+                  ruleWidthPt = Math.max(ruleWidthPt, detected);
                 }
               }
             }
@@ -4222,15 +4433,17 @@
         const mergedRuns = [];
         for (const r of runs) {
           const prev = mergedRuns[mergedRuns.length - 1];
-          if (prev && prev.b === r.b && prev.i === r.i && prev.u === r.u && prev.sz === r.sz) {
+          if (prev && prev.b === r.b && prev.i === r.i && prev.u === r.u && prev.sz === r.sz && prev.scaleX === r.scaleX) {
             prev.text += r.text;
           } else {
             mergedRuns.push({ ...r });
           }
         }
         const text = mergedRuns.map(r => r.text).join('').replace(/\s+/g, ' ').trim();
+        const hasUnderlinedRule = !text && mergedRuns.some(r => r.u && r.text);
+        const paraSz = (mergedRuns[0] && mergedRuns[0].sz) || (pMarkSz > 0 ? pMarkSz / 2 : pRunDefault.sz);
         return {
-          type: (!text && (hasVmlLine || bdrBot)) ? 'rule' : 'p',
+          type: (!text && (hasVmlLine || bdrBot || hasUnderlinedRule)) ? 'rule' : 'p',
           text,
           runs: mergedRuns,
           al,
@@ -4239,8 +4452,10 @@
           leftCm,
           bf,
           af,
-          sz: pRunDefault.sz,
+          sz: paraSz,
           bdrBot: bdrBot || hasVmlLine,
+          inlineRule: hasVmlLine && !!text,
+          ruleWidthPt: ruleWidthPt || 0,
           pageBreak: pageBreakBefore || hasBrPage,
           sectBreak
         };
@@ -4256,12 +4471,27 @@
           if (vals.some(v => !/^(none|nil)$/i.test(v))) explicitBorder = true;
           else if (vals.length) explicitBorder = false;
         }
-        const gridCols = kids(kid(tblEl, 'tblGrid'), 'gridCol').map(c => Number(wAttr(c, 'w')) || 0).filter(Boolean);
+        const tblMarEl = kid(tblPr, 'tblCellMar');
+        let cellMar = null;
+        if (tblMarEl) {
+          const getPt = s => {
+            const se = kid(tblMarEl, s);
+            const v = se ? dxaAttr(se, 'w') : undefined;
+            return v !== undefined ? Math.round((v / 20) * 10) / 10 : undefined;
+          };
+          const t = getPt('top'), l = getPt('left'), b = getPt('bottom'), r = getPt('right');
+          if ([t, l, b, r].some(v => v !== undefined)) {
+            cellMar = { top: t ?? 1, right: r ?? 3, bottom: b ?? 1, left: l ?? 3 };
+          }
+        }
+        let gridCols = kids(kid(tblEl, 'tblGrid'), 'gridCol').map(c => Number(wAttr(c, 'w')) || 0).filter(Boolean);
         const trEls = kids(tblEl, 'tr');
         let cellHasBorder = false;
         const cells = [];
         const rows = [];
-        for (const tr of trEls) {
+        const firstRowTcW = [];
+        for (let rIdx = 0; rIdx < trEls.length; rIdx++) {
+          const tr = trEls[rIdx];
           const cRow = [];
           const tRow = [];
           for (const tc of kids(tr, 'tc')) {
@@ -4272,7 +4502,14 @@
               if (vals.some(v => !/^(none|nil)$/i.test(v))) cellHasBorder = true;
             }
             const span = Math.max(1, Number(wAttr(kid(tcPr, 'gridSpan'), 'val')) || 1);
-            const paras = kids(tc, 'p').map(parseP).filter(p => p.text || p.type === 'rule');
+            if (rIdx === 0) {
+              const tcWEl = kid(tcPr, 'tcW');
+              const tcWType = wAttr(tcWEl, 'type');
+              const tcWVal = tcWEl && (tcWType !== 'auto') ? (Number(wAttr(tcWEl, 'w')) || 0) : 0;
+              firstRowTcW.push(tcWVal);
+            }
+            const tblCellFallback = (typeof tblStylesMeta !== 'undefined' && tblStyle && tblStylesMeta[tblStyle]) ? tblStylesMeta[tblStyle] : null;
+            const paras = kids(tc, 'p').map(cp => parseP(cp, tblCellFallback)).filter(p => p.text || p.type === 'rule');
             cRow.push({ span, paras });
             tRow.push(paras.map(p => p.text).filter(Boolean).join('\n'));
           }
@@ -4282,6 +4519,9 @@
           }
         }
         if (!rows.length) return null;
+        if ((!gridCols.length || gridCols.length < (cells[0]?.length || 0)) && firstRowTcW.every(w => w > 0)) {
+          gridCols = firstRowTcW;
+        }
         let borderless = false;
         if (explicitBorder === false && !cellHasBorder) {
           borderless = true;
@@ -4300,6 +4540,7 @@
           type: 'tbl',
           borderless,
           colWidths: gridCols,
+          cellMar,
           rows,
           cells
         };
@@ -4346,15 +4587,29 @@
           if (p.text) { blocks.push(p); plainLines.push(p.text); }
         });
       }
-      const bodySectPr = body ? kid(body, 'sectPr') : null;
+      const bodySectPr = (body ? kid(body, 'sectPr') : null) || doc.getElementsByTagName('w:sectPr')[0] || null;
       const bodyOrient = bodySectPr ? wAttr(kid(bodySectPr, 'pgSz'), 'orient') : '';
+      let pgMar = null;
+      const pgMarEl = bodySectPr ? kid(bodySectPr, 'pgMar') : null;
+      if (pgMarEl) {
+        const toMm = attr => {
+          const v = Number(wAttr(pgMarEl, attr));
+          if (!Number.isFinite(v) || v <= 0) return null;
+          return Math.max(5, Math.min(55, Math.round((v / 56.6929) * 10) / 10));
+        };
+        const t = toMm('top'), r = toMm('right'), b = toMm('bottom'), l = toMm('left');
+        if (t || r || b || l) {
+          pgMar = { top: t ?? 20, right: r ?? 20, bottom: b ?? 20, left: l ?? 30 };
+        }
+      }
       return {
         text: plainLines.join('\n'),
         blocks,
         needsOcr: false,
         format: 'DOCX',
         pageCount,
-        initLand: bodyOrient === 'landscape'
+        initLand: bodyOrient === 'landscape',
+        pgMar
       };
     }
     if (/\.pdf$/i.test(fn) || file.type === 'application/pdf') {
