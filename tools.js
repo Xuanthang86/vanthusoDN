@@ -4509,7 +4509,11 @@
               firstRowTcW.push(tcWVal);
             }
             const tblCellFallback = (typeof tblStylesMeta !== 'undefined' && tblStyle && tblStylesMeta[tblStyle]) ? tblStylesMeta[tblStyle] : null;
-            const paras = kids(tc, 'p').map(cp => parseP(cp, tblCellFallback)).filter(p => p.text || p.type === 'rule');
+            const rawParas = kids(tc, 'p').map(cp => parseP(cp, tblCellFallback));
+            while (rawParas.length && !rawParas[rawParas.length - 1].text && rawParas[rawParas.length - 1].type !== 'rule') {
+              rawParas.pop();
+            }
+            const paras = rawParas;
             cRow.push({ span, paras });
             tRow.push(paras.map(p => p.text).filter(Boolean).join('\n'));
           }
