@@ -4090,6 +4090,19 @@
       let defI = false;
       let defBf = 0;
       let defAf = 3;
+      let defLineH = 0;
+      let defLinePt = 0;
+      const parseLineSpacing = sp => {
+        if (!sp) return {};
+        const lnRaw = wAttr(sp, 'line');
+        const ln = lnRaw !== '' ? Number(lnRaw) : 0;
+        if (!ln || !Number.isFinite(ln)) return {};
+        const rule = String(wAttr(sp, 'lineRule') || 'auto').toLowerCase();
+        if (rule === 'exact' || rule === 'atleast') {
+          return { linePt: Math.round((ln / 20) * 10) / 10, lineH: 0 };
+        }
+        return { lineH: Math.round((ln / 240) * 100) / 100, linePt: 0 };
+      };
 
       const parseStyleRPr = rPr => {
         if (!rPr) return {};
@@ -4127,6 +4140,9 @@
               const aVal = dxaAttr(spDef, 'after');
               if (bVal !== undefined) defBf = bVal / 20;
               if (aVal !== undefined) defAf = aVal / 20;
+              const lsDef = parseLineSpacing(spDef);
+              if (lsDef.lineH) defLineH = lsDef.lineH;
+              if (lsDef.linePt) defLinePt = lsDef.linePt;
             }
           }
           const parseTblStyleNode = stEl => {
@@ -4141,6 +4157,7 @@
               const afVal = dxaAttr(spEl, 'after');
               if (bfVal !== undefined) obj.bf = bfVal / 20;
               if (afVal !== undefined) obj.af = afVal / 20;
+              Object.assign(obj, parseLineSpacing(spEl));
             }
             return obj;
           };
@@ -4174,6 +4191,7 @@
                 const afVal = dxaAttr(spEl, 'after');
                 if (bfVal !== undefined) obj.bf = bfVal / 20;
                 if (afVal !== undefined) obj.af = afVal / 20;
+                Object.assign(obj, parseLineSpacing(spEl));
               }
               if (pBdrBot) {
                 obj.bdrBot = !/^(none|nil)$/i.test(wAttr(pBdrBot, 'val') || 'single');
@@ -4343,6 +4361,9 @@
         const spEl = kid(pPr, 'spacing');
         const bf = spEl && wAttr(spEl, 'before') !== '' ? (+wAttr(spEl, 'before') || 0) / 20 : (stBase.bf ?? defBf);
         const af = spEl && wAttr(spEl, 'after') !== '' ? (+wAttr(spEl, 'after') || 0) / 20 : (stBase.af ?? defAf);
+        const spLn = parseLineSpacing(spEl);
+        const lineH = spLn.lineH !== undefined ? spLn.lineH : (stBase.lineH ?? defLineH);
+        const linePt = spLn.linePt !== undefined ? spLn.linePt : (stBase.linePt ?? defLinePt);
         const pBdrBot = kid(kid(pPr, 'pBdr'), 'bottom');
         const bdrBot = pBdrBot ? !/^(none|nil)$/i.test(wAttr(pBdrBot, 'val') || 'single') : !!stBase.bdrBot;
         const pageBreakBefore = !!kid(pPr, 'pageBreakBefore');
@@ -4452,6 +4473,8 @@
           leftCm,
           bf,
           af,
+          lineH,
+          linePt,
           sz: paraSz,
           bdrBot: bdrBot || hasVmlLine,
           inlineRule: hasVmlLine && !!text,

@@ -54,13 +54,16 @@ const st=document.createElement('style');st.textContent=`#toast{top:50%!importan
 .ra-meta-box{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 10px;padding:10px 12px;border:1px solid var(--bd);border-radius:12px;background:var(--cd);min-width:0}
 .ra-meta-box>div{min-width:0;flex:1 1 150px}
 .ra-meta-box .tag{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ra-grid{display:grid;grid-template-columns:255px minmax(0,1fr) 340px;gap:12px;align-items:start}
-.ra-grid.no-out{grid-template-columns:minmax(0,1fr) 340px}
-.ra-grid.no-iss{grid-template-columns:255px minmax(0,1fr)}
+.ra-grid{display:grid;grid-template-columns:minmax(180px,var(--ra-left,255px)) 12px minmax(280px,1fr) 12px minmax(260px,var(--ra-right,340px));gap:0;align-items:stretch}
+.ra-grid.no-out{grid-template-columns:minmax(280px,1fr) 12px minmax(260px,var(--ra-right,340px))}
+.ra-grid.no-iss{grid-template-columns:minmax(180px,var(--ra-left,255px)) 12px minmax(280px,1fr)}
 .ra-grid.only-main{grid-template-columns:minmax(0,1fr)}
 .ra-grid>*{min-width:0;max-width:100%}
-@media(max-width:1180px){.ra-grid,.ra-grid.no-out{grid-template-columns:minmax(0,1fr) 330px}.ra-grid .ra-col-outline{grid-column:1 / -1}.ra-grid.no-iss{grid-template-columns:minmax(0,1fr)}.ra-grid.no-iss .ra-col-outline{grid-column:auto}.ra-out-list{max-height:220px}}
-@media(max-width:860px){.ra-grid,.ra-grid.no-out,.ra-grid.no-iss,.ra-grid.only-main{grid-template-columns:minmax(0,1fr)}.ra-grid .ra-col-outline{grid-column:auto}}
+.ra-split-bar{align-self:stretch;min-height:240px;display:flex;align-items:center;justify-content:center;cursor:col-resize;user-select:none;touch-action:none}
+.ra-split-bar span{width:4px;height:56px;border-radius:99px;background:var(--bd);transition:background .15s,height .15s,width .15s}
+.ra-split-bar:hover span,.ra-split-bar.on span{background:var(--pr);height:84px;width:5px}
+@media(max-width:1180px){.ra-grid,.ra-grid.no-out{grid-template-columns:minmax(260px,1fr) 12px minmax(260px,var(--ra-right,330px));row-gap:10px}.ra-grid .ra-col-outline{grid-column:1 / -1}.ra-grid #ra-split-left{display:none!important}.ra-grid.no-iss{grid-template-columns:minmax(0,1fr);row-gap:10px}.ra-grid.no-iss .ra-col-outline{grid-column:auto}.ra-out-list{max-height:220px}}
+@media(max-width:860px){.ra-grid,.ra-grid.no-out,.ra-grid.no-iss,.ra-grid.only-main{grid-template-columns:minmax(0,1fr);gap:12px}.ra-grid .ra-col-outline{grid-column:auto}.ra-split-bar{display:none!important}}
 .ra-panel{border:1px solid var(--bd);border-radius:12px;background:var(--cd);padding:12px;min-width:0;max-width:100%}
 .ra-out-list{display:flex;flex-direction:column;gap:6px;max-height:600px;overflow-y:auto;margin-top:8px}
 .ra-out-item{display:flex;align-items:flex-start;gap:8px;padding:8px 9px;border:1px solid var(--bd);border-radius:9px;background:var(--bg);cursor:pointer;text-align:left;width:100%;font:inherit;color:var(--tx)}
@@ -271,12 +274,15 @@ const _mk=mkTpl;mkTpl=function(k){
    r.gd=(gd?.name||'').trim();
    const pgdRow=uLeads.find(x=>isPhoRole(x.role)&&String(x.name||'').trim());
    r.pgd=pgdRow?pgdRow.name.trim():'';
-   const ptRooms=getPtCenterRooms(curO);
-   const curDvn=String(S.dvn||C.dvn||'').replace(/^Phòng\s+/i,'').trim();
-   if(curDvn&&ptRooms.some(rm=>rm.name.replace(/^Phòng\s+/i,'').trim().toLowerCase()===curDvn.toLowerCase())){
-    r.dvn=curDvn;
-   }else{
-    r.dvn='';
+   r.dvn='';
+   r.nt='';
+   r.ntInfo='';
+   r.ntRole='';
+   r._ntNoDept=false;
+   r.ldp='';
+   r.ldpRole='';
+   if(r.nd){
+    r.nd=r.nd.replace(/^[ \t]*Người trình:.*$/m,'Người trình: …').replace(/^Vậy phòng\s+.*?\s+kính trình/m,'Vậy phòng … kính trình');
    }
   }else if(!['NQ','ĐA'].includes(k)&&TY(k)[3]!=='bb'){
    const curTen=String(S.ten||'').trim();
@@ -292,6 +298,9 @@ const _mk=mkTpl;mkTpl=function(k){
    const keptInUnit=curTen&&uLeads.some(x=>String(x.name||'').trim()===curTen);
    if(!keptInUnit)r.ten=(gd?.name||'').trim();
   }
+ }else if(k==='PT'){
+  r.dvn='';r.nt='';r.ntInfo='';r.ntRole='';r._ntNoDept=false;r.ldp='';r.ldpRole='';
+  if(r.nd)r.nd=r.nd.replace(/^[ \t]*Người trình:.*$/m,'Người trình: …').replace(/^Vậy phòng\s+.*?\s+kính trình/m,'Vậy phòng … kính trình');
  }
  return r;
 };
@@ -310,6 +319,25 @@ const _healNonBbSigner=()=>{
   const cvEl=q('[data-k=cv]');if(cvEl&&cvEl.value!==S.cv)cvEl.value=S.cv;
  }
 };
+function _vtsDeptWithPrefix(dvnRaw){
+ const dClean=String(dvnRaw||'').replace(/^Phòng\s+/i,'').trim();
+ if(!dClean)return '';
+ return /^(?:Phòng|Văn phòng|Thanh tra|Trung tâm|Ban|Chi cục)\b/i.test(dClean)?dClean:('Phòng '+dClean);
+}
+function _vtsFormatNtInfo(name,role,dept){
+ const nm=String(name||'').trim();if(!nm)return '';
+ let r=String(role||'Chuyên viên').trim();
+ if(r)r=(r===r.toUpperCase())?r.charAt(0).toUpperCase()+r.slice(1).toLowerCase():r.charAt(0).toUpperCase()+r.slice(1);
+ const d=String(dept||'').trim();
+ let dPart='';
+ if(d){
+  const dClean=d.replace(/^Phòng\s+/i,'');
+  if(/^Phòng\s+/i.test(d))dPart=/phòng$/i.test(r)?dClean:'phòng '+dClean;
+  else dPart=d;
+ }
+ const tail=[r,dPart].filter(Boolean).join(' ');
+ return tail?`${nm} - ${tail}`:nm;
+}
 const _b=build;build=function(){let m;
  _healNonBbSigner();
  if(isQBase()){const t=S.type,dir=!!S.qcDirect;S.type='KH';try{m=_b()}finally{S.type=t}
@@ -328,8 +356,27 @@ const _b=build;build=function(){let m;
  if(kind()=='pt'){m.B=m.B.filter(b=>!b.rule);const sp={sp:1,sz:14};
   const ki=m.B.findIndex(b=>b.rs&&/^Kính gửi/.test(b.rs[0].x));
   if(ki>-1){if(ki>0)m.B[ki-1].af=0;m.B.splice(ki,0,sp)}
-  const ni=m.B.findIndex(b=>b.rs&&/^Người trình/.test(b.rs[0].x));
-  if(ni>-1){m.B[ni].noBf=true;m.B[ni].af=0}}
+  const ni=m.B.findIndex(b=>b.rs&&/^[ \t]*Người trình/.test(b.rs[0].x));
+  if(ni>-1){
+   m.B[ni].noBf=true;m.B[ni].af=0;
+   const ntNm=String(S.nt||'').trim();
+   if(ntNm){
+    const deptForNt=S._ntNoDept?'':_vtsDeptWithPrefix(S.dvn);
+    const ntTxt=_vtsFormatNtInfo(ntNm,S.ntRole||'Chuyên viên',deptForNt);
+    if(ntTxt){
+     const lastRun=m.B[ni].rs[m.B[ni].rs.length-1];
+     const hasEnd=lastRun&&typeof lastRun.x==='string'&&/\.\s*\/\.\s*$/.test(lastRun.x);
+     m.B[ni].rs=[{x:'Người trình:',b:1},{x:' '+ntTxt+(hasEnd?'./.':'')}];
+    }
+   }
+  }
+  if(!String(S.dvn||'').trim()){
+   m.B.forEach(b=>{
+    if(b.rs&&b.rs[0]&&typeof b.rs[0].x==='string'&&/^Vậy phòng\s+/.test(b.rs[0].x)){
+     b.rs[0].x=`Vậy phòng … kính trình ${S.kg||'Lãnh đạo'} xem xét, phê duyệt.`+(b.rs[0].x.endsWith('./.')?'./.':'');
+    }
+   });
+  }}
  return m};
 
 const _r=render;render=function(){_r();
@@ -1118,16 +1165,7 @@ led(Rc,t2,'Danh bạ lãnh đạo – Khối Đảng (Bí thư, Phó Bí thư…
  const tree=()=>{const out=[],seen=new Set(),walk=pid=>{nodes().filter(x=>(x.p||'')==pid&&!isExcl(x)).forEach(x=>{if(seen.has(x.id))return;seen.add(x.id);out.push(x);walk(x.id)})};walk('');nodes().filter(x=>!isExcl(x)&&!seen.has(x.id)).forEach(x=>out.push(x));return out};
  const fillPtO=()=>{
   const center=sp.value==='__root__'?null:by(sp.value);
-  let rooms=getPtCenterRooms(center);
-  if(!rooms.length){
-   const soRms=(C.dir&&Array.isArray(C.dir.soDepts)?C.dir.soDepts:[]).filter(x=>x&&(String(x.name||'').trim()||String(x.abbr||'').trim())).map(x=>({name:String(x.name||x.abbr).trim(),abbr:String(x.abbr||'').trim().toUpperCase()}));
-   const ttRms=(typeof getTtRooms==='function')?getTtRooms():[];
-   const seenR=new Set(),merged=[];
-   const pushR=r=>{const k=String(r?.name||'').replace(/^Phòng\s+/i,'').trim().toLowerCase();if(!k||seenR.has(k))return;seenR.add(k);merged.push(r)};
-   soRms.forEach(pushR);ttRms.forEach(pushR);
-   Object.keys(C.dir?.unitRooms||{}).forEach(uid=>(C.dir.unitRooms[uid]||[]).forEach(r=>pushR({name:String(r?.name||'').trim(),abbr:String(r?.abbr||'').trim().toUpperCase()})));
-   rooms=merged;
-  }
+  const rooms=getPtCenterRooms(center);
   const dvnRaw=String(S.dvn||'').trim();
   const dvnClean=dvnRaw.replace(/^Phòng\s+/i,'').trim().toLowerCase();
   const matched=dvnClean?rooms.find(r=>r.name.replace(/^Phòng\s+/i,'').trim().toLowerCase()===dvnClean):null;
@@ -1136,7 +1174,7 @@ led(Rc,t2,'Danh bạ lãnh đạo – Khối Đảng (Bí thư, Phó Bí thư…
    rmHint=document.createElement('div');
    rmHint.id='dr-pt-dir-hint';
    rmHint.className='vts-dir-hint';
-   rmHint.textContent='Chưa cấu hình thông tin danh bạ trong Cấu hình đơn vị';
+   rmHint.textContent='Chưa cấu hình phòng cho đơn vị này trong Cấu hình đơn vị';
    rmWrap.parentNode.appendChild(rmHint);
   }
   if(rmIn)rmIn.placeholder='Nhập tên phòng soạn (VD: Văn phòng)';
@@ -1193,7 +1231,23 @@ led(Rc,t2,'Danh bạ lãnh đạo – Khối Đảng (Bí thư, Phó Bí thư…
   const pool=nodes().filter(x=>(sp.value==='__root__'?!x.p:x.p==sp.value)&&!isRoom(x));
   const o=pool.find(x=>_nc(x.n)===nO||_nc(x.f)===nO)||(nO?pool.find(x=>_nc(x.n).indexOf(nO)===0):null);if(o)so.value=o.id;
  };
+ const clearPtStaff=()=>{
+  S.nt='';S.ntInfo='';S.ntRole='';S._ntNoDept=false;
+  S.ldp='';S.ldpRole='';
+  if(S.nd&&/^[ \t]*Người trình:/m.test(S.nd)){
+   S.nd=S.nd.replace(/^[ \t]*Người trình:.*$/m,'Người trình: …');
+  }
+  if(typeof _ptComboMode!=='undefined'&&_ptComboMode){
+   delete _ptComboMode['#pt-pick-nt'];
+   delete _ptComboMode['#pt-pick-ldp'];
+  }
+  const ntEl=q('[data-k=nt]'),ldpEl=q('[data-k=ldp]'),ldpRoleEl=q('[data-k=ldpRole]');
+  if(ntEl)ntEl.value='';
+  if(ldpEl)ldpEl.value='';
+  if(ldpRoleEl)ldpRoleEl.value='';
+ };
  const applyPtSoan=isCenterChg=>{
+  const prevCenterId=S._ptCenterId||'';
   const center=sp.value==='__root__'?null:by(sp.value);
   S._ptCenterId=sp.value==='__root__'?'__root__':(center?center.id:'');
   if(isCenterChg){
@@ -1208,15 +1262,10 @@ led(Rc,t2,'Danh bạ lãnh đạo – Khối Đảng (Bí thư, Phó Bí thư…
    }
    const rooms=getPtCenterRooms(center);
    const curDvn=String(S.dvn||'').replace(/^Phòng\s+/i,'').trim().toLowerCase();
-   if(!curDvn||!rooms.some(r=>r.name.replace(/^Phòng\s+/i,'').trim().toLowerCase()===curDvn)){
-    S.dvn='';S.ldp='';S.ldpRole='';
-   }
-   const uSps=getUnitSpecialistsByOrg(center).filter(x=>x.name.trim());
-   const uDps=getUnitDeptsByOrg(center).filter(x=>x.name.trim());
-   const curNt=String(S.nt||'').trim().toLowerCase();
-   if(curNt&&!uSps.some(x=>x.name.trim().toLowerCase()===curNt)&&!uDps.some(x=>x.name.trim().toLowerCase()===curNt)){
-    S.nt='';S.ntInfo='';
-    if(S.nd&&/^Người trình:/m.test(S.nd))S.nd=S.nd.replace(/^Người trình:.*$/m,'Người trình: …');
+   const centerChanged=prevCenterId!==S._ptCenterId;
+   if(centerChanged||!curDvn||!rooms.some(r=>r.name.replace(/^Phòng\s+/i,'').trim().toLowerCase()===curDvn)){
+    S.dvn='';
+    clearPtStaff();
    }
    const curPh=String(S.ph||'').trim().toLowerCase();
    if(curPh&&!rooms.some(r=>r.name.replace(/^Phòng\s+/i,'').trim().toLowerCase()===curPh)){
@@ -1225,32 +1274,26 @@ led(Rc,t2,'Danh bạ lãnh đạo – Khối Đảng (Bí thư, Phó Bí thư…
    if(typeof _ptComboMode!=='undefined')_ptComboMode={};
   }else{
    const rmName=String(so.value||'').trim();
-   S.dvn=rmName?rmName.replace(/^Phòng\s+/i,'').trim():'';
+   const nextDvn=rmName?rmName.replace(/^Phòng\s+/i,'').trim():'';
+   const roomChanged=_normRm(S.dvn)!==_normRm(nextDvn);
+   S.dvn=nextDvn;
    const rooms=getPtCenterRooms(center);
    const rm=rmName?rooms.find(r=>r.name.trim().toLowerCase()===rmName.toLowerCase()):null;
    if(rm&&rm.abbr)S.dv=rm.abbr;
-   if(S.nt){
-    const info=formatNtInfo(S.nt,S.ntRole||'Chuyên viên',rmName);
-    S.ntInfo=info;
-    if(S.nd&&/^Người trình:/m.test(S.nd))S.nd=S.nd.replace(/^Người trình:.*$/m,'Người trình: '+(info||'…'));
-   }
+   if(roomChanged)clearPtStaff();
   }
   fillPtPickers();sync();render();if(typeof saveDrafts==='function')saveDrafts();
  };
  const syncPtRoomText=raw=>{
   const rawTrim=String(raw||'').trim();
   const dvnClean=rawTrim.replace(/^Phòng\s+/i,'').trim();
+  const roomChanged=_normRm(S.dvn)!==_normRm(dvnClean);
   S.dvn=dvnClean;
   const center=sp.value==='__root__'?null:by(sp.value);
   const rooms=getPtCenterRooms(center);
   const rm=dvnClean?rooms.find(r=>r.name.replace(/^Phòng\s+/i,'').trim().toLowerCase()===dvnClean.toLowerCase()):null;
   if(rm&&rm.abbr)S.dv=rm.abbr;
-  if(S.nt){
-   const deptFull=rm?rm.name:rawTrim;
-   const info=formatNtInfo(S.nt,S.ntRole||'Chuyên viên',deptFull);
-   S.ntInfo=info;
-   if(S.nd&&/^Người trình:/m.test(S.nd))S.nd=S.nd.replace(/^Người trình:.*$/m,'Người trình: '+(info||'…'));
-  }
+  if(roomChanged)clearPtStaff();
   fillPtPickers();sync();render();if(typeof saveDrafts==='function')saveDrafts();
  };
  const applySoan=()=>{
@@ -1410,7 +1453,8 @@ const _normRm=s=>String(s||'').replace(/^Phòng\s+/i,'').trim().toLowerCase();
 function _collectDirTiers(curO){
  ensureDir();
  const cqNodes=(OT&&Array.isArray(OT.cq))?OT.cq:[];
- const nonSkhcnCur=(curO&&curO.id!=='skhcn')?curO:null;
+ const isSpecificCenter=Boolean(curO&&curO.id&&curO.id!=='skhcn'&&curO.id!=='ub');
+ const nonSkhcnCur=isSpecificCenter?curO:null;
  const centerIds=[];
  const pushCid=id=>{if(id&&id!=='skhcn'&&!centerIds.includes(id))centerIds.push(id)};
  if(nonSkhcnCur)pushCid(nonSkhcnCur.id);
@@ -1426,12 +1470,11 @@ function _collectDirTiers(curO){
  const soLeadAll=(C.dir.soLead||[]).filter(x=>x&&(String(x.role||'').trim()||String(x.name||'').trim())).map(x=>({role:String(x.role||'').trim(),name:String(x.name||'').trim(),power:String(x.power||'').trim()}));
  const soLeadNamed=soLeadAll.filter(x=>x.name);
 
- // 2. Lãnh đạo Trung tâm / Đơn vị
+ // 2. Lãnh đạo Trung tâm / Đơn vị (tách biệt theo từng trung tâm nếu đang chọn đích danh trung tâm)
  let ttLeadAll=[];
  if(nonSkhcnCur){
   ttLeadAll=getUnitLeadsByOrg(nonSkhcnCur).filter(x=>x&&(String(x.role||'').trim()||String(x.name||'').trim())).map(x=>({role:String(x.role||'').trim(),name:String(x.name||'').trim(),power:String(x.power||'').trim(),unitId:nonSkhcnCur.id}));
- }
- if(!ttLeadAll.some(x=>x.name)){
+ }else{
   const seenL=new Set(),collected=[];
   centerIds.forEach(uid=>{
    const arr=(uid==='ttdmst')?(C.dir.ttLead||[]):(Array.isArray(C.dir.unitLeads[uid])?C.dir.unitLeads[uid]:[]);
@@ -1457,9 +1500,9 @@ function _collectDirTiers(curO){
  soRooms.filter(x=>x.head).forEach(x=>pushSoD({dept:x.name,role:/^(?:Văn phòng|Thanh tra)/i.test(x.name)?'CHÁNH VĂN PHÒNG':'TRƯỞNG PHÒNG',name:x.head}));
  (Array.isArray(C.dir.unitDepts?.skhcn)?C.dir.unitDepts.skhcn:[]).filter(x=>x&&String(x.name||'').trim()).forEach(x=>pushSoD({dept:String(x.dept||'').trim(),role:String(x.role||'TRƯỞNG PHÒNG').trim(),name:String(x.name||'').trim()}));
 
- // 4. Phòng thuộc Trung tâm / Đơn vị (phòng + lãnh đạo phòng)
- let ttRooms=nonSkhcnCur?getUnitRoomsByOrg(nonSkhcnCur):[];
- if(!ttRooms.length){
+ // 4. Phòng thuộc Trung tâm / Đơn vị (tách biệt theo từng trung tâm nếu chọn đích danh)
+ let ttRooms=nonSkhcnCur?getPtCenterRooms(nonSkhcnCur):[];
+ if(!isSpecificCenter){
   const seenR=new Set(),collectedR=[];
   centerIds.forEach(uid=>{
    const rms=(uid==='ttdmst')?getTtRooms():getUnitRoomsByOrg(orgById(uid)||{id:uid});
@@ -1468,7 +1511,7 @@ function _collectDirTiers(curO){
   ttRooms=collectedR;
  }
  let ttDeptsAll=nonSkhcnCur?getUnitDeptsByOrg(nonSkhcnCur).filter(x=>x&&(String(x.name||'').trim()||String(x.dept||'').trim())):[];
- if(!ttDeptsAll.some(x=>String(x.name||'').trim())){
+ if(!isSpecificCenter&&!ttDeptsAll.some(x=>String(x.name||'').trim())){
   const seenD=new Set(),collectedD=[];
   centerIds.forEach(uid=>{
    const arr=(uid==='ttdmst')?(C.dir.ttDepts||[]):(Array.isArray(C.dir.unitDepts[uid])?C.dir.unitDepts[uid]:[]);
@@ -1482,10 +1525,10 @@ function _collectDirTiers(curO){
  }
  const ttDeptNamed=ttDeptsAll.filter(x=>String(x.name||'').trim()).map(x=>({dept:String(x.dept||'').trim(),role:String(x.role||'TRƯỞNG PHÒNG').trim(),name:String(x.name||'').trim()}));
 
- // 5. Chuyên viên phòng (Sở nếu có + Trung tâm / Đơn vị)
+ // 5. Chuyên viên phòng
  const spSkhcn=(Array.isArray(C.dir.unitSpecialists?.skhcn)?C.dir.unitSpecialists.skhcn:[]).filter(x=>x&&String(x.name||'').trim()).map(x=>({dept:String(x.dept||'').trim(),role:String(x.role||'Chuyên viên').trim(),name:String(x.name||'').trim()}));
  let spTt=nonSkhcnCur?getUnitSpecialistsByOrg(nonSkhcnCur).filter(x=>x&&String(x.name||'').trim()):[];
- if(!spTt.length){
+ if(!isSpecificCenter&&!spTt.length){
   const seenS=new Set(),collectedS=[];
   centerIds.forEach(uid=>{
    const arr=(uid==='ttdmst')?(C.dir.specialists||[]):(Array.isArray(C.dir.unitSpecialists[uid])?C.dir.unitSpecialists[uid]:[]);
@@ -1695,7 +1738,7 @@ function syncPtCombos(){
    ptHint=document.createElement('div');
    ptHint.className='vts-dir-hint';
    ptHint.dataset.ptHint=cfg.sel;
-   ptHint.textContent='Chưa cấu hình thông tin danh bạ trong Cấu hình đơn vị';
+   ptHint.textContent='Hãy cấu hình danh bạ trong mục Cấu hình đơn vị';
    const anchor=(wrap&&wrap.parentNode===sel.parentNode)?wrap:sel;
    anchor.insertAdjacentElement('afterend',ptHint);
   }
@@ -1790,46 +1833,69 @@ function fillPtPickers(){
  const ttPgd=tiers.ttLeadNamed.filter(x=>isPho(x.role));
 
  const fillDl=(id,arr)=>{const dl=$(id);if(!dl)return;const seen=new Set();dl.innerHTML=arr.map(x=>String(x||'').trim()).filter(s=>s&&!seen.has(s)&&(seen.add(s),true)).map(s=>`<option value="${at(s)}">`).join('')};
- fillDl('#dl-nt',[...soGd.map(x=>x.name),...soPgd.map(x=>x.name),...ttGd.map(x=>x.name),...ttPgd.map(x=>x.name),...tiers.soDeptNamed.map(x=>x.name),...tiers.ttDeptNamed.map(x=>x.name),...tiers.spAll.map(x=>x.name)]);
- fillDl('#dl-ldp',[...tiers.soDeptNamed.map(x=>x.name),...tiers.ttDeptNamed.map(x=>x.name)]);
+ const isSkOrg=Boolean(curO&&curO.id==='skhcn');
+ const isCenterOrg=Boolean(curO&&curO.id!=='skhcn'&&curO.id!=='ub');
+ const orgDepts=isPtMode?(isSkOrg?tiers.soDeptNamed:(isCenterOrg?tiers.ttDeptNamed:[...tiers.soDeptNamed,...tiers.ttDeptNamed])):[...tiers.soDeptNamed,...tiers.ttDeptNamed];
+ const orgSps=isPtMode?(isSkOrg?tiers.spSkhcn:(isCenterOrg?tiers.spTt:tiers.spAll)):tiers.spAll;
+ const roomSps=(isPtMode&&activeRm)?orgSps.filter(x=>_normRm(x.dept)===activeRm):orgSps;
+ const roomDepts=(isPtMode&&activeRm)?orgDepts.filter(x=>_normRm(x.dept)===activeRm):orgDepts;
+
+ fillDl('#dl-nt',(isPtMode&&activeRm)?[...roomSps.map(x=>x.name),...roomDepts.map(x=>x.name)]:[...(isCenterOrg?[]:soGd.map(x=>x.name)),...(isCenterOrg?[]:soPgd.map(x=>x.name)),...(isSkOrg?[]:ttGd.map(x=>x.name)),...(isSkOrg?[]:ttPgd.map(x=>x.name)),...orgDepts.map(x=>x.name),...orgSps.map(x=>x.name)]);
+ fillDl('#dl-ldp',roomDepts.map(x=>x.name));
  fillDl('#dl-tt-gd',[...ttGd.map(x=>x.name),...soGd.map(x=>x.name)]);
  fillDl('#dl-so-gd',soGd.map(x=>x.name));
 
- // 1. Người trình: Lãnh đạo Sở -> Lãnh đạo trung tâm -> phòng thuộc sở -> phòng thuộc trung tâm -> chuyên viên phòng
- setSel('#pt-pick-nt','Chọn từ danh bạ',[
-  ...(tiers.soLeadNamed.length?[{title:'Lãnh đạo Sở',items:tiers.soLeadNamed.map(x=>({label:`${x.role} – ${x.name}`,val:{name:x.name,role:x.role||'Lãnh đạo Sở',dept:'',noDept:true}}))}]:[]),
-  ...(tiers.ttLeadNamed.length?[{title:'Lãnh đạo '+tiers.ttTitle,items:tiers.ttLeadNamed.map(x=>({label:`${x.role} – ${x.name}`,val:{name:x.name,role:x.role||'Lãnh đạo Trung tâm',dept:'',noDept:true}}))}]:[]),
-  ...(tiers.soDeptNamed.length?[{title:'Phòng thuộc Sở',items:tiers.soDeptNamed.map(x=>({label:`${x.name} (${x.role} – ${x.dept})`,val:{name:x.name,role:x.role||'Trưởng phòng',dept:x.dept}}))}]:[]),
-  ...(tiers.ttDeptNamed.length?[{title:'Phòng thuộc '+tiers.ttTitle,items:tiers.ttDeptNamed.map(x=>({label:`${x.name} (${x.role} – ${x.dept})`,val:{name:x.name,role:x.role||'Trưởng phòng',dept:x.dept}}))}]:[]),
-  ...groupByDept(tiers.spAll,'Chuyên viên',x=>`${x.name} (${x.role||'Chuyên viên'})`,x=>({name:x.name,role:x.role||'Chuyên viên',dept:x.dept}))
- ],EMPTY_DIR);
+ // 1. Người trình: nếu đã chọn Phòng soạn trong Phiếu trình thì chỉ hiển thị chuyên viên thuộc đúng cơ quan & phòng đó; nếu chưa chọn phòng thì hiển thị theo thứ tự ưu tiên của cơ quan đang chọn
+ const ntGroups=(isPtMode&&activeRm)
+  ?groupByDept(roomSps,'Chuyên viên',x=>`${x.name} (${x.role||'Chuyên viên'})`,x=>({name:x.name,role:x.role||'Chuyên viên',dept:x.dept}))
+  :[
+   ...(((!isPtMode||!isCenterOrg)&&tiers.soLeadNamed.length)?[{title:'Lãnh đạo Sở',items:tiers.soLeadNamed.map(x=>({label:`${x.role} – ${x.name}`,val:{name:x.name,role:x.role||'Lãnh đạo Sở',dept:'',noDept:true}}))}]:[]),
+   ...(((!isPtMode||!isSkOrg)&&tiers.ttLeadNamed.length)?[{title:'Lãnh đạo '+tiers.ttTitle,items:tiers.ttLeadNamed.map(x=>({label:`${x.role} – ${x.name}`,val:{name:x.name,role:x.role||'Lãnh đạo Trung tâm',dept:'',noDept:true}}))}]:[]),
+   ...(((!isPtMode||!isCenterOrg)&&tiers.soDeptNamed.length)?[{title:'Phòng thuộc Sở',items:tiers.soDeptNamed.map(x=>({label:`${x.name} (${x.role} – ${x.dept})`,val:{name:x.name,role:x.role||'Trưởng phòng',dept:x.dept}}))}]:[]),
+   ...(((!isPtMode||!isSkOrg)&&tiers.ttDeptNamed.length)?[{title:'Phòng thuộc '+tiers.ttTitle,items:tiers.ttDeptNamed.map(x=>({label:`${x.name} (${x.role} – ${x.dept})`,val:{name:x.name,role:x.role||'Trưởng phòng',dept:x.dept}}))}]:[]),
+   ...groupByDept(orgSps,'Chuyên viên',x=>`${x.name} (${x.role||'Chuyên viên'})`,x=>({name:x.name,role:x.role||'Chuyên viên',dept:x.dept}))
+  ];
+ setSel('#pt-pick-nt','Chọn từ danh bạ',ntGroups,EMPTY_DIR);
 
- // 2. Lãnh đạo phòng: Phòng thuộc sở -> Phòng thuộc trung tâm
- setSel('#pt-pick-ldp','Chọn từ danh bạ',[
-  ...(tiers.soDeptNamed.length?[{title:'Phòng thuộc Sở',items:tiers.soDeptNamed.map(x=>({label:`${x.role} ${x.dept.replace(/^Phòng\s+/i,'')} – ${x.name}`,val:{name:x.name,role:x.role,dept:x.dept}}))}]:[]),
-  ...groupByDept(tiers.ttDeptNamed,'Phòng thuộc Trung tâm',x=>`${x.role} – ${x.name}`,x=>({name:x.name,role:x.role,dept:x.dept}))
- ],EMPTY_DIR);
+ // 2. Lãnh đạo phòng: nếu đã chọn Phòng soạn trong Phiếu trình thì chỉ hiển thị lãnh đạo của đúng phòng đó
+ let ldpGroups=[];
+ if(isPtMode&&activeRm){
+  if(roomDepts.length){
+   if(isSkOrg){
+    ldpGroups=[{title:'Phòng thuộc Sở',items:roomDepts.map(x=>({label:`${x.role} ${x.dept.replace(/^Phòng\s+/i,'')} – ${x.name}`,val:{name:x.name,role:x.role,dept:x.dept}}))}];
+   }else{
+    ldpGroups=groupByDept(roomDepts,isCenterOrg?('Phòng thuộc '+tiers.ttTitle):'Lãnh đạo phòng',x=>`${x.role} – ${x.name}`,x=>({name:x.name,role:x.role,dept:x.dept}));
+   }
+  }
+ }else{
+  ldpGroups=[
+   ...(((!isPtMode||!isCenterOrg)&&tiers.soDeptNamed.length)?[{title:'Phòng thuộc Sở',items:tiers.soDeptNamed.map(x=>({label:`${x.role} ${x.dept.replace(/^Phòng\s+/i,'')} – ${x.name}`,val:{name:x.name,role:x.role,dept:x.dept}}))}]:[]),
+   ...((!isPtMode||!isSkOrg)?groupByDept(tiers.ttDeptNamed,'Phòng thuộc '+(isCenterOrg?tiers.ttTitle:'Trung tâm'),x=>`${x.role} – ${x.name}`,x=>({name:x.name,role:x.role,dept:x.dept})):[])
+  ];
+ }
+ setSel('#pt-pick-ldp','Chọn từ danh bạ',ldpGroups,EMPTY_DIR);
 
- // 3. Phòng liên quan: ưu tiên phòng thuộc đơn vị đang chọn; nếu trống hoặc chọn Sở thì hiển thị Phòng thuộc Sở -> Phòng thuộc Trung tâm
+ // 3. Phòng liên quan: đúng theo cơ quan đang chọn (không trộn phòng của trung tâm khác)
  const phGroups=[];
- if(curO&&curO.id!=='skhcn'){
+ if(curO&&curO.id==='skhcn'){
+  if(tiers.soRooms.length)phGroups.push({title:'Các phòng thuộc Sở KH&CN',items:tiers.soRooms.map(r=>({label:r.name,val:r.name}))});
+ }else if(curO){
   const unitRms=getPtCenterRooms(curO).map(r=>r.name).filter(Boolean);
   if(unitRms.length)phGroups.push({title:'Các phòng thuộc '+(curO.s||sent(curO.n)),items:unitRms.map(r=>({label:r,val:r}))});
- }
- if(!phGroups.length){
+ }else{
   if(tiers.soRooms.length)phGroups.push({title:'Các phòng thuộc Sở',items:tiers.soRooms.map(r=>({label:r.name,val:r.name}))});
   if(tiers.ttRooms.length)phGroups.push({title:'Các phòng thuộc '+tiers.ttTitle,items:tiers.ttRooms.map(r=>({label:r.name,val:r.name}))});
  }
  setSel('#pt-pick-ph','Chọn từ danh bạ',phGroups,EMPTY_DIR,true);
 
- // 4. Giám đốc Trung tâm / Phó Giám đốc Trung tâm: ưu tiên Lãnh đạo Sở -> Lãnh đạo Trung tâm nếu đang chọn Sở hoặc chưa có LĐ Trung tâm riêng
+ // 4. Giám đốc Trung tâm / Phó Giám đốc Trung tâm: đúng theo đơn vị đang chọn
  const gdGroups=[];
- if(soGd.length&&(!curO||curO.id==='skhcn'||!ttGd.length))gdGroups.push({title:'Lãnh đạo Sở',items:soGd.map(x=>({label:`${x.role} – ${x.name}`,val:x.name}))});
+ if(soGd.length&&(!curO||curO.id==='skhcn'))gdGroups.push({title:'Lãnh đạo Sở',items:soGd.map(x=>({label:`${x.role} – ${x.name}`,val:x.name}))});
  if(ttGd.length)gdGroups.push({title:'Lãnh đạo '+tiers.ttTitle,items:ttGd.map(x=>({label:`${x.role} – ${x.name}`,val:x.name}))});
  setSel('#pt-pick-gd','Chọn từ danh bạ',gdGroups,EMPTY_DIR);
 
  const pgdGroups=[];
- if(soPgd.length&&(!curO||curO.id==='skhcn'||!ttPgd.length))pgdGroups.push({title:'Lãnh đạo Sở',items:soPgd.map(x=>({label:`${x.role} – ${x.name}`,val:x.name}))});
+ if(soPgd.length&&(!curO||curO.id==='skhcn'))pgdGroups.push({title:'Lãnh đạo Sở',items:soPgd.map(x=>({label:`${x.role} – ${x.name}`,val:x.name}))});
  if(ttPgd.length)pgdGroups.push({title:'Lãnh đạo '+tiers.ttTitle,items:ttPgd.map(x=>({label:`${x.role} – ${x.name}`,val:x.name}))});
  setSel('#pt-pick-pgd','Chọn từ danh bạ',pgdGroups,EMPTY_DIR,true);
 
@@ -1850,20 +1916,7 @@ function fillPtPickers(){
 }
 
 const shortName=nm=>{const ps=String(nm||'').trim().split(/\s+/).filter(Boolean);return ps.length?ps[ps.length-1]:''};
-const formatNtInfo=(name,role,dept)=>{
- const nm=String(name||'').trim();if(!nm)return '';
- let r=String(role||'Chuyên viên').trim();
- if(r)r=(r===r.toUpperCase())?r.charAt(0).toUpperCase()+r.slice(1).toLowerCase():r.charAt(0).toUpperCase()+r.slice(1);
- const d=String(dept||'').trim();
- let dPart='';
- if(d){
-  const dClean=d.replace(/^Phòng\s+/i,'');
-  if(/^Phòng\s+/i.test(d))dPart=/phòng$/i.test(r)?dClean:'phòng '+dClean;
-  else dPart=d;
- }
- const tail=[r,dPart].filter(Boolean).join(' ');
- return tail?`${nm} - ${tail}`:nm;
-};
+const formatNtInfo=(name,role,dept)=>_vtsFormatNtInfo(name,role,dept);
 const applyDrafterToNn=(sn,dvVal)=>{
  C.drafter=sn||'';
  const dv=(dvVal||S.dv||C.dv||'TTTK').trim();
@@ -1880,39 +1933,48 @@ const bindSel=(id,fn,onClear)=>{const el=$(id);if(!el)return;el.onchange=()=>{if
 bindSel('#pt-pick-nt',v=>{
  S.nt=v.name;
  S.ntRole=v.role||'Chuyên viên';
+ S._ntNoDept=!!v.noDept;
  const allRooms=[...getPtCenterRooms(getPtCenterOrg()),...(typeof getTtRooms==='function'?getTtRooms():[]),...(C.dir&&Array.isArray(C.dir.soDepts)?C.dir.soDepts.map(x=>({name:String(x.name||'').trim(),abbr:String(x.abbr||'').trim().toUpperCase()})):[])];
  if(v.dept){
   S.dvn=v.dept.replace(/^Phòng\s+/i,'').trim();
   const rm=allRooms.find(r=>_normRm(r.name)===_normRm(v.dept));
   if(rm&&rm.abbr){setC('dv',rm.abbr);S.dv=rm.abbr}
  }
- const deptFull=v.noDept?'':(v.dept||(S.dvn?'Phòng '+S.dvn:''));
+ const deptFull=S._ntNoDept?'':(v.dept||_vtsDeptWithPrefix(S.dvn));
  const info=formatNtInfo(v.name,S.ntRole,deptFull);
  S.ntInfo=info;
- if(S.nd&&/^Người trình:/m.test(S.nd))S.nd=S.nd.replace(/^Người trình:.*$/m,'Người trình: '+info);
+ if(S.nd&&/^[ \t]*Người trình:/m.test(S.nd))S.nd=S.nd.replace(/^[ \t]*Người trình:.*$/m,'Người trình: '+info);
  applyDrafterToNn(shortName(v.name),S.dv||C.dv);
-},()=>{S.nt='';S.ntInfo='';if(S.nd&&/^Người trình:/m.test(S.nd))S.nd=S.nd.replace(/^Người trình:.*$/m,'Người trình: …')});
+},()=>{S.nt='';S.ntInfo='';S.ntRole='';S._ntNoDept=false;if(S.nd&&/^[ \t]*Người trình:/m.test(S.nd))S.nd=S.nd.replace(/^[ \t]*Người trình:.*$/m,'Người trình: …')});
 const ntIn=q('[data-k=nt]');
-if(ntIn)ntIn.addEventListener('change',()=>{
- const nm=(S.nt||'').trim();
- const prevInfo=S.ntInfo||'';
- const info=nm?formatNtInfo(nm,S.ntRole||'Chuyên viên',S.dvn?'Phòng '+S.dvn:''):'';
- S.ntInfo=info;
- if(S.nd&&/^Người trình:/m.test(S.nd)){
-  const curLine=(S.nd.match(/^Người trình:\s*(.*)$/m)||[])[1]||'';
-  if(!curLine||curLine==='…'||curLine===prevInfo)S.nd=S.nd.replace(/^Người trình:.*$/m,'Người trình: '+(info||'…'));
- }
- applyDrafterToNn(shortName(nm),S.dv||C.dv);
- sync();render();
-});
+if(ntIn){
+ const syncNtFromInput=isCommit=>{
+  S._ntNoDept=false;
+  const nm=(ntIn.value||S.nt||'').trim();
+  const info=nm?formatNtInfo(nm,S.ntRole||'Chuyên viên',_vtsDeptWithPrefix(S.dvn)):'';
+  S.ntInfo=info;
+  if(S.nd&&/^[ \t]*Người trình:/m.test(S.nd)){
+   S.nd=S.nd.replace(/^[ \t]*Người trình:.*$/m,'Người trình: '+(info||'…'));
+  }
+  if(isCommit){applyDrafterToNn(shortName(nm),S.dv||C.dv);sync();render()}
+ };
+ ntIn.addEventListener('input',()=>syncNtFromInput(false));
+ ntIn.addEventListener('change',()=>syncNtFromInput(true));
+}
 bindSel('#pt-pick-ldp',v=>{
  S.ldp=v.name||'';
  S.ldpRole=_normLdpRole(v.role);
  if(v.dept){
+  const prevDvn=_normRm(S.dvn);
   S.dvn=String(v.dept).replace(/^Phòng\s+/i,'').trim();
   const rmList=[...getPtCenterRooms(getPtCenterOrg()),...(typeof getTtRooms==='function'?getTtRooms():[]),...(C.dir&&Array.isArray(C.dir.soDepts)?C.dir.soDepts.map(x=>({name:String(x.name||'').trim(),abbr:String(x.abbr||'').trim().toUpperCase()})):[])];
   const rm=rmList.find(r=>_normRm(r.name)===_normRm(v.dept));
   if(rm&&rm.abbr)S.dv=rm.abbr;
+  if(!prevDvn&&S.nt&&!S._ntNoDept){
+   const info=formatNtInfo(S.nt,S.ntRole||'Chuyên viên',_vtsDeptWithPrefix(S.dvn));
+   S.ntInfo=info;
+   if(S.nd&&/^[ \t]*Người trình:/m.test(S.nd))S.nd=S.nd.replace(/^[ \t]*Người trình:.*$/m,'Người trình: '+info);
+  }
  }
  if(typeof saveDrafts==='function')saveDrafts();
 },()=>{S.ldp='';S.ldpRole=''});
@@ -1924,6 +1986,14 @@ bindSel('#pt-pick-sopgd',v=>{S.soPgdOn=true;S.soPgd=v},()=>{S.soPgd=''});
 bindSel('#pt-pick-sogd',v=>{S.soGdOn=true;S.soGd=v},()=>{S.soGd=''});
 
 const _syOrig=sync;sync=function(){_syOrig();syncPtCombos();syncDvPicker()};
+const _typeEl=q('[data-k=type]');
+if(_typeEl)_typeEl.addEventListener('change',()=>{
+ if(mode==='nn'&&S.type==='PT'){
+  S.nt='';S.ntInfo='';S.ntRole='';S._ntNoDept=false;S.dvn='';S.ldp='';S.ldpRole='';
+  if(S.nd)S.nd=S.nd.replace(/^[ \t]*Người trình:.*$/m,'Người trình: …').replace(/^Vậy phòng\s+.*?\s+kính trình/m,'Vậy phòng … kính trình');
+  vis();sync();render();if(typeof saveDrafts==='function')saveDrafts();
+ }
+});
 const _cfiOrig=$('#cfi')&&$('#cfi').onclick;
 if(_cfiOrig)$('#cfi').onclick=()=>{_cfiOrig();ensureDir();syncDirToLegacy();syncRoomsToOrg();_redrawDir();if(Lc._orgSync)Lc._orgSync();if(Rc._orgSync)Rc._orgSync();fillLead();syncSoanOrg();fillPtPickers();syncDvPicker();sync();render()};
 syncSoanOrg();fillPtPickers();
@@ -2628,6 +2698,7 @@ window.VtsBatchFix={
  const root=q('#ra-studio-root');
  if(!root)return;
  const rsEl=q('#rs'),resEl=q('#res');
+  const _readRaW=(k,def,min,max)=>{try{const v=parseInt(localStorage.getItem(k)||'',10);return(v>=min&&v<=max)?v:def}catch(_){return def}};
   const raSt={
    hasAnalyzed:false,
    docTitle:'',
@@ -2638,6 +2709,8 @@ window.VtsBatchFix={
    userZoomed:false,
    showOutline:window.innerWidth>860,
    showIssues:true,
+   leftW:_readRaW('vts-ra-left',255,180,440),
+   rightW:_readRaW('vts-ra-right',340,260,560),
    editOpen:false,
    focusParaIdx:-1,
    docData:null,
@@ -2646,6 +2719,38 @@ window.VtsBatchFix={
    issues:[], // { id, sev:'er'|'wa', state:'open'|'resolved'|'ignored', paraIdx, title, detect, why, action, snippet, rawMsg }
    score:null
   };
+  let _raDrag=null;
+  if(!window._vtsRaSplitBound){
+   window._vtsRaSplitBound=true;
+   window.addEventListener('pointermove',e=>{
+    if(!_raDrag)return;
+    const{side,grid,bar}=_raDrag;
+    const rect=grid.getBoundingClientRect();
+    const gw=rect.width||window.innerWidth||1200;
+    if(side==='left'){
+     const rightUsed=raSt.showIssues?raSt.rightW+12:0;
+     const maxL=Math.max(200,gw-rightUsed-300);
+     const w=Math.max(180,Math.min(440,Math.min(maxL,Math.round(e.clientX-rect.left))));
+     raSt.leftW=w;
+     grid.style.setProperty('--ra-left',w+'px');
+    }else{
+     const leftUsed=(raSt.showOutline&&window.innerWidth>1180)?raSt.leftW+12:0;
+     const maxR=Math.max(260,gw-leftUsed-300);
+     const w=Math.max(260,Math.min(560,Math.min(maxR,Math.round(rect.right-e.clientX))));
+     raSt.rightW=w;
+     grid.style.setProperty('--ra-right',w+'px');
+    }
+    applyA4Scale(true);
+   });
+   window.addEventListener('pointerup',()=>{
+    if(!_raDrag)return;
+    const{side,bar}=_raDrag;
+    bar?.classList.remove('on');
+    try{localStorage.setItem(side==='left'?'vts-ra-left':'vts-ra-right',String(side==='left'?raSt.leftW:raSt.rightW))}catch(_){}
+    _raDrag=null;
+    applyA4Scale(true);
+   });
+  }
   window._vtsGetRaDocData=()=>raSt.docData;
   window._vtsSetRaDocData=d=>{raSt.docData=d;if(raSt.hasAnalyzed)renderStudio()};
   function calcFitZoom(){
@@ -2867,7 +2972,7 @@ window.VtsBatchFix={
   if(/…|\.{3}/.test(t))add('wa','Còn chỗ giữ chỗ “…” chưa điền.');
   if(/ {2,}/.test(t))add('wa','Có khoảng trắng kép trong nội dung.');
   if(/ [,.;:!?]/.test(t.replace(/\.\/\./g,'')))add('wa','Có dấu câu đứng sau khoảng trắng (VD “ ,”).');
-  if(/[,;:]\S/.test(t.replace(/\d[,.]\d/g,'').replace(/https?:\S+/g,'')))add('wa','Thiếu khoảng trắng sau dấu phẩy/chấm phẩy/hai chấm.');
+  if(/[,;:]\S/.test(t.replace(/\d[,.]\d/g,'').replace(/\d:\d/g,'').replace(/https?:\S+/gi,'')))add('wa','Thiếu khoảng trắng sau dấu phẩy/chấm phẩy/hai chấm.');
   if(/ngày\s+[1-9]\s+tháng/i.test(t))add('er','Ngày từ 1 đến 9 phải ghi 0 phía trước (ngày 01… ngày 09).');
   if(/tháng\s+[12]\s+năm/i.test(t))add('wa','Tháng 1 và tháng 2 phải ghi 01, 02 khi viết ngày ban hành.');
   if(/tháng\s+0[3-9]\s+năm/i.test(t))add('wa','Từ tháng 3 đến tháng 9 không ghi số 0 phía trước (VD: tháng 3, tháng 9).');
@@ -2875,13 +2980,15 @@ window.VtsBatchFix={
   if(!nn&&/ủy/i.test(t))add('wa','Văn bản Đảng viết “Uỷ”/“uỷ” theo hướng dẫn của Văn phòng Trung ương.');
   const cl=L.filter(x=>/^Căn cứ/.test(x));cl.forEach((x,i)=>{if(i<cl.length-1&&!/;$/.test(x))add('wa',`Căn cứ “${x.slice(0,45)}…” phải kết thúc bằng dấu chấm phẩy.`)});
   L.filter(x=>/^Theo đề nghị/.test(x)).forEach(x=>{if(nn&&!/\.$/.test(x))add('wa','Dòng “Theo đề nghị của …” khối Chính quyền kết thúc bằng dấu chấm.')});
-  L.filter(x=>!/^(Căn cứ|[-•]|Điều|Chương|Thời gian|Địa điểm|Chủ trì|Thư ký|Thành phần|Tới dự|Nội dung)/.test(x)&&!/^[IVX]+\./.test(x)&&x.split(' ').length>14&&!/[.;:,\/]$/.test(x)).slice(0,3).forEach(x=>add('wa',`Đoạn “${x.slice(0,45)}…” không kết thúc bằng dấu câu.`));
-  if(/Số:?\s*(?:…|\.{2,}|_{2,})?\s*[\/-]/i.test(t)||/^Số:?\s*$/im.test(t)){
+  L.filter(x=>!/^(Căn cứ|[-•]|Điều|Chương|Thời gian|Địa điểm|Chủ trì|Thư ký|Thành phần|Tới dự|Nội dung|Nơi nhận:|T\/M\b|K\/T\b|TM\.|KT\.)/i.test(x)&&!/^[IVX]+\./.test(x)&&x.split(' ').length>14&&!/[.;:,\/]$/.test(x)).slice(0,3).forEach(x=>add('wa',`Đoạn “${x.slice(0,45)}…” không kết thúc bằng dấu câu.`));
+  if(/(?:^|\n)\s*Số:?\s*(?:…|\.{2,}|_{2,})?\s*[\/-]/m.test(t)||/^Số:?\s*$/m.test(t)){
    add('wa','Thiếu số văn bản hoặc còn trống phần số trước dấu “/” (Số: .../...) khi ban hành trực tiếp.');
-  }else if(/Số:?\s+\d\s*[\/-]/i.test(t)){
+  }else if(/(?:^|\n)\s*Số:?\s+\d\s*[\/-]/m.test(t)){
    add('wa','Số văn bản nhỏ hơn 10 phải ghi thêm số 0 phía trước (01, 02…).');
   }
-  const trTxt=t.trim();if(trTxt&&!/[.\/]\s*$/.test(trTxt)&&!/(Nơi nhận:|GIÁM ĐỐC|CHỦ TỊCH|BÍ THƯ)/i.test(L[L.length-1]||''))add('wa','Nội dung chưa kết thúc bằng dấu chấm hoặc “./.” trước phần chữ ký.');
+  const ftrIdx=L.findIndex(x=>/^(?:Nơi nhận:|T\/M\b|K\/T\b|TM\.|KT\.|TL\.|TUQ\.)/i.test(x));
+  const lastBodyLine=ftrIdx>0?L[ftrIdx-1]:(L[L.length-1]||'');
+  if(lastBodyLine&&!/[.\/]\s*$/.test(lastBodyLine)&&!/(Nơi nhận:|GIÁM ĐỐC|CHỦ TỊCH|BÍ THƯ|CHỦ NHIỆM)/i.test(lastBodyLine))add('wa','Nội dung chưa kết thúc bằng dấu chấm hoặc “./.” trước phần chữ ký.');
   computeCommonPreReleaseWarnings(t,add,false);
   return R;
  }
@@ -2894,16 +3001,32 @@ window.VtsBatchFix={
   }
   const lines=String(txt||'').split('\n').map(l=>l.trim()).filter(Boolean);
   const findPara=(msgText)=>{
-   const m=msgText.match(/“([^”]{3,40})”/);
+   const m=msgText.match(/“([^”]{2,60})”/);
    if(m){
-    const idx=lines.findIndex(l=>l.includes(m[1]));
-    if(idx>=0)return idx+1;
+    const needle=m[1].replace(/…$/,'').trim();
+    if(needle.length>=2&&!/^(?:,|;|:|…|\.{2,}|;;|\.;|;\.)$/.test(needle)){
+     const idx=lines.findIndex(l=>l.includes(needle));
+     if(idx>=0)return idx+1;
+    }
    }
-   if(/Số nhỏ hơn 10|không có số|Thiếu số văn bản/i.test(msgText))return 1;
-   if(/Trích yếu/i.test(msgText))return 2;
-   if(/Căn cứ/i.test(msgText))return Math.max(1,lines.findIndex(l=>/^Căn cứ/i.test(l))+1);
-   if(/Nơi nhận|Lưu:/i.test(msgText))return Math.max(1,lines.length);
-   if(/kết thúc|dấu câu/i.test(msgText))return Math.max(1,lines.length);
+   if(/khoảng trắng kép/i.test(msgText)){const i=lines.findIndex(l=>/ {2,}/.test(l));if(i>=0)return i+1;}
+   if(/đứng sau khoảng trắng/i.test(msgText)){const i=lines.findIndex(l=>/ [,.;:!?]/.test(l.replace(/\.\/\./g,'')));if(i>=0)return i+1;}
+   if(/Thiếu khoảng trắng sau dấu/i.test(msgText)){const i=lines.findIndex(l=>/[,;:]\S/.test(l.replace(/\d[,.]\d/g,'').replace(/\d:\d/g,'').replace(/https?:\S+/gi,'')));if(i>=0)return i+1;}
+   if(/trùng hoặc lệch dấu câu/i.test(msgText)){const i=lines.findIndex(l=>/;;|,,|\.;|;\.|\.\./.test(l.replace(/\.{3,}|…/g,'').replace(/\.\/\./g,'')));if(i>=0)return i+1;}
+   if(/không viết “Uỷ”/i.test(msgText)){const i=lines.findIndex(l=>/uỷ/i.test(l));if(i>=0)return i+1;}
+   if(/Văn bản Đảng viết “Uỷ”/i.test(msgText)){const i=lines.findIndex(l=>/ủy/i.test(l));if(i>=0)return i+1;}
+   if(/chỗ giữ chỗ|chỗ trống|ký hiệu tạm/i.test(msgText)){const i=lines.findIndex(l=>/…|\.{3}|\[(?:\s|\.{2,}|…|điền[^\]]*|nhập[^\]]*)\]|_{3,}|<\s*(?:điền|nhập|\.{2,}|…)[^>]*>|\bXXX\b/i.test(l));if(i>=0)return i+1;}
+   if(/Định dạng ngày|ngày từ 1 đến 9|tháng 1 và tháng 2|từ tháng 3 đến tháng 9|ngày hoặc tháng|bỏ trống ngày/i.test(msgText)){const i=lines.findIndex(l=>/ngày\s+(?:\d+|…|\.{2,}|_{2,})\s+tháng|\b\d{1,2}\/\d{1,2}\/20\d{2}\b/i.test(l));if(i>=0)return i+1;}
+   if(/Số nhỏ hơn 10|không có số|Thiếu số văn bản/i.test(msgText)){const i=lines.findIndex(l=>/^Số[:\s]/i.test(l));return i>=0?i+1:1;}
+   if(/Trích yếu/i.test(msgText)){const i=lines.findIndex(l=>/^(?:V\/v|Về việc)\b/i.test(l));return i>=0?i+1:Math.min(2,Math.max(1,lines.length));}
+   if(/Căn cứ/i.test(msgText)){const i=lines.findIndex(l=>/^Căn cứ/i.test(l));return i>=0?i+1:1;}
+   if(/Theo đề nghị/i.test(msgText)){const i=lines.findIndex(l=>/^Theo đề nghị/i.test(l));return i>=0?i+1:1;}
+   if(/Nơi nhận|Lưu:/i.test(msgText)){const i=lines.findIndex(l=>/^(?:Nơi nhận:|-\s*Lưu:)/i.test(l));return i>=0?i+1:Math.max(1,lines.length);}
+   if(/\.\/\./.test(msgText)){
+    const ftrIdx=lines.findIndex(l=>/^(?:Nơi nhận:|T\/M\b|K\/T\b|TM\.|KT\.|TL\.|TUQ\.|CHỦ NHIỆM|GIÁM ĐỐC|CHỦ TỊCH|BÍ THƯ)/i.test(l));
+    if(ftrIdx>0)return ftrIdx;
+    return Math.max(1,lines.length);
+   }
    return 1;
   };
   const classify=(sev,msgText)=>{
@@ -2918,28 +3041,38 @@ window.VtsBatchFix={
    else if(lower.includes('ngày')||lower.includes('tháng'))title='Định dạng ngày tháng chưa chuẩn';
    else if(lower.includes('kính gửi'))title='Thiếu mục Kính gửi / Kính trình';
    else if(lower.includes('nơi nhận')||lower.includes('lưu:'))title='Kiểm tra phần Nơi nhận / Lưu VT';
-   else if(lower.includes('khoảng trắng')||lower.includes('dấu câu')){title='Lỗi khoảng trắng / trùng hoặc lệch dấu câu';action='Bấm nút “Chuẩn hóa thể thức hàng loạt” ở thanh trên hoặc sửa trực tiếp tại ô Sửa thủ công.';}
+   else if(lower.includes('khoảng trắng kép')){title='Lỗi khoảng trắng kép (thừa dấu cách)';action='Bấm nút “Chuẩn hóa thể thức hàng loạt” ở thanh trên hoặc sửa trực tiếp tại ô Sửa thủ công.';}
+   else if(lower.includes('đứng sau khoảng trắng')){title='Dấu câu đứng sau khoảng trắng';action='Xóa khoảng trắng thừa trước dấu phẩy, chấm phẩy, dấu chấm hoặc bấm “Chuẩn hóa thể thức hàng loạt”.';}
+   else if(lower.includes('thiếu khoảng trắng sau dấu')){title='Thiếu khoảng trắng sau dấu câu';action='Thêm 1 khoảng trắng sau dấu phẩy, chấm phẩy hoặc hai chấm.';}
+   else if(lower.includes('trùng hoặc lệch dấu câu')){title='Lỗi trùng hoặc lệch dấu câu';action='Kiểm tra và bỏ bớt dấu câu bị lặp/lệch (VD “..”, “;;”, “.;”, “;.”).';}
+   else if(lower.includes('không viết “uỷ”')||lower.includes('viết “uỷ”')){title='Quy ước chính tả chữ “Ủy / Uỷ”';why='Khối Chính quyền viết “Ủy” (dấu hỏi đặt trên y: ủ-y → ủ); văn bản Khối Đảng viết “Uỷ” theo hướng dẫn Văn phòng Trung ương.';action='Kiểm tra và thống nhất cách viết “Ủy/Uỷ” theo đúng khối ban hành.';}
    else if(lower.includes('căn cứ'))title='Dấu câu phần Căn cứ ban hành';
-   else if(lower.includes('./.')||lower.includes('kết thúc')){title='Kiểm tra ký hiệu kết thúc nội dung (./.)';why='Cuối phần nội dung văn bản hành chính trước khu vực ký cần kết thúc bằng “./.”.';action='Bổ sung “./.” vào cuối đoạn văn bản cuối cùng.';}
+   else if(lower.includes('theo đề nghị'))title='Dấu câu dòng “Theo đề nghị của …”';
+   else if(lower.includes('không kết thúc bằng dấu câu')){title='Đoạn văn chưa kết thúc bằng dấu câu';why='Các đoạn văn bản hoàn chỉnh trong phần nội dung cần kết thúc bằng dấu chấm (.) hoặc dấu câu phù hợp.';action='Kiểm tra cuối đoạn văn được đánh dấu và bổ sung dấu câu kết thúc nếu bị thiếu.';}
+   else if(lower.includes('./.')||lower.includes('kết thúc bằng dấu chấm hoặc')){title='Kiểm tra ký hiệu kết thúc nội dung (./.)';why='Cuối phần nội dung văn bản hành chính trước khu vực ký cần kết thúc bằng “./.”.';action='Bổ sung “./.” vào cuối đoạn văn bản cuối cùng.';}
    else if(lower.includes('giữ chỗ')||lower.includes('chỗ trống')||lower.includes('ký hiệu tạm'))title='Còn chỗ trống / ký hiệu tạm (…, [...]) chưa điền';
    return {title,why,action};
   };
 
-  const issues=[];
+  const issues=[],seenIss=new Set();
   rawList.forEach(([sev,rawMsg],idx)=>{
    if(sev==='ok')return;
-   const prev=raSt.issues.find(x=>x.rawMsg===rawMsg);
+   const pIdx=findPara(rawMsg);
    const meta=classify(sev,rawMsg);
+   const dedupKey=pIdx+'|'+meta.title+'|'+rawMsg;
+   if(seenIss.has(dedupKey)||seenIss.has(rawMsg))return;
+   seenIss.add(dedupKey);seenIss.add(rawMsg);
+   const prev=raSt.issues.find(x=>x.rawMsg===rawMsg);
    issues.push({
-    id:'iss-'+idx+'-'+Math.abs(rawMsg.length*31),
+    id:'iss-'+idx+'-'+Math.abs(rawMsg.length*31+pIdx*17),
     sev:sev==='er'?'er':'wa',
     state:prev?prev.state:'open',
-    paraIdx:findPara(rawMsg),
+    paraIdx:pIdx,
     title:meta.title,
     detect:rawMsg,
     why:meta.why,
     action:meta.action,
-    snippet:lines[Math.max(0,findPara(rawMsg)-1)]||'',
+    snippet:lines[Math.max(0,pIdx-1)]||'',
     rawMsg
    });
   });
@@ -3170,10 +3303,32 @@ window.VtsBatchFix={
     return h;
    }).join('');
   };
-  const renderParaHtml=(p,pIdx,inCell,cellW,isBorderlessCell)=>{
+  const normFooterParas=paras=>{
+   if(!Array.isArray(paras)||!paras.length)return [];
+   const out=[];
+   let i=0;
+   while(i<paras.length&&!paras[i].text&&paras[i].type!=='rule')i++;
+   while(i<paras.length){
+    const cp=paras[i];
+    if(!cp.text&&cp.type!=='rule'){
+     let j=i+1;
+     while(j<paras.length&&!paras[j].text&&paras[j].type!=='rule')j++;
+     if(j<paras.length)out.push({type:'sigGap',heightPt:38});
+     i=j;
+     continue;
+    }
+    out.push(cp);
+    i++;
+   }
+   return out;
+  };
+  const renderParaHtml=(p,pIdx,inCell,cellW,isBorderlessCell,isFooterCell)=>{
    const isFocus=pIdx>0&&pIdx===raSt.focusParaIdx;
    const pAttr=pIdx>0?` data-ra-p="${pIdx}"`:'';
    const cls=isFocus?' class="ra-p-focus"':'';
+   if(p.type==='sigGap'){
+    return `<div style="height:${p.heightPt||38}pt;line-height:1">&nbsp;</div>`;
+   }
    if(p.type==='rule'){
     const jc=p.al==='r'?'flex-end':p.al==='l'?'flex-start':'center';
     let rwCss=inCell?'48%':'36%';
@@ -3189,8 +3344,15 @@ window.VtsBatchFix={
    const ta=forceCenterMotto?'center':(alMap[p.al]||(inCell?'left':'justify'));
    const indStyle=forceCenterMotto?'':((p.indCm>0)?`text-indent:${p.indCm.toFixed(2)}cm;`:(p.hangCm>0)?`text-indent:-${p.hangCm.toFixed(2)}cm;`:'');
    const leftStyle=forceCenterMotto?'':(p.leftCm>0?`margin-left:${p.leftCm.toFixed(2)}cm;`:'');
-   const mt=Math.max(0,Number(p.bf)||0);
-   const mb=Math.max(0,p.af!==undefined?Number(p.af):(inCell?2:4));
+   let mt=Math.max(0,Number(p.bf)||0);
+   let mb=Math.max(0,p.af!==undefined?Number(p.af):(inCell?2:4));
+   let lh=inCell?(p.lineH>0?Math.max(1.12,Math.min(1.6,p.lineH)):1.15):(p.lineH>0?Math.max(1.15,Math.min(1.8,p.lineH)):1.18);
+   if(isFooterCell){
+    if(mt>40)mt=38;
+    if(mb>40)mb=38;
+    else mb=Math.max(2.5,mb);
+    lh=Math.max(1.26,Math.min(1.42,Number(p.lineH)||1.28));
+   }
    const sz=p.sz||(inCell?13:14);
    const hasNewline=Array.isArray(p.runs)?p.runs.some(r=>/\n/.test(r.text||'')):/\n/.test(p.text||'');
    const hasInlineRule=Boolean((p.inlineRule||(p.bdrBot&&(p.al==='c'||isMottoLine)))&&inCell);
@@ -3269,7 +3431,11 @@ window.VtsBatchFix={
     bodyHtml=`<span style="display:block">${h1.html}</span><span style="display:block">${h2.html}</span>`;
    }else{
     bodyHtml=renderRunsHtml(useRuns,p.text,sz,noU);
-    if(!bodyHtml&&!p.bdrBot)return `<p style="margin-top:${mt}pt;margin-bottom:${mb}pt;font-size:${sz}pt;line-height:${inCell?'1.10':'1.18'}">&nbsp;</p>`;
+    if(!bodyHtml&&!p.bdrBot){
+     const emptyH=p.linePt>=24?Math.min(40,p.linePt):(p.lineH>=2?Math.min(40,Math.round(p.lineH*sz)):0);
+     if(emptyH>0)return `<p style="margin-top:${mt}pt;margin-bottom:${mb}pt;font-size:${sz}pt;height:${emptyH}pt;line-height:${emptyH}pt">&nbsp;</p>`;
+     return `<p style="margin-top:${mt}pt;margin-bottom:${mb}pt;font-size:${sz}pt;line-height:${lh}">&nbsp;</p>`;
+    }
     const isUpperHeader=pTxtTrim===pTxtTrim.toUpperCase()&&/[A-ZÀ-Ỹ]/.test(pTxtTrim)&&!/^[IVX]+\.\s|^\*+$|^SỐ\b/.test(pTxtTrim);
     const isHeaderLine=p.al==='c'||isMottoLine||isUpperHeader||/^(?:ĐẢNG\s+(?:BỘ|[UỦ][YỶ])|CHI\s+BỘ|[UỦ][YỶ]\s+BAN|SỞ\s|UBND|TRUNG\s+TÂM|PHÒNG\s|VĂN\s+PHÒNG|CHI\s+CỤC|THANH\s+TRA|BAN\s|HĐND|HỘI\s+ĐỒNG|Đà\s+Nẵng,\s*ngày)/i.test(pTxtTrim);
     if(isBorderlessCell&&pTxtTrim&&pTxtTrim.length<=64&&!hasNewline&&isHeaderLine&&!/^(?:(?:V\/v|Về việc|Kính gửi|Nơi nhận)(?=\s|:|$)|[-*•]\s|\d+[.)]\s)/i.test(pTxtTrim)){
@@ -3282,7 +3448,7 @@ window.VtsBatchFix={
     bodyHtml=`<span style="display:inline-block;border-bottom:1px solid #000;padding-bottom:1.5pt">${bodyHtml||'&nbsp;'}</span>`;
    }
    const bdr=(p.bdrBot&&!hasInlineRule)?'border-bottom:1px solid #000;padding-bottom:2pt;':'';
-   return `<p${pAttr}${cls} style="margin-top:${mt}pt;margin-bottom:${mb}pt;${leftStyle}${indStyle}text-align:${ta};font-size:${sz}pt;line-height:${inCell?'1.10':'1.18'};${bdr}">${bodyHtml||'&nbsp;'}</p>`;
+   return `<p${pAttr}${cls} style="margin-top:${mt}pt;margin-bottom:${mb}pt;${leftStyle}${indStyle}text-align:${ta};font-size:${sz}pt;line-height:${lh};${bdr}">${bodyHtml||'&nbsp;'}</p>`;
   };
   const renderRichTable=(blk,pRef,availW=pgW)=>{
    const cols=Math.max(1,...(blk.cells||blk.rows||[[]]).map(r=>r.length));
@@ -3294,10 +3460,12 @@ window.VtsBatchFix={
    const colGroup=(wRaw.length>=cols&&wSum>0)?`<colgroup>${rawDxa.map(w=>`<col style="width:${(w*100/dxaSum).toFixed(2)}%">`).join('')}</colgroup>`:'';
    const cls=blk.borderless?'ra-tbl-layout':'ra-tbl-grid';
    const cm=blk.cellMar;
+   const tblTxt=(blk.rows||[]).flat().join('\n');
+   const isFooterTbl=Boolean(blk.borderless&&/(Nơi nhận|T\/M\b|K\/T\b|TM\.|KT\.|TL\.|TUQ\.|CHỦ NHIỆM|GIÁM ĐỐC|CHỦ TỊCH|BÍ THƯ|TRƯỞNG PHÒNG)/i.test(tblTxt)&&!/(CỘNG HÒA XÃ HỘI|ĐẢNG CỘNG SẢN|ĐỘC LẬP)/i.test(tblTxt));
    const isHdr2=blk.borderless&&cols===2;
    const getCellPad=(colIdx,span)=>{
     if(isHdr2&&span===1){
-     const top=cm?cm.top:1,bottom=cm?cm.bottom:1;
+     const top=isFooterTbl?Math.max(6,cm?cm.top:6):(cm?cm.top:1),bottom=cm?cm.bottom:1;
      const left=colIdx===1?Math.max(7,cm?cm.left:7):(cm?cm.left:2);
      const right=colIdx===0?Math.max(7,cm?cm.right:7):(cm?cm.right:2);
      return{top,right,bottom,left};
@@ -3323,12 +3491,13 @@ window.VtsBatchFix={
       const padHDxa=pad?(pad.left+pad.right)*20:(blk.borderless?80:240);
       const cellInnerW=Math.max(360,cW-padHDxa);
       const spanAttr=span>1?` colspan="${span}"`:'';
-      const inner=(c.paras&&c.paras.length)?c.paras.map((cp,pi)=>{
+      const parasList=isFooterTbl?normFooterParas(c.paras):c.paras;
+      const inner=(parasList&&parasList.length)?parasList.map((cp,pi)=>{
        if(blk.borderless){
         if(cp.text)pRef.n++;
-        return renderParaHtml(cp,cp.text?pRef.n:0,true,cellInnerW,true);
+        return renderParaHtml(cp,cp.text?pRef.n:0,true,cellInnerW,true,isFooterTbl);
        }
-       return renderParaHtml(cp,(ci===0&&pi===0&&rowLineIdx)?rowLineIdx:0,true,cellInnerW,false);
+       return renderParaHtml(cp,(ci===0&&pi===0&&rowLineIdx)?rowLineIdx:0,true,cellInnerW,false,false);
       }).join(''):'<p style="margin:0;line-height:1.0">&nbsp;</p>';
       return `<td${spanAttr}${tdPadStyle}>${inner}</td>`;
      }).join('')}</tr>`;
@@ -3579,7 +3748,7 @@ window.VtsBatchFix={
      </div>
     </div>
 
-    <div class="ra-grid ${gridCls}">
+    <div class="ra-grid ${gridCls}" id="ra-grid" style="--ra-left:${raSt.leftW}px;--ra-right:${raSt.rightW}px">
     ${raSt.showOutline?`<div class="ra-panel ra-col-outline">
      <div style="display:flex;justify-content:space-between;align-items:center">
       <b>Cấu trúc văn bản</b>
@@ -3591,7 +3760,7 @@ window.VtsBatchFix={
        <span style="min-width:0;flex:1"><b style="display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(o.label)}</b><span class="mu" style="font-size:11px">${esc(o.role)}</span></span>
       </button>`).join('')}
      </div>
-    </div>`:''}
+    </div><div class="ra-split-bar" id="ra-split-left" role="separator" aria-orientation="vertical" title="Kéo để mở rộng / thu nhỏ cột Cấu trúc (nhấp đúp để mặc định)"><span></span></div>`:''}
 
     <div class="ra-panel" style="padding:10px">
      <div class="ra-paper-vp">
@@ -3603,7 +3772,7 @@ window.VtsBatchFix={
      </div>
     </div>
 
-    ${raSt.showIssues?`<div class="ra-panel">
+    ${raSt.showIssues?`<div class="ra-split-bar" id="ra-split-right" role="separator" aria-orientation="vertical" title="Kéo để mở rộng / thu nhỏ cột Vấn đề (nhấp đúp để mặc định)"><span></span></div><div class="ra-panel">
      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
       <b>Vấn đề được phát hiện</b>
       <span class="tag">${erList.length+waList.length} đang mở</span>
@@ -3678,6 +3847,27 @@ window.VtsBatchFix={
     </div>`:''}
    </div>
   </div>`;
+
+  const bindSplit=(id,side,defVal,lsKey)=>{
+   const bar=q(id),grid=q('#ra-grid');
+   if(!bar||!grid)return;
+   bar.addEventListener('pointerdown',e=>{
+    if(window.innerWidth<=860)return;
+    if(side==='left'&&window.innerWidth<=1180)return;
+    _raDrag={side,grid,bar};
+    bar.classList.add('on');
+    try{bar.setPointerCapture(e.pointerId)}catch(_){}
+    e.preventDefault();
+   });
+   bar.addEventListener('dblclick',()=>{
+    if(side==='left'){raSt.leftW=defVal;grid.style.setProperty('--ra-left',defVal+'px')}
+    else{raSt.rightW=defVal;grid.style.setProperty('--ra-right',defVal+'px')}
+    try{localStorage.removeItem(lsKey)}catch(_){}
+    applyA4Scale(true);
+   });
+  };
+  bindSplit('#ra-split-left','left',255,'vts-ra-left');
+  bindSplit('#ra-split-right','right',340,'vts-ra-right');
 
   requestAnimationFrame(()=>{
    _repaginateRaFrame();
@@ -3802,8 +3992,25 @@ window.VtsBatchFix={
       if(out.length)out[out.length-1].text=String(out[out.length-1].text||'').replace(/[\s\u00a0]+$/,'');
       return out;
      };
-     const docPara=(p,inCell)=>{
+     const _isFooterTbl=blk=>Boolean(blk&&blk.borderless&&/(Nơi nhận|T\/M\b|K\/T\b|TM\.|KT\.|TL\.|TUQ\.|CHỦ NHIỆM|GIÁM ĐỐC|CHỦ TỊCH|BÍ THƯ|TRƯỞNG PHÒNG)/i.test((blk.rows||[]).flat().join('\n'))&&!/(CỘNG HÒA XÃ HỘI|ĐẢNG CỘNG SẢN|ĐỘC LẬP)/i.test((blk.rows||[]).flat().join('\n')));
+     const _normDocFtr=paras=>{
+      if(!Array.isArray(paras)||!paras.length)return [];
+      const out=[];let i=0;
+      while(i<paras.length&&!paras[i].text&&paras[i].type!=='rule')i++;
+      while(i<paras.length){
+       const cp=paras[i];
+       if(!cp.text&&cp.type!=='rule'){
+        let j=i+1;while(j<paras.length&&!paras[j].text&&paras[j].type!=='rule')j++;
+        if(j<paras.length)out.push({type:'sigGap',heightPt:38});
+        i=j;continue;
+       }
+       out.push(cp);i++;
+      }
+      return out;
+     };
+     const docPara=(p,inCell,isFtr)=>{
       if(!p)return '<p style="margin:0;line-height:1.0">&nbsp;</p>';
+      if(p.type==='sigGap')return `<p style="margin:0;font-size:10pt;line-height:${p.heightPt||38}pt">&nbsp;</p>`;
       if(p.type==='rule'){
        const al=p.al==='r'?'right':p.al==='l'?'left':'center';
        const rw=p.ruleWidthPt>0?`${Math.round(p.ruleWidthPt)}pt`:'48%';
@@ -3814,16 +4021,22 @@ window.VtsBatchFix={
       const forceCenterMotto=Boolean(inCell&&isMottoLine&&p.al!=='r');
       const jc=forceCenterMotto?'center':({c:'center',r:'right',j:'justify',l:'left'}[p.al]||(inCell?'left':'justify'));
       const sz=p.sz||(inCell?13:14);
-      const mt=Math.max(0,Number(p.bf)||0),mb=Math.max(0,p.af!==undefined?Number(p.af):(inCell?2:3));
+      let mt=Math.max(0,Number(p.bf)||0),mb=Math.max(0,p.af!==undefined?Number(p.af):(inCell?2:3));
+      let lh=inCell?'1.10':'1.18';
+      if(isFtr){
+       if(mt>40)mt=38;
+       if(mb>40)mb=38;else mb=Math.max(2.5,mb);
+       lh='1.26';
+      }
       const ml=forceCenterMotto?'':(p.leftCm>0?`margin-left:${p.leftCm.toFixed(2)}cm;`:'');
       const ti=forceCenterMotto?'':(p.indCm>0?`text-indent:${p.indCm.toFixed(2)}cm;`:(p.hangCm>0?`text-indent:-${p.hangCm.toFixed(2)}cm;`:''));
       const hasInlineRule=Boolean((p.inlineRule||(p.bdrBot&&(p.al==='c'||isMottoLine)))&&inCell);
       const useRuns=(forceCenterMotto||hasInlineRule)?trimDocRuns(p.runs):p.runs;
       let body=docRuns(useRuns,p.text,sz,Boolean(hasInlineRule&&isMottoLine));
-      if(!body&&!p.bdrBot)return `<p style="margin-top:${mt}pt;margin-bottom:${mb}pt;font-size:${sz}pt;line-height:${inCell?'1.10':'1.18'}">&nbsp;</p>`;
+      if(!body&&!p.bdrBot)return `<p style="margin-top:${mt}pt;margin-bottom:${mb}pt;font-size:${sz}pt;line-height:${lh}">&nbsp;</p>`;
       if(hasInlineRule)body=`<span style="border-bottom:1pt solid #000;padding-bottom:1pt">${body||'&nbsp;'}</span>`;
       const bdr=(p.bdrBot&&!hasInlineRule)?'border-bottom:1pt solid #000;padding-bottom:2pt;':'';
-      return `<p style="margin-top:${mt}pt;margin-bottom:${mb}pt;${ml}${ti}text-align:${jc};font-size:${sz}pt;line-height:${inCell?'1.10':'1.18'};${bdr}">${body||'&nbsp;'}</p>`;
+      return `<p style="margin-top:${mt}pt;margin-bottom:${mb}pt;${ml}${ti}text-align:${jc};font-size:${sz}pt;line-height:${lh};${bdr}">${body||'&nbsp;'}</p>`;
      };
      const docTbl=(blk,totW)=>{
       const cols=Math.max(1,...(blk.cells||blk.rows||[[]]).map(r=>r.length));
@@ -3831,8 +4044,9 @@ window.VtsBatchFix={
       const wSum=wRaw.slice(0,cols).reduce((a,b)=>a+(b||0),0);
       const ws=(wRaw.length>=cols&&wSum>0)?wRaw.slice(0,cols).map(w=>((w/wSum)*100).toFixed(2)+'%'):Array.from({length:cols},()=>(100/cols).toFixed(2)+'%');
       const cls=blk.borderless?'vts-doc-borderless':'vts-doc-grid';
+      const isFtr=_isFooterTbl(blk);
       const rowsSrc=(Array.isArray(blk.cells)&&blk.cells.length)?blk.cells:(blk.rows||[]).map(r=>r.map(c=>({span:1,paras:[{type:'p',text:c,runs:[{text:c,b:false,i:false,u:false,sz:13}],al:'l',indCm:0,hangCm:0,leftCm:0,bf:0,af:2,sz:13}]})));
-      return `<table class="${cls}" style="width:100%;border-collapse:collapse"><colgroup>${ws.map(w=>`<col style="width:${w}">`).join('')}</colgroup>${rowsSrc.map(row=>{let cPos=0;return `<tr>${row.map(c=>{const sc=cPos;const spNum=Math.max(1,c.span||1);cPos+=spNum;const sp=spNum>1?` colspan="${spNum}"`:'';const inner=(c.paras&&c.paras.length)?c.paras.map(cp=>docPara(cp,true)).join(''):'<p style="margin:0">&nbsp;</p>';const tdPad=(blk.borderless&&cols===2&&spNum===1)?`border:none;padding:1pt ${sc===0?'7pt':'2pt'} 1pt ${sc===1?'7pt':'2pt'};`:(blk.borderless?'border:none;padding:1pt 2pt;':'border:1pt solid #000;padding:3pt 5pt;');return `<td${sp} style="${tdPad}vertical-align:top">${inner}</td>`}).join('')}</tr>`}).join('')}</table>`;
+      return `<table class="${cls}" style="width:100%;border-collapse:collapse"><colgroup>${ws.map(w=>`<col style="width:${w}">`).join('')}</colgroup>${rowsSrc.map(row=>{let cPos=0;return `<tr>${row.map(c=>{const sc=cPos;const spNum=Math.max(1,c.span||1);cPos+=spNum;const sp=spNum>1?` colspan="${spNum}"`:'';const pList=isFtr?_normDocFtr(c.paras):c.paras;const inner=(pList&&pList.length)?pList.map(cp=>docPara(cp,true,isFtr)).join(''):'<p style="margin:0">&nbsp;</p>';const tdPad=(blk.borderless&&cols===2&&spNum===1)?`border:none;padding:${isFtr?6:1}pt ${sc===0?'7pt':'2pt'} 1pt ${sc===1?'7pt':'2pt'};`:(blk.borderless?'border:none;padding:1pt 2pt;':'border:1pt solid #000;padding:3pt 5pt;');return `<td${sp} style="${tdPad}vertical-align:top">${inner}</td>`}).join('')}</tr>`}).join('')}</table>`;
      };
      const secs=[];let curLand=!!(raSt.docData&&raSt.docData.initLand),curHtml='';
      const pushSec=(land,html)=>{secs.push({land,html})};
@@ -3881,15 +4095,38 @@ window.VtsBatchFix={
      return `<w:sectPr><w:headerReference w:type="default" r:id="rId2"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="${dxa(docPgMar.top)}" w:right="${dxa(docPgMar.right)}" w:bottom="${dxa(docPgMar.bottom)}" w:left="${dxa(docPgMar.left)}" w:header="567" w:footer="567" w:gutter="0"/><w:pgNumType w:start="1"/><w:titlePg/></w:sectPr>`;
     };
     const portContentDxa=docPgMar?Math.max(4000,11906-Math.round((docPgMar.left+docPgMar.right)*56.7)):9071;
-    const emitRichPara=(p,inCell)=>{
+    const _isDocxFooterTbl=blk=>Boolean(blk&&blk.borderless&&/(Nơi nhận|T\/M\b|K\/T\b|TM\.|KT\.|TL\.|TUQ\.|CHỦ NHIỆM|GIÁM ĐỐC|CHỦ TỊCH|BÍ THƯ|TRƯỞNG PHÒNG)/i.test((blk.rows||[]).flat().join('\n'))&&!/(CỘNG HÒA XÃ HỘI|ĐẢNG CỘNG SẢN|ĐỘC LẬP)/i.test((blk.rows||[]).flat().join('\n')));
+    const _normDocxFtr=paras=>{
+     if(!Array.isArray(paras)||!paras.length)return [];
+     const out=[];let i=0;
+     while(i<paras.length&&!paras[i].text&&paras[i].type!=='rule')i++;
+     while(i<paras.length){
+      const cp=paras[i];
+      if(!cp.text&&cp.type!=='rule'){
+       let j=i+1;while(j<paras.length&&!paras[j].text&&paras[j].type!=='rule')j++;
+       if(j<paras.length)out.push({type:'sigGap',heightPt:38});
+       i=j;continue;
+      }
+      out.push(cp);i++;
+     }
+     return out;
+    };
+    const emitRichPara=(p,inCell,isFtr)=>{
      if(!p)return dp([],{bf:0,af:0,ln:240,sz:28});
+     if(p.type==='sigGap')return `<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="${Math.round((p.heightPt||38)*20)}" w:lineRule="exact"/></w:pPr></w:p>`;
      if(p.type==='rule'){
       return '<w:p><w:pPr><w:spacing w:before="20" w:after="40" w:line="120" w:lineRule="exact"/><w:jc w:val="center"/><w:pBdr><w:bottom w:val="single" w:sz="6" w:space="1" w:color="000000"/></w:pBdr><w:rPr><w:sz w:val="8"/><w:szCs w:val="8"/></w:rPr></w:pPr></w:p>';
      }
      const jc={c:'center',r:'right',j:'both',l:'left'}[p.al]||(inCell?'left':'both');
      const szHalf=Math.round((p.sz||(inCell?13:14))*2);
-     const bf=Math.max(0,Math.round((Number(p.bf)||0)*20));
-     const af=Math.max(0,Math.round((p.af!==undefined?Number(p.af):(inCell?2:3))*20));
+     let bf=Math.max(0,Math.round((Number(p.bf)||0)*20));
+     let af=Math.max(0,Math.round((p.af!==undefined?Number(p.af):(inCell?2:3))*20));
+     let ln=240;
+     if(isFtr){
+      if(bf>800)bf=760;
+      if(af>800)af=760;else af=Math.max(50,af);
+      ln=290;
+     }
      const lDxa=p.leftCm>0?Math.round(p.leftCm*567):0;
      const flDxa=p.indCm>0?Math.round(p.indCm*567):0;
      const hgDxa=p.hangCm>0?Math.round(p.hangCm*567):0;
@@ -3903,7 +4140,7 @@ window.VtsBatchFix={
       const inner=parts.map((pt,pi)=>(pi>0?'<w:br/>':'')+`<w:t xml:space="preserve">${Xw(pt)}</w:t>`).join('');
       return `<w:r><w:rPr>${r.b?'<w:b/>':''}${r.i?'<w:i/>':''}${r.u?'<w:u w:val="single"/>':''}${scXml}<w:sz w:val="${rSz}"/><w:szCs w:val="${rSz}"/></w:rPr>${inner}</w:r>`;
      }).join('');
-     return `<w:p><w:pPr>${bdrXml}<w:spacing w:before="${bf}" w:after="${af}" w:line="240" w:lineRule="auto"/>${indXml}<w:jc w:val="${jc}"/><w:rPr><w:sz w:val="${szHalf}"/><w:szCs w:val="${szHalf}"/></w:rPr></w:pPr>${runsXml}</w:p>`;
+     return `<w:p><w:pPr>${bdrXml}<w:spacing w:before="${bf}" w:after="${af}" w:line="${ln}" w:lineRule="auto"/>${indXml}<w:jc w:val="${jc}"/><w:rPr><w:sz w:val="${szHalf}"/><w:szCs w:val="${szHalf}"/></w:rPr></w:pPr>${runsXml}</w:p>`;
     };
     const emitRichTbl=(blk,totW)=>{
      const cols=Math.max(1,...(blk.cells||blk.rows||[[]]).map(r=>r.length));
@@ -3913,7 +4150,8 @@ window.VtsBatchFix={
      const bdVal=blk.borderless?'nil':'single';
      const bdSz=blk.borderless?'0':'4';
      const bdXml=['top','left','bottom','right','insideH','insideV'].map(s=>`<w:${s} w:val="${bdVal}" w:sz="${bdSz}" w:space="0" w:color="000000"/>`).join('');
-     const marXml=blk.borderless?'<w:tblCellMar><w:top w:w="20" w:type="dxa"/><w:left w:w="40" w:type="dxa"/><w:bottom w:w="20" w:type="dxa"/><w:right w:w="40" w:type="dxa"/></w:tblCellMar>':'<w:tblCellMar><w:top w:w="60" w:type="dxa"/><w:left w:w="100" w:type="dxa"/><w:bottom w:w="60" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar>';
+     const isFtr=_isDocxFooterTbl(blk);
+     const marXml=blk.borderless?`<w:tblCellMar><w:top w:w="${isFtr?120:20}" w:type="dxa"/><w:left w:w="40" w:type="dxa"/><w:bottom w:w="20" w:type="dxa"/><w:right w:w="40" w:type="dxa"/></w:tblCellMar>`:'<w:tblCellMar><w:top w:w="60" w:type="dxa"/><w:left w:w="100" w:type="dxa"/><w:bottom w:w="60" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar>';
      const rowsSrc=(Array.isArray(blk.cells)&&blk.cells.length)?blk.cells:(blk.rows||[]).map(r=>r.map(c=>({span:1,paras:[{type:'p',text:c,runs:[{text:c,b:false,i:false,u:false,sz:13}],al:'l',indCm:0,hangCm:0,leftCm:0,bf:0,af:2,sz:13}]})));
      const trsXml=rowsSrc.map(row=>{
       let ci=0;
@@ -3921,7 +4159,8 @@ window.VtsBatchFix={
        const span=Math.max(1,c.span||1);
        let cw=0;for(let k=0;k<span;k++)cw+=(ws[ci+k]||Math.floor(totW/cols));
        ci+=span;
-       const pXml=(c.paras&&c.paras.length)?c.paras.map(cp=>emitRichPara(cp,true)).join(''):dp([],{bf:0,af:0,ln:240,sz:26});
+       const pList=isFtr?_normDocxFtr(c.paras):c.paras;
+       const pXml=(pList&&pList.length)?pList.map(cp=>emitRichPara(cp,true,isFtr)).join(''):dp([],{bf:0,af:0,ln:240,sz:26});
        return cell(cw,pXml,span>1?span:0);
       }).join('');
       return `<w:tr>${tds}</w:tr>`;
@@ -4103,6 +4342,17 @@ try{
   localStorage.setItem('vts-pt-kg-m1','1');
  }
 }catch(_){}
+if(drafts&&drafts.nn&&drafts.nn.type==='PT'){
+ drafts.nn.nt='';drafts.nn.ntInfo='';drafts.nn.ntRole='';drafts.nn._ntNoDept=false;drafts.nn.dvn='';drafts.nn.ldp='';drafts.nn.ldpRole='';
+ if(drafts.nn.nd){
+  drafts.nn.nd=drafts.nn.nd.replace(/^[ \t]*Người trình:.*$/m,'Người trình: …').replace(/^Vậy phòng\s+.*?\s+kính trình/m,'Vậy phòng … kính trình');
+ }
+ if(mode==='nn'&&S===drafts.nn){
+  S.nt='';S.ntInfo='';S.ntRole='';S._ntNoDept=false;S.dvn='';S.ldp='';S.ldpRole='';
+  S.nd=drafts.nn.nd;
+ }
+ if(typeof saveDrafts==='function')saveDrafts();
+}
 if(mode==='nn'&&S&&S.cv)S.cv=normSignRole(S.cv);
 _healNonBbSigner();
 fillLead();setMode(mode);syncModeFilters(mode);
