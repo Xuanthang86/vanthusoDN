@@ -358,13 +358,14 @@ const _v=vis;vis=function(){_v();
  const isSkhcnOrg=mode==='nn'&&(/^SỞ KHOA HỌC VÀ CÔNG NGHỆ/i.test(String(C.nO||'').trim())||(typeof findCqOrgByConfig==='function'&&findCqOrgByConfig()?.id==='skhcn'));
  const dvLb=q('#f-dv label');if(dvLb)dvLb.textContent=isSkhcnOrg?'Chọn đơn vị soạn thảo':'Chọn phòng soạn';
  if(typeof fillLead==='function')fillLead();
- syncSoanOrg();syncDvPicker()};
+ syncSoanOrg();if(typeof fillPtPickers==='function')fillPtPickers();syncDvPicker()};
 
 const rsByMode={nn:{rs:'',res:''},dang:{rs:'',res:''}};
 const _sm=setMode;setMode=function(m){const prev=mode,ch=m!=prev;
  if(ch&&q('#rs')){rsByMode[prev]={rs:q('#rs').value,res:q('#res')?q('#res').innerHTML:''}}
  _sm(m);$('#mtag').textContent=m=='nn'?'Khối Chính quyền – NĐ 30/2020/NĐ-CP':'Khối Đảng – HD 05-HD/VPTW';fillLead();
  if(typeof syncSoanOrg==='function')syncSoanOrg();
+ if(typeof fillPtPickers==='function')fillPtPickers();
  if(ch){
   if(q('#rs')){const st=rsByMode[m]||{rs:'',res:''};q('#rs').value=st.rs;if(q('#res'))q('#res').innerHTML=st.res;if(!st.rs.trim()&&typeof window._vtsResetReview==='function')window._vtsResetReview()}
   if(q('#ai-out'))q('#ai-out').style.display='none';if(q('#ai-err'))q('#ai-err').innerHTML='';
@@ -796,17 +797,22 @@ function ensureDir(){
  const had=C.dir&&typeof C.dir==='object';
  if(!had){
   C.dir=cloneDir(DEF_DIR);
-  const old=(C.leaders||'').split('\n').map(x=>x.split('|').map(s=>s.trim())).filter(a=>a[0]&&a[1]);
-  old.forEach(([role,name,power])=>{
-   const isPgd=/PHÓ/i.test(role);
-   const slot=C.dir.ttLead.find(x=>!x.name&&(/PHÓ/i.test(x.role)===isPgd));
-   if(slot){slot.role=normSignRole(role);slot.name=name;if(power)slot.power=power}
-   else C.dir.ttLead.push({role:normSignRole(role),name,power:power||''});
-  });
  }
  ['ttLead','ttRooms','ttDepts','specialists','soLead','soDepts'].forEach(k=>{
   if(!Array.isArray(C.dir[k]))C.dir[k]=cloneDir(DEF_DIR[k]);
  });
+ const ttHasNames=C.dir.ttLead.some(x=>String(x?.name||'').trim());
+ if(!ttHasNames){
+  const old=(C.leaders||'').split('\n').map(x=>x.split('|').map(s=>s.trim())).filter(a=>a[0]&&a[1]);
+  if(old.length){
+   old.forEach(([role,name,power])=>{
+    const isPgd=/PHÓ/i.test(role);
+    const slot=C.dir.ttLead.find(x=>!String(x?.name||'').trim()&&(/PHÓ/i.test(x.role)===isPgd));
+    if(slot){slot.role=normSignRole(role);slot.name=name;if(power)slot.power=power}
+    else C.dir.ttLead.push({role:normSignRole(role),name,power:power||''});
+   });
+  }
+ }
  if(!C.dir.unitRooms||typeof C.dir.unitRooms!=='object'||Array.isArray(C.dir.unitRooms))C.dir.unitRooms={};
  Object.keys(C.dir.unitRooms).forEach(uid=>{
   const arr=C.dir.unitRooms[uid];
@@ -1112,7 +1118,16 @@ led(Rc,t2,'Danh bạ lãnh đạo – Khối Đảng (Bí thư, Phó Bí thư…
  const tree=()=>{const out=[],seen=new Set(),walk=pid=>{nodes().filter(x=>(x.p||'')==pid&&!isExcl(x)).forEach(x=>{if(seen.has(x.id))return;seen.add(x.id);out.push(x);walk(x.id)})};walk('');nodes().filter(x=>!isExcl(x)&&!seen.has(x.id)).forEach(x=>out.push(x));return out};
  const fillPtO=()=>{
   const center=sp.value==='__root__'?null:by(sp.value);
-  const rooms=getPtCenterRooms(center);
+  let rooms=getPtCenterRooms(center);
+  if(!rooms.length){
+   const soRms=(C.dir&&Array.isArray(C.dir.soDepts)?C.dir.soDepts:[]).filter(x=>x&&(String(x.name||'').trim()||String(x.abbr||'').trim())).map(x=>({name:String(x.name||x.abbr).trim(),abbr:String(x.abbr||'').trim().toUpperCase()}));
+   const ttRms=(typeof getTtRooms==='function')?getTtRooms():[];
+   const seenR=new Set(),merged=[];
+   const pushR=r=>{const k=String(r?.name||'').replace(/^Phòng\s+/i,'').trim().toLowerCase();if(!k||seenR.has(k))return;seenR.add(k);merged.push(r)};
+   soRms.forEach(pushR);ttRms.forEach(pushR);
+   Object.keys(C.dir?.unitRooms||{}).forEach(uid=>(C.dir.unitRooms[uid]||[]).forEach(r=>pushR({name:String(r?.name||'').trim(),abbr:String(r?.abbr||'').trim().toUpperCase()})));
+   rooms=merged;
+  }
   const dvnRaw=String(S.dvn||'').trim();
   const dvnClean=dvnRaw.replace(/^Phòng\s+/i,'').trim().toLowerCase();
   const matched=dvnClean?rooms.find(r=>r.name.replace(/^Phòng\s+/i,'').trim().toLowerCase()===dvnClean):null;
@@ -1158,7 +1173,7 @@ led(Rc,t2,'Danh bạ lãnh đạo – Khối Đảng (Bí thư, Phó Bí thư…
    const curId=S._ptCenterId==='__root__'?'__root__':(ptC?ptC.id:'');
    if(curId==='__root__'){sp.value='__root__'}
    else if(curId&&sp.querySelector(`option[value="${curId}"]`)){sp.value=curId;S._ptCenterId=curId}
-   else{const firstOpt=sp.querySelector('optgroup option');if(firstOpt){sp.value=firstOpt.value;S._ptCenterId=firstOpt.value}}
+   else{const firstOpt=sp.querySelector('option[value="ttdmst"]')||sp.querySelector('optgroup option');if(firstOpt){sp.value=firstOpt.value;S._ptCenterId=firstOpt.value}}
    fillPtO();
    return;
   }
@@ -1273,7 +1288,7 @@ led(Rc,t2,'Danh bạ lãnh đạo – Khối Đảng (Bí thư, Phó Bí thư…
   const matched=dvnClean?rooms.find(r=>r.name.replace(/^Phòng\s+/i,'').trim().toLowerCase()===dvnClean):null;
   so.value=matched?matched.name:'';
  };
- if(q('#svcf'))q('#svcf').addEventListener('click',()=>{if(window._vtsDirty)window._vtsDirty.cf=false;if(Lc._orgSync)Lc._orgSync();if(Rc._orgSync)Rc._orgSync();fillLead();fillPtPickers();syncSoanOrg();syncDvPicker();sync();render()});
+ if(q('#svcf'))q('#svcf').addEventListener('click',()=>{if(window._vtsDirty)window._vtsDirty.cf=false;if(Lc._orgSync)Lc._orgSync();if(Rc._orgSync)Rc._orgSync();fillLead();syncSoanOrg();fillPtPickers();syncDvPicker();sync();render()});
 
  const dvPick=q('#dv-pick'),dvIn=q('[data-k=dv]');
  const isSkhcnSelected=()=>{
@@ -1291,9 +1306,12 @@ led(Rc,t2,'Danh bạ lãnh đạo – Khối Đảng (Bí thư, Phó Bí thư…
    return [...soPhongs,...soUnits];
   }
   if(curO&&(curO.p==='skhcn'||curO.cat==='donvi')){
-   return getUnitRoomsByOrg(curO).map(r=>({name:r.name||r.abbr,abbr:r.abbr||'',grp:'Phòng thuộc đơn vị'}));
+   const uR=getUnitRoomsByOrg(curO).map(r=>({name:r.name||r.abbr,abbr:r.abbr||'',grp:'Phòng thuộc đơn vị'}));
+   if(uR.length)return uR;
   }
-  return [];
+  const soPhongs=(C.dir?.soDepts||[]).filter(x=>String(x.name||'').trim()||String(x.abbr||'').trim()).map(x=>({name:String(x.name||x.abbr).trim(),abbr:String(x.abbr||'').trim().toUpperCase(),grp:'Các phòng thuộc Sở'}));
+  const ttPhongs=getTtRooms().map(r=>({name:r.name,abbr:r.abbr||'',grp:'Các phòng thuộc Trung tâm'}));
+  return [...soPhongs,...ttPhongs];
  };
  let _dvUiMode='',_dvLastS=null,_dvLastKey='';
  let dvWrap=q('#dv-custom-wrap'),dvBackBtn=q('#dv-back-btn');
@@ -1388,6 +1406,107 @@ led(Rc,t2,'Danh bạ lãnh đạo – Khối Đảng (Bí thư, Phó Bí thư…
 })();
 
 /* ---------- Chọn nhanh người ký & nhân sự Phiếu trình ---------- */
+const _normRm=s=>String(s||'').replace(/^Phòng\s+/i,'').trim().toLowerCase();
+function _collectDirTiers(curO){
+ ensureDir();
+ const cqNodes=(OT&&Array.isArray(OT.cq))?OT.cq:[];
+ const nonSkhcnCur=(curO&&curO.id!=='skhcn')?curO:null;
+ const centerIds=[];
+ const pushCid=id=>{if(id&&id!=='skhcn'&&!centerIds.includes(id))centerIds.push(id)};
+ if(nonSkhcnCur)pushCid(nonSkhcnCur.id);
+ pushCid('ttdmst');
+ Object.keys(C.dir.unitLeads||{}).forEach(pushCid);
+ Object.keys(C.dir.unitDepts||{}).forEach(pushCid);
+ Object.keys(C.dir.unitRooms||{}).forEach(pushCid);
+ Object.keys(C.dir.unitSpecialists||{}).forEach(pushCid);
+ const orgById=id=>cqNodes.find(x=>x.id===id)||null;
+ const orgTitle=id=>{const o=orgById(id);return o?(o.s||sent(o.n)):(id==='ttdmst'?'Trung tâm Đổi mới sáng tạo':'Trung tâm')};
+
+ // 1. Lãnh đạo Sở
+ const soLeadAll=(C.dir.soLead||[]).filter(x=>x&&(String(x.role||'').trim()||String(x.name||'').trim())).map(x=>({role:String(x.role||'').trim(),name:String(x.name||'').trim(),power:String(x.power||'').trim()}));
+ const soLeadNamed=soLeadAll.filter(x=>x.name);
+
+ // 2. Lãnh đạo Trung tâm / Đơn vị
+ let ttLeadAll=[];
+ if(nonSkhcnCur){
+  ttLeadAll=getUnitLeadsByOrg(nonSkhcnCur).filter(x=>x&&(String(x.role||'').trim()||String(x.name||'').trim())).map(x=>({role:String(x.role||'').trim(),name:String(x.name||'').trim(),power:String(x.power||'').trim(),unitId:nonSkhcnCur.id}));
+ }
+ if(!ttLeadAll.some(x=>x.name)){
+  const seenL=new Set(),collected=[];
+  centerIds.forEach(uid=>{
+   const arr=(uid==='ttdmst')?(C.dir.ttLead||[]):(Array.isArray(C.dir.unitLeads[uid])?C.dir.unitLeads[uid]:[]);
+   arr.filter(x=>x&&String(x.name||'').trim()).forEach(x=>{
+    const key=(String(x.role||'')+'|'+String(x.name||'')).trim().toLowerCase();
+    if(seenL.has(key))return;seenL.add(key);
+    collected.push({role:String(x.role||'').trim(),name:String(x.name||'').trim(),power:String(x.power||'').trim(),unitId:uid});
+   });
+  });
+  if(collected.length)ttLeadAll=collected;
+ }
+ const ttLeadNamed=ttLeadAll.filter(x=>x.name);
+
+ // 3. Phòng thuộc Sở (danh sách phòng + lãnh đạo phòng thuộc Sở)
+ const soRooms=(C.dir.soDepts||[]).filter(x=>x&&(String(x.name||'').trim()||String(x.abbr||'').trim())).map(x=>({name:String(x.name||x.abbr).trim(),abbr:String(x.abbr||'').trim().toUpperCase(),head:String(x.head||'').trim()}));
+ const soDeptNamed=[];
+ const seenSoD=new Set();
+ const pushSoD=d=>{
+  if(!d.name)return;
+  const k=(d.dept+'|'+d.name).toLowerCase();
+  if(seenSoD.has(k))return;seenSoD.add(k);soDeptNamed.push(d);
+ };
+ soRooms.filter(x=>x.head).forEach(x=>pushSoD({dept:x.name,role:/^(?:Văn phòng|Thanh tra)/i.test(x.name)?'CHÁNH VĂN PHÒNG':'TRƯỞNG PHÒNG',name:x.head}));
+ (Array.isArray(C.dir.unitDepts?.skhcn)?C.dir.unitDepts.skhcn:[]).filter(x=>x&&String(x.name||'').trim()).forEach(x=>pushSoD({dept:String(x.dept||'').trim(),role:String(x.role||'TRƯỞNG PHÒNG').trim(),name:String(x.name||'').trim()}));
+
+ // 4. Phòng thuộc Trung tâm / Đơn vị (phòng + lãnh đạo phòng)
+ let ttRooms=nonSkhcnCur?getUnitRoomsByOrg(nonSkhcnCur):[];
+ if(!ttRooms.length){
+  const seenR=new Set(),collectedR=[];
+  centerIds.forEach(uid=>{
+   const rms=(uid==='ttdmst')?getTtRooms():getUnitRoomsByOrg(orgById(uid)||{id:uid});
+   rms.forEach(r=>{const k=_normRm(r.name);if(!k||seenR.has(k))return;seenR.add(k);collectedR.push(r)});
+  });
+  ttRooms=collectedR;
+ }
+ let ttDeptsAll=nonSkhcnCur?getUnitDeptsByOrg(nonSkhcnCur).filter(x=>x&&(String(x.name||'').trim()||String(x.dept||'').trim())):[];
+ if(!ttDeptsAll.some(x=>String(x.name||'').trim())){
+  const seenD=new Set(),collectedD=[];
+  centerIds.forEach(uid=>{
+   const arr=(uid==='ttdmst')?(C.dir.ttDepts||[]):(Array.isArray(C.dir.unitDepts[uid])?C.dir.unitDepts[uid]:[]);
+   arr.filter(x=>x&&String(x.name||'').trim()).forEach(x=>{
+    const k=(String(x.dept||'')+'|'+String(x.name||'')).trim().toLowerCase();
+    if(seenD.has(k))return;seenD.add(k);
+    collectedD.push({dept:String(x.dept||'').trim(),role:String(x.role||'TRƯỞNG PHÒNG').trim(),name:String(x.name||'').trim()});
+   });
+  });
+  if(collectedD.length)ttDeptsAll=collectedD;
+ }
+ const ttDeptNamed=ttDeptsAll.filter(x=>String(x.name||'').trim()).map(x=>({dept:String(x.dept||'').trim(),role:String(x.role||'TRƯỞNG PHÒNG').trim(),name:String(x.name||'').trim()}));
+
+ // 5. Chuyên viên phòng (Sở nếu có + Trung tâm / Đơn vị)
+ const spSkhcn=(Array.isArray(C.dir.unitSpecialists?.skhcn)?C.dir.unitSpecialists.skhcn:[]).filter(x=>x&&String(x.name||'').trim()).map(x=>({dept:String(x.dept||'').trim(),role:String(x.role||'Chuyên viên').trim(),name:String(x.name||'').trim()}));
+ let spTt=nonSkhcnCur?getUnitSpecialistsByOrg(nonSkhcnCur).filter(x=>x&&String(x.name||'').trim()):[];
+ if(!spTt.length){
+  const seenS=new Set(),collectedS=[];
+  centerIds.forEach(uid=>{
+   const arr=(uid==='ttdmst')?(C.dir.specialists||[]):(Array.isArray(C.dir.unitSpecialists[uid])?C.dir.unitSpecialists[uid]:[]);
+   arr.filter(x=>x&&String(x.name||'').trim()).forEach(x=>{
+    const k=(String(x.dept||'')+'|'+String(x.name||'')).trim().toLowerCase();
+    if(seenS.has(k))return;seenS.add(k);
+    collectedS.push({dept:String(x.dept||'').trim(),role:String(x.role||'Chuyên viên').trim(),name:String(x.name||'').trim()});
+   });
+  });
+  spTt=collectedS;
+ }
+ const spAll=[];
+ const seenSp=new Set();
+ [...spSkhcn,...spTt].forEach(x=>{
+  const k=(String(x.dept||'')+'|'+String(x.name||'')).trim().toLowerCase();
+  if(!x.name||seenSp.has(k))return;seenSp.add(k);spAll.push(x);
+ });
+
+ return{soLeadAll,soLeadNamed,ttLeadAll,ttLeadNamed,soRooms,soDeptNamed,ttRooms,ttDeptsAll,ttDeptNamed,spSkhcn,spTt,spAll,ttTitle:nonSkhcnCur?(nonSkhcnCur.s||sent(nonSkhcnCur.n)):(ttLeadNamed[0]?.unitId?orgTitle(ttLeadNamed[0].unitId):'Trung tâm')};
+}
+
 let _leadMap=[];
 fillLead=function(){
  ensureDir();
@@ -1395,15 +1514,15 @@ fillLead=function(){
  const curO=findCqOrgByConfig();
  const names=new Set();
  const addName=v=>{const s=String(v||'').trim();if(s)names.add(s)};
+ const tiers=(mode==='dang')?null:_collectDirTiers(curO);
  if(mode==='dang'){
   (C.leadersD||'').split('\n').forEach(x=>{const p=x.split('|')[1];if(p)addName(p)});
  }else{
-  getUnitLeadsByOrg(curO).forEach(x=>addName(x.name));
-  getUnitDeptsByOrg(curO).forEach(x=>addName(x.name));
-  getUnitSpecialistsByOrg(curO).forEach(x=>addName(x.name));
-  if(curO&&curO.id!=='skhcn'){
-   C.dir.soLead.forEach(x=>addName(x.name));
-  }
+  tiers.soLeadNamed.forEach(x=>addName(x.name));
+  tiers.ttLeadNamed.forEach(x=>addName(x.name));
+  tiers.soDeptNamed.forEach(x=>addName(x.name));
+  tiers.ttDeptNamed.forEach(x=>addName(x.name));
+  tiers.spAll.forEach(x=>addName(x.name));
  }
  if(dl)dl.innerHTML=[...names].map(n=>`<option value="${at(n)}">`).join('');
 
@@ -1424,18 +1543,16 @@ fillLead=function(){
   return;
  }
  _leadMap=[];
- const grp=(title,items,emptyHint)=>{
+ const grp=(title,items)=>{
   const opts=items.map(it=>{const idx=_leadMap.length;_leadMap.push(it.data);return `<option value="${idx}">${esc(it.label)}</option>`}).join('');
-  if(opts)return `<optgroup label="${at(title)}">${opts}</optgroup>`;
-  return emptyHint?`<optgroup label="${at(title)}"><option value="" disabled>${esc(emptyHint)}</option></optgroup>`:'';
+  return opts?`<optgroup label="${at(title)}">${opts}</optgroup>`:'';
  };
- const unitLeads=(curO&&curO.id!=='skhcn')?getUnitLeadsByOrg(curO):[];
- const unitTitle=(curO&&curO.id!=='skhcn')?('Lãnh đạo '+(curO.s||sent(curO.n))):'Lãnh đạo Trung tâm';
- const gUnit=unitLeads.length?grp(unitTitle,unitLeads.filter(x=>x.role||x.name).map(x=>({
+ const gSoLead=grp('Lãnh đạo Sở',tiers.soLeadAll.map(x=>({
   label:x.role+(x.name?' – '+x.name:''),
   data:{cv:x.role,ten:x.name,quyen:x.power}
- }))):'';
- const g1=grp('Lãnh đạo Sở',C.dir.soLead.filter(x=>x.role||x.name).map(x=>({
+ })));
+ const ttLeadRows=tiers.ttLeadNamed.length?tiers.ttLeadNamed:tiers.ttLeadAll;
+ const gTtLead=grp('Lãnh đạo '+tiers.ttTitle,ttLeadRows.map(x=>({
   label:x.role+(x.name?' – '+x.name:''),
   data:{cv:x.role,ten:x.name,quyen:x.power}
  })));
@@ -1445,43 +1562,51 @@ fillLead=function(){
   if(/^(VĂN PHÒNG|THANH TRA)\b/.test(up))return 'CHÁNH '+up;
   return 'TRƯỞNG '+up;
  };
- const g3=grp('Các phòng thuộc Sở',C.dir.soDepts.filter(x=>x.name.trim()).map(x=>({
-  label:x.name+(x.head?' – '+x.head:''),
-  data:{cv:soDeptCv(x.name),ten:x.head||'',quyen:'TL. GIÁM ĐỐC'}
- })));
- let g4='';
- const unitDepts=getUnitDeptsByOrg(curO);
- const unitRooms=(curO&&curO.id==='skhcn')?[]:getUnitRoomsByOrg(curO);
- const unitItems=unitDepts.filter(x=>x.name||x.dept).map(x=>{
+ const soRoomItems=[];
+ const seenSoL=new Set();
+ tiers.soDeptNamed.forEach(x=>{
+  const k=(x.dept+'|'+x.name).toLowerCase();
+  if(seenSoL.has(k))return;seenSoL.add(k);
+  const rUp=(x.role||'TRƯỞNG PHÒNG').trim().toUpperCase();
+  const dClean=x.dept.replace(/^Phòng\s+/i,'');
+  const cv=/^(?:VĂN PHÒNG|THANH TRA)/i.test(x.dept)?soDeptCv(x.dept):((/PHÒNG$/.test(rUp)&&dClean)?`${rUp} ${dClean.toUpperCase()}`:soDeptCv(x.dept));
+  soRoomItems.push({label:`${x.dept} – ${x.name}`,data:{cv,ten:x.name,quyen:'TL. GIÁM ĐỐC'}});
+ });
+ tiers.soRooms.forEach(x=>{
+  if(x.head&&seenSoL.has((x.name+'|'+x.head).toLowerCase()))return;
+  if(!x.head&&tiers.soDeptNamed.some(d=>_normRm(d.dept)===_normRm(x.name)))return;
+  soRoomItems.push({label:x.name+(x.head?' – '+x.head:''),data:{cv:soDeptCv(x.name),ten:x.head||'',quyen:'TL. GIÁM ĐỐC'}});
+ });
+ const gSoRooms=grp('Các phòng thuộc Sở',soRoomItems);
+
+ const ttRoomItems=[];
+ const seenTtD=new Set();
+ tiers.ttDeptsAll.filter(x=>x.name||x.dept).forEach(x=>{
   const rUp=(x.role||'TRƯỞNG PHÒNG').trim().toUpperCase();
   const dRaw=String(x.dept||'').trim();
   const dClean=dRaw.replace(/^Phòng\s+/i,'');
   const cv=(/PHÒNG$/.test(rUp)&&dClean)?`${rUp} ${dClean.toUpperCase()}`:`${rUp} ${dRaw.toUpperCase()}`.trim();
   const shortDept=dClean||dRaw;
-  return{label:`${x.role||'Trưởng/Phó phòng'} ${shortDept}${x.name?' – '+x.name:''}`,data:{cv,ten:x.name||'',quyen:'TL. GIÁM ĐỐC'}};
+  if(x.name)seenTtD.add(_normRm(dRaw));
+  ttRoomItems.push({label:`${x.role||'Trưởng/Phó phòng'} ${shortDept}${x.name?' – '+x.name:''}`,data:{cv,ten:x.name||'',quyen:'TL. GIÁM ĐỐC'}});
  });
- const seenRm=new Set(unitDepts.map(x=>String(x.dept||'').trim().toLowerCase()).filter(Boolean));
- unitRooms.forEach(rm=>{
-  const k=rm.name.trim().toLowerCase();
-  if(!k||seenRm.has(k))return;
-  seenRm.add(k);
+ tiers.ttRooms.forEach(rm=>{
+  const k=_normRm(rm.name);
+  if(!k||seenTtD.has(k)||tiers.ttDeptsAll.some(x=>_normRm(x.dept)===k))return;
+  seenTtD.add(k);
   const dClean=rm.name.trim().replace(/^Phòng\s+/i,'');
-  unitItems.push({label:`TRƯỞNG PHÒNG ${dClean}`,data:{cv:`TRƯỞNG PHÒNG ${dClean.toUpperCase()}`,ten:'',quyen:'TL. GIÁM ĐỐC'}});
+  ttRoomItems.push({label:`TRƯỞNG PHÒNG ${dClean}`,data:{cv:`TRƯỞNG PHÒNG ${dClean.toUpperCase()}`,ten:'',quyen:'TL. GIÁM ĐỐC'}});
  });
- if(curO&&curO.id!=='skhcn'){
-  g4=grp('Các phòng thuộc '+(curO.s||sent(curO.n)),unitItems,'Chưa cấu hình danh bạ');
- }else if(!curO){
-  g4=grp('Các phòng thuộc Trung tâm',unitItems);
- }
- if(leadHint){
-  const unitEmpty=!!(curO&&curO.id!=='skhcn'&&!unitLeads.length&&!unitItems.length);
-  leadHint.style.display=unitEmpty?'':'none';
- }
+ const gTtRooms=grp('Các phòng thuộc '+tiers.ttTitle,ttRoomItems);
+
+ const hasAnyNamed=!!(tiers.soLeadNamed.length||tiers.ttLeadNamed.length||tiers.soDeptNamed.length||tiers.ttDeptNamed.length||tiers.spAll.length||ttRoomItems.length||soRoomItems.length);
+ if(leadHint)leadHint.style.display=hasAnyNamed?'none':'';
+
  if(mode==='nn'&&typeof S!=='undefined'&&S&&S.type==='CV'){
-  sel.innerHTML='<option value="">Chọn từ danh bạ</option>'+((curO&&curO.id!=='skhcn')?(gUnit+g1):g1);
+  sel.innerHTML='<option value="">Chọn từ danh bạ</option>'+gSoLead+gTtLead;
   return;
  }
- sel.innerHTML='<option value="">Chọn từ danh bạ</option>'+((curO&&curO.id!=='skhcn')?(gUnit+g4+g1+g3):(g1+g3));
+ sel.innerHTML='<option value="">Chọn từ danh bạ</option>'+gSoLead+gTtLead+gSoRooms+gTtRooms;
 };
 $('#lead').onchange=()=>{const v=$('#lead').value;if(v==='')return;const it=_leadMap[+v];if(!it)return;S.cv=it.cv;S.ten=it.ten||'';S.quyen=it.quyen||'';sync();render()};
 
@@ -1602,12 +1727,13 @@ function syncPtCombos(){
   if(curRaw){
    if(cfg.sel==='#pt-pick-nt'){
     const roleL=String(S.ntRole||'').trim().toLowerCase(),dvnL=String(S.dvn||'').trim().toLowerCase();
-    matchIdx=opts.findIndex(v=>v&&String(v.name||'').trim().toLowerCase()===curRaw.toLowerCase()&&(!roleL||String(v.role||'').trim().toLowerCase()===roleL)&&(!dvnL||String(v.dept||'').replace(/^Phòng\s+/i,'').trim().toLowerCase()===dvnL));
+    matchIdx=opts.findIndex(v=>v&&String(v.name||'').trim().toLowerCase()===curRaw.toLowerCase()&&(!roleL||String(v.role||'').trim().toLowerCase()===roleL)&&(!dvnL||!v.dept||String(v.dept||'').replace(/^Phòng\s+/i,'').trim().toLowerCase()===dvnL));
     if(matchIdx<0)matchIdx=opts.findIndex(v=>v&&String(v.name||'').trim().toLowerCase()===curRaw.toLowerCase());
    }else if(cfg.sel==='#pt-pick-ldp'){
     const rRole=String(S.ldpRole||'').trim().toUpperCase(),dvnL=String(S.dvn||'').trim().toLowerCase();
-    matchIdx=opts.findIndex(v=>v&&String(v.name||'').trim().toLowerCase()===curRaw.toLowerCase()&&_normLdpRole(v.role)===rRole&&(!dvnL||String(v.dept||'').replace(/^Phòng\s+/i,'').trim().toLowerCase()===dvnL));
-    if(matchIdx<0)matchIdx=opts.findIndex(v=>v&&String(v.name||'').trim().toLowerCase()===curRaw.toLowerCase()&&_normLdpRole(v.role)===rRole);
+    matchIdx=opts.findIndex(v=>v&&String(v.name||'').trim().toLowerCase()===curRaw.toLowerCase()&&(!rRole||_normLdpRole(v.role)===rRole)&&(!dvnL||String(v.dept||'').replace(/^Phòng\s+/i,'').trim().toLowerCase()===dvnL));
+    if(matchIdx<0)matchIdx=opts.findIndex(v=>v&&String(v.name||'').trim().toLowerCase()===curRaw.toLowerCase()&&(!rRole||_normLdpRole(v.role)===rRole));
+    if(matchIdx<0)matchIdx=opts.findIndex(v=>v&&String(v.name||'').trim().toLowerCase()===curRaw.toLowerCase());
    }else{
     matchIdx=opts.findIndex(v=>cfg.getVal(v).trim().toLowerCase()===curRaw.toLowerCase());
    }
@@ -1643,72 +1769,81 @@ function fillPtPickers(){
  };
  const isPtMode=typeof kind==='function'&&kind()==='pt';
  const curO=isPtMode?getPtCenterOrg():findCqOrgByConfig();
- const isDefaultTt=!curO||curO.id==='ttdmst';
- const rooms=(isPtMode?getPtCenterRooms(curO):getUnitRoomsByOrg(curO)).map(r=>r.name);
- const roomSet=new Set(rooms.map(r=>r.trim().toLowerCase()));
- const spRaw=getUnitSpecialistsByOrg(curO);
- const spFilled=spRaw.filter(x=>x.name.trim()&&(isDefaultTt||!roomSet.size||!x.dept.trim()||roomSet.has(x.dept.trim().toLowerCase())));
- const dpRaw=getUnitDeptsByOrg(curO);
- const dpFilled=dpRaw.filter(x=>x.name.trim()&&(isDefaultTt||!roomSet.size||!x.dept.trim()||roomSet.has(x.dept.trim().toLowerCase())));
- const unitLeads=(curO&&curO.id==='skhcn')?(C.dir.soLead||[]):getUnitLeadsByOrg(curO);
- const ttFilled=unitLeads.filter(x=>x.name.trim());
- const soFilled=(C.dir.soLead||[]).filter(x=>x.name.trim());
- const soRooms=(C.dir.soDepts||[]).filter(x=>x.name.trim());
- const activeRm=(S.dvn||'').trim().toLowerCase();
- const groupByDept=(list,lblFn,valFn)=>{
+ const tiers=_collectDirTiers(curO);
+ const activeRm=(S.dvn||'').replace(/^Phòng\s+/i,'').trim().toLowerCase();
+ const groupByDept=(list,prefixTitle,lblFn,valFn)=>{
   const map=new Map();
   list.forEach(x=>{const d=x.dept.trim()||'Khác';if(!map.has(d))map.set(d,[]);map.get(d).push({label:lblFn(x),val:valFn(x)})});
   const keys=[...map.keys()].sort((a,b)=>{
-   const am=activeRm&&a.replace(/^Phòng\s+/i,'').toLowerCase()===activeRm?1:0;
-   const bm=activeRm&&b.replace(/^Phòng\s+/i,'').toLowerCase()===activeRm?1:0;
+   const am=activeRm&&_normRm(a)===activeRm?1:0;
+   const bm=activeRm&&_normRm(b)===activeRm?1:0;
    return bm-am;
   });
-  return keys.map(k=>({title:k,items:map.get(k)}));
+  return keys.map(k=>({title:prefixTitle?`${prefixTitle}: ${k}`:k,items:map.get(k)}));
  };
 
  const isPho=r=>isPhoRole(r);
- const isGd=r=>isGdRole(r);
- const ttGd=ttFilled.filter(x=>isGd(x.role));
- const ttPgd=ttFilled.filter(x=>isPho(x.role));
- const soGd=soFilled.filter(x=>isGd(x.role));
- const soPgd=soFilled.filter(x=>isPho(x.role));
+ const isGd=r=>!isPhoRole(r);
+ const soGd=tiers.soLeadNamed.filter(x=>isGd(x.role));
+ const soPgd=tiers.soLeadNamed.filter(x=>isPho(x.role));
+ const ttGd=tiers.ttLeadNamed.filter(x=>isGd(x.role));
+ const ttPgd=tiers.ttLeadNamed.filter(x=>isPho(x.role));
+
  const fillDl=(id,arr)=>{const dl=$(id);if(!dl)return;const seen=new Set();dl.innerHTML=arr.map(x=>String(x||'').trim()).filter(s=>s&&!seen.has(s)&&(seen.add(s),true)).map(s=>`<option value="${at(s)}">`).join('')};
- fillDl('#dl-nt',[...spFilled.map(x=>x.name),...dpFilled.map(x=>x.name)]);
- fillDl('#dl-ldp',dpFilled.map(x=>x.name));
- fillDl('#dl-tt-gd',ttGd.map(x=>x.name));
+ fillDl('#dl-nt',[...soGd.map(x=>x.name),...soPgd.map(x=>x.name),...ttGd.map(x=>x.name),...ttPgd.map(x=>x.name),...tiers.soDeptNamed.map(x=>x.name),...tiers.ttDeptNamed.map(x=>x.name),...tiers.spAll.map(x=>x.name)]);
+ fillDl('#dl-ldp',[...tiers.soDeptNamed.map(x=>x.name),...tiers.ttDeptNamed.map(x=>x.name)]);
+ fillDl('#dl-tt-gd',[...ttGd.map(x=>x.name),...soGd.map(x=>x.name)]);
  fillDl('#dl-so-gd',soGd.map(x=>x.name));
 
+ // 1. Người trình: Lãnh đạo Sở -> Lãnh đạo trung tâm -> phòng thuộc sở -> phòng thuộc trung tâm -> chuyên viên phòng
  setSel('#pt-pick-nt','Chọn từ danh bạ',[
-  ...groupByDept(spFilled,x=>`${x.name} (${x.role||'Chuyên viên'})`,x=>({name:x.name,role:x.role||'Chuyên viên',dept:x.dept})),
-  ...(dpFilled.length?[{title:'Trưởng / Phó phòng',items:dpFilled.map(x=>({label:`${x.name} (${x.role} – ${x.dept})`,val:{name:x.name,role:x.role||'Trưởng phòng',dept:x.dept}}))}]:[])
+  ...(tiers.soLeadNamed.length?[{title:'Lãnh đạo Sở',items:tiers.soLeadNamed.map(x=>({label:`${x.role} – ${x.name}`,val:{name:x.name,role:x.role||'Lãnh đạo Sở',dept:'',noDept:true}}))}]:[]),
+  ...(tiers.ttLeadNamed.length?[{title:'Lãnh đạo '+tiers.ttTitle,items:tiers.ttLeadNamed.map(x=>({label:`${x.role} – ${x.name}`,val:{name:x.name,role:x.role||'Lãnh đạo Trung tâm',dept:'',noDept:true}}))}]:[]),
+  ...(tiers.soDeptNamed.length?[{title:'Phòng thuộc Sở',items:tiers.soDeptNamed.map(x=>({label:`${x.name} (${x.role} – ${x.dept})`,val:{name:x.name,role:x.role||'Trưởng phòng',dept:x.dept}}))}]:[]),
+  ...(tiers.ttDeptNamed.length?[{title:'Phòng thuộc '+tiers.ttTitle,items:tiers.ttDeptNamed.map(x=>({label:`${x.name} (${x.role} – ${x.dept})`,val:{name:x.name,role:x.role||'Trưởng phòng',dept:x.dept}}))}]:[]),
+  ...groupByDept(tiers.spAll,'Chuyên viên',x=>`${x.name} (${x.role||'Chuyên viên'})`,x=>({name:x.name,role:x.role||'Chuyên viên',dept:x.dept}))
  ],EMPTY_DIR);
 
- setSel('#pt-pick-ldp','Chọn từ danh bạ',
-  groupByDept(dpFilled,x=>`${x.role} – ${x.name}`,x=>({name:x.name,role:x.role,dept:x.dept})),
- EMPTY_DIR);
-
- setSel('#pt-pick-ph','Chọn từ danh bạ',[
-  {title:'Các phòng thuộc đơn vị',items:rooms.map(r=>({label:r,val:r}))}
- ],EMPTY_DIR,true);
-
- setSel('#pt-pick-gd','Chọn từ danh bạ',[
-  {title:'Giám đốc Trung tâm / Đơn vị',items:ttGd.map(x=>({label:`${x.role} – ${x.name}`,val:x.name}))}
+ // 2. Lãnh đạo phòng: Phòng thuộc sở -> Phòng thuộc trung tâm
+ setSel('#pt-pick-ldp','Chọn từ danh bạ',[
+  ...(tiers.soDeptNamed.length?[{title:'Phòng thuộc Sở',items:tiers.soDeptNamed.map(x=>({label:`${x.role} ${x.dept.replace(/^Phòng\s+/i,'')} – ${x.name}`,val:{name:x.name,role:x.role,dept:x.dept}}))}]:[]),
+  ...groupByDept(tiers.ttDeptNamed,'Phòng thuộc Trung tâm',x=>`${x.role} – ${x.name}`,x=>({name:x.name,role:x.role,dept:x.dept}))
  ],EMPTY_DIR);
 
- setSel('#pt-pick-pgd','Chọn từ danh bạ',[
-  {title:'Phó Giám đốc Trung tâm / Đơn vị',items:ttPgd.map(x=>({label:`${x.role} – ${x.name}`,val:x.name}))}
- ],EMPTY_DIR,true);
+ // 3. Phòng liên quan: ưu tiên phòng thuộc đơn vị đang chọn; nếu trống hoặc chọn Sở thì hiển thị Phòng thuộc Sở -> Phòng thuộc Trung tâm
+ const phGroups=[];
+ if(curO&&curO.id!=='skhcn'){
+  const unitRms=getPtCenterRooms(curO).map(r=>r.name).filter(Boolean);
+  if(unitRms.length)phGroups.push({title:'Các phòng thuộc '+(curO.s||sent(curO.n)),items:unitRms.map(r=>({label:r,val:r}))});
+ }
+ if(!phGroups.length){
+  if(tiers.soRooms.length)phGroups.push({title:'Các phòng thuộc Sở',items:tiers.soRooms.map(r=>({label:r.name,val:r.name}))});
+  if(tiers.ttRooms.length)phGroups.push({title:'Các phòng thuộc '+tiers.ttTitle,items:tiers.ttRooms.map(r=>({label:r.name,val:r.name}))});
+ }
+ setSel('#pt-pick-ph','Chọn từ danh bạ',phGroups,EMPTY_DIR,true);
 
+ // 4. Giám đốc Trung tâm / Phó Giám đốc Trung tâm: ưu tiên Lãnh đạo Sở -> Lãnh đạo Trung tâm nếu đang chọn Sở hoặc chưa có LĐ Trung tâm riêng
+ const gdGroups=[];
+ if(soGd.length&&(!curO||curO.id==='skhcn'||!ttGd.length))gdGroups.push({title:'Lãnh đạo Sở',items:soGd.map(x=>({label:`${x.role} – ${x.name}`,val:x.name}))});
+ if(ttGd.length)gdGroups.push({title:'Lãnh đạo '+tiers.ttTitle,items:ttGd.map(x=>({label:`${x.role} – ${x.name}`,val:x.name}))});
+ setSel('#pt-pick-gd','Chọn từ danh bạ',gdGroups,EMPTY_DIR);
+
+ const pgdGroups=[];
+ if(soPgd.length&&(!curO||curO.id==='skhcn'||!ttPgd.length))pgdGroups.push({title:'Lãnh đạo Sở',items:soPgd.map(x=>({label:`${x.role} – ${x.name}`,val:x.name}))});
+ if(ttPgd.length)pgdGroups.push({title:'Lãnh đạo '+tiers.ttTitle,items:ttPgd.map(x=>({label:`${x.role} – ${x.name}`,val:x.name}))});
+ setSel('#pt-pick-pgd','Chọn từ danh bạ',pgdGroups,EMPTY_DIR,true);
+
+ // 5. Phòng chuyên môn Sở, Phó Giám đốc Sở, Giám đốc Sở
  setSel('#pt-pick-soph','Chọn từ danh bạ',[
-  {title:'Các phòng thuộc Sở KH&CN',items:soRooms.map(x=>({label:x.name+(x.head?' ('+x.head+')':''),val:x.name}))}
+  {title:'Các phòng thuộc Sở KH&CN',items:tiers.soRooms.map(x=>({label:x.name+(x.head?' ('+x.head+')':''),val:x.name}))}
  ],EMPTY_DIR,true);
 
  setSel('#pt-pick-sopgd','Chọn từ danh bạ',[
-  {title:'Phó Giám đốc Sở',items:soPgd.map(x=>({label:`${x.role} – ${x.name}`,val:x.name}))}
+  {title:'Lãnh đạo Sở',items:soPgd.map(x=>({label:`${x.role} – ${x.name}`,val:x.name}))}
  ],EMPTY_DIR,true);
 
  setSel('#pt-pick-sogd','Chọn từ danh bạ',[
-  {title:'Giám đốc Sở',items:soGd.map(x=>({label:`${x.role} – ${x.name}`,val:x.name}))}
+  {title:'Lãnh đạo Sở',items:soGd.map(x=>({label:`${x.role} – ${x.name}`,val:x.name}))}
  ],EMPTY_DIR);
 
  syncPtCombos();
@@ -1741,16 +1876,17 @@ const applyDrafterToNn=(sn,dvVal)=>{
 };
 
 const appendLine=(cur,val)=>{const lines=(cur||'').split('\n').map(x=>x.trim()).filter(Boolean);if(!lines.some(l=>l.toLowerCase()===val.toLowerCase()))lines.push(val);return lines.join('\n')};
-const bindSel=(id,fn,onClear)=>{const el=$(id);if(!el)return;el.onchange=()=>{if(el.value==='__custom__'){_ptComboMode[id]='custom';syncPtCombos();const w=q(`[data-pt-wrap="${id}"]`);const f=w&&w.querySelector('input,textarea,select');if(f)f.focus();return}_ptComboMode[id]='pick';if(el.value===''){if(onClear)onClear();sync();vis();syncSoanOrg();render();return}const v=(_ptOptMap[id]||[])[+el.value];if(v==null)return;fn(v);sync();vis();syncSoanOrg();render()}};
+const bindSel=(id,fn,onClear)=>{const el=$(id);if(!el)return;el.onchange=()=>{if(el.value==='__custom__'){_ptComboMode[id]='custom';syncPtCombos();const w=q(`[data-pt-wrap="${id}"]`);const f=w&&w.querySelector('input,textarea,select');if(f)f.focus();return}_ptComboMode[id]='pick';if(el.value===''){if(onClear)onClear();sync();vis();syncSoanOrg();fillPtPickers();render();return}const v=(_ptOptMap[id]||[])[+el.value];if(v==null)return;fn(v);sync();vis();syncSoanOrg();fillPtPickers();render()}};
 bindSel('#pt-pick-nt',v=>{
  S.nt=v.name;
  S.ntRole=v.role||'Chuyên viên';
+ const allRooms=[...getPtCenterRooms(getPtCenterOrg()),...(typeof getTtRooms==='function'?getTtRooms():[]),...(C.dir&&Array.isArray(C.dir.soDepts)?C.dir.soDepts.map(x=>({name:String(x.name||'').trim(),abbr:String(x.abbr||'').trim().toUpperCase()})):[])];
  if(v.dept){
-  S.dvn=v.dept.replace(/^Phòng\s+/i,'');
-  const rm=getPtCenterRooms(getPtCenterOrg()).find(r=>r.name.trim().toLowerCase()===v.dept.trim().toLowerCase());
+  S.dvn=v.dept.replace(/^Phòng\s+/i,'').trim();
+  const rm=allRooms.find(r=>_normRm(r.name)===_normRm(v.dept));
   if(rm&&rm.abbr){setC('dv',rm.abbr);S.dv=rm.abbr}
  }
- const deptFull=v.dept||(S.dvn?'Phòng '+S.dvn:'');
+ const deptFull=v.noDept?'':(v.dept||(S.dvn?'Phòng '+S.dvn:''));
  const info=formatNtInfo(v.name,S.ntRole,deptFull);
  S.ntInfo=info;
  if(S.nd&&/^Người trình:/m.test(S.nd))S.nd=S.nd.replace(/^Người trình:.*$/m,'Người trình: '+info);
@@ -1774,8 +1910,8 @@ bindSel('#pt-pick-ldp',v=>{
  S.ldpRole=_normLdpRole(v.role);
  if(v.dept){
   S.dvn=String(v.dept).replace(/^Phòng\s+/i,'').trim();
-  const rmList=getPtCenterRooms(getPtCenterOrg());
-  const rm=rmList.find(r=>r.name.trim().toLowerCase()===String(v.dept).trim().toLowerCase());
+  const rmList=[...getPtCenterRooms(getPtCenterOrg()),...(typeof getTtRooms==='function'?getTtRooms():[]),...(C.dir&&Array.isArray(C.dir.soDepts)?C.dir.soDepts.map(x=>({name:String(x.name||'').trim(),abbr:String(x.abbr||'').trim().toUpperCase()})):[])];
+  const rm=rmList.find(r=>_normRm(r.name)===_normRm(v.dept));
   if(rm&&rm.abbr)S.dv=rm.abbr;
  }
  if(typeof saveDrafts==='function')saveDrafts();
@@ -1789,8 +1925,8 @@ bindSel('#pt-pick-sogd',v=>{S.soGdOn=true;S.soGd=v},()=>{S.soGd=''});
 
 const _syOrig=sync;sync=function(){_syOrig();syncPtCombos();syncDvPicker()};
 const _cfiOrig=$('#cfi')&&$('#cfi').onclick;
-if(_cfiOrig)$('#cfi').onclick=()=>{_cfiOrig();ensureDir();syncDirToLegacy();syncRoomsToOrg();_redrawDir();if(Lc._orgSync)Lc._orgSync();if(Rc._orgSync)Rc._orgSync();fillLead();fillPtPickers();syncSoanOrg();syncDvPicker();sync();render()};
-fillPtPickers();syncSoanOrg();
+if(_cfiOrig)$('#cfi').onclick=()=>{_cfiOrig();ensureDir();syncDirToLegacy();syncRoomsToOrg();_redrawDir();if(Lc._orgSync)Lc._orgSync();if(Rc._orgSync)Rc._orgSync();fillLead();syncSoanOrg();fillPtPickers();syncDvPicker();sync();render()};
+syncSoanOrg();fillPtPickers();
 
 /* ---------- Quy chuẩn văn bản (Hình 14-15) và Lịch sử theo khối ---------- */
 let kbF='cq',kbKind='all',kbView='grid',kbSelId='kho-giay',kbDetOpen=true,hsF='cq',hsFolder='__all__',hsQ='',hsTypeF='',hsDateF='',hsStF='';
@@ -2475,7 +2611,7 @@ window.VtsBatchFix={
     }
     ensureDir();syncDirToLegacy();if(_redrawDir)_redrawDir();
     if(Lc._orgSync)Lc._orgSync();if(Rc._orgSync)Rc._orgSync();
-    fillLead();fillPtPickers();syncSoanOrg();sync();vis();render();hist();
+    fillLead();syncSoanOrg();fillPtPickers();sync();vis();render();hist();
     pv.innerHTML='<div class="it ok">Đã khôi phục dữ liệu thành công!</div>';
     msg('Đã khôi phục dữ liệu từ gói sao lưu.');
    };
