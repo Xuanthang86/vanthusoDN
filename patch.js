@@ -1191,7 +1191,7 @@ led(Rc,t2,'Danh bạ lãnh đạo – Khối Đảng (Bí thư, Phó Bí thư…
   }
   if(rmHint)rmHint.style.display='none';
   const useCustom=_ptRoomCustom||(!!dvnClean&&!matched);
-  so.innerHTML='<option value="">— Chọn phòng soạn —</option>'+rooms.map(r=>`<option value="${at(r.name)}">${esc(r.name)}${r.abbr?' ('+esc(r.abbr)+')':''}</option>`).join('')+'<option value="__custom__">✎ Tự nhập tên phòng khác</option>';
+  so.innerHTML='<option value="">Chọn phòng soạn</option>'+rooms.map(r=>`<option value="${at(r.name)}">${esc(r.name)}${r.abbr?' ('+esc(r.abbr)+')':''}</option>`).join('')+'<option value="__custom__">✎ Tự nhập tên phòng khác</option>';
   so.value=useCustom?'__custom__':(matched?matched.name:'');
   so.style.display=useCustom?'none':'';
   if(rmWrap)rmWrap.style.display=useCustom?'':'none';
