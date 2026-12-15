@@ -494,7 +494,7 @@ const _sm=setMode;setMode=function(m){const prev=mode,ch=m!=prev;
 $('#print').onclick=()=>{const w=window.open('','_blank');
  if(!w){try{window.print()}catch(e){msg('Trình duyệt chặn cửa sổ in – hãy cho phép cửa sổ bật lên rồi bấm lại.')}return}
  const pEl=$('#paper'),hasMulti=pEl.classList.contains('multi');
- w.document.write('<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>'+esc(S.ty||'Văn bản')+'</title><style>@page{size:A4;margin:20mm 20mm 20mm 30mm}@page landPage{size:A4 landscape;margin:20mm 20mm 20mm 25mm}body{margin:0;font:14pt/1.0 "Times New Roman",Times,serif;color:#000}.hd{display:grid;grid-template-columns:minmax(0,4121fr) minmax(0,4950fr);gap:0;text-align:center;font-size:13pt;line-height:1.0}.hd>div{min-width:0;padding:0 5pt;box-sizing:border-box}p{margin:0;text-align:justify;line-height:1.0}.ln{border-top:1px solid #000;margin:2pt auto}.vts-doc-tbl{width:100%;border-collapse:collapse;margin:6pt 0;font-size:13pt;line-height:1.25}.vts-doc-tbl th,.vts-doc-tbl td{border:1px solid #000;padding:4pt 6pt;vertical-align:top;text-align:left}.vts-doc-tbl th{font-weight:bold;text-align:center}.vts-pg{position:relative;padding:0!important;width:auto!important;min-width:0!important;min-height:0!important;box-shadow:none!important}.vts-pg::before{display:none!important}.vts-pg[data-sec-pg]::after{content:attr(data-sec-pg);position:absolute;top:-11mm;left:50%;transform:translateX(-50%);font:13pt/1 "Times New Roman",Times,serif;color:#000}.vts-pg[data-sec-start="1"]:not(:first-child){page-break-before:always;break-before:page}.vts-pg.land{page:landPage}</style></head><body>'+pEl.innerHTML+'</body></html>');
+ w.document.write('<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>'+esc(S.ty||'Văn bản')+'</title><style>@page{size:A4;margin:20mm 20mm 20mm 30mm}@page landPage{size:A4 landscape;margin:20mm 20mm 20mm 25mm}body{margin:0;font:14pt/1.0 "Times New Roman",Times,serif;color:#000}.hd{display:grid;grid-template-columns:minmax(0,3930fr) minmax(0,5141fr);gap:0;text-align:center;font-size:13pt;line-height:1.0}.hd>div{min-width:0;padding:0 2pt;box-sizing:border-box}p{margin:0;text-align:justify;line-height:1.0}.ln{border-top:1px solid #000;margin:2pt auto}.vts-doc-tbl{width:100%;border-collapse:collapse;margin:6pt 0;font-size:13pt;line-height:1.25}.vts-doc-tbl th,.vts-doc-tbl td{border:1px solid #000;padding:4pt 6pt;vertical-align:top;text-align:left}.vts-doc-tbl th{font-weight:bold;text-align:center}.vts-pg{position:relative;padding:0!important;width:auto!important;min-width:0!important;min-height:0!important;box-shadow:none!important}.vts-pg::before{display:none!important}.vts-pg[data-sec-pg]::after{content:attr(data-sec-pg);position:absolute;top:-11mm;left:50%;transform:translateX(-50%);font:13pt/1 "Times New Roman",Times,serif;color:#000}.vts-pg[data-sec-start="1"]:not(:first-child){page-break-before:always;break-before:page}.vts-pg.land{page:landPage}</style></head><body>'+pEl.innerHTML+'</body></html>');
  w.document.close();w.focus();setTimeout(()=>{w.print()},500);msg('Đã mở cửa sổ in – chọn “Lưu dưới dạng PDF” để lưu.')};
 
 /* ---------- Danh mục đơn vị phân cấp ---------- */
@@ -1332,6 +1332,7 @@ led(Rc,t2,'Danh bạ lãnh đạo – Khối Đảng (Bí thư, Phó Bí thư…
     }else{
      if(S.gdRole==='LÃNH ĐẠO SỞ')S.gdRole='LÃNH ĐẠO TRUNG TÂM';
      else if(S.gdRole==='PHÓ GIÁM ĐỐC SỞ')S.gdRole='PHÓ GIÁM ĐỐC';
+     else if(S.gdRole==='GIÁM ĐỐC TRUNG TÂM')S.gdRole='';
     }
     if(/^LÃNH ĐẠO/i.test(S.gdRole||''))S.gd='';
     else if(isPhoRole(S.gdRole))S.gd=pgdRow?pgdRow.name.trim():'';
@@ -1742,7 +1743,7 @@ fillLead=function(){
 };
 $('#lead').onchange=()=>{const v=$('#lead').value;if(v==='')return;const it=_leadMap[+v];if(!it)return;S.cv=it.cv;S.ten=it.ten||'';S.quyen=it.quyen||'';sync();render()};
 
-let _ptOptMap={},_ptComboMode={},_ptComboInit=false,_ptLastS=null,_ptLastKey='',_ptGdRoleChoices=[],_ptGdActiveChoice=null;
+let _ptOptMap={},_ptComboMode={},_ptComboInit=false,_ptLastS=null,_ptLastKey='',_ptGdRoleChoices=[],_ptGdActiveChoice=null,_ptPhItems=[];
 const _PT_FIELDS=[
  {sel:'#pt-kg-pick',k:'kg',target:'[data-k=kg]',multi:false,ptOnly:true,noEmptyHint:true,getVal:v=>String(v||'')},
  {sel:'#pt-pick-nt',k:'nt',target:'[data-k=nt]',multi:false,getVal:v=>v&&v.name||''},
@@ -1794,7 +1795,9 @@ function _initPtCombos(){
      render();if(typeof saveDrafts==='function')saveDrafts();
     }
    };
-   ctrl.addEventListener('input',()=>{_ptComboMode[cfg.sel]='custom'});
+   ctrl.addEventListener('input',()=>{
+    _ptComboMode[cfg.sel]='custom';
+   });
   }else{
    const wrap=document.createElement('div');
    wrap.className='vts-combo-row';
@@ -1814,6 +1817,15 @@ function _initPtCombos(){
    });
   }
  });
+}
+function _isPhLineForItem(ln,it){
+ const l0=String(ln||'').trim().toLowerCase();
+ if(!l0||!it)return false;
+ const lClean=l0.replace(/^phòng\s+/i,'').trim();
+ const vLow=String(it.val||'').trim().toLowerCase();
+ const nClean=String(it.name||'').replace(/^Phòng\s+/i,'').trim().toLowerCase();
+ const aLow=String(it.abbr||'').trim().toLowerCase();
+ return l0===vLow||(nClean&&lClean===nClean)||(aLow&&(lClean===aLow||l0==='phòng '+aLow));
 }
 function syncPtCombos(){
  _initPtCombos();
@@ -1845,6 +1857,16 @@ function syncPtCombos(){
    if(wrap)wrap.style.display=hideNameCtrl?'none':'';
    if(backBtn)backBtn.style.display='none';
    if(ptHint)ptHint.style.display=(hideNameCtrl||hasOpts)?'none':'';
+   return;
+  }
+  if(cfg.sel==='#pt-pick-ph'&&mode==='nn'&&typeof kind==='function'&&kind()==='pt'&&hasOpts){
+   const firstLine=curRaw.split('\n').map(x=>x.trim()).find(Boolean)||'';
+   const mIdx=firstLine?_ptPhItems.findIndex(it=>_isPhLineForItem(firstLine,it)):-1;
+   sel.style.display='';
+   if(wrap)wrap.style.display='none';
+   if(backBtn)backBtn.style.display='none';
+   if(ptHint)ptHint.style.display='none';
+   sel.value=mIdx>=0?String(mIdx):'';
    return;
   }
   if(ptHint)ptHint.style.display=hasOpts?'none':'';
@@ -1902,7 +1924,7 @@ function syncPtCombos(){
 function fillPtPickers(){
  ensureDir();
  const EMPTY_DIR='Chưa cấu hình danh bạ';
- const setSel=(id,placeholder,groups,emptyHint,isMulti)=>{
+ const setSel=(id,placeholder,groups,emptyHint,isMulti,noCustom)=>{
   const el=$(id);if(!el)return;
   _ptOptMap[id]=[];
   let optsHtml='',count=0;
@@ -1912,7 +1934,7 @@ function fillPtPickers(){
   });
   const topLabel=count?placeholder:(emptyHint||EMPTY_DIR);
   let html=`<option value="">${esc(topLabel)}</option>`+optsHtml;
-  html+=`<option value="__custom__">${isMulti?'✎ Nhập thông tin / Nhiều dòng':'✎ Nhập thông tin'}</option>`;
+  if(!(noCustom&&count))html+=`<option value="__custom__">${isMulti?'✎ Nhập thông tin / Nhiều dòng':'✎ Nhập thông tin'}</option>`;
   el.innerHTML=html;
  };
  const isPtMode=typeof kind==='function'&&kind()==='pt';
@@ -1996,7 +2018,7 @@ function fillPtPickers(){
   const nm=String(r.name||'').trim(),ab=String(r.abbr||'').trim().toUpperCase();
   const nmUp=nm.toUpperCase();
   const val=(ab&&!/^(?:THANH TRA|TRUNG TÂM|SỞ|BAN|CHI CỤC)(?=\s|$)/.test(nmUp)&&!(/^VĂN\s+PHÒNG(?=\s|$)/.test(nmUp)&&ab==='VP'))?('PHÒNG '+ab):nm;
-  return{label:ab?`${nm} (${ab})`:nm,val};
+  return{label:ab?`${nm} (${ab})`:nm,val,name:nm,abbr:ab};
  };
  const phGroups=[];
  if(curO&&curO.id==='skhcn'){
@@ -2011,7 +2033,8 @@ function fillPtPickers(){
   if(sList.length)phGroups.push({title:'Các phòng thuộc Sở',items:sList});
   if(tList.length)phGroups.push({title:'Các phòng thuộc '+tiers.ttTitle,items:tList});
  }
- setSel('#pt-pick-ph','Chọn từ danh bạ',phGroups,EMPTY_DIR,true);
+ _ptPhItems=phGroups.flatMap(g=>g.items||[]);
+ setSel('#pt-pick-ph','Chọn từ danh bạ',phGroups,EMPTY_DIR,false,true);
 
  // 0. Kính gửi trong Phiếu trình (Lãnh đạo Trung tâm / Lãnh đạo Sở / Giám đốc / Phó Giám đốc)
  const kgOpts=isSkOrg
@@ -2038,7 +2061,8 @@ function fillPtPickers(){
    if(gdLbl)gdLbl.textContent='Lãnh đạo Trung tâm';
    if(S.gdRole==='LÃNH ĐẠO SỞ')S.gdRole='LÃNH ĐẠO TRUNG TÂM';
    else if(S.gdRole==='PHÓ GIÁM ĐỐC SỞ')S.gdRole='PHÓ GIÁM ĐỐC';
-   if(gdIn)gdIn.placeholder='Họ tên Lãnh đạo Trung tâm';
+   else if(S.gdRole==='GIÁM ĐỐC TRUNG TÂM')S.gdRole='';
+   if(gdIn)gdIn.placeholder='Họ tên Giám đốc';
    if(phTxtEl)phTxtEl.textContent='Có ý kiến của phòng liên quan (thuộc Trung tâm)';
    if(pgdTxtEl)pgdTxtEl.textContent='Có Phó Giám đốc Trung tâm cho ý kiến';
    if(soSophLbl)soSophLbl.style.display='';
@@ -2051,7 +2075,7 @@ function fillPtPickers(){
  }
 
  // 4. Lãnh đạo Trung tâm / Lãnh đạo Sở: gộp chức danh + danh bạ thành 1 ô duy nhất
- const gdTitle=isSkOrg?'GIÁM ĐỐC SỞ':'GIÁM ĐỐC TRUNG TÂM';
+ const gdTitle=isSkOrg?'GIÁM ĐỐC SỞ':'GIÁM ĐỐC';
  const pgdTitle=isSkOrg?'PHÓ GIÁM ĐỐC SỞ':'PHÓ GIÁM ĐỐC';
  const ldTitle=isSkOrg?'LÃNH ĐẠO SỞ':'LÃNH ĐẠO TRUNG TÂM';
  const gdNamedPool=isSkOrg?soGd:(curO?ttGd:[...soGd,...ttGd]);
