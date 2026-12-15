@@ -265,6 +265,25 @@ window._vtsGetPtHdr=function(){
  const pTxt=String(c.f||c.n||'').replace(/^ỦY BAN NHÂN DÂN\s+(THÀNH PHỐ ĐÀ NẴNG)$/i,'UBND $1');
  return{p:pTxt,o:rmUpper||'PHÒNG …'};
 };
+window._vtsGetPtRoomAbbr=function(){
+ const dvnRaw=String((S&&S.dvn)||'').trim();
+ if(!dvnRaw)return '';
+ const dvnClean=dvnRaw.replace(/^Phòng\s+/i,'').trim().toLowerCase();
+ const pools=[
+  ...getPtCenterRooms(getPtCenterOrg()),
+  ...(typeof getTtRooms==='function'?getTtRooms():[]),
+  ...((C.dir&&Array.isArray(C.dir.soDepts))?C.dir.soDepts.map(x=>({name:String(x.name||'').trim(),abbr:String(x.abbr||'').trim().toUpperCase()})):[])
+ ];
+ if(C.dir&&C.dir.unitRooms){
+  Object.values(C.dir.unitRooms).forEach(arr=>{
+   if(Array.isArray(arr))arr.forEach(x=>{if(x&&x.name)pools.push({name:String(x.name).trim(),abbr:String(x.abbr||'').trim().toUpperCase()})});
+  });
+ }
+ const hit=pools.find(r=>r&&r.abbr&&String(r.name||'').replace(/^Phòng\s+/i,'').trim().toLowerCase()===dvnClean);
+ if(hit&&hit.abbr)return String(hit.abbr).trim().toUpperCase();
+ const words=dvnRaw.replace(/^Phòng\s+/i,'').replace(/[-–,&/]+/g,' ').split(/\s+/).filter(w=>w&&!/^(?:và|của|tại)$/i.test(w));
+ return words.map(w=>w.charAt(0)).join('').toUpperCase()||(S&&S.dv?String(S.dv).trim().toUpperCase():'');
+};
 const _mk=mkTpl;mkTpl=function(k){
  const r=_mk(k);
  if(mode=='dang'&&r.nn)r.nn=r.nn.replace('Lưu Văn phòng.','Lưu VP.');
@@ -1294,6 +1313,7 @@ led(Rc,t2,'Danh bạ lãnh đạo – Khối Đảng (Bí thư, Phó Bí thư…
    const rooms=getPtCenterRooms(center);
    const rm=rmName?rooms.find(r=>r.name.trim().toLowerCase()===rmName.toLowerCase()):null;
    if(rm&&rm.abbr)S.dv=rm.abbr;
+   else if(!nextDvn)S.dv='';
    if(roomChanged)clearPtStaff();
   }
   fillPtPickers();sync();render();if(typeof saveDrafts==='function')saveDrafts();
@@ -1307,6 +1327,8 @@ led(Rc,t2,'Danh bạ lãnh đạo – Khối Đảng (Bí thư, Phó Bí thư…
   const rooms=getPtCenterRooms(center);
   const rm=dvnClean?rooms.find(r=>r.name.replace(/^Phòng\s+/i,'').trim().toLowerCase()===dvnClean.toLowerCase()):null;
   if(rm&&rm.abbr)S.dv=rm.abbr;
+  else if(!dvnClean)S.dv='';
+  else S.dv=dvnClean.replace(/[-–,&/]+/g,' ').split(/\s+/).filter(w=>w&&!/^(?:và|của|tại)$/i.test(w)).map(w=>w.charAt(0)).join('').toUpperCase();
   if(roomChanged)clearPtStaff();
   fillPtPickers();sync();render();if(typeof saveDrafts==='function')saveDrafts();
  };

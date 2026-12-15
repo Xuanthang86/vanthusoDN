@@ -473,9 +473,12 @@ const nr=S.nn.split('\n').map(x=>x.trim()).filter(Boolean);let F;
 if(plain||isDa)F={k:'none'};
 else if(nq)F={k:'nq',q:S.quyen,c:S.cv,ten:S.ten};
 else if(kd=='pt'){const lines=v=>(v||'').split('\n').map(x=>x.trim()).filter(Boolean);
-const deptHdr=p=>{const up=p.trim().toUpperCase();if(/^(VĂN PHÒNG|THANH TRA|TRUNG TÂM|SỞ)\b/.test(up))return 'Ý KIẾN\n'+up;const nm=up.replace(/^PHÒNG\s+/,'');return 'Ý KIẾN PHÒNG\n'+nm};
+const _NO_SPLIT_PT=/^(?:PHÁT TRIỂN|HỆ SINH|SINH THÁI|ĐỔI MỚI|SÁNG TẠO|KHOA HỌC|CÔNG NGHỆ|THÔNG TIN|THỐNG KÊ|QUẢN TRỊ|TÀI CHÍNH|VI MẠCH|BÁN DẪN|TRÍ TUỆ|NHÂN TẠO|THỊ TRƯỜNG|TIÊU CHUẨN|ĐO LƯỜNG|CHẤT LƯỢNG|SỞ HỮU|HẠ TẦNG|KẾ HOẠCH|HÀNH CHÍNH|TỔNG HỢP|VĂN PHÒNG|THANH TRA|HST ĐMST)$/i;
+const deptHdr=p=>{let up=String(p||'').trim().toUpperCase().replace(/^Ý\s+KIẾN(?:\s+PHÒNG)?\s+/,'').trim();if(!up)return 'PHÒNG LIÊN QUAN';if(!/^(?:PHÒNG|VĂN PHÒNG|THANH TRA|TRUNG TÂM|SỞ|BAN|CHI CỤC)(?=\s|$)/.test(up))up='PHÒNG '+up;up=up.replace(/(^|\s)HỆ\s+SINH\s+THÁI(?=\s|$)/g,'$1HST').replace(/(^|\s)ĐỔI\s+MỚI\s+SÁNG\s+TẠO(?=\s|$)/g,'$1ĐMST').replace(/(^|\s)KHOA\s+HỌC\s+VÀ\s+CÔNG\s+NGHỆ(?=\s|$)/g,'$1KH&CN');if(mw(up,14,1)<=2950)return up;const mDash=up.match(/^(.+?\s+[-–])\s+(.+)$/);if(mDash&&mw(mDash[1],14,1)<=3400&&mw(mDash[2],14,1)<=3400)return mDash[1]+'\n'+mDash[2];const ws=up.split(/\s+/);if(ws.length>=3){let best=1,bestScore=Infinity;for(let i=1;i<ws.length;i++){const l1=ws.slice(0,i).join(' '),l2=ws.slice(i).join(' ');const w1=mw(l1,14,1),w2=mw(l2,14,1);let sc=Math.abs(w1-w2)+Math.max(w1,w2)*0.45;const pair=ws[i-1].replace(/[,;.-]+$/,'')+' '+ws[i].replace(/^[,;.-]+/,'');if(_NO_SPLIT_PT.test(pair))sc+=2800;if(i===1&&/^(?:PHÒNG|VĂN)$/.test(ws[0]))sc+=1200;if(/^(?:VÀ|CỦA|TẠI|[-–])$/.test(ws[i-1]))sc+=450;if(sc<bestScore){bestScore=sc;best=i}}return ws.slice(0,best).join(' ')+'\n'+ws.slice(best).join(' ')}return up};
 const phs=S.phOn?lines(S.ph):[];
-const ldpHdr=(S.ldpRole||'').trim()?S.ldpRole.trim().toUpperCase():'LÃNH ĐẠO PHÒNG';
+const ldpBase=(S.ldpRole||'').trim()?S.ldpRole.trim().toUpperCase():'LÃNH ĐẠO PHÒNG';
+const ldpAbbr=typeof window._vtsGetPtRoomAbbr==='function'?window._vtsGetPtRoomAbbr():'';
+const ldpHdr=ldpAbbr?(ldpBase+' '+ldpAbbr):ldpBase;
 const r1=[...phs.map(p=>({h:deptHdr(p),n:''})).reverse(),{h:ldpHdr,n:S.ldp},{h:'NGƯỜI TRÌNH',n:S.nt}];
 const isSkPt=typeof window._vtsIsPtSkOrg==='function'&&window._vtsIsPtSkOrg();
 const pgds=S.pgdOn?lines(S.pgd):[];
@@ -484,7 +487,7 @@ const pgdCells=S.pgdOn?(pgds.length?pgds.map(x=>({h:pgdHdr,n:x})):[{h:pgdHdr,n:'
 const gdHdr=(S.gdRole||'').trim()?S.gdRole.trim().toUpperCase():(isSkPt?'GIÁM ĐỐC SỞ':'GIÁM ĐỐC TRUNG TÂM');
 const r2=[{h:gdHdr,n:S.gd},...pgdCells];
 const allRows=[r1,r2];
-if(!isSkPt&&S.soPhOn){const sphs=lines(S.soPh);allRows.push(sphs.length?sphs.map(p=>({h:deptHdr(p),n:''})).reverse():[{h:'Ý KIẾN PHÒNG\nCHUYÊN MÔN SỞ',n:''}])}
+if(!isSkPt&&S.soPhOn){const sphs=lines(S.soPh);allRows.push(sphs.length?sphs.map(p=>({h:deptHdr(p),n:''})).reverse():[{h:'PHÒNG\nCHUYÊN MÔN SỞ',n:''}])}
 if(!isSkPt&&(S.soGdOn||S.soPgdOn)){const spgds=S.soPgdOn?lines(S.soPgd):[];
 const spgdCells=S.soPgdOn?(spgds.length?spgds.map(x=>({h:'PHÓ GIÁM ĐỐC SỞ',n:x})):[{h:'PHÓ GIÁM ĐỐC SỞ',n:''}]):[];
 const sgdCells=S.soGdOn?[{h:'GIÁM ĐỐC SỞ',n:S.soGd||''}]:[];
