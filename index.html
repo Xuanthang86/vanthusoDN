@@ -712,10 +712,14 @@ const _TNR_R={A:722,B:667,C:667,D:722,E:611,F:556,G:722,H:722,I:333,J:389,K:722,
 const _TNR_B={A:722,B:667,C:722,D:722,E:667,F:611,G:778,H:778,I:389,J:500,K:778,L:667,M:944,N:722,O:778,P:611,Q:778,R:722,S:556,T:667,U:722,V:722,W:1000,X:722,Y:722,Z:667,a:500,b:556,c:444,d:556,e:444,f:333,g:500,h:556,i:278,j:333,k:556,l:278,m:833,n:556,o:500,p:556,q:556,r:444,s:389,t:333,u:556,v:500,w:722,x:500,y:500,z:444,' ':250,'-':333,'/':278,'.':250,',':250,':':333};
 function mw(x,pt,b){const tb=b?_TNR_B:_TNR_R,s=String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D');let u=0;for(const ch of s)u+=tb[ch]??(ch>='A'&&ch<='Z'?667:500);return Math.max(0,Math.round(u*(pt*20/1000))-16)}
 let _hdrRuleSeq=0;
+const _vmlLine=(rwDxa,totW,yPt,inCell,bf,af,ln)=>{
+ const cl=Math.max(400,Math.min(totW-40,rwDxa)),side=Math.max(0,Math.round((totW-cl)/2));
+ const pt=v=>Number((v/20).toFixed(2))+'pt',seq=_hdrRuleSeq++,id=`_x0000_s${1025+seq}`;
+ return `<w:p><w:pPr><w:spacing w:before="${bf||0}" w:after="${af||0}" w:line="${ln||20}" w:lineRule="exact"/><w:jc w:val="left"/><w:rPr><w:sz w:val="2"/><w:szCs w:val="2"/></w:rPr></w:pPr><w:r><w:rPr><w:sz w:val="2"/><w:szCs w:val="2"/></w:rPr><w:pict><v:line id="${id}" style="position:absolute;left:0;text-align:left;z-index:${251658240+seq}" from="${pt(side)},${yPt}pt" to="${pt(side+cl)},${yPt}pt"${inCell?' o:allowincell="t"':''} strokecolor="#000000" strokeweight="0.75pt"/></w:pict></w:r></w:p>`;
+};
 function hdocx(a,w){return _hdrLayout(a,w).map(({o,sz,fit,effTw})=>{const rs=[{x:o.x,b:o.b,i:o.i,w:fit}],base={sz:sz*2,af:0,ln:240,bf:o.gap?120:0};
-const nativeRule=rwDxa=>{const cl=Math.max(400,Math.min(w-40,rwDxa)),side=Math.max(0,Math.round((w-cl)/2));return `<w:p><w:pPr><w:pBdr><w:bottom w:val="single" w:sz="4" w:space="0" w:color="000000"/></w:pBdr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/><w:ind w:left="${side}" w:right="${side}"/><w:rPr><w:sz w:val="2"/><w:szCs w:val="2"/></w:rPr></w:pPr></w:p>`};
-if(o.rule=='g')return dp(rs,base)+nativeRule(Math.min(effTw,w-40));
-let s=dp(rs,base);if(o.rule=='s')s+=nativeRule(Math.max(540,Math.round(Math.min(effTw,w)/2)));return s}).join('')}
+if(o.rule=='g')return dp(rs,base)+_vmlLine(Math.min(effTw,w-40),w,0,true,0,0,20);
+let s=dp(rs,base);if(o.rule=='s')s+=_vmlLine(Math.max(540,Math.round(Math.min(effTw,w)/2)),w,0,true,0,0,20);return s}).join('')}
 function docXml(){const m=build();let o='',curLand=false;_hdrRuleSeq=0;
 if(!m.plain){const{L1,L2,R1,R2}=_splitHd(m.L,m.R);
 o+=tbl([3930,5141],[cell(3930,hdocx(L1,3930))+cell(5141,hdocx(R1,5141)),cell(3930,hdocx(L2,3930))+cell(5141,hdocx(R2,5141))],true)+dp([],{bf:0,af:0,ln:240,sz:28})}
@@ -723,7 +727,7 @@ const emitXmlBlock=(b,idx,arr,lastBi)=>{
 if(b.brk){const nxtLand=(b.brk==='land'?true:b.brk==='port'?false:curLand);if(b.brk==='land'||b.brk==='port'){o+=`<w:p><w:pPr>${_sectPrXml(curLand)}</w:pPr></w:p>`;curLand=nxtLand}else{o+=`<w:p><w:r><w:br w:type="page"/></w:r></w:p>`}return}
 if(b.tbl){o+=_docBorderTbl(b.tbl,curLand?14000:9071);return}
 if(b.sp)o+=dp([],{bf:0,af:0,ln:240,sz:(b.sz||14)*2});
-else if(b.rule){const pt=idx>0&&arr[idx-1]&&arr[idx-1].rs?arr[idx-1].rs.map(r=>r.x).join(''):'';const rw=Math.max(54,Math.min(200,Math.round(((pt?mw(pt,14,1):2200)/20)*0.45)));const totW=curLand?14000:9071,rwDxa=Math.max(1080,Math.min(4000,rw*20)),side=Math.max(0,Math.round((totW-rwDxa)/2));o+=`<w:p><w:pPr><w:pBdr><w:bottom w:val="single" w:sz="6" w:space="0" w:color="000000"/></w:pBdr><w:spacing w:before="20" w:after="40" w:line="40" w:lineRule="exact"/><w:ind w:left="${side}" w:right="${side}"/><w:rPr><w:sz w:val="2"/><w:szCs w:val="2"/></w:rPr></w:pPr></w:p>`}
+else if(b.rule){const pt=idx>0&&arr[idx-1]&&arr[idx-1].rs?arr[idx-1].rs.map(r=>r.x).join(''):'';const rw=Math.max(54,Math.min(200,Math.round(((pt?mw(pt,14,1):2200)/20)*0.45)));const totW=curLand?14000:9071,rwDxa=Math.max(1080,Math.min(4000,rw*20));o+=_vmlLine(rwDxa,totW,2,false,20,60,80)}
 else if(b.kg){o+=dp(b.rs,{al:'c',sz:(b.sz||14)*2,bf:0,af:0,ln:240})+dp([],{al:'l',sz:28,bf:0,af:0,ln:240})}
 else if(b.kgHead){o+=dp(b.rs,{al:'l',l:850,sz:28,bf:0,af:0,ln:240})}
 else if(b.kgItem){o+=dp(b.rs,{al:'l',l:2240,hang:227,sz:28,bf:0,af:0,ln:240})+(b.kgLast?dp([],{al:'l',sz:28,bf:0,af:0,ln:240}):'')}
@@ -775,9 +779,11 @@ function makeDocHtmlBlob(){
   const runs=(rs&&rs.length)?rs.map(r=>rtfRun(r,szH)).join(''):`{\\f0\\fs${szH} }`;
   return `\\pard\\plain${inTbl}${al}${sp}${ind}\\f0\\fs${szH} ${runs}`;
  };
+ let _rtfRuleSeq=0;
  const rtfRule=(rwDxa,totW,bf,af,inTbl)=>{
   const cl=Math.max(400,Math.min(totW-40,rwDxa)),side=Math.max(0,Math.round((totW-cl)/2));
-  return `\\pard\\plain${inTbl?'\\intbl':''}\\ql\\sb${bf||0}\\sa${af||0}\\sl-20\\slmult0\\li${side}\\ri${side}\\brdrb\\brdrs\\brdrw10\\brdrcf1{\\f0\\fs2 }`;
+  const seq=_rtfRuleSeq++,y=inTbl?0:40,sl=inTbl?20:80;
+  return `\\pard\\plain${inTbl?'\\intbl':''}\\ql\\sb${bf||0}\\sa${af||0}\\sl-${sl}\\slmult0{\\shp{\\*\\shpinst\\shpleft${side}\\shptop${y}\\shpright${side+cl}\\shpbottom${y}\\shpfhdr0\\shpbxcolumn\\shpbxignore\\shpbypara\\shpbyignore\\shpwr3\\shpwrk0\\shpfblwtxt0\\shpz${seq}\\shplid${1025+seq}{\\sp{\\sn shapeType}{\\sv 20}}{\\sp{\\sn fFlipH}{\\sv 0}}{\\sp{\\sn fFlipV}{\\sv 0}}{\\sp{\\sn shapePath}{\\sv 4}}{\\sp{\\sn fFillOK}{\\sv 0}}{\\sp{\\sn fFilled}{\\sv 0}}{\\sp{\\sn lineColor}{\\sv 0}}{\\sp{\\sn lineWidth}{\\sv 9525}}${inTbl?'{\\sp{\\sn fLayoutInCell}{\\sv 1}}':''}}}`;
  };
  const rtfCell=(ps,inCell)=>((ps&&ps.length)?ps.join('\\par\n'):rtfP([],{bf:0,af:0,inTbl:true}))+'\\cell';
  const rtfTbl=(ws,rows,opts={})=>{
@@ -828,7 +834,7 @@ function makeDocHtmlBlob(){
   }
   if(b.tbl){out+=rtfBorderTbl(b.tbl,curLand?14000:9071);return}
   if(b.sp){out+=rtfP([],{bf:0,af:0,sz:(b.sz||14)*2})+'\\par\n';return}
-  if(b.rule){const pt=idx>0&&arr[idx-1]&&arr[idx-1].rs?arr[idx-1].rs.map(r=>r.x).join(''):'';const rw=Math.max(54,Math.min(200,Math.round(((pt?mw(pt,14,1):2200)/20)*0.45)));const totW=curLand?14000:9071;out+=rtfRule(Math.max(1080,Math.min(4000,rw*20)),totW,20,40,false)+'\\par\n';return}
+  if(b.rule){const pt=idx>0&&arr[idx-1]&&arr[idx-1].rs?arr[idx-1].rs.map(r=>r.x).join(''):'';const rw=Math.max(54,Math.min(200,Math.round(((pt?mw(pt,14,1):2200)/20)*0.45)));const totW=curLand?14000:9071;out+=rtfRule(Math.max(1080,Math.min(4000,rw*20)),totW,20,60,false)+'\\par\n';return}
   if(b.kg){out+=rtfP(b.rs,{al:'c',sz:(b.sz||fmt.fontSizePt||14)*2,bf:0,af:0})+'\\par\n'+rtfP([],{al:'l',sz:28,bf:0,af:0})+'\\par\n';return}
   if(b.kgHead){out+=rtfP(b.rs,{al:'l',l:850,sz:bodyHalf,bf:0,af:0})+'\\par\n';return}
   if(b.kgItem){out+=rtfP(b.rs,{al:'l',l:2240,hang:227,sz:bodyHalf,bf:0,af:0})+'\\par\n'+(b.kgLast?(rtfP([],{al:'l',sz:28,bf:0,af:0})+'\\par\n'):'');return}
