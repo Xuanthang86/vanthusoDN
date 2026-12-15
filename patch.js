@@ -1280,7 +1280,6 @@ led(Rc,t2,'Danh bạ lãnh đạo – Khối Đảng (Bí thư, Phó Bí thư…
    if(center){
     const uLeads=getUnitLeadsByOrg(center);
     const gd=pickDirectorRow(uLeads);
-    S.gd=(gd?.name||'').trim();
     const pgdRow=uLeads.find(x=>isPhoRole(x.role)&&String(x.name||'').trim());
     S.pgd=pgdRow?pgdRow.name.trim():'';
     if(center.id==='skhcn'){
@@ -1290,6 +1289,9 @@ led(Rc,t2,'Danh bạ lãnh đạo – Khối Đảng (Bí thư, Phó Bí thư…
      if(S.gdRole==='LÃNH ĐẠO SỞ')S.gdRole='LÃNH ĐẠO TRUNG TÂM';
      else if(S.gdRole==='PHÓ GIÁM ĐỐC SỞ')S.gdRole='PHÓ GIÁM ĐỐC';
     }
+    if(/^LÃNH ĐẠO/i.test(S.gdRole||''))S.gd='';
+    else if(isPhoRole(S.gdRole))S.gd=pgdRow?pgdRow.name.trim():'';
+    else S.gd=(gd?.name||'').trim();
    }else{
     S.gd='';S.pgd='';
    }
@@ -1689,7 +1691,7 @@ fillLead=function(){
 };
 $('#lead').onchange=()=>{const v=$('#lead').value;if(v==='')return;const it=_leadMap[+v];if(!it)return;S.cv=it.cv;S.ten=it.ten||'';S.quyen=it.quyen||'';sync();render()};
 
-let _ptOptMap={},_ptComboMode={},_ptComboInit=false,_ptLastS=null,_ptLastKey='';
+let _ptOptMap={},_ptComboMode={},_ptComboInit=false,_ptLastS=null,_ptLastKey='',_ptGdRoleChoices=[],_ptGdActiveChoice=null;
 const _PT_FIELDS=[
  {sel:'#pt-kg-pick',k:'kg',target:'[data-k=kg]',multi:false,ptOnly:true,noEmptyHint:true,getVal:v=>String(v||'')},
  {sel:'#pt-pick-nt',k:'nt',target:'[data-k=nt]',multi:false,getVal:v=>v&&v.name||''},
@@ -1785,6 +1787,14 @@ function syncPtCombos(){
    ptHint.textContent='Hãy cấu hình danh bạ trong mục Cấu hình đơn vị';
    const anchor=(wrap&&wrap.parentNode===sel.parentNode)?wrap:sel;
    anchor.insertAdjacentElement('afterend',ptHint);
+  }
+  if(cfg.sel==='#pt-pick-gd'&&mode==='nn'&&typeof kind==='function'&&kind()==='pt'){
+   sel.style.display='none';
+   const hideNameCtrl=Boolean(_ptGdActiveChoice&&(_ptGdActiveChoice.isBlank||_ptGdActiveChoice.hasDir));
+   if(wrap)wrap.style.display=hideNameCtrl?'none':'';
+   if(backBtn)backBtn.style.display='none';
+   if(ptHint)ptHint.style.display=(hideNameCtrl||hasOpts)?'none':'';
+   return;
   }
   if(ptHint)ptHint.style.display=hasOpts?'none':'';
   if(cfg.multi){
@@ -1940,31 +1950,23 @@ function fillPtPickers(){
    :['Lãnh đạo','Giám đốc','Phó Giám đốc','Lãnh đạo Trung tâm','Lãnh đạo Sở']);
  setSel('#pt-kg-pick','— Chọn đối tượng kính trình —',[{title:'Đối tượng kính trình',items:kgOpts.map(v=>({label:v,val:v}))}],'');
 
- // Cập nhật nhãn, chức danh & lựa chọn lãnh đạo trong Phiếu trình theo Sở vs Trung tâm
+ // Cập nhật nhãn, chức danh & lựa chọn lãnh đạo gộp 1 ô duy nhất trong Phiếu trình theo Sở vs Trung tâm
  const gdLbl=q('#pt-gd-lbl'),gdRoleEl=q('#pt-gd-role'),gdIn=q('[data-k=gd]');
  const phTxtEl=q('#pt-ph-txt'),pgdTxtEl=q('#pt-pgd-txt');
  const soSophLbl=q('#pt-soph-lbl'),soSophW=q('#soph-w'),soSopgdLbl=q('#pt-sopgd-lbl'),soSopgdW=q('#sopgd-w'),soSogdLbl=q('#pt-sogd-lbl'),soSogdW=q('#sogd-w');
  if(isPtMode){
   if(isSkOrg){
    if(gdLbl)gdLbl.textContent='Lãnh đạo Sở phê duyệt';
-   if(gdRoleEl){
-    gdRoleEl.innerHTML='<option value="">GIÁM ĐỐC SỞ</option><option value="PHÓ GIÁM ĐỐC SỞ">PHÓ GIÁM ĐỐC SỞ</option><option value="LÃNH ĐẠO SỞ">LÃNH ĐẠO SỞ</option>';
-    if(S.gdRole==='LÃNH ĐẠO TRUNG TÂM')S.gdRole='LÃNH ĐẠO SỞ';
-    else if(S.gdRole==='PHÓ GIÁM ĐỐC')S.gdRole='PHÓ GIÁM ĐỐC SỞ';
-    gdRoleEl.value=S.gdRole||'';
-   }
+   if(S.gdRole==='LÃNH ĐẠO TRUNG TÂM')S.gdRole='LÃNH ĐẠO SỞ';
+   else if(S.gdRole==='PHÓ GIÁM ĐỐC')S.gdRole='PHÓ GIÁM ĐỐC SỞ';
    if(gdIn)gdIn.placeholder='Họ tên Lãnh đạo Sở';
    if(phTxtEl)phTxtEl.textContent='Có ý kiến của phòng liên quan (thuộc Sở)';
    if(pgdTxtEl)pgdTxtEl.textContent='Có Phó Giám đốc Sở cho ý kiến';
    [soSophLbl,soSophW,soSopgdLbl,soSopgdW,soSogdLbl,soSogdW].forEach(el=>{if(el)el.style.display='none'});
   }else{
    if(gdLbl)gdLbl.textContent='Lãnh đạo Trung tâm';
-   if(gdRoleEl){
-    gdRoleEl.innerHTML='<option value="">GIÁM ĐỐC TRUNG TÂM</option><option value="PHÓ GIÁM ĐỐC">PHÓ GIÁM ĐỐC</option><option value="LÃNH ĐẠO TRUNG TÂM">LÃNH ĐẠO TRUNG TÂM</option>';
-    if(S.gdRole==='LÃNH ĐẠO SỞ')S.gdRole='LÃNH ĐẠO TRUNG TÂM';
-    else if(S.gdRole==='PHÓ GIÁM ĐỐC SỞ')S.gdRole='PHÓ GIÁM ĐỐC';
-    gdRoleEl.value=S.gdRole||'';
-   }
+   if(S.gdRole==='LÃNH ĐẠO SỞ')S.gdRole='LÃNH ĐẠO TRUNG TÂM';
+   else if(S.gdRole==='PHÓ GIÁM ĐỐC SỞ')S.gdRole='PHÓ GIÁM ĐỐC';
    if(gdIn)gdIn.placeholder='Họ tên Lãnh đạo Trung tâm';
    if(phTxtEl)phTxtEl.textContent='Có ý kiến của phòng liên quan (thuộc Trung tâm)';
    if(pgdTxtEl)pgdTxtEl.textContent='Có Phó Giám đốc Trung tâm cho ý kiến';
@@ -1977,7 +1979,44 @@ function fillPtPickers(){
   }
  }
 
- // 4. Lãnh đạo Trung tâm / Lãnh đạo Sở: đúng theo đơn vị đang chọn
+ // 4. Lãnh đạo Trung tâm / Lãnh đạo Sở: gộp chức danh + danh bạ thành 1 ô duy nhất
+ const gdTitle=isSkOrg?'GIÁM ĐỐC SỞ':'GIÁM ĐỐC TRUNG TÂM';
+ const pgdTitle=isSkOrg?'PHÓ GIÁM ĐỐC SỞ':'PHÓ GIÁM ĐỐC';
+ const ldTitle=isSkOrg?'LÃNH ĐẠO SỞ':'LÃNH ĐẠO TRUNG TÂM';
+ const gdNamedPool=isSkOrg?soGd:(curO?ttGd:[...soGd,...ttGd]);
+ const pgdNamedPool=isSkOrg?soPgd:(curO?ttPgd:[...soPgd,...ttPgd]);
+ _ptGdRoleChoices=[];
+ if(gdNamedPool.length){
+  gdNamedPool.forEach(x=>_ptGdRoleChoices.push({role:'',name:x.name,label:`${gdTitle} – ${x.name}`,hasDir:true}));
+ }else{
+  _ptGdRoleChoices.push({role:'',name:'',label:gdTitle,hasDir:false});
+ }
+ if(pgdNamedPool.length){
+  pgdNamedPool.forEach(x=>_ptGdRoleChoices.push({role:pgdTitle,name:x.name,label:`${pgdTitle} – ${x.name}`,hasDir:true}));
+ }else{
+  _ptGdRoleChoices.push({role:pgdTitle,name:'',label:pgdTitle,hasDir:false});
+ }
+ _ptGdRoleChoices.push({role:ldTitle,name:'',label:ldTitle,isBlank:true});
+ if(gdRoleEl){
+  gdRoleEl.innerHTML=_ptGdRoleChoices.map((c,i)=>`<option value="${i}">${esc(c.label)}</option>`).join('');
+  let selIdx=-1;
+  const curGdName=String(S.gd||'').trim().toLowerCase();
+  if(/^LÃNH ĐẠO/i.test(S.gdRole||'')){
+   selIdx=_ptGdRoleChoices.findIndex(c=>c.isBlank);
+   if(isPtMode)S.gd='';
+  }else if(isPhoRole(S.gdRole)){
+   selIdx=_ptGdRoleChoices.findIndex(c=>!c.isBlank&&isPhoRole(c.role)&&curGdName&&c.name.toLowerCase()===curGdName);
+   if(selIdx<0)selIdx=_ptGdRoleChoices.findIndex(c=>!c.isBlank&&isPhoRole(c.role));
+  }else{
+   selIdx=_ptGdRoleChoices.findIndex(c=>!c.isBlank&&!c.role&&curGdName&&c.name.toLowerCase()===curGdName);
+   if(selIdx<0)selIdx=_ptGdRoleChoices.findIndex(c=>!c.isBlank&&!c.role);
+  }
+  if(selIdx<0)selIdx=0;
+  _ptGdActiveChoice=_ptGdRoleChoices[selIdx]||null;
+  if(isPtMode&&_ptGdActiveChoice&&_ptGdActiveChoice.hasDir)S.gd=_ptGdActiveChoice.name;
+  gdRoleEl.value=String(selIdx);
+ }
+
  const gdGroups=[];
  if(isSkOrg){
   const soAll=[...soGd,...soPgd];
@@ -2076,6 +2115,23 @@ bindSel('#pt-pick-ldp',v=>{
 bindSel('#pt-kg-pick',v=>{S.kg=v},()=>{S.kg=''});
 bindSel('#pt-pick-ph',v=>{S.phOn=true;S.ph=String(v).replace(/^Phòng\s+/i,'')},()=>{S.ph=''});
 bindSel('#pt-pick-gd',v=>{S.gd=v},()=>{S.gd=''});
+const _gdRoleElBind=q('#pt-gd-role');
+if(_gdRoleElBind){
+ _gdRoleElBind.onchange=()=>{
+  const it=_ptGdRoleChoices[+_gdRoleElBind.value];
+  if(!it)return;
+  _ptGdActiveChoice=it;
+  S.gdRole=it.role||'';
+  if(it.isBlank)S.gd='';
+  else if(it.hasDir)S.gd=it.name||'';
+  else{
+   const curGdL=String(S.gd||'').trim().toLowerCase();
+   if(curGdL&&_ptGdRoleChoices.some(x=>x.hasDir&&String(x.name||'').trim().toLowerCase()===curGdL))S.gd='';
+  }
+  if(window._vtsDirty)window._vtsDirty.soan=true;
+  sync();vis();render();if(typeof saveDrafts==='function')saveDrafts();
+ };
+}
 bindSel('#pt-pick-pgd',v=>{S.pgdOn=true;S.pgd=v},()=>{S.pgd=''});
 bindSel('#pt-pick-soph',v=>{S.soPhOn=true;S.soPh=v},()=>{S.soPh=''});
 bindSel('#pt-pick-sopgd',v=>{S.soPgdOn=true;S.soPgd=v},()=>{S.soPgd=''});
